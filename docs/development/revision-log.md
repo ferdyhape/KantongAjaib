@@ -1,0 +1,48 @@
+# Revision Log — Kantong Ajaib
+
+**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](work-log.md)
+
+Log untuk **pernyataan, revisi konsep, atau keputusan baru** yang muncul SELAMA development — bukan kemajuan (itu di [work-log.md](work-log.md)). Melanjutkan pola Riwayat Keputusan di spesifikasi, yang mencatat keputusan sebelum coding.
+
+## Kapan Entri Wajib
+
+- Pemilik menyatakan sesuatu yang mengubah atau memperjelas kebutuhan yang ada.
+- Pengembang/agen menemukan kebutuhan yang ambigu atau bertentangan saat implementasi (JANGAN berasumsi; tanya dulu, lalu catat jawabannya).
+- Keputusan desain teknis menyimpang dari [docs/architecture/](../architecture/).
+- Perubahan lingkup.
+
+**Urutan wajib:** tanya/klarifikasi → dapat jawaban → catat di sini → BARU lanjut menulis kode. Jangan menulis kode dulu lalu mencatat "sekadar formalitas".
+
+## Setelah Mencatat
+
+Entri HARUS dirambatkan ke dokumen sumber:
+- Perubahan kebutuhan bisnis → perbarui modul PRD + tambah entri Riwayat Keputusan di spesifikasi.
+- Perubahan data/arsitektur → perbarui dokumen arsitektur yang terpengaruh (ADR, ikhtisar, model data, diagram alur).
+Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengganti.
+
+## Cara Mengisi (terbaru dulu: sisipkan entri baru di ATAS, di bawah `---`)
+
+```markdown
+## YYYY-MM-DD — <topik singkat>
+
+**Jenis:** keputusan · perubahan lingkup · dokumen/bagian dihapus/tidak berlaku · asumsi dicabut · lainnya
+**Konteks:** apa yang dikerjakan saat hal ini muncul.
+**Pernyataan/revisi:** persis apa yang dinyatakan atau diubah (kutip bila relevan).
+**Keputusan:** hasilnya.
+**Dokumen yang diperbarui:** tautan ke berkas PRD/arsitektur/spesifikasi yang tersentuh.
+**Dampak kode:** berkas/modul yang perlu disesuaikan (bila kode sudah ada).
+```
+
+---
+
+## 2026-12-01 — Kerangka dokumentasi dibuat
+
+**Jenis:** dokumen/bagian tidak berlaku · keputusan
+**Konteks:** kickoff proyek; kerangka dokumentasi dibuat dengan skill project-docs-lifecycle setelah brainstorming selesai.
+**Pernyataan/revisi:** pemilik memilih paket dokumen opsional data-model, flows, design-system, dan copilot. Pemilik menyatakan tidak ada klien atau pihak luar dan seluruh keputusan serta review ada padanya.
+**Keputusan:**
+- Paket uat, server-access, audit, dan review-package **tidak dipilih** (tidak ada pihak luar, belum ada kode, belum ada lingkungan uji). Dapat ditambahkan nanti dengan `scaffold.sh --with <paket> --packs-only`.
+- Spesifikasi disarikan dari `docs/catatan-diskusi.md` (Keputusan #1–#56), ditambah #57–#64 dari kickoff. Catatan diskusi dibiarkan sebagai arsip.
+- Berkas modul PRD belum dibuat karena daftar modul belum dikonfirmasi (O6).
+**Dokumen yang diperbarui:** seluruh kerangka di [docs/](../INDEX.md); [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md).
+**Dampak kode:** tidak ada (belum ada kode).
