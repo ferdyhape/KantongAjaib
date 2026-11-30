@@ -38,7 +38,9 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Simulasi satu bulan dengan angka ilustrasi dijalankan dan ditulis di `docs/spec/simulasi-satu-bulan.md`; menemukan celah O8–O14 (ditambahkan ke pertanyaan terbuka).
 - Celah O7–O15 dibahas dan dijawab satu per satu bersama pemilik; hasilnya Keputusan #65–#73 di spesifikasi (penutup kekurangan dipecah, menabung dari Dompet Utama, saldo awal, dialog pengeluaran langsung, dana tagihan, periode dengan tanggal mulai, dialog sebelum meminjam, tampilan tiga angka tabungan).
 
-**Status:** 🟡 Sedang dikerjakan (berkas modul PRD dan isi roadmap menunggu jawaban pemilik).
+- Daftar modul dan rilis dikonfirmasi (Keputusan #74 dan #75); draf PRD Rilis 1 dibuat (modul 01, 02, 03, 04, 05, 06, 10) dari spesifikasi, dengan kriteria penerimaan yang merujuk keputusan bernomor. Pertanyaan baru O16–O18 ditemukan saat menyusun.
+
+**Status:** 🟡 Sedang dikerjakan (draf PRD Rilis 1 menunggu review pemilik; PRD modul 07, 08, 09 dan isi roadmap belum).
 
 **Verifikasi:** `scaffold.sh --check` dijalankan untuk mencari sisa penanda; hasil dan sisa penanda dilaporkan ke pemilik.
 

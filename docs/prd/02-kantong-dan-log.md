@@ -1,0 +1,74 @@
+# PRD: Kantong dan Log
+
+**Status:** Draft (menunggu review pemilik) · **Sumber:** Spesifikasi bagian 3, 13 (dan #52, #54, #67) · **Rilis:** 1 · Lihat [00-overview.md](00-overview.md)
+
+## 1. Ringkasan
+
+**Pernyataan Masalah:** Uang yang berpindah antar kantong harus selalu bisa ditelusuri, karena fungsi pokok app ini adalah riwayat untuk belajar. Perpindahan diam-diam atau data yang bisa diubah akan merusak tujuan itu.
+**Solusi yang Diusulkan:** Kantong untuk memegang uang, dan log perpindahan append-only yang menjadi sumber kebenaran saldo.
+**Jejak metrik keberhasilan:** belum ada metrik yang didefinisikan; fungsi pokok dari #52.
+
+## 2. Cerita Pengguna & Kriteria Penerimaan
+
+**US1 — Melihat kantong dan saldonya**
+Sebagai pemilik uang, saya ingin melihat semua kantong dan saldonya, agar tahu uang saya ada di mana.
+
+- [ ] Jenis kantong: Dompet Utama, Kantong Token (satu per kebutuhan), Kantong Tekor, Kantong Sisa, Kantong Tabungan (dengan pecahan) (resolved 2026-12-01, bagian 3).
+- [ ] Total uang = jumlah semua kantong (bagian 3).
+- [ ] Saldo kantong dapat dihitung ulang dari log dan hasilnya sama dengan saldo yang tampil (#8, #52).
+- [ ] Kantong tidak dihapus permanen, hanya diarsipkan (#52).
+
+**US2 — Mencatat saldo awal dan gaji**
+Sebagai pemilik uang, saya ingin mencatat gaji dan uang yang sudah ada sebelum memakai app, agar app dimulai dengan angka yang benar.
+
+- [ ] Gaji dicatat sebagai Masuk dan mendarat di Dompet Utama (#15).
+- [ ] Saldo awal dicatat sebagai Masuk kategori Saldo Awal ke Dompet Utama, dikecualikan dari total pemasukan di ringkasan, lalu dibagi lewat jalur biasa (#67).
+- [ ] Contoh: saldo awal 10.000.000 dibagi 5.000.000 tabungan, 2.000.000 Dana Darurat, 3.000.000 token; total pembagian pas 10.000.000 dan tiap perpindahan tercatat (#67).
+- [ ] Pemasukan non-gaji boleh dicatat lewat Other atau kategori Masuk lain (bagian 4).
+
+**US3 — Memindahkan uang antar kantong**
+Sebagai pemilik uang, saya ingin memindahkan uang antar kantong, agar bisa mengatur uang sesuai rencana.
+
+- [ ] Jenis Transaksi Pindah tidak mengubah total uang (#14).
+- [ ] Pindah dari Dompet Utama ke pecahan tabungan boleh kapan saja selama saldo Dompet Utama cukup (#66); aturan tabungan dirinci di modul 06.
+- [ ] Setiap perpindahan terjadi dalam satu transaksi database atomik: kedua sisi berubah, atau tidak sama sekali (batasan keras 4 di AGENTS.md).
+
+**US4 — Menelusuri riwayat lewat log**
+Sebagai pemilik uang, saya ingin membuka log perpindahan, agar paham asal dan alasan setiap perubahan saldo.
+
+- [ ] Log append-only: entri tidak diedit atau dihapus; koreksi lewat entri pembalik yang merujuk entri aslinya (#52).
+- [ ] Setiap entri memuat: waktu, jenis peristiwa, kantong asal, kantong tujuan, nominal, alasan, referensi pemicu, periode, dan id kebutuhan terkait (#8, #52).
+- [ ] Tampilan: satu daftar kronologis dengan filter minimal kantong, jenis transaksi, dan bulan (periode), ditambah tab riwayat di setiap kantong (#43).
+- [ ] Penanda khusus yang wajib terlihat di log: penalangan Kantong Sisa, token tambahan "bukan dari jatah", pinjaman tabungan (minus), catatan susulan dengan tanggal asli, "saran diterima" atau "dipilih sendiri", "dilanjutkan setelah reminder tagihan" (#3, #33, #42, #54, #68, #69).
+
+**US5 — Mencatat transaksi susulan**
+Sebagai pemilik uang, saya ingin mencatat transaksi yang lupa dicatat, agar riwayat tetap lengkap.
+
+- [ ] Periode yang sudah ditutup terkunci; catatan susulan dicatat di periode berjalan dengan tanggal aslinya dan ditandai "susulan" (#54).
+- [ ] Setiap catatan masuk ke periode menurut tanggal pencatatannya (#71).
+
+## 3. Kebutuhan Fungsional
+
+**Wajib (P0):** kantong dan saldo; log append-only dengan field lengkap; Pindah atomik; saldo awal dan gaji; entri pembalik; filter log; tab riwayat per kantong; penandaan susulan.
+**Sebaiknya (P1):** pemeriksaan konsistensi saldo terhadap log yang bisa dijalankan pemilik.
+
+## 4. Kebutuhan Non-Fungsional
+
+- **Integritas riwayat:** tidak ada operasi yang mengubah atau menghapus entri log (#52). Dijaga di server dan di database, bukan hanya di tampilan.
+- **Atomik:** setiap perpindahan dalam satu transaksi.
+- **Keandalan:** pencadangan dan ekspor riwayat belum diputuskan (O5).
+
+## 5. Dependensi
+
+- Bergantung pada: modul 10 (akun, periode), 01 (kebutuhan untuk kantong token).
+- Dipakai oleh: semua modul lain; modul 06 mengatur isi kantong Sisa dan Tabungan.
+
+## 6. Pertanyaan Terbuka
+
+- **O1:** laporan acuan utama untuk catatan susulan (tanggal kejadian atau bulan pencatatan), lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+- **O5:** ekspor dan cadangan data riwayat.
+- Cara koreksi yang ramah pengguna (mis. tombol "batalkan" yang membuat entri pembalik) belum dibahas `(assumed, confirm)`.
+
+## Asumsi dan celah
+
+- Nominal disimpan sebagai bilangan bulat rupiah `(assumed, confirm)`.
