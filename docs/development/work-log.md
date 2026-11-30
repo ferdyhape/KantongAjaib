@@ -42,6 +42,8 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 
 - O16–O18 dijawab (Keputusan #76–#78). Draf PRD modul 07, 08, 09 dibuat; pertanyaan baru O19–O21 ditemukan saat menyusun. Semua modul kecuali 11 (ditunda) kini punya draf PRD.
 
+- Urutan rilis diubah menjadi empat tahap (Keputusan #89). Repo disiapkan: branch `develop` dibuat dan `docs/kerangka-dokumen` digabung ke dalamnya; `main` dan `develop` di-push ke GitHub lewat SSH.
+
 **Status:** 🟡 Sedang dikerjakan (semua draf PRD menunggu review pemilik; isi butir roadmap belum).
 
 **Verifikasi:** `scaffold.sh --check` dijalankan untuk mencari sisa penanda; hasil dan sisa penanda dilaporkan ke pemilik.
