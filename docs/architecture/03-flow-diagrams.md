@@ -43,7 +43,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["Notifikasi pengingat akhir bulan"] --> B["Pengguna membuka Tutup Bulan"]
-    B --> C["Tampilkan ringkasan lengkap dan saran Kantong Sisa menumpuk (bila di atas ambang)"]
+    B --> C["Tampilkan ringkasan lengkap, saran Kantong Sisa menumpuk (bila di atas ambang), dan peringatan tagihan lewat token yang belum dibayar (bayar dulu atau lanjutkan konversi)"]
     C --> D["Pengguna mengisi pembagian sisa Dompet Utama: terbawa, Kantong Sisa, Kantong Tabungan"]
     D --> E{"Pengguna menyetujui?"}
     E -- tidak --> C

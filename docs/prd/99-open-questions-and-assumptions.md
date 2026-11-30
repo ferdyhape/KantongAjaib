@@ -19,6 +19,9 @@
 | R13 (O16) | Akun dan pengaturan | Bagaimana metode login dan pemulihan akun? | Pemilik, 2026-12-01: email dan kata sandi; akun pertama dan pemulihan lewat perintah di server, tanpa halaman pendaftaran; lihat #76 |
 | R14 (O17) | Data master | Daftar kategori awal (seed) apa saja? | Pemilik, 2026-12-01: kategori aturan (Gaji, Saldo Awal, Nabung, Other) ditambah contoh umum Keluar (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan) yang boleh diubah atau diarsipkan; lihat #77 |
 | R15 (O18) | Penutup kekurangan | Pecahan tabungan mana yang menjadi saran awal di dialog pinjaman? | Pemilik, 2026-12-01: pecahan pinjaman bawaan yang ditandai pemilik, cadangan pecahan bersaldo tersedia terbesar; hanya saran, pemilik bebas memilih pecahan lain; lihat #78 |
+| R16 (O19) | Biaya tetap | Bagaimana tanggal jatuh tempo dipasangkan dengan periode? | Pemilik, 2026-12-01: tanggal kalender yang jatuh di dalam periode berjalan, dan boleh diubah untuk satu periode saja; lihat #79 |
+| R17 (O20) | Biaya tetap dan Tutup Bulan | Sisa token biaya tetap lewat token yang belum dibayar saat Tutup Bulan, dianggap hasil hemat? | Pemilik, 2026-12-01: peringatan sebelum menyetujui; pilih per tagihan bayar dulu atau lanjutkan konversi, yang ditandai di ringkasan; lihat #80 |
+| R18 (O21) | Notifikasi | Jam pengiriman dan zona waktu untuk ringkasan harian email dan pengingat? | Pemilik, 2026-12-01: satu zona waktu dan satu jam bawaan yang diisi pemilik di pengaturan, dengan kemungkinan mengubah jam per jenis; lihat #81 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
@@ -30,9 +33,6 @@ Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "T
 | O3 | Data master | Teks bebas di kategori Other yang sering dipakai, bisakah dijadikan kategori tetap? | Memengaruhi struktur kategori dan laporan per kategori |
 | O4 | Pemasukan | Bagaimana gaji dicatat (tanggal, apakah bisa ada beberapa kali pemasukan dalam sebulan, bonus)? | Menentukan alur masuknya uang ke Dompet Utama |
 | O5 | Keandalan | Bagaimana ekspor atau cadangan data riwayat dilakukan, dan seberapa sering? | Riwayat tidak boleh hilang; berpengaruh ke arsitektur dan operasional |
-| O19 | Biaya tetap | Bagaimana tanggal jatuh tempo dipasangkan dengan periode? Contoh: tanggal mulai periode 25 dan kos jatuh tempo tanggal 5; periode 25 Januari sampai 24 Februari memuat 5 Februari, jadi tagihan itu masuk periode ini. Usulan: tagihan jatuh pada tanggal kalender yang berada di dalam periode berjalan `(assumed, confirm)`. Ditemukan saat menyusun [modul 07](07-biaya-tetap.md) | Menentukan tagihan mana yang belum dibayar di dana tagihan dan pengingat jatuh tempo |
-| O20 | Biaya tetap dan Tutup Bulan | Biaya tetap yang dibayar lewat token tetapi belum dibayar saat Tutup Bulan: sisa tokennya dikonversi ke Kantong Sisa sebagai hasil hemat (#6)? Contoh: jatah 1 token Listrik 250.000 belum dipakai. Opsi: (a) ditandai dan Tutup Bulan memperingatkan sebelum menyetujui; (b) dikecualikan dari konversi sampai dibayar; (c) tetap dikonversi. Ditemukan saat menyusun [modul 07](07-biaya-tetap.md) dan [modul 08](08-tutup-bulan-dan-riwayat.md) | Mencegah hasil hemat terhitung palsu padahal tagihan belum dibayar |
-| O21 | Notifikasi | Jam pengiriman dan zona waktu untuk ringkasan harian email dan pengingat (H-3, H-0)? Opsi: jam tetap dalam zona waktu yang diisi pemilik, atau diatur per jenis, atau mengikuti jam server. Ditemukan saat menyusun [modul 09](09-notifikasi.md) | Menentukan kapan pengingat berguna dan mencegah H-3 dan H-0 bergeser sehari |
 
 ## Asumsi (belum dikonfirmasi)
 

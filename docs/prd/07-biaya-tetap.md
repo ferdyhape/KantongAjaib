@@ -15,6 +15,9 @@ Sebagai pemilik uang, saya ingin menandai kebutuhan sebagai biaya tetap dan memi
 
 - [ ] Kebutuhan bertipe **tetap** punya dua cara bayar yang dipilih per kebutuhan: **langsung dari Dompet Utama** atau **lewat token** (resolved 2026-12-01, #27).
 - [ ] Biaya tetap punya tanggal jatuh tempo, dan boleh punya perkiraan nominal (opsional) (#29, #69). Field-nya dikelola di modul 01.
+- [ ] Jatuh tempo berupa tanggal kalender; tagihan masuk periode bila tanggal itu jatuh di dalam periode berjalan (resolved 2026-12-01, #79). Contoh: periode 25 Januari sampai 24 Februari; Kos tanggal 5 jatuh pada 5 Februari, Listrik tanggal 28 jatuh pada 28 Januari.
+- [ ] Pemilik boleh mengubah tanggal jatuh tempo untuk satu periode saja; data master tidak berubah (#79) `(assumed, confirm: tercatat di log)`.
+- [ ] Tanggal 29, 30, atau 31 di bulan yang lebih pendek jatuh pada hari terakhir bulan itu `(assumed, confirm)`.
 - [ ] Biaya tetap langsung tidak masuk total jatah token (#27).
 
 **US2 — Membayar biaya tetap langsung**
@@ -30,7 +33,7 @@ Sebagai pemilik uang, saya ingin biaya tetap tertentu ikut jatah token, agar uan
 
 - [ ] Jatah **1 token per periode** senilai nominal tagihan, dengan kantong sendiri (#27, #16, #17).
 - [ ] Pembayaran dicatat sebagai pemakaian token (modul 04).
-- [ ] Perlakuan bila tagihan lewat token belum dibayar saat Tutup Bulan: lihat pertanyaan terbuka O20.
+- [ ] Bila tagihan lewat token belum dibayar saat Tutup Bulan, Tutup Bulan memperingatkan dan pemilik memilih bayar dulu atau lanjutkan konversi, yang ditandai di ringkasan (resolved 2026-12-01, #80); dirinci di modul 08.
 
 **US4 — Dana tagihan dan reminder**
 Sebagai pemilik uang, saya ingin diingatkan sebelum uang yang kemungkinan untuk tagihan berkurang, agar saya memutuskan dengan sadar tanpa uang ditahan.
@@ -68,8 +71,8 @@ Sebagai pemilik uang, saya ingin tahu tagihan mana yang akan jatuh tempo, agar t
 
 ## 6. Pertanyaan Terbuka
 
-- **O19:** tanggal jatuh tempo dan periode. Contoh: tanggal mulai periode 25, kos jatuh tempo tanggal 5. Periode 25 Januari sampai 24 Februari memuat tanggal 5 Februari, jadi tagihan itu masuk periode ini. Usulan: tagihan jatuh pada tanggal kalender yang jatuh di dalam periode berjalan `(assumed, confirm)`. Dampak: menentukan tagihan mana yang belum dibayar di dana tagihan.
-- **O20:** biaya tetap lewat token yang belum dibayar saat Tutup Bulan. Contoh: jatah 1 token Listrik 250.000 belum dipakai; sisa token otomatis dikonversi ke Kantong Sisa sebagai hasil hemat (#6), padahal tagihan belum dibayar. Opsi: (a) ditandai dan Tutup Bulan memperingatkan sebelum menyetujui; (b) dikecualikan dari konversi sampai dibayar; (c) tetap dikonversi dan pemilik yang menyadarinya. Dampak: hasil hemat bisa terhitung palsu.
+- Tidak ada pertanyaan terbuka tentang jatuh tempo dan periode (O19 terjawab, Keputusan #79).
+- Tidak ada pertanyaan terbuka tentang tagihan lewat token yang belum dibayar (O20 terjawab, Keputusan #80).
 
 ## Asumsi dan celah
 

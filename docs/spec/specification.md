@@ -144,6 +144,9 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
   - **Langsung dari Dompet Utama** sebagai Keluar, tanpa token, dibayar saat jatuh tempo.
   - **Lewat token**: jatah 1 token per bulan senilai tagihan, dengan kantong sendiri.
 - Biaya tetap yang dibayar langsung dicatat **manual** saat jatuh tempo dengan nominal yang diisi bebas (Keputusan #28).
+- **Jatuh tempo dan periode** (Keputusan #79): jatuh tempo ditulis sebagai **tanggal kalender**. Tagihan masuk periode bila tanggal kalender itu **jatuh di dalam periode berjalan**. Contoh: periode 25 Januari sampai 24 Februari; Kos jatuh tempo tanggal 5 jatuh pada 5 Februari, Listrik tanggal 28 jatuh pada 28 Januari, dua-duanya masuk periode ini.
+  - Tanggal 29, 30, atau 31 di bulan yang lebih pendek jatuh pada hari terakhir bulan itu `(assumed, confirm)`.
+  - Pemilik boleh **mengubah tanggal jatuh tempo untuk satu periode saja** bila tagihan bergeser; perubahan itu tidak mengubah data master `(assumed, confirm: perubahan per periode tercatat di log)`.
 - **Dana tagihan dan reminder** (Keputusan #69): kebutuhan biaya tetap langsung boleh punya **perkiraan nominal** (opsional) dan tanggal jatuh tempo.
   - **Dana tagihan** = jumlah perkiraan nominal semua biaya tetap langsung bulan berjalan yang **belum dibayar**.
   - Uang **tidak ditahan**: seluruh saldo Dompet Utama tetap bebas dipakai.
@@ -168,7 +171,8 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
   - Kantong Sisa dan Kantong Tabungan: terbawa.
   - Pinjaman dari tabungan yang belum lunas: terbawa.
   - **Dompet Utama**: sisa terbawa sebagai pilihan utama; pengguna boleh membagi sisa ke beberapa tujuan (terbawa, Kantong Sisa, Kantong Tabungan) dengan total pas dengan sisa; bagian yang tidak diisi terbawa (Keputusan #35).
-- **Ringkasan Tutup Bulan harus lengkap** dan disimpan sebagai riwayat yang bisa dibuka lagi (Keputusan #44). Isi: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman (dengan keterangan kantong lain yang masih bersisa saat pinjaman dilanjutkan).
+- **Tagihan lewat token yang belum dibayar** (Keputusan #80): sebelum menyetujui, Tutup Bulan memperingatkan setiap biaya tetap yang dibayar lewat token tetapi belum dibayar. Pengguna memilih per tagihan: **bayar dulu** (mencatat pembayarannya, lalu lanjut) atau **lanjutkan konversi** (sisa token masuk Kantong Sisa seperti biasa, dan ringkasan menandai "belum dibayar saat periode ditutup"). Contoh: 1 token Listrik 250.000 belum dibayar; tanpa pilihan ini, 250.000 akan terhitung sebagai hasil hemat.
+- **Ringkasan Tutup Bulan harus lengkap** dan disimpan sebagai riwayat yang bisa dibuka lagi (Keputusan #44). Isi: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman (dengan keterangan kantong lain yang masih bersisa saat pinjaman dilanjutkan), dan tagihan lewat token yang belum dibayar saat periode ditutup.
 - Ringkasan disimpan sebagai **potret** saat bulan ditutup; angkanya tidak berubah walau ada koreksi kemudian.
 - **Bulan yang sudah ditutup terkunci.** Transaksi susulan dicatat di bulan berjalan sebagai koreksi dengan keterangan tanggal aslinya dan ditandai jelas sebagai "susulan" (Keputusan #54).
 
@@ -190,6 +194,8 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 - **Token tinggal sedikit**: satu notifikasi per kebutuhan per bulan saat melewati ambang. **Token habis**: satu notifikasi terpisah saat token nol (Keputusan #55).
 - **Email**: jenis penting dikirim langsung satu per satu, jenis lain digabung menjadi ringkasan harian. Jenis penting dapat diatur per jenis. Isi email boleh memuat nominal terkait notifikasi, tetapi tidak total saldo keseluruhan (Keputusan #47, #56).
 - Pencegahan pengiriman berulang: satu pengingat per jenis per periode (Keputusan #22).
+- **Jam pengiriman dan zona waktu** (Keputusan #81): pemilik mengisi **satu zona waktu** dan **satu jam pengiriman bawaan** di pengaturan, dipakai untuk semua pengingat dan ringkasan harian. Pemilik boleh **mengubah jam untuk jenis tertentu** (mis. ringkasan harian malam, pengingat jatuh tempo pagi). Tidak ada nilai bawaan zona waktu; pemilik mengisinya.
+  - Zona waktu pemilik juga dipakai untuk hal yang bergantung pada hari: batas hari untuk H-3 dan H-0, "sekali per hari" pada reminder dana tagihan (#70), dan tanggal periode (#71) `(assumed, confirm)`.
 
 ## Glosarium
 
@@ -284,3 +290,6 @@ Bernomor dan hanya bertambah. Koreksi adalah entri baru yang mengutip entri lama
 76. 2026-12-01 — Login dengan email dan kata sandi; akun pertama dibuat lewat perintah di server, tanpa halaman pendaftaran; lupa kata sandi dipulihkan lewat perintah di server. Pengaturan ulang lewat email baru dipertimbangkan di Rilis 3. Menjawab O16 (bagian 2).
 77. 2026-12-01 — Kategori awal (seed): kategori yang dibutuhkan aturan (Gaji, Saldo Awal, Nabung, Other) ditambah contoh umum siap pakai kategori Keluar (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan) yang boleh diubah atau diarsipkan. Menjawab O17 (bagian 4).
 78. 2026-12-01 — Saran pecahan di dialog pinjaman: pecahan pinjaman bawaan yang ditandai pemilik, dengan cadangan pecahan bersaldo tersedia terbesar bila belum ditandai. Hanya saran; pemilik bebas memilih pecahan lain (dan boleh membagi ke beberapa pecahan `(assumed, confirm)`). Menjawab O18 (bagian 8).
+79. 2026-12-01 — Jatuh tempo biaya tetap berupa tanggal kalender; tagihan masuk periode bila tanggal itu jatuh di dalam periode berjalan; pemilik boleh mengubah tanggal untuk satu periode saja (gabungan opsi A dan C). Tanggal 29–31 di bulan pendek jatuh di hari terakhir bulan `(assumed, confirm)`. Menjawab O19 (bagian 11).
+80. 2026-12-01 — Tagihan biaya tetap lewat token yang belum dibayar saat Tutup Bulan: peringatan sebelum menyetujui; pengguna memilih per tagihan bayar dulu atau lanjutkan konversi ke Kantong Sisa; konversi yang dilanjutkan ditandai di ringkasan "belum dibayar saat periode ditutup". Menjawab O20 (bagian 12).
+81. 2026-12-01 — Jam pengiriman: satu zona waktu dan satu jam bawaan yang diisi pemilik di pengaturan untuk semua pengingat dan ringkasan harian, dengan kemungkinan mengubah jam per jenis (gabungan opsi A dan B). Tidak ada nilai bawaan zona waktu. Zona waktu juga dipakai untuk batas hari `(assumed, confirm)`. Menjawab O21 (bagian 14).

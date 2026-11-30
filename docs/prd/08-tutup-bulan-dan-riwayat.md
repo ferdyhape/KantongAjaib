@@ -20,8 +20,9 @@ Sebagai pemilik uang, saya ingin menutup periode dengan sadar, agar tidak ada pe
 **US2 — Melihat ringkasan sebelum menyetujui**
 Sebagai pemilik uang, saya ingin melihat ringkasan lengkap sebelum menyetujui, agar paham apa yang terjadi dan belajar darinya.
 
-- [ ] Ringkasan **harus lengkap** (penekanan pemilik, #44) dan memuat: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan periode lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman dengan keterangan kantong lain yang masih bersisa (#44, #72).
+- [ ] Ringkasan **harus lengkap** (penekanan pemilik, #44) dan memuat: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan periode lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, pengambilan dan pengembalian pinjaman dengan keterangan kantong lain yang masih bersisa (#44, #72), serta tagihan lewat token yang belum dibayar saat ditutup (#80).
 - [ ] Total pemasukan tidak menghitung Saldo Awal (#67).
+- [ ] Tagihan biaya tetap lewat token yang belum dibayar ditandai, dan sebelum menyetujui pemilik memilih per tagihan: **bayar dulu** (mencatat pembayaran lalu lanjut) atau **lanjutkan konversi** (sisa token masuk Kantong Sisa, ringkasan menandai "belum dibayar saat periode ditutup") (resolved 2026-12-01, #80).
 - [ ] Pada periode pertama, bagian "perbandingan dengan periode lalu" dinyatakan tidak ada, bukan dikosongkan diam-diam.
 - [ ] Bila saldo Kantong Sisa di atas ambang yang diisi pemilik, ringkasan menampilkan saran memindahkannya dengan tombol cepat; bila ambang belum diisi, saran tidak muncul (#37, #50).
 - [ ] Angka di ringkasan dapat ditelusuri ke log; ringkasan dihitung seluruhnya dari log (#52).
@@ -69,7 +70,7 @@ Sebagai pemilik uang, saya ingin membuka ringkasan periode lalu, agar bisa belaj
 
 - **O1:** laporan acuan utama untuk catatan susulan (tanggal kejadian atau periode pencatatan).
 - **O2:** bentuk laporan dan visualisasi untuk perbandingan antar periode.
-- **O20:** biaya tetap lewat token yang belum dibayar saat Tutup Bulan tidak boleh dianggap hasil hemat; lihat [modul 07](07-biaya-tetap.md) dan [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+- Tidak ada pertanyaan terbuka tentang tagihan lewat token yang belum dibayar (O20 terjawab, Keputusan #80).
 - Apakah Tutup Bulan boleh dijalankan sebelum tanggal akhir periode? Usulan: tidak boleh `(assumed, confirm)`.
 
 ## Asumsi dan celah

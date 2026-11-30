@@ -42,10 +42,18 @@ Sebagai pemilik uang, saya ingin mengisi nominal ambang Kantong Sisa, agar saya 
 - [ ] Bila ambang belum diisi, saran tidak aktif (#50).
 - [ ] Nilainya disimpan sejak Rilis 1; saran sendiri baru tampil di Tutup Bulan (Rilis 2) dan lewat notifikasi (Rilis 3).
 
+**US5 — Menentukan zona waktu dan jam pengiriman**
+Sebagai pemilik uang, saya ingin menentukan zona waktu dan jam pengiriman, agar pengingat tiba pada waktu yang berguna dan tidak bergeser sehari.
+
+- [ ] Pemilik mengisi satu zona waktu dan satu jam pengiriman bawaan; tidak ada nilai bawaan zona waktu (resolved 2026-12-01, #81).
+- [ ] Jam untuk jenis notifikasi tertentu boleh diubah dari jam bawaan (diatur di pengaturan notifikasi, modul 09) (#81).
+- [ ] Zona waktu juga menentukan batas hari untuk H-3 dan H-0, reminder "sekali per hari", dan tanggal periode `(assumed, confirm)`.
+- [ ] Nilainya disimpan sejak Rilis 1 dan dipakai penuh di Rilis 3.
+
 ## 3. Kebutuhan Fungsional
 
 **Wajib (P0):** login satu akun; pengaturan tanggal mulai periode; pengaturan alamat email; setiap data berpemilik.
-**Sebaiknya (P1):** ambang saran Kantong Sisa; pecahan pinjaman bawaan (#78); tempat pengaturan angka bawaan ambang notifikasi (#48) dan preferensi notifikasi, diisi di Rilis 3.
+**Sebaiknya (P1):** ambang saran Kantong Sisa; pecahan pinjaman bawaan (#78); zona waktu dan jam pengiriman bawaan (#81); tempat pengaturan angka bawaan ambang notifikasi (#48) dan preferensi notifikasi, diisi di Rilis 3.
 
 ## 4. Kebutuhan Non-Fungsional
 

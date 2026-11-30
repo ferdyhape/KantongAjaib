@@ -26,6 +26,8 @@ Sebagai pemilik uang, saya ingin notifikasi tertentu sampai ke email saya, agar 
 - [ ] Usulan jenis penting awal: pinjaman belum lunas, Kantong Tekor habis, pengingat jatuh tempo, pengingat Tutup Bulan `(assumed, confirm)` (#56).
 - [ ] Isi email boleh memuat nominal terkait notifikasi, tetapi **tidak** total saldo keseluruhan (#47).
 - [ ] Email tidak mencatat apa pun sendiri; tombol aksi berupa tautan yang membuka form di app (#29).
+- [ ] Jam pengiriman: satu jam bawaan dan satu zona waktu yang diisi pemilik di pengaturan (modul 10) berlaku untuk semua pengingat dan ringkasan harian; pemilik boleh mengubah jam untuk jenis tertentu (resolved 2026-12-01, #81).
+- [ ] Tidak ada nilai bawaan zona waktu; bila belum diisi, email dan pengingat berbasis jam belum dikirim sampai pemilik mengisinya `(assumed, confirm)`.
 - [ ] Pencegahan pengiriman berulang: satu pengingat per jenis per periode, kecuali jenis yang punya aturan frekuensi sendiri di bawah (#22).
 
 **US3 — Mengatur notifikasi dua level**
@@ -82,7 +84,7 @@ Kelompok: **Pinjaman, Token, Kantong, Biaya Tetap, Jadwal** (#49).
 
 ## 6. Pertanyaan Terbuka
 
-- **O21:** jam pengiriman dan zona waktu. Contoh: ringkasan harian email dikirim jam berapa, dan pengingat H-3 jatuh tempo dikirim pukul berapa, dalam zona waktu mana? Opsi: (a) jam tetap (mis. pagi) dalam zona waktu yang diisi pemilik di pengaturan; (b) jam dan zona waktu bisa diatur per jenis; (c) mengikuti jam server. Dampak: kapan pengingat benar-benar berguna, dan agar H-3 dan H-0 tidak bergeser sehari karena zona waktu.
+- Tidak ada pertanyaan terbuka tentang jam pengiriman dan zona waktu (O21 terjawab, Keputusan #81).
 - Ambang untuk "Saldo Dompet Utama rendah" dan "Kantong Tekor menipis" (persentase atau nominal) belum ditentukan `(assumed, confirm)`.
 
 ## Asumsi dan celah

@@ -53,12 +53,14 @@ Relasi di atas `(assumed, confirm)`; entitas diturunkan dari [spesifikasi](../sp
 
 **Periode** — tanggal mulai dan tanggal akhir (dari tanggal mulai yang ditentukan pengguna, Keputusan #71), status (berjalan atau ditutup), waktu penutupan. Periode yang ditutup terkunci. Setiap catatan masuk ke periode menurut tanggal pencatatannya.
 
+**Tagihan Periode** — pasangan kebutuhan bertipe tetap dan periode: tanggal jatuh tempo efektif (dari tanggal kalender di master yang jatuh di dalam periode, atau diubah pemilik untuk periode itu saja, Keputusan #79), perkiraan nominal tersalin, dan status dibayar `(assumed, confirm)`.
+
 **Ringkasan Bulan** — potret isi lengkap saat penutupan: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan, perpindahan Dompet Utama, biaya tetap yang dibayar, pengambilan dan pengembalian pinjaman.
 
 **Pinjaman Tabungan** — pecahan asal, jumlah, sisa minus, riwayat pengembalian (terhubung ke log).
 
 **Notifikasi** — jenis, kelompok, pesan, status (baru atau dibaca), tautan ke data terkait, kanal terkirim.
 
-**Kelompok dan Jenis Notifikasi** — disimpan sebagai data: nama, kelompok, nilai bawaan kanal, nilai bawaan ambang. **Preferensi Notifikasi** — override per kelompok dan per jenis (mati, di dalam app, di dalam app + email).
+**Kelompok dan Jenis Notifikasi** — disimpan sebagai data: nama, kelompok, nilai bawaan kanal, nilai bawaan ambang. **Preferensi Notifikasi** — override per kelompok dan per jenis (mati, di dalam app, di dalam app + email), serta jam pengiriman per jenis (opsional, Keputusan #81).
 
-**Konfigurasi Pengguna** — tanggal mulai periode (bawaan 1, dibatasi 1–28 `(assumed, confirm)`), pecahan pinjaman bawaan (opsional, Keputusan #78), alamat email tujuan, ambang saran Kantong Sisa, angka bawaan ambang. Rahasia (kredensial SMTP) tidak di database, tetapi di environment server.
+**Konfigurasi Pengguna** — tanggal mulai periode (bawaan 1, dibatasi 1–28 `(assumed, confirm)`), pecahan pinjaman bawaan (opsional, Keputusan #78), zona waktu dan jam pengiriman bawaan (Keputusan #81, tanpa nilai bawaan zona waktu), alamat email tujuan, ambang saran Kantong Sisa, angka bawaan ambang. Rahasia (kredensial SMTP) tidak di database, tetapi di environment server.
