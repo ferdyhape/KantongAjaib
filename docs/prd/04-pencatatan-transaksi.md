@@ -34,6 +34,8 @@ Sebagai pemilik uang, saya ingin mencatat kejadian di luar rencana, agar riwayat
 - [ ] Kategori Other berisi teks bebas, dan pemilik memilih Jenis Transaksi Masuk, Keluar, atau Pindah (#11, #14).
 - [ ] Other Keluar mengurangi Dompet Utama; bila saldo Dompet Utama kurang, dialog penutup kekurangan muncul (modul 05) (#68).
 - [ ] Teks Other tercatat di log bersama entrinya (#11).
+- [ ] Saat mengisi teks Other, app menyarankan teks Other yang pernah dipakai pemilik agar penulisan seragam (resolved 2026-12-01, #84).
+- [ ] Ada pintasan "Jadikan kategori" yang membuat kategori baru dari teks itu untuk entri berikutnya; entri lama tidak diubah dan tetap tercatat sebagai Other karena log append-only (#52, #84).
 
 **US4 — Mencatat transaksi susulan**
 Sebagai pemilik uang, saya ingin mencatat transaksi yang lupa dicatat di periode yang sudah ditutup, agar riwayat tetap lengkap.

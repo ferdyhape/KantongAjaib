@@ -51,10 +51,17 @@ Sebagai pemilik uang, saya ingin membuka ringkasan periode lalu, agar bisa belaj
 - [ ] Daftar ringkasan semua periode yang sudah ditutup, dibuka kembali kapan saja, dan isinya sama dengan saat ditutup (#44, #52).
 - [ ] Catatan susulan terhadap periode yang sudah ditutup tampil di periode tempat ia dicatat, dengan tanggal asli dan penanda "susulan" (#54); acuan laporan utama: O1.
 
+**US6 — Mengekspor ringkasan**
+Sebagai pemilik uang, saya ingin membawa ringkasan tiap periode keluar app, agar bisa dibaca dan diolah di tempat lain.
+
+- [ ] Ringkasan tiap periode yang sudah ditutup dapat diekspor ke **CSV** dan ke bentuk yang **mudah dibaca**, PDF `(assumed, confirm: format PDF)` (resolved 2026-12-01, #83).
+- [ ] Isi ekspor sama dengan potret yang tersimpan (#44, #83).
+- [ ] Pembuatan PDF butuh pustaka baru; pemilihannya adalah dependensi baru yang perlu konfirmasi pemilik (ADR-001) `(assumed, confirm)`.
+
 ## 3. Kebutuhan Fungsional
 
 **Wajib (P0):** Tutup Bulan manual; ringkasan lengkap; pembagian sisa Dompet Utama; perpindahan akhir periode; potret ringkasan; penguncian periode; daftar riwayat ringkasan.
-**Sebaiknya (P1):** saran Kantong Sisa menumpuk dengan tombol cepat; perbandingan dengan periode lalu yang kaya (menunggu O2).
+**Sebaiknya (P1):** saran Kantong Sisa menumpuk dengan tombol cepat; perbandingan dengan periode lalu yang kaya (menunggu O2); ekspor ringkasan ke CSV dan PDF (#83).
 
 ## 4. Kebutuhan Non-Fungsional
 

@@ -22,6 +22,10 @@
 | R16 (O19) | Biaya tetap | Bagaimana tanggal jatuh tempo dipasangkan dengan periode? | Pemilik, 2026-12-01: tanggal kalender yang jatuh di dalam periode berjalan, dan boleh diubah untuk satu periode saja; lihat #79 |
 | R17 (O20) | Biaya tetap dan Tutup Bulan | Sisa token biaya tetap lewat token yang belum dibayar saat Tutup Bulan, dianggap hasil hemat? | Pemilik, 2026-12-01: peringatan sebelum menyetujui; pilih per tagihan bayar dulu atau lanjutkan konversi, yang ditandai di ringkasan; lihat #80 |
 | R18 (O21) | Notifikasi | Jam pengiriman dan zona waktu untuk ringkasan harian email dan pengingat? | Pemilik, 2026-12-01: satu zona waktu dan satu jam bawaan yang diisi pemilik di pengaturan, dengan kemungkinan mengubah jam per jenis; lihat #81 |
+| R19 (O5, bagian cadangan) | Keandalan | Bagaimana riwayat dicadangkan? | Pemilik, 2026-12-01: otomatis harian di server (di VPS dan di luar VPS) plus tombol unduh manual di app; pemulihan wajib diuji; lihat #82 |
+| R20 (O5, bagian ekspor) | Keandalan | Perlukah riwayat bisa diekspor ke luar app? | Pemilik, 2026-12-01: log ke CSV dengan rentang periode, dan ringkasan tiap periode ke CSV serta bentuk yang mudah dibaca (PDF, dugaan); lihat #83 |
+| R21 (O3) | Data master | Teks Other yang sering dipakai, bisakah dijadikan kategori tetap? | Pemilik, 2026-12-01: app menyarankan teks yang pernah dipakai dan menyediakan pintasan "Jadikan kategori" untuk entri berikutnya, entri lama tidak diubah, tanpa pengingat otomatis; lihat #84 |
+| R22 (O4) | Pemasukan | Bagaimana gaji dicatat secara rinci? | Pemilik, 2026-12-01: manual dengan tanggal dan nominal sebenarnya, ditambah pengingat dan tombol cepat "Catat gaji" dari tanggal gajian dan perkiraan nominal di pengaturan; lihat #85 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
@@ -30,9 +34,7 @@ Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "T
 | --- | --- | --- | --- |
 | O1 | Tutup Bulan dan riwayat | Untuk catatan susulan (Keputusan #54), laporan acuan utama berdasarkan tanggal kejadian atau bulan pencatatan? Contoh: makan 30 Desember dicatat 3 Januari; masuk laporan Desember atau Januari? | Menentukan angka laporan per bulan dan perbandingan antar bulan |
 | O2 | Laporan | Laporan dan visualisasi apa yang dibutuhkan untuk belajar dari riwayat (tren per kebutuhan, per kategori, perbandingan antar bulan)? | Riwayat adalah fungsi pokok; bentuk laporan menentukan data apa yang harus disimpan |
-| O3 | Data master | Teks bebas di kategori Other yang sering dipakai, bisakah dijadikan kategori tetap? | Memengaruhi struktur kategori dan laporan per kategori |
-| O4 | Pemasukan | Bagaimana gaji dicatat (tanggal, apakah bisa ada beberapa kali pemasukan dalam sebulan, bonus)? | Menentukan alur masuknya uang ke Dompet Utama |
-| O5 | Keandalan | Bagaimana ekspor atau cadangan data riwayat dilakukan, dan seberapa sering? | Riwayat tidak boleh hilang; berpengaruh ke arsitektur dan operasional |
+| O22 | Keandalan | Detail cadangan: berapa lama salinan disimpan, di mana salinan di luar VPS, format unduhan manual, dan perlukah pemberitahuan bila cadangan otomatis gagal? Ditemukan saat menyusun [modul 10](10-akun-dan-pengaturan.md) | Cadangan yang tidak bisa dipulihkan atau gagal tanpa diketahui sama saja tidak ada cadangan |
 
 ## Asumsi (belum dikonfirmasi)
 

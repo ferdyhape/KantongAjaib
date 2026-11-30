@@ -23,6 +23,7 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 - [ ] Buat `backend/` (Laravel) dan `frontend/` (React + TypeScript), koneksi ke MySQL lokal.
 - [ ] Putuskan dan catat versi serta pustaka di [ADR-001](../architecture/00-tech-stack-adr.md).
 - [ ] Buat branch `develop` dan atur remote.
+- [ ] Siapkan cadangan otomatis harian (di VPS dan di luar VPS) dan uji pemulihannya sebelum data nyata dipakai (Keputusan #82).
 
 **Definisi Selesai:** <!-- FILL: hasil yang bisa diamati, mis. app kosong berjalan di lokal; ditentukan pemilik. -->
 

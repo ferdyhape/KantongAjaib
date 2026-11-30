@@ -26,6 +26,7 @@ Sebagai pemilik uang, saya ingin kategori dengan Jenis Transaksi bawaan, agar pe
 - [ ] Kategori **Saldo Awal** bertipe Masuk dan dikecualikan dari total pemasukan (#67).
 - [ ] Kategori awal (seed): Gaji (Masuk), Saldo Awal (Masuk, dikecualikan dari pemasukan), Nabung (Pindah), Other (tanpa bawaan), ditambah contoh umum kategori Keluar: Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan (resolved 2026-12-01, #77).
 - [ ] Contoh umum boleh diubah atau diarsipkan; keempat kategori aturan tidak boleh diarsipkan `(assumed, confirm)`.
+- [ ] Kategori baru dapat dibuat dari teks Other lewat pintasan "Jadikan kategori" di pencatatan (modul 04); berlaku untuk entri berikutnya, entri lama tidak berubah (#84).
 
 **US3 — Menonaktifkan, bukan menghapus**
 Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi, agar riwayat lama tidak rusak.

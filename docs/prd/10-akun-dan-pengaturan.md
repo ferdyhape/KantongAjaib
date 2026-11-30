@@ -50,10 +50,25 @@ Sebagai pemilik uang, saya ingin menentukan zona waktu dan jam pengiriman, agar 
 - [ ] Zona waktu juga menentukan batas hari untuk H-3 dan H-0, reminder "sekali per hari", dan tanggal periode `(assumed, confirm)`.
 - [ ] Nilainya disimpan sejak Rilis 1 dan dipakai penuh di Rilis 3.
 
+**US6 — Mengunduh cadangan**
+Sebagai pemilik uang, saya ingin mengunduh seluruh data kapan pun, agar riwayat saya aman walau server bermasalah.
+
+- [ ] Ada tombol "Unduh cadangan" di pengaturan yang memberi seluruh data pemilik (resolved 2026-12-01, #82).
+- [ ] Cadangan otomatis harian di server (di VPS dan di luar VPS) adalah bagian setup server, bukan fitur layar (#82).
+- [ ] Pemulihan dari cadangan diuji sebelum app dipakai untuk data nyata (#82).
+- [ ] Format unduhan, lama simpan, tempat salinan di luar VPS, dan pemberitahuan bila cadangan gagal: lihat O22.
+
+**US7 — Menyimpan tanggal gajian dan perkiraan nominal**
+Sebagai pemilik uang, saya ingin app mengingatkan saya mencatat gaji, agar riwayat pemasukan lengkap tanpa pencatatan otomatis.
+
+- [ ] Pemilik boleh mengisi tanggal gajian dan perkiraan nominal gaji (opsional) di pengaturan (resolved 2026-12-01, #85).
+- [ ] Nilai disimpan sejak Rilis 1; pengingat dan tombol cepat "Catat gaji" tampil lewat notifikasi di Rilis 3 (modul 09).
+- [ ] Tombol cepat membuka form pencatatan gaji berisi perkiraan nominal yang bisa diubah; pencatatan tetap manual (#85).
+
 ## 3. Kebutuhan Fungsional
 
-**Wajib (P0):** login satu akun; pengaturan tanggal mulai periode; pengaturan alamat email; setiap data berpemilik.
-**Sebaiknya (P1):** ambang saran Kantong Sisa; pecahan pinjaman bawaan (#78); zona waktu dan jam pengiriman bawaan (#81); tempat pengaturan angka bawaan ambang notifikasi (#48) dan preferensi notifikasi, diisi di Rilis 3.
+**Wajib (P0):** login satu akun; pengaturan tanggal mulai periode; pengaturan alamat email; setiap data berpemilik; tombol unduh cadangan.
+**Sebaiknya (P1):** ambang saran Kantong Sisa; pecahan pinjaman bawaan (#78); zona waktu dan jam pengiriman bawaan (#81); tanggal gajian dan perkiraan nominal gaji (#85); tempat pengaturan angka bawaan ambang notifikasi (#48) dan preferensi notifikasi, diisi di Rilis 3.
 
 ## 4. Kebutuhan Non-Fungsional
 

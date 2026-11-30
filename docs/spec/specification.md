@@ -47,6 +47,7 @@ Setiap pencatatan uang punya dua lapis (Keputusan #11, #14):
   - **Pindah**: uang hanya berpindah antar kantong; total tidak berubah.
 - **Kategori** (lapis kedua), tiap kategori terikat pada satu Jenis Transaksi bawaan (mis. Beli = Keluar, Gaji = Masuk, Sewa = Keluar).
 - Kategori **Other** berisi teks bebas untuk kejadian tak terduga. Karena tidak punya Jenis Transaksi bawaan, pengguna wajib memilih Masuk, Keluar, atau Pindah saat memakainya.
+  - **Saran isian dan pintasan** (Keputusan #84): saat mengisi teks Other, app menyarankan teks Other yang pernah dipakai pemilik agar penulisan seragam. Ada pintasan **"Jadikan kategori"** yang membuat kategori baru dari teks itu untuk entri berikutnya. Entri lama **tidak diubah** dan tetap tercatat sebagai Other, karena log append-only (#52).
 - Menabung dari Kantong Sisa ke Kantong Tabungan adalah **Pindah**, bukan Masuk (koreksi atas Keputusan #11).
 - Pemasukan non-gaji boleh dicatat lewat Other atau kategori Masuk lainnya.
 - **Saldo awal** (uang yang sudah ada sebelum memakai app) dicatat sebagai **Masuk** dengan kategori **Saldo Awal** yang mendarat di **Dompet Utama**; kategori ini **tidak dihitung sebagai pemasukan** di ringkasan bulanan. Setelah itu pemilik membagi uangnya lewat jalur biasa: baris tabungan dan token di draf jatah, atau Pindah ke pecahan tabungan (Keputusan #67).
@@ -54,6 +55,7 @@ Setiap pencatatan uang punya dua lapis (Keputusan #11, #14):
 - **Kategori awal (seed)** (Keputusan #77):
   - Kategori yang dibutuhkan aturan: **Gaji** (Masuk), **Saldo Awal** (Masuk, dikecualikan dari total pemasukan), **Nabung** (Pindah), dan **Other** (tanpa Jenis Transaksi bawaan). Keempatnya tidak boleh diarsipkan `(assumed, confirm)` karena aturan bergantung padanya.
   - Contoh umum siap pakai sebagai kategori Keluar: **Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan**. Pemilik boleh mengubah atau mengarsipkannya, dan membuat kategori sendiri.
+- **Pencatatan gaji** (Keputusan #85): gaji dicatat **manual** sebagai Masuk kategori Gaji dengan tanggal dan nominal yang sebenarnya; bonus dan pemasukan lain dicatat Masuk kategori lain atau Other. Pemilik boleh menyimpan **tanggal gajian dan perkiraan nominal gaji** di pengaturan; di tanggal itu muncul **pengingat** "Gaji sudah masuk?" dengan tombol cepat "Catat gaji" yang membuka form berisi perkiraan nominal yang bisa diubah. Pencatatan tetap manual; tidak ada pencatatan otomatis. Pengingat memakai notifikasi (Rilis 3).
 
 ## 5. Kebutuhan dan Token
 
@@ -174,6 +176,7 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 - **Tagihan lewat token yang belum dibayar** (Keputusan #80): sebelum menyetujui, Tutup Bulan memperingatkan setiap biaya tetap yang dibayar lewat token tetapi belum dibayar. Pengguna memilih per tagihan: **bayar dulu** (mencatat pembayarannya, lalu lanjut) atau **lanjutkan konversi** (sisa token masuk Kantong Sisa seperti biasa, dan ringkasan menandai "belum dibayar saat periode ditutup"). Contoh: 1 token Listrik 250.000 belum dibayar; tanpa pilihan ini, 250.000 akan terhitung sebagai hasil hemat.
 - **Ringkasan Tutup Bulan harus lengkap** dan disimpan sebagai riwayat yang bisa dibuka lagi (Keputusan #44). Isi: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman (dengan keterangan kantong lain yang masih bersisa saat pinjaman dilanjutkan), dan tagihan lewat token yang belum dibayar saat periode ditutup.
 - Ringkasan disimpan sebagai **potret** saat bulan ditutup; angkanya tidak berubah walau ada koreksi kemudian.
+- Ringkasan tiap periode dapat **diekspor ke CSV** dan **ke bentuk yang mudah dibaca** (PDF `(assumed, confirm: format PDF; pilihan pemilik berbunyi "mis. PDF")`) (Keputusan #83). Isi ekspor sama dengan potret yang tersimpan.
 - **Bulan yang sudah ditutup terkunci.** Transaksi susulan dicatat di bulan berjalan sebagai koreksi dengan keterangan tanggal aslinya dan ditandai jelas sebagai "susulan" (Keputusan #54).
 
 ## 13. Log Perpindahan Dana
@@ -183,6 +186,12 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 - Peristiwa yang dicatat: kembalian, tekor, penalangan antar kantong, token tambahan di luar jatah, pembuatan dan perubahan jatah, konversi sisa token, pemindahan sisa Kantong Tekor, penarikan dari Kantong Sisa, perpindahan antar pecahan tabungan, pengambilan dan pengembalian pinjaman, pembagian sisa Dompet Utama, pencatatan susulan.
 - Saldo kantong bisa dihitung ulang dari log untuk memeriksa konsistensi.
 - Tampilan: satu daftar kronologis dengan filter minimal (kantong, jenis transaksi, bulan), ditambah tab riwayat di setiap kantong (Keputusan #43).
+- **Cadangan** (Keputusan #82): riwayat dilindungi dari kehilangan data dengan dua cara sekaligus:
+  - **Otomatis harian di server**: salinan database dibuat tiap hari dan disimpan di VPS serta **di luar VPS**.
+  - **Manual lewat app**: tombol "Unduh cadangan" yang memberi pemilik seluruh data kapan pun diminta (mis. sebelum Tutup Bulan atau sebelum memperbarui app).
+  - **Pemulihan dari cadangan harus diuji** sebelum app dipakai untuk data nyata.
+  - Detail (lama penyimpanan, tempat salinan di luar VPS, format unduhan, pemberitahuan bila cadangan gagal): belum diputuskan, lihat O22.
+- **Ekspor riwayat** (Keputusan #83): pemilik dapat mengekspor **log perpindahan** ke berkas **CSV** yang bisa dibuka di spreadsheet, dengan pilihan rentang periode. Ekspor tidak mengubah data apa pun.
 
 ## 14. Notifikasi
 
@@ -293,3 +302,7 @@ Bernomor dan hanya bertambah. Koreksi adalah entri baru yang mengutip entri lama
 79. 2026-12-01 — Jatuh tempo biaya tetap berupa tanggal kalender; tagihan masuk periode bila tanggal itu jatuh di dalam periode berjalan; pemilik boleh mengubah tanggal untuk satu periode saja (gabungan opsi A dan C). Tanggal 29–31 di bulan pendek jatuh di hari terakhir bulan `(assumed, confirm)`. Menjawab O19 (bagian 11).
 80. 2026-12-01 — Tagihan biaya tetap lewat token yang belum dibayar saat Tutup Bulan: peringatan sebelum menyetujui; pengguna memilih per tagihan bayar dulu atau lanjutkan konversi ke Kantong Sisa; konversi yang dilanjutkan ditandai di ringkasan "belum dibayar saat periode ditutup". Menjawab O20 (bagian 12).
 81. 2026-12-01 — Jam pengiriman: satu zona waktu dan satu jam bawaan yang diisi pemilik di pengaturan untuk semua pengingat dan ringkasan harian, dengan kemungkinan mengubah jam per jenis (gabungan opsi A dan B). Tidak ada nilai bawaan zona waktu. Zona waktu juga dipakai untuk batas hari `(assumed, confirm)`. Menjawab O21 (bagian 14).
+82. 2026-12-01 — Cadangan riwayat: otomatis harian di server (disimpan di VPS dan di luar VPS) dan manual lewat tombol "Unduh cadangan" di app (gabungan opsi A dan B); pemulihan wajib diuji sebelum data nyata. Detail diputuskan kemudian (O22). Menjawab bagian cadangan dari O5 (bagian 13).
+83. 2026-12-01 — Ekspor riwayat: log perpindahan ke CSV dengan pilihan rentang periode, serta ringkasan tiap periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`); gabungan opsi B dan C. Menjawab bagian ekspor dari O5 (bagian 12, 13).
+84. 2026-12-01 — Teks Other: app menyarankan teks yang pernah dipakai dan menyediakan pintasan "Jadikan kategori" untuk entri berikutnya; entri lama tidak diubah (log append-only). Tanpa pengingat otomatis. Menjawab O3 (bagian 4).
+85. 2026-12-01 — Gaji dicatat manual (Masuk kategori Gaji, tanggal dan nominal sebenarnya), dengan pengingat dan tombol cepat "Catat gaji" yang berasal dari tanggal gajian dan perkiraan nominal di pengaturan; tanpa pencatatan otomatis (gabungan opsi A dan B). Menjawab O4 (bagian 4, 14).

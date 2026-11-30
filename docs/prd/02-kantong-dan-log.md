@@ -22,6 +22,7 @@ Sebagai pemilik uang, saya ingin melihat semua kantong dan saldonya, agar tahu u
 Sebagai pemilik uang, saya ingin mencatat gaji dan uang yang sudah ada sebelum memakai app, agar app dimulai dengan angka yang benar.
 
 - [ ] Gaji dicatat sebagai Masuk dan mendarat di Dompet Utama (#15).
+- [ ] Gaji dicatat **manual** dengan tanggal dan nominal yang sebenarnya; bonus dan pemasukan lain lewat kategori Masuk lain atau Other; tidak ada pencatatan otomatis (resolved 2026-12-01, #85).
 - [ ] Saldo awal dicatat sebagai Masuk kategori Saldo Awal ke Dompet Utama, dikecualikan dari total pemasukan di ringkasan, lalu dibagi lewat jalur biasa (#67).
 - [ ] Contoh: saldo awal 10.000.000 dibagi 5.000.000 tabungan, 2.000.000 Dana Darurat, 3.000.000 token; total pembagian pas 10.000.000 dan tiap perpindahan tercatat (#67).
 - [ ] Pemasukan non-gaji boleh dicatat lewat Other atau kategori Masuk lain (bagian 4).
@@ -47,16 +48,24 @@ Sebagai pemilik uang, saya ingin mencatat transaksi yang lupa dicatat, agar riwa
 - [ ] Periode yang sudah ditutup terkunci; catatan susulan dicatat di periode berjalan dengan tanggal aslinya dan ditandai "susulan" (#54).
 - [ ] Setiap catatan masuk ke periode menurut tanggal pencatatannya (#71).
 
+**US6 — Mengekspor log**
+Sebagai pemilik uang, saya ingin mengekspor log ke spreadsheet, agar bisa belajar dari riwayat di luar app.
+
+- [ ] Log perpindahan dapat diekspor ke **CSV** dengan pilihan rentang periode (resolved 2026-12-01, #83).
+- [ ] Kolom CSV minimal sama dengan field log: waktu, jenis peristiwa, kantong asal, kantong tujuan, nominal, alasan, referensi, periode, kebutuhan, dan penanda khusus (#8, #52, #83).
+- [ ] Ekspor tidak mengubah data apa pun.
+- [ ] Detail format (pemisah kolom, penyandian agar terbaca benar di spreadsheet) adalah keputusan pengembang `(assumed, confirm)`.
+
 ## 3. Kebutuhan Fungsional
 
 **Wajib (P0):** kantong dan saldo; log append-only dengan field lengkap; Pindah atomik; saldo awal dan gaji; entri pembalik; filter log; tab riwayat per kantong; penandaan susulan.
-**Sebaiknya (P1):** pemeriksaan konsistensi saldo terhadap log yang bisa dijalankan pemilik.
+**Sebaiknya (P1):** pemeriksaan konsistensi saldo terhadap log yang bisa dijalankan pemilik; ekspor log ke CSV (#83).
 
 ## 4. Kebutuhan Non-Fungsional
 
 - **Integritas riwayat:** tidak ada operasi yang mengubah atau menghapus entri log (#52). Dijaga di server dan di database, bukan hanya di tampilan.
 - **Atomik:** setiap perpindahan dalam satu transaksi.
-- **Keandalan:** pencadangan dan ekspor riwayat belum diputuskan (O5).
+- **Keandalan:** riwayat dicadangkan otomatis harian di server (di VPS dan di luar VPS) dan bisa diunduh manual dari app; pemulihan wajib diuji sebelum data nyata dipakai (resolved 2026-12-01, #82). Detail cadangan: O22. Ekspor riwayat: lihat US6 (#83).
 
 ## 5. Dependensi
 
@@ -66,7 +75,8 @@ Sebagai pemilik uang, saya ingin mencatat transaksi yang lupa dicatat, agar riwa
 ## 6. Pertanyaan Terbuka
 
 - **O1:** laporan acuan utama untuk catatan susulan (tanggal kejadian atau bulan pencatatan), lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
-- **O5:** ekspor dan cadangan data riwayat.
+- Ekspor riwayat sudah diputuskan (O5 terjawab, Keputusan #83); lihat US6.
+- **O22:** detail cadangan (lama simpan, tempat salinan di luar VPS, format unduhan, pemberitahuan bila gagal).
 - Cara koreksi yang ramah pengguna (mis. tombol "batalkan" yang membuat entri pembalik) belum dibahas `(assumed, confirm)`.
 
 ## Asumsi dan celah

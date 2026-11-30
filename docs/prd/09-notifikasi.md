@@ -62,6 +62,7 @@ Kelompok: **Pinjaman, Token, Kantong, Biaya Tetap, Jadwal** (#49).
 | Biaya Tetap | Pengingat jatuh tempo | H-3 dan H-0 (bisa diatur per kebutuhan); bila terlewat H+1 lalu berhenti; tombol cepat "Catat pembayaran" | #29, #46 |
 | Jadwal | Waktunya Tutup Bulan | Di akhir periode | #34 |
 | Jadwal | Jatah periode baru belum dibuat | Bila periode lalu sudah ditutup tetapi jatah belum dibuat `(assumed, confirm)` | #21 |
+| Jadwal | Pengingat gaji | Di tanggal gajian yang diisi pemilik: "Gaji sudah masuk?" dengan tombol cepat "Catat gaji" yang membuka form berisi perkiraan nominal yang bisa diubah; pencatatan tetap manual | #85 |
 
 - [ ] Jenis yang bertanda `(assumed, confirm)` berasal dari usulan awal yang belum disetujui pemilik; jenis tanpa tanda sudah diputuskan.
 
