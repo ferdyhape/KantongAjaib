@@ -61,4 +61,4 @@ Relasi di atas `(assumed, confirm)`; entitas diturunkan dari [spesifikasi](../sp
 
 **Kelompok dan Jenis Notifikasi** — disimpan sebagai data: nama, kelompok, nilai bawaan kanal, nilai bawaan ambang. **Preferensi Notifikasi** — override per kelompok dan per jenis (mati, di dalam app, di dalam app + email).
 
-**Konfigurasi Pengguna** — tanggal mulai periode (bawaan 1, dibatasi 1–28 `(assumed, confirm)`), alamat email tujuan, ambang saran Kantong Sisa, angka bawaan ambang. Rahasia (kredensial SMTP) tidak di database, tetapi di environment server.
+**Konfigurasi Pengguna** — tanggal mulai periode (bawaan 1, dibatasi 1–28 `(assumed, confirm)`), pecahan pinjaman bawaan (opsional, Keputusan #78), alamat email tujuan, ambang saran Kantong Sisa, angka bawaan ambang. Rahasia (kredensial SMTP) tidak di database, tetapi di environment server.

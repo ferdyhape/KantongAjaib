@@ -38,6 +38,8 @@ Sebagai pemilik uang, saya ingin tetap bisa mencatat pembayaran nyata walau Domp
 Sebagai pemilik uang, saya ingin tahu dan mengendalikan pinjaman dari tabungan, agar tabungan saya tidak menyusut tanpa terlihat.
 
 - [ ] Pemilik memilih pecahan tabungan yang diambil; bila Kantong Tabungan kosong, saldo boleh minus dengan tanda jelas di layar dan log (#42).
+- [ ] Saran awal di dialog: pecahan pinjaman bawaan yang ditandai pemilik; bila belum ditandai, pecahan dengan saldo tersedia terbesar (resolved 2026-12-01, #78).
+- [ ] Saran hanya saran: pemilik bebas memilih pecahan lain, dan boleh membagi pinjaman ke beberapa pecahan `(assumed, confirm)`.
 - [ ] Pengambilan adalah Pindah yang ditandai minus atau utang ke tabungan, bukan penarikan biasa (#19).
 - [ ] Pinjaman yang belum lunas terbawa antar periode sampai dikembalikan (#19, #34).
 - [ ] Tampilan: Seharusnya · Pinjaman (minus) · Tersedia (#73); dirinci di modul 06.
@@ -68,7 +70,7 @@ Sebagai pemilik uang, saya ingin mengembalikan pinjaman kapan dan sebesar yang s
 
 ## 6. Pertanyaan Terbuka
 
-- **O18:** pecahan tabungan mana yang menjadi **saran awal** di dialog pinjaman bila ada beberapa pecahan? Contoh: Dana Darurat 500.000 dan Liburan 1.000.000; saran awal yang mana? Opsi: (a) pecahan bersaldo terbesar; (b) pemilik menandai satu pecahan sebagai "pecahan pinjaman bawaan" di pengaturan; (c) tanpa saran, pemilik memilih tiap kali. Dampak: seberapa cepat dialog bisa dijawab. #42 hanya menyatakan pemilik memilih pecahannya.
+- Tidak ada pertanyaan terbuka tentang saran pecahan pinjaman (O18 terjawab, Keputusan #78).
 - Konfirmasi: tekor per transaksi langkah (1) sampai (3) tanpa dialog `(assumed, confirm)`.
 
 ## Asumsi dan celah

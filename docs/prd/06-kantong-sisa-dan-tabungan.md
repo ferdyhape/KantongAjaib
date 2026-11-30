@@ -32,6 +32,7 @@ Sebagai pemilik uang, saya ingin memecah tabungan menjadi beberapa tujuan, agar 
 - [ ] Pecahan dinamai bebas oleh pemilik (per tujuan, rekening, atau lainnya) (#13).
 - [ ] Pecahan boleh punya target nominal dan progres (opsional); pecahan tanpa target tetap sah (#41).
 - [ ] Pindah antar pecahan diperbolehkan, berjenis Pindah, tercatat di log (#41).
+- [ ] Pemilik boleh menandai satu pecahan sebagai **pecahan pinjaman bawaan**, dipakai sebagai saran awal di dialog pinjaman (#78); dirinci di modul 05.
 - [ ] Pecahan terbawa antar bulan (bagian 10) dan hanya diarsipkan, tidak dihapus (#52).
 - [ ] Pecahan tabungan dapat diarsipkan hanya bila saldo dan pinjamannya nol `(assumed, confirm)`.
 
@@ -67,7 +68,7 @@ Sebagai pemilik uang, saya ingin melihat dengan jelas bila tabungan saya sedang 
 ## 6. Pertanyaan Terbuka
 
 - Bentuk dan isi alasan "tujuan penarikan" untuk penarikan dari Kantong Sisa yang bukan beli atau tabung belum dirinci `(assumed, confirm: pakai kategori Other dengan teks bebas)`.
-- **O18** terkait pecahan yang disarankan untuk pinjaman, lihat [modul 05](05-penutup-kekurangan-dan-pinjaman.md).
+- Saran pecahan untuk pinjaman sudah diputuskan (O18, Keputusan #78): pecahan pinjaman bawaan yang ditandai pemilik, dengan cadangan pecahan bersaldo terbesar.
 
 ## Asumsi dan celah
 

@@ -16,7 +16,10 @@ Sebagai pemilik uang (satu jenis pengguna, tanpa peran), saya ingin masuk dengan
 - [ ] Hanya ada satu akun pada tahap awal (resolved 2026-12-01, #51).
 - [ ] Setiap data yang dibuat memiliki pemilik (akun) sejak awal, agar bisa diperluas ke multiuser (#51).
 - [ ] Tanpa login, tidak ada data yang bisa dibaca maupun diubah lewat API.
-- [ ] Metode login dan pemulihan akun: lihat pertanyaan terbuka O16.
+- [ ] Login dengan email dan kata sandi (resolved 2026-12-01, #76).
+- [ ] Akun pertama dibuat lewat perintah di server; app tidak menyediakan halaman pendaftaran, sehingga tidak ada pintu yang bisa disalahgunakan sebelum pemilik membuat akun (#76).
+- [ ] Lupa kata sandi dipulihkan lewat perintah di server; pengaturan ulang lewat email baru dipertimbangkan di Rilis 3 (#76).
+- [ ] Kata sandi disimpan dalam bentuk hash, tidak pernah dalam teks asli `(assumed, confirm: praktik standar, belum dinyatakan pemilik)`.
 
 **US2 — Menentukan tanggal mulai periode**
 Sebagai pemilik uang, saya ingin menentukan tanggal mulai periode, agar "bulan" mengikuti siklus gajian saya.
@@ -42,7 +45,7 @@ Sebagai pemilik uang, saya ingin mengisi nominal ambang Kantong Sisa, agar saya 
 ## 3. Kebutuhan Fungsional
 
 **Wajib (P0):** login satu akun; pengaturan tanggal mulai periode; pengaturan alamat email; setiap data berpemilik.
-**Sebaiknya (P1):** ambang saran Kantong Sisa; tempat pengaturan angka bawaan ambang notifikasi (#48) dan preferensi notifikasi, diisi di Rilis 3.
+**Sebaiknya (P1):** ambang saran Kantong Sisa; pecahan pinjaman bawaan (#78); tempat pengaturan angka bawaan ambang notifikasi (#48) dan preferensi notifikasi, diisi di Rilis 3.
 
 ## 4. Kebutuhan Non-Fungsional
 
@@ -57,7 +60,7 @@ Sebagai pemilik uang, saya ingin mengisi nominal ambang Kantong Sisa, agar saya 
 
 ## 6. Pertanyaan Terbuka
 
-- **O16:** metode login dan pemulihan akun belum dibahas. Contoh: email dan kata sandi, apakah ada lupa kata sandi lewat email, bagaimana akun pertama dibuat (lewat perintah di server atau halaman pendaftaran satu kali)? Opsi: (a) email + kata sandi, akun pertama dibuat lewat perintah di server, pemulihan lewat perintah di server; (b) halaman pendaftaran satu kali yang menutup diri setelah akun pertama; (c) lainnya. Dampak: menentukan layar login dan keamanan akses.
+- Tidak ada pertanyaan terbuka yang tersisa untuk modul ini (O16 terjawab, Keputusan #76).
 
 ## Asumsi dan celah
 

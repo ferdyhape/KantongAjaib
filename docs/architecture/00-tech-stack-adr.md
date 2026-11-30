@@ -48,3 +48,4 @@ Versi Laravel, PHP, Node, React, dan pustaka lain: <!-- FILL: ditentukan di taha
 - Strategi cadangan MySQL dan ekspor riwayat: <!-- FILL: belum dibahas; lihat O5 di pertanyaan terbuka. -->
 - Alat uji (backend dan front-end) dan perintah menjalankannya: <!-- FILL: belum diputuskan. -->
 - Kredensial SMTP dan rahasia lain disimpan di konfigurasi server (environment), tidak di repo dan tidak di database (Keputusan #24).
+- Login email dan kata sandi; akun pertama dan pemulihan lewat perintah di server, tanpa halaman pendaftaran (Keputusan #76). Perintah pembuatan akun harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.

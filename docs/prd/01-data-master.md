@@ -24,7 +24,8 @@ Sebagai pemilik uang, saya ingin kategori dengan Jenis Transaksi bawaan, agar pe
 - [ ] Setiap kategori terikat pada satu Jenis Transaksi bawaan: Masuk, Keluar, atau Pindah (#11, #14).
 - [ ] Kategori **Other** berisi teks bebas per entri, dan tidak punya Jenis Transaksi bawaan sehingga pemilik wajib memilihnya saat memakai Other (#11).
 - [ ] Kategori **Saldo Awal** bertipe Masuk dan dikecualikan dari total pemasukan (#67).
-- [ ] Daftar kategori awal (seed): lihat pertanyaan terbuka O17.
+- [ ] Kategori awal (seed): Gaji (Masuk), Saldo Awal (Masuk, dikecualikan dari pemasukan), Nabung (Pindah), Other (tanpa bawaan), ditambah contoh umum kategori Keluar: Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan (resolved 2026-12-01, #77).
+- [ ] Contoh umum boleh diubah atau diarsipkan; keempat kategori aturan tidak boleh diarsipkan `(assumed, confirm)`.
 
 **US3 — Menonaktifkan, bukan menghapus**
 Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi, agar riwayat lama tidak rusak.
@@ -50,7 +51,7 @@ Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi
 
 ## 6. Pertanyaan Terbuka
 
-- **O17:** daftar kategori awal bawaan belum dibahas. Contoh: Gaji, Saldo Awal, Beli, Nabung, Sewa, Other. Pemilik menyebut Beli, Nabung, Gaji, Sewa sebagai contoh di #11; kategori lain (mis. Transport, Makan) kemungkinan lebih mewakili kebutuhan. Opsi: (a) seed minimal (Gaji, Saldo Awal, Other, Pindah antar kantong) lalu pemilik membuat sisanya; (b) seed lebih lengkap. Dampak: layar pertama saat app kosong.
+- Tidak ada pertanyaan terbuka tentang kategori awal (O17 terjawab, Keputusan #77).
 - Bolehkah mengarsipkan kebutuhan yang masih punya jatah di periode berjalan? Usulan: boleh, berlaku mulai jatah berikutnya `(assumed, confirm)`.
 
 ## Asumsi dan celah

@@ -16,6 +16,9 @@
 | R10 (O13) | Pinjaman tabungan | Perlukah app menyarankan mengurangi jatah kantong yang masih bersisa sebelum meminjam dari tabungan? | Pemilik, 2026-12-01: ya, lewat dialog sebelum meminjam, dan keterangannya tampil di ringkasan Tutup Bulan; lihat #72 |
 | R11 (O14) | Kantong Tabungan | Saat ada pinjaman, angka apa yang tampil di saldo tabungan? | Pemilik, 2026-12-01: tiga angka sejajar (Seharusnya, Pinjaman dengan minus jelas, Tersedia); lihat #73 |
 | R12 (O6) | Modul dan rilis | Apakah daftar modul sudah sesuai, dan rilis tunggal atau bertahap? | Pemilik, 2026-12-01: sepuluh modul dikonfirmasi (termasuk modul baru Akun dan pengaturan), Laporan ditunda; rilis bertahap tiga tahap; lihat #74 dan #75 |
+| R13 (O16) | Akun dan pengaturan | Bagaimana metode login dan pemulihan akun? | Pemilik, 2026-12-01: email dan kata sandi; akun pertama dan pemulihan lewat perintah di server, tanpa halaman pendaftaran; lihat #76 |
+| R14 (O17) | Data master | Daftar kategori awal (seed) apa saja? | Pemilik, 2026-12-01: kategori aturan (Gaji, Saldo Awal, Nabung, Other) ditambah contoh umum Keluar (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan) yang boleh diubah atau diarsipkan; lihat #77 |
+| R15 (O18) | Penutup kekurangan | Pecahan tabungan mana yang menjadi saran awal di dialog pinjaman? | Pemilik, 2026-12-01: pecahan pinjaman bawaan yang ditandai pemilik, cadangan pecahan bersaldo tersedia terbesar; hanya saran, pemilik bebas memilih pecahan lain; lihat #78 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
@@ -27,8 +30,6 @@ Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "T
 | O3 | Data master | Teks bebas di kategori Other yang sering dipakai, bisakah dijadikan kategori tetap? | Memengaruhi struktur kategori dan laporan per kategori |
 | O4 | Pemasukan | Bagaimana gaji dicatat (tanggal, apakah bisa ada beberapa kali pemasukan dalam sebulan, bonus)? | Menentukan alur masuknya uang ke Dompet Utama |
 | O5 | Keandalan | Bagaimana ekspor atau cadangan data riwayat dilakukan, dan seberapa sering? | Riwayat tidak boleh hilang; berpengaruh ke arsitektur dan operasional |
-| O16 | Akun dan pengaturan | Bagaimana metode login dan pemulihan akun? Contoh: email dan kata sandi; akun pertama dibuat lewat perintah di server atau halaman pendaftaran satu kali; lupa kata sandi dipulihkan lewat perintah di server atau email? Ditemukan saat menyusun [modul 10](10-akun-dan-pengaturan.md) | Menentukan layar login dan keamanan akses ke data keuangan |
-| O17 | Data master | Daftar kategori awal (seed) apa saja? Contoh: Gaji, Saldo Awal, Beli, Nabung, Sewa, Other. Seed minimal lalu pemilik membuat sisanya, atau seed lebih lengkap? Ditemukan saat menyusun [modul 01](01-data-master.md) | Menentukan tampilan pertama saat app kosong |
 | O18 | Penutup kekurangan | Pecahan tabungan mana yang menjadi saran awal di dialog pinjaman bila ada beberapa pecahan? Contoh: Dana Darurat 500.000 dan Liburan 1.000.000. Opsi: pecahan bersaldo terbesar, pecahan bawaan yang ditandai pemilik, atau tanpa saran. Ditemukan saat menyusun [modul 05](05-penutup-kekurangan-dan-pinjaman.md) | Kecepatan menjawab dialog pinjaman; #42 hanya menyatakan pemilik memilih pecahannya |
 
 ## Asumsi (belum dikonfirmasi)

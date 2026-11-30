@@ -23,6 +23,7 @@ Satu jenis pengguna: pemilik uang itu sendiri. **Tidak ada peran** (Keputusan #5
 - Satu akun pada tahap awal.
 - Desain harus memungkinkan perluasan ke multiuser: setiap data punya pemilik sejak awal (Keputusan #51).
 - Tidak ada pihak luar (klien atau pereview) yang membaca atau menyetujui (Keputusan #61).
+- **Login dengan email dan kata sandi.** Akun pertama dibuat lewat perintah di server; tidak ada halaman pendaftaran di app. Lupa kata sandi dipulihkan lewat perintah di server. Pengaturan ulang lewat email dapat ditambahkan di Rilis 3 bila diinginkan (Keputusan #76).
 
 ## 3. Kantong dan Aliran Uang
 
@@ -50,6 +51,9 @@ Setiap pencatatan uang punya dua lapis (Keputusan #11, #14):
 - Pemasukan non-gaji boleh dicatat lewat Other atau kategori Masuk lainnya.
 - **Saldo awal** (uang yang sudah ada sebelum memakai app) dicatat sebagai **Masuk** dengan kategori **Saldo Awal** yang mendarat di **Dompet Utama**; kategori ini **tidak dihitung sebagai pemasukan** di ringkasan bulanan. Setelah itu pemilik membagi uangnya lewat jalur biasa: baris tabungan dan token di draf jatah, atau Pindah ke pecahan tabungan (Keputusan #67).
   - Contoh: saldo awal 10.000.000 masuk ke Dompet Utama; lalu dibagi 5.000.000 ke pecahan tabungan, 2.000.000 ke pecahan Dana Darurat, dan 3.000.000 untuk token di draf jatah beserta kantongnya. Total pembagian pas 10.000.000 dan setiap perpindahan tercatat di log.
+- **Kategori awal (seed)** (Keputusan #77):
+  - Kategori yang dibutuhkan aturan: **Gaji** (Masuk), **Saldo Awal** (Masuk, dikecualikan dari total pemasukan), **Nabung** (Pindah), dan **Other** (tanpa Jenis Transaksi bawaan). Keempatnya tidak boleh diarsipkan `(assumed, confirm)` karena aturan bergantung padanya.
+  - Contoh umum siap pakai sebagai kategori Keluar: **Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan**. Pemilik boleh mengubah atau mengarsipkannya, dan membuat kategori sendiri.
 
 ## 5. Kebutuhan dan Token
 
@@ -105,6 +109,7 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 
 - Pengguna memilih pecahan tabungan yang diambil. Bila Kantong Tabungan kosong, saldo boleh minus dengan tanda jelas di layar dan di log.
 - Pengambilan adalah Pindah yang ditandai sebagai minus atau utang ke tabungan, bukan penarikan biasa.
+- **Saran pecahan** di dialog pinjaman (Keputusan #78): saran awal adalah **pecahan pinjaman bawaan** yang ditandai pemilik di pengaturan; bila belum ditandai, saran awal adalah **pecahan dengan saldo tersedia terbesar**. Ini **hanya saran**: pemilik bebas memilih pecahan lain, dan boleh membagi pinjaman ke beberapa pecahan `(assumed, confirm: pembagian ke beberapa pecahan mengikuti pola dialog #68)`.
 - **Pengembalian berbasis input pengguna, tidak otomatis**: pengguna mencatat Pindah dari Dompet Utama ke Kantong Tabungan dan menentukan waktu serta jumlahnya. Tiga pola dibolehkan: lebih dulu sebelum jatah token, sesudah jatah token, atau dicicil.
 - Tiap pengembalian mengurangi saldo minus; bisa lunas sebagian atau penuh.
 - Pinjaman yang belum lunas terbawa antar bulan sampai dikembalikan.
@@ -276,3 +281,6 @@ Bernomor dan hanya bertambah. Koreksi adalah entri baru yang mengutip entri lama
 73. 2026-12-01 — Tampilan saldo tabungan saat ada pinjaman: tiga angka sejajar **Seharusnya · Pinjaman (minus, jelas) · Tersedia**; boleh dipadatkan menjadi satu baris di layar sempit. Menjawab O14; memperjelas #19 dan #42 (bagian 10).
 74. 2026-12-01 — Daftar modul PRD dikonfirmasi: 01 Data master, 02 Kantong dan log, 03 Jatah token bulanan, 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman, 06 Kantong Sisa dan Tabungan, 07 Biaya tetap, 08 Tutup Bulan dan riwayat, 09 Notifikasi, 10 Akun dan pengaturan (modul baru). Modul 11 Laporan ditunda sampai O2 dijawab. Menjawab O6 (bagian daftar modul).
 75. 2026-12-01 — Lingkup rilis bertahap tiga tahap: Rilis 1 (modul 10, 01, 02, 03, 04, 05, 06), Rilis 2 (modul 07 dan 08, sebelum periode pertama berakhir), Rilis 3 (modul 09). Menjawab O6.
+76. 2026-12-01 — Login dengan email dan kata sandi; akun pertama dibuat lewat perintah di server, tanpa halaman pendaftaran; lupa kata sandi dipulihkan lewat perintah di server. Pengaturan ulang lewat email baru dipertimbangkan di Rilis 3. Menjawab O16 (bagian 2).
+77. 2026-12-01 — Kategori awal (seed): kategori yang dibutuhkan aturan (Gaji, Saldo Awal, Nabung, Other) ditambah contoh umum siap pakai kategori Keluar (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan) yang boleh diubah atau diarsipkan. Menjawab O17 (bagian 4).
+78. 2026-12-01 — Saran pecahan di dialog pinjaman: pecahan pinjaman bawaan yang ditandai pemilik, dengan cadangan pecahan bersaldo tersedia terbesar bila belum ditandai. Hanya saran; pemilik bebas memilih pecahan lain (dan boleh membagi ke beberapa pecahan `(assumed, confirm)`). Menjawab O18 (bagian 8).
