@@ -14,7 +14,7 @@
 Sebagai pemilik uang, saya ingin menutup periode dengan sadar, agar tidak ada perpindahan akhir periode yang terjadi diam-diam.
 
 - [ ] Tutup Bulan dijalankan **manual** oleh pemilik; app tidak menutup periode otomatis (resolved 2026-12-01, #34).
-- [ ] Pengingat "waktunya tutup bulan" muncul di akhir periode; di Rilis 2 berupa penanda di layar, dan lewat notifikasi di Rilis 3 (modul 09).
+- [ ] Pengingat "waktunya tutup bulan" muncul di akhir periode; di Rilis 2 berupa penanda di layar, dan lewat notifikasi di Rilis 4 (modul 09).
 - [ ] Tutup Bulan hanya bisa dijalankan setelah tanggal akhir periode lewat `(assumed, confirm)`.
 
 **US2 — Melihat ringkasan sebelum menyetujui**

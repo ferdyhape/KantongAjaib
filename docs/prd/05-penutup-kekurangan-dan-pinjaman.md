@@ -51,7 +51,7 @@ Sebagai pemilik uang, saya ingin mengembalikan pinjaman kapan dan sebesar yang s
 - [ ] Tiga pola dibolehkan: lebih dulu sebelum jatah, sesudah jatah, atau dicicil (#19).
 - [ ] Tiap pengembalian mengurangi saldo minus sebesar jumlahnya; bisa lunas sebagian atau penuh (#19).
 - [ ] Pengambilan dan pengembalian tercatat di log dengan alasan dan referensi (#19, #8).
-- [ ] Pengingat: dialog saat membuat jatah (modul 03, #20) dan notifikasi tiap awal bulan dan tiap 7 hari selama belum lunas dengan pilihan tunda 7 hari (modul 09, Rilis 3, #45).
+- [ ] Pengingat: dialog saat membuat jatah (modul 03, #20) dan notifikasi tiap awal bulan dan tiap 7 hari selama belum lunas dengan pilihan tunda 7 hari (modul 09, Rilis 4, #45).
 
 ## 3. Kebutuhan Fungsional
 

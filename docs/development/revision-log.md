@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Urutan rilis diubah: laporan Rilis 3, notifikasi Rilis 4
+
+**Jenis:** perubahan lingkup
+**Konteks:** membahas sisa O2 setelah isi dan bentuk laporan diputuskan.
+**Pernyataan/revisi:** pemilik memilih "Rilis 3, notifikasi ke Rilis 4".
+**Keputusan:** Keputusan #89 mengubah #75: empat rilis (1 inti uang; 2 biaya tetap dan Tutup Bulan; 3 laporan; 4 notifikasi). Alasan: fungsi pokok app adalah belajar dari riwayat (#52). Sebelum Rilis 4, pengingat hanya berupa penanda di layar.
+**Dokumen yang diperbarui:** [PRD README](../prd/README.md), [00-overview.md](../prd/00-overview.md), modul PRD 01, 05, 06, 07, 08, 09, 10, 11, [roadmap.md](roadmap.md), [checklist.md](checklist.md), [spesifikasi](../spec/specification.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
 ## 2026-12-01 — Daftar modul PRD dan lingkup rilis dikonfirmasi
 
 **Jenis:** keputusan · perubahan lingkup

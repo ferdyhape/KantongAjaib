@@ -13,7 +13,7 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 
 ## Yang Sudah Dikonfirmasi dan Yang Belum
 
-- **Dikonfirmasi pemilik (2026-12-01):** daftar modul dan pembagian tiga rilis (Keputusan #74 dan #75), lihat [PRD README](../prd/README.md).
+- **Dikonfirmasi pemilik (2026-12-01):** daftar modul dan pembagian empat rilis (Keputusan #74, #75, dan #89 yang menempatkan laporan di Rilis 3 dan notifikasi di Rilis 4), lihat [PRD README](../prd/README.md).
 - **Belum dikonfirmasi `(assumed, confirm)`:** pecahan fase dan urutan modul di dalam Rilis 1, yang kususun dari dependensi: Akun dan pengaturan dulu sebagai dasar, lalu data master dan kantong, lalu Kantong Sisa dan Tabungan (dibutuhkan jatah dan penutup kekurangan), lalu jatah, lalu transaksi dan penutup kekurangan.
 - **Belum diisi:** butir tugas dan Definisi Selesai tiap fase (menunggu PRD per modul).
 
@@ -56,22 +56,28 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 Harus selesai sebelum periode pertama berakhir (Keputusan #34).
 
 ### Fase 6 — Biaya tetap
-**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 3), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** <!-- FILL -->
+**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** <!-- FILL -->
 - [ ] <!-- FILL -->
 
 ### Fase 7 — Tutup Bulan dan riwayat
 **PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** <!-- FILL -->
 - [ ] <!-- FILL -->
 
-## Rilis 3 — Notifikasi `Status: belum dikonfirmasi`
+## Rilis 3 — Laporan `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
 
-### Fase 8 — Notifikasi di dalam app dan email
-**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** <!-- FILL -->
+Laporan butuh beberapa periode ditutup agar tren terlihat; dibangun sesudah Rilis 2 supaya potret ringkasan tersedia.
+
+### Fase 8 — Laporan lintas periode
+**PRD modul:** 11. **Dependensi:** Fase 7 (potret ringkasan), 2 sampai 6. Keputusan pustaka grafik (dependensi baru) diambil di awal fase ini (O2). **Definisi Selesai:** <!-- FILL -->
 - [ ] <!-- FILL -->
 
-## Ditunda
+## Rilis 4 — Notifikasi `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
 
-- **Laporan (modul 11):** isi versi pertama sudah diputuskan (Keputusan #86); rilis dan bentuk tampilannya menunggu O2.
+Sebelum Rilis 4, pengingat (Tutup Bulan, jatuh tempo, gaji, pinjaman) hanya berupa penanda di layar.
+
+### Fase 9 — Notifikasi di dalam app dan email
+**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
 
 ## Fase Terakhir — Rilis atau Serah-Terima
 

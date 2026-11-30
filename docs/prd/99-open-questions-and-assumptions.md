@@ -29,13 +29,14 @@
 | R23 (O2, bagian isi) | Laporan | Laporan apa yang dibutuhkan untuk belajar dari riwayat? | Pemilik, 2026-12-01: versi pertama berisi tren per kebutuhan lintas periode, pola selisih, dan perkembangan saldo (A, C, D); pengeluaran per kategori (B) dan pola kekurangan (E) ditunda; lihat #86 |
 | R24 (O2, bagian bentuk) | Laporan | Bagaimana laporan ditampilkan? | Pemilik, 2026-12-01: tabel dan grafik; pustaka grafik dependensi baru yang belum dipilih; lihat #87 |
 | R25 (O1) | Tutup Bulan dan riwayat | Untuk catatan susulan, laporan acuan menurut tanggal kejadian atau periode pencatatan? | Pemilik, 2026-12-01: angka dasar menurut periode pencatatan (cocok dengan potret), sel susulan ditandai, dan tombol "tampilkan menurut tanggal kejadian"; lihat #88 |
+| R26 (O2, bagian rilis) | Laporan | Modul 11 dibangun di rilis mana? | Pemilik, 2026-12-01: Rilis 3, dan notifikasi (modul 09) bergeser ke Rilis 4; lihat #89 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
 
 | # | Modul | Pertanyaan | Mengapa penting |
 | --- | --- | --- | --- |
-| O2 | Laporan | Di rilis mana modul 11 dibangun, dan pustaka grafik apa yang dipakai (dependensi baru, perlu konfirmasi)? (Isi dan bentuk sudah terjawab, lihat R23 dan R24.) | Menentukan fase roadmap dan dependensi baru |
+| O2 | Laporan | Pustaka grafik apa yang dipakai untuk laporan (dependensi baru, perlu konfirmasi pemilik)? Diputuskan di awal fase laporan (Rilis 3). (Isi, bentuk, dan rilis sudah terjawab, lihat R23, R24, R26.) | Dependensi baru front-end |
 | O22 | Keandalan | Detail cadangan: berapa lama salinan disimpan, di mana salinan di luar VPS, format unduhan manual, dan perlukah pemberitahuan bila cadangan otomatis gagal? Ditemukan saat menyusun [modul 10](10-akun-dan-pengaturan.md) | Cadangan yang tidak bisa dipulihkan atau gagal tanpa diketahui sama saja tidak ada cadangan |
 
 ## Asumsi (belum dikonfirmasi)

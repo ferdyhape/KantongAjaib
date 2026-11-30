@@ -1,7 +1,7 @@
 # PRD: Kantong Ajaib — Ringkasan
 
 **Status:** Draft · **Sumber:** [Spesifikasi](../spec/specification.md) · **Reviewer (bila ada):** pemilik sendiri (tanpa pihak luar)
-**Lingkup rilis (bila ada):** bertahap, tiga rilis (inti uang; biaya tetap dan Tutup Bulan; notifikasi), dikonfirmasi pemilik 2026-12-01. Lihat [README](README.md) dan Keputusan #75.
+**Lingkup rilis (bila ada):** bertahap, empat rilis (inti uang; biaya tetap dan Tutup Bulan; laporan; notifikasi), dikonfirmasi pemilik 2026-12-01. Lihat [README](README.md) dan Keputusan #75.
 
 > Bagian yang tidak berlaku ditandai `Tidak berlaku — diputuskan YYYY-MM-DD oleh <siapa>`. Jangan mengisi dari tebakan.
 
@@ -32,9 +32,9 @@ Satu jenis pengguna: pemilik uang itu sendiri (Keputusan #51). Satu akun pada ta
 - Kerja offline penuh; tahap awal online-first (Keputusan #58).
 - Multiuser aktif; hanya disiapkan di desain data (Keputusan #51).
 
-**Belum ditempatkan di rilis:** modul laporan; isi versi pertama sudah diputuskan (tren per kebutuhan, pola selisih, perkembangan saldo; Keputusan #86), bentuk tampilan dan rilisnya belum (O2).
+**Laporan:** modul 11 dibangun di Rilis 3 dengan isi versi pertama tren per kebutuhan, pola selisih, dan perkembangan saldo (Keputusan #86, #89); pustaka grafik belum dipilih (O2).
 
-**Belum diputuskan:** jenis laporan dan visualisasi untuk belajar dari riwayat, ekspor dan cadangan data. Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+**Belum diputuskan:** pustaka grafik untuk laporan (O2) dan detail cadangan (O22). Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
 
 ## 5. Asumsi Lingkungan
 

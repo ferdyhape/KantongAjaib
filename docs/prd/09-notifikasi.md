@@ -1,6 +1,6 @@
 # PRD: Notifikasi dan Pengaturannya
 
-**Status:** Draft (menunggu review pemilik) · **Sumber:** Spesifikasi bagian 14 (dan #21–#26, #29, #37, #45–#49, #55, #56) · **Rilis:** 3 · Lihat [00-overview.md](00-overview.md)
+**Status:** Draft (menunggu review pemilik) · **Sumber:** Spesifikasi bagian 14 (dan #21–#26, #29, #37, #45–#49, #55, #56) · **Rilis:** 4 · Lihat [00-overview.md](00-overview.md)
 
 ## 1. Ringkasan
 
@@ -81,7 +81,7 @@ Kelompok: **Pinjaman, Token, Kantong, Biaya Tetap, Jadwal** (#49).
 ## 5. Dependensi
 
 - Bergantung pada: modul 10 (email, preferensi, angka bawaan), 01 (ambang kebutuhan), 03 (jatah, token), 06 (Kantong Sisa), 07 (jatuh tempo), 08 (Tutup Bulan), 05 (pinjaman).
-- Dibangun terakhir (Rilis 3); sebelum itu, pengingat Tutup Bulan dan jatuh tempo hanya penanda di layar.
+- Dibangun terakhir (Rilis 4); sebelum itu, pengingat Tutup Bulan dan jatuh tempo hanya penanda di layar.
 
 ## 6. Pertanyaan Terbuka
 
@@ -91,4 +91,4 @@ Kelompok: **Pinjaman, Token, Kantong, Biaya Tetap, Jadwal** (#49).
 ## Asumsi dan celah
 
 - Jenis notifikasi bertanda `(assumed, confirm)` di tabel US5.
-- Pengaturan ulang kata sandi lewat email dapat ditambahkan di Rilis 3 (#76), belum diputuskan.
+- Pengaturan ulang kata sandi lewat email dapat ditambahkan di Rilis 4 (#76), belum diputuskan.

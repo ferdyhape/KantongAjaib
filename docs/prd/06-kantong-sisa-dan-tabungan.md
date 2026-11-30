@@ -63,7 +63,7 @@ Sebagai pemilik uang, saya ingin melihat dengan jelas bila tabungan saya sedang 
 
 - Bergantung pada: modul 02 (kantong, log), 10 (akun), 01 (kategori).
 - Dipakai oleh: modul 03 (baris tabungan), 05 (pinjaman), 08 (pemindahan saat Tutup Bulan, saran Kantong Sisa menumpuk).
-- **Dependensi lunak:** saran saat Kantong Sisa menumpuk (ambang nominal tetap, #37) tampil di Tutup Bulan (Rilis 2) dan notifikasi (Rilis 3); ambang disimpan sejak Rilis 1 lewat modul 10.
+- **Dependensi lunak:** saran saat Kantong Sisa menumpuk (ambang nominal tetap, #37) tampil di Tutup Bulan (Rilis 2) dan notifikasi (Rilis 4); ambang disimpan sejak Rilis 1 lewat modul 10.
 
 ## 6. Pertanyaan Terbuka
 

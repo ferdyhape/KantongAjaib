@@ -38,7 +38,7 @@ Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi
 ## 3. Kebutuhan Fungsional
 
 **Wajib (P0):** buat, ubah, dan nonaktifkan kebutuhan dan kategori; seed kategori awal dan kategori Other, Saldo Awal; penanda Kantong Tekor.
-**Sebaiknya (P1):** urutan tampil dan ikon atau warna; tanggal jatuh tempo dan perkiraan nominal (dipakai modul 07, Rilis 2); ambang notifikasi (dipakai modul 09, Rilis 3).
+**Sebaiknya (P1):** urutan tampil dan ikon atau warna; tanggal jatuh tempo dan perkiraan nominal (dipakai modul 07, Rilis 2); ambang notifikasi (dipakai modul 09, Rilis 4).
 
 ## 4. Kebutuhan Non-Fungsional
 

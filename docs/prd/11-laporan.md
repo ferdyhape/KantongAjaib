@@ -1,6 +1,6 @@
 # PRD: Laporan
 
-**Status:** Draft (menunggu review pemilik) · **Sumber:** Spesifikasi bagian 12 (Keputusan #86) · **Rilis:** belum ditempatkan · Lihat [00-overview.md](00-overview.md)
+**Status:** Draft (menunggu review pemilik) · **Sumber:** Spesifikasi bagian 12 (Keputusan #86) · **Rilis:** 3 · Lihat [00-overview.md](00-overview.md)
 
 ## 1. Ringkasan
 
@@ -57,7 +57,7 @@ Sebagai pemilik uang, saya ingin tahu angka mana yang memuat catatan susulan, ag
 
 ## 6. Pertanyaan Terbuka
 
-- **O2 (sisa):** rilis tempat modul ini dibangun, dan pustaka grafik yang dipakai (dependensi baru, perlu konfirmasi pemilik).
+- **O2 (sisa):** pustaka grafik yang dipakai (dependensi baru, perlu konfirmasi pemilik); diputuskan di awal fase laporan (Rilis 3).
 - Tidak ada pertanyaan terbuka tentang laporan acuan catatan susulan (O1 terjawab, Keputusan #88).
 
 ## Asumsi dan celah

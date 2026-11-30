@@ -51,7 +51,7 @@ Sebagai pemilik uang, saya ingin diingatkan sebelum uang yang kemungkinan untuk 
 Sebagai pemilik uang, saya ingin tahu tagihan mana yang akan jatuh tempo, agar tidak terlewat.
 
 - [ ] Daftar tagihan periode berjalan dengan status (belum dibayar atau sudah dibayar) dan tanggal jatuh temponya tampil di layar `(assumed, confirm: layar ini belum dibahas)`.
-- [ ] Pengingat lewat notifikasi H-3 dan H-0 (bisa diatur per kebutuhan), dan bila terlewat diingatkan H+1 lalu berhenti (#46); dirinci di modul 09 (Rilis 3).
+- [ ] Pengingat lewat notifikasi H-3 dan H-0 (bisa diatur per kebutuhan), dan bila terlewat diingatkan H+1 lalu berhenti (#46); dirinci di modul 09 (Rilis 4).
 - [ ] Notifikasi punya tombol cepat "Catat pembayaran" yang membuka form dengan kebutuhan terisi; **nominal tetap diisi pemilik**; email berisi tautan ke form dan tidak mencatat apa pun sendiri (#29).
 
 ## 3. Kebutuhan Fungsional

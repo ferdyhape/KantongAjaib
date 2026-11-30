@@ -10,7 +10,7 @@ Kebutuhan yang diterjemahkan dari [spesifikasi](../spec/specification.md), dipec
 
 ## Daftar Modul
 
-Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas semua modul sudah dibuat** (menunggu review pemilik): modul 01 sampai 11. Modul 11 (laporan) sudah punya isi versi pertama (Keputusan #86), tetapi belum ditempatkan di rilis.
+Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas semua modul sudah dibuat** (menunggu review pemilik): modul 01 sampai 11. Modul 11 (laporan) sudah punya isi versi pertama (Keputusan #86) dan ditempatkan di Rilis 3 (Keputusan #89).
 
 | # | Berkas (rencana) | Modul | Isi | Bagian spesifikasi | Rilis |
 | --- | --- | --- | --- | --- | --- |
@@ -24,9 +24,9 @@ Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #
 | 06 | [06-kantong-sisa-dan-tabungan.md](06-kantong-sisa-dan-tabungan.md) | Kantong Sisa dan Tabungan | Pecahan, target, tarik, pindah | 9, 10 | 1 |
 | 07 | [07-biaya-tetap.md](07-biaya-tetap.md) | Biaya tetap | Cara bayar, dana tagihan, reminder | 11 | 2 |
 | 08 | [08-tutup-bulan-dan-riwayat.md](08-tutup-bulan-dan-riwayat.md) | Tutup Bulan dan riwayat | Ringkasan potret, penguncian periode | 12 | 2 |
-| 09 | [09-notifikasi.md](09-notifikasi.md) | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 3 |
+| 09 | [09-notifikasi.md](09-notifikasi.md) | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 4 |
 | 10 | [10-akun-dan-pengaturan.md](10-akun-dan-pengaturan.md) | Akun dan pengaturan | Login, tanggal mulai periode, email, konfigurasi | 2, 12, 14 | 1 |
-| 11 | [11-laporan.md](11-laporan.md) | Laporan | Tren per kebutuhan, pola selisih, perkembangan saldo (versi pertama) | 12 | belum ditempatkan |
+| 11 | [11-laporan.md](11-laporan.md) | Laporan | Tren per kebutuhan, pola selisih, perkembangan saldo (versi pertama) | 12 | 3 |
 
 ## Struktur Setiap Berkas Modul
 
@@ -34,9 +34,9 @@ Ringkasan → Cerita Pengguna & Kriteria Penerimaan → Kebutuhan Fungsional →
 
 ## Lingkup Rilis
 
-Bertahap, tiga rilis, dikonfirmasi pemilik (Keputusan #75):
+Bertahap, empat rilis, dikonfirmasi pemilik (Keputusan #75, diubah oleh #89):
 
 - **Rilis 1, inti uang:** modul 10, 01, 02, 03, 04, 05, 06. Pemilik bisa membagi gaji, mencatat pemakaian token, dan menutup kekurangan. Notifikasi belum ada.
 - **Rilis 2:** modul 07 dan 08 (biaya tetap, Tutup Bulan dan riwayat). Harus selesai sebelum periode pertama berakhir, karena jatah baru tidak bisa dibuat sebelum periode lama ditutup (Keputusan #34).
-- **Rilis 3:** modul 09 (notifikasi di dalam app dan email).
-- **Belum ditempatkan di rilis:** modul 11 (laporan); isi versi pertama sudah diputuskan (#86), bentuk tampilan dan rilisnya belum.
+- **Rilis 3:** modul 11 (laporan: tren per kebutuhan, pola selisih, perkembangan saldo; tabel dan grafik). Butuh beberapa periode data agar tren terlihat; dibangun sesudah Rilis 2, sehingga potret ringkasan tersedia (Keputusan #86, #89).
+- **Rilis 4:** modul 09 (notifikasi di dalam app dan email). Sebelum Rilis 4, pengingat hanya berupa penanda di layar (Keputusan #89).
