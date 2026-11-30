@@ -21,7 +21,16 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 
 | Fase | Modul | Status | Catatan |
 | --- | --- | --- | --- |
-| <!-- FILL: satu baris per fase yang dikonfirmasi --> | | ⬜ Belum dimulai | |
+| 0 Setup | — | ⬜ Belum dimulai | Fase belum dikonfirmasi |
+| 1 (Rilis 1) | 10 Akun dan pengaturan | ⬜ Belum dimulai | Urutan fase belum dikonfirmasi |
+| 2 (Rilis 1) | 01 Data master, 02 Kantong dan log | ⬜ Belum dimulai | |
+| 3 (Rilis 1) | 06 Kantong Sisa dan Tabungan | ⬜ Belum dimulai | |
+| 4 (Rilis 1) | 03 Jatah token bulanan | ⬜ Belum dimulai | |
+| 5 (Rilis 1) | 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman | ⬜ Belum dimulai | |
+| 6 (Rilis 2) | 07 Biaya tetap | ⬜ Belum dimulai | |
+| 7 (Rilis 2) | 08 Tutup Bulan dan riwayat | ⬜ Belum dimulai | |
+| 8 (Rilis 3) | 09 Notifikasi | ⬜ Belum dimulai | |
+| Ditunda | 11 Laporan | ⬜ Belum dimulai | Menunggu O2 |
 
 **Legenda:** ⬜ Belum dimulai · 🟡 Sedang dikerjakan · 🟢 Selesai (lolos bagian 1) · 🔴 Terblokir (alasan di Catatan + revision log)
 

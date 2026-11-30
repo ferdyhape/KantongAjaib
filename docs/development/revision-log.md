@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Daftar modul PRD dan lingkup rilis dikonfirmasi
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** membahas O6 setelah celah simulasi (O7–O15) terjawab.
+**Pernyataan/revisi:** pemilik memilih daftar sepuluh modul (usulan asisten, ditambah modul baru Akun dan pengaturan, dengan Laporan ditunda) dan rilis bertahap tiga tahap.
+**Keputusan:** Keputusan #74 dan #75 di spesifikasi. Berkas modul PRD belum dibuat; urutan fase di dalam Rilis 1 masih `(assumed, confirm)`.
+**Dokumen yang diperbarui:** [PRD README](../prd/README.md), [00-overview.md](../prd/00-overview.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md), [spesifikasi](../spec/specification.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
 ## 2026-12-01 — Kerangka dokumentasi dibuat
 
 **Jenis:** dokumen/bagian tidak berlaku · keputusan

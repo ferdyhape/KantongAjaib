@@ -23,7 +23,7 @@ flowchart LR
 
 ## 2. Pemetaan Modul PRD → Komponen
 
-Modul PRD belum dikonfirmasi; pemetaan di bawah untuk modul usulan `(assumed, confirm)`.
+Daftar modul dikonfirmasi pemilik (Keputusan #74); pemetaan ke komponen di bawah masih `(assumed, confirm)`.
 
 | Modul PRD (usulan) | Komponen / area kode | Catatan |
 | --- | --- | --- |
@@ -35,7 +35,9 @@ Modul PRD belum dikonfirmasi; pemetaan di bawah untuk modul usulan `(assumed, co
 | 06 Kantong Sisa dan Tabungan | `backend/` domain kantong | Pecahan tabungan |
 | 07 Biaya tetap | `backend/` + penjadwal | Pengingat jatuh tempo |
 | 08 Tutup Bulan dan riwayat | `backend/` domain periode | Potret ringkasan, penguncian bulan |
-| 09 Notifikasi dan pengaturan | `backend/` + penjadwal + SMTP | Kelompok dan jenis sebagai data |
+| 09 Notifikasi dan pengaturannya | `backend/` + penjadwal + SMTP | Kelompok dan jenis sebagai data |
+| 10 Akun dan pengaturan | `backend/` autentikasi dan konfigurasi, `frontend/` layar pengaturan | Satu akun dulu, data punya pemilik; tanggal mulai periode, email, konfigurasi |
+| 11 Laporan (ditunda) | belum ditentukan | Menunggu O2 |
 
 ## 3. Struktur Kode
 

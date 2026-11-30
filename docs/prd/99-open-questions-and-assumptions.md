@@ -15,6 +15,7 @@
 | R9 (O12) | Periode | "Bulan" itu bulan kalender atau siklus gaji, dan gaji yang dicatat sebelum bulan ditutup? | Pemilik, 2026-12-01: pengguna menentukan tanggal mulai periode (bawaan 1); gaji sebelum Tutup Bulan masuk periode baru dan dikecualikan dari sisa Dompet Utama yang dibagi; lihat #71 |
 | R10 (O13) | Pinjaman tabungan | Perlukah app menyarankan mengurangi jatah kantong yang masih bersisa sebelum meminjam dari tabungan? | Pemilik, 2026-12-01: ya, lewat dialog sebelum meminjam, dan keterangannya tampil di ringkasan Tutup Bulan; lihat #72 |
 | R11 (O14) | Kantong Tabungan | Saat ada pinjaman, angka apa yang tampil di saldo tabungan? | Pemilik, 2026-12-01: tiga angka sejajar (Seharusnya, Pinjaman dengan minus jelas, Tersedia); lihat #73 |
+| R12 (O6) | Modul dan rilis | Apakah daftar modul sudah sesuai, dan rilis tunggal atau bertahap? | Pemilik, 2026-12-01: sepuluh modul dikonfirmasi (termasuk modul baru Akun dan pengaturan), Laporan ditunda; rilis bertahap tiga tahap; lihat #74 dan #75 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
@@ -26,7 +27,6 @@ Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "T
 | O3 | Data master | Teks bebas di kategori Other yang sering dipakai, bisakah dijadikan kategori tetap? | Memengaruhi struktur kategori dan laporan per kategori |
 | O4 | Pemasukan | Bagaimana gaji dicatat (tanggal, apakah bisa ada beberapa kali pemasukan dalam sebulan, bonus)? | Menentukan alur masuknya uang ke Dompet Utama |
 | O5 | Keandalan | Bagaimana ekspor atau cadangan data riwayat dilakukan, dan seberapa sering? | Riwayat tidak boleh hilang; berpengaruh ke arsitektur dan operasional |
-| O6 | Modul | Apakah daftar dan urutan modul usulan di [README](README.md) sudah sesuai, dan apakah rilis tunggal atau bertahap? | Menentukan berkas modul PRD dan fase di roadmap |
 
 ## Asumsi (belum dikonfirmasi)
 

@@ -6,35 +6,37 @@ Kebutuhan yang diterjemahkan dari [spesifikasi](../spec/specification.md), dipec
 
 **Mulai dari sini:** [00-overview.md](00-overview.md).
 
-**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 6 pertanyaan baru masih terbuka (O1–O6; O7 sampai O15 terjawab), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
+**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 5 pertanyaan baru masih terbuka (O1–O5; O6 sampai O15 terjawab), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
 
 ## Daftar Modul
 
-| # | Berkas | Modul | Bagian spesifikasi sumber |
-| --- | --- | --- | --- |
-| 00 | [00-overview.md](00-overview.md) | Ringkasan | — |
-| 99 | [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md) | Pertanyaan terbuka & asumsi | — |
+Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Berkas modul belum dibuat**, jadi nama berkas di bawah ditulis sebagai teks, bukan tautan.
 
-**Usulan modul (belum dikonfirmasi pemilik, berkas modulnya belum dibuat `(assumed, confirm)`):**
-
-| # | Modul usulan | Bagian spesifikasi sumber |
-| --- | --- | --- |
-| 01 | Data master (kebutuhan, kategori) | 4, 5 |
-| 02 | Kantong dan log perpindahan dana | 3, 13 |
-| 03 | Jatah token bulanan | 6 |
-| 04 | Pencatatan transaksi (token, kembalian, tekor, token tambahan, Other) | 4, 7 |
-| 05 | Penutup kekurangan dan pinjaman dari tabungan | 8 |
-| 06 | Kantong Sisa dan Kantong Tabungan | 9, 10 |
-| 07 | Biaya tetap | 11 |
-| 08 | Tutup Bulan dan riwayat | 12 |
-| 09 | Notifikasi dan pengaturan | 14 |
-
-Berkas modul dibuat setelah pemilik mengonfirmasi daftar dan urutannya, satu per satu dari `_module.md`.
+| # | Berkas (rencana) | Modul | Isi | Bagian spesifikasi | Rilis |
+| --- | --- | --- | --- | --- | --- |
+| 00 | [00-overview.md](00-overview.md) | Ringkasan | — | — | — |
+| 99 | [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md) | Pertanyaan terbuka & asumsi | — | — | — |
+| 01 | `01-data-master.md` | Data master | Kebutuhan, kategori | 4, 5 | 1 |
+| 02 | `02-kantong-dan-log.md` | Kantong dan log | Dompet Utama, kantong, saldo awal, log append-only | 3, 13 | 1 |
+| 03 | `03-jatah-token-bulanan.md` | Jatah token bulanan | Draf, sumber draf, baris tabungan, ubah jatah | 6 | 1 |
+| 04 | `04-pencatatan-transaksi.md` | Pencatatan transaksi | Token, kembalian, tekor, token tambahan, Other | 4, 7 | 1 |
+| 05 | `05-penutup-kekurangan-dan-pinjaman.md` | Penutup kekurangan dan pinjaman | Urutan, dialog, pinjaman tabungan | 8 | 1 |
+| 06 | `06-kantong-sisa-dan-tabungan.md` | Kantong Sisa dan Tabungan | Pecahan, target, tarik, pindah | 9, 10 | 1 |
+| 07 | `07-biaya-tetap.md` | Biaya tetap | Cara bayar, dana tagihan, reminder | 11 | 2 |
+| 08 | `08-tutup-bulan-dan-riwayat.md` | Tutup Bulan dan riwayat | Ringkasan potret, penguncian periode | 12 | 2 |
+| 09 | `09-notifikasi.md` | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 3 |
+| 10 | `10-akun-dan-pengaturan.md` | Akun dan pengaturan | Login, tanggal mulai periode, email, konfigurasi | 2, 12, 14 | 1 |
+| 11 | `11-laporan.md` | Laporan | Ditunda sampai bentuk laporan diputuskan (O2) | — | ditunda |
 
 ## Struktur Setiap Berkas Modul
 
-Ringkasan → Cerita Pengguna & Kriteria Penerimaan → Kebutuhan Fungsional → Kebutuhan Non-Fungsional → Dependensi → Pertanyaan Terbuka → Asumsi dan celah. Mulai dari `_module.md`: salin, ganti nama menjadi nama modul sebenarnya, lalu hapus `_module.md`.
+Ringkasan → Cerita Pengguna & Kriteria Penerimaan → Kebutuhan Fungsional → Kebutuhan Non-Fungsional → Dependensi → Pertanyaan Terbuka → Asumsi dan celah. Mulai dari `_module.md`: salin, ganti nama menjadi nama modul sebenarnya, lalu hapus `_module.md` setelah semua modul dibuat.
 
 ## Lingkup Rilis
 
-<!-- FILL: satu rilis atau bertahap; siapa yang mengonfirmasi. -->
+Bertahap, tiga rilis, dikonfirmasi pemilik (Keputusan #75):
+
+- **Rilis 1, inti uang:** modul 10, 01, 02, 03, 04, 05, 06. Pemilik bisa membagi gaji, mencatat pemakaian token, dan menutup kekurangan. Notifikasi belum ada.
+- **Rilis 2:** modul 07 dan 08 (biaya tetap, Tutup Bulan dan riwayat). Harus selesai sebelum periode pertama berakhir, karena jatah baru tidak bisa dibuat sebelum periode lama ditutup (Keputusan #34).
+- **Rilis 3:** modul 09 (notifikasi di dalam app dan email).
+- **Ditunda:** modul 11 (laporan), sampai O2 dijawab.

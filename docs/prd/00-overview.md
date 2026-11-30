@@ -1,7 +1,7 @@
 # PRD: Kantong Ajaib — Ringkasan
 
 **Status:** Draft · **Sumber:** [Spesifikasi](../spec/specification.md) · **Reviewer (bila ada):** pemilik sendiri (tanpa pihak luar)
-**Lingkup rilis (bila ada):** <!-- FILL: satu rilis atau bertahap; belum dikonfirmasi pemilik. -->
+**Lingkup rilis (bila ada):** bertahap, tiga rilis (inti uang; biaya tetap dan Tutup Bulan; notifikasi), dikonfirmasi pemilik 2026-12-01. Lihat [README](README.md) dan Keputusan #75.
 
 > Bagian yang tidak berlaku ditandai `Tidak berlaku — diputuskan YYYY-MM-DD oleh <siapa>`. Jangan mengisi dari tebakan.
 
@@ -25,12 +25,14 @@ Satu jenis pengguna: pemilik uang itu sendiri (Keputusan #51). Satu akun pada ta
 
 ## 4. Lingkup
 
-**Dalam lingkup (usulan, menunggu konfirmasi modul di [README](README.md)):** data master kebutuhan dan kategori; kantong dan log perpindahan dana; jatah token bulanan; pencatatan transaksi (token, kembalian, tekor, token tambahan, Other); penutup kekurangan dan pinjaman dari tabungan; Kantong Sisa dan Kantong Tabungan; biaya tetap; Tutup Bulan dan riwayat; notifikasi (di dalam app dan email) dan pengaturannya.
+**Dalam lingkup (daftar modul dikonfirmasi pemilik, lihat [README](README.md)):** data master kebutuhan dan kategori; kantong dan log perpindahan dana; jatah token bulanan; pencatatan transaksi (token, kembalian, tekor, token tambahan, Other); penutup kekurangan dan pinjaman dari tabungan; Kantong Sisa dan Kantong Tabungan; biaya tetap; Tutup Bulan dan riwayat; notifikasi (di dalam app dan email) dan pengaturannya; akun dan pengaturan (login, tanggal mulai periode, email, konfigurasi).
 
 **Di luar lingkup (yang sudah dinyatakan):**
 - Push notifikasi ke perangkat (Keputusan #64).
 - Kerja offline penuh; tahap awal online-first (Keputusan #58).
 - Multiuser aktif; hanya disiapkan di desain data (Keputusan #51).
+
+**Ditunda:** modul laporan sampai bentuknya diputuskan (O2).
 
 **Belum diputuskan:** jenis laporan dan visualisasi untuk belajar dari riwayat, ekspor dan cadangan data. Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
 

@@ -11,7 +11,11 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 - Tiap fase punya tujuan, modul PRD, dependensi, dan Definisi Selesai.
 - Pelacakan per fase di sini; rincian tugas di [checklist.md](checklist.md); keputusan ke revision log SEBELUM menulis kode; kemajuan ke work log.
 
-**Status seluruh roadmap: belum dikonfirmasi.** Daftar modul PRD belum dikonfirmasi pemilik (lihat O6 di [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md)), sehingga urutan di bawah hanya usulan dari dependensi modul usulan `(assumed, confirm)`.
+## Yang Sudah Dikonfirmasi dan Yang Belum
+
+- **Dikonfirmasi pemilik (2026-12-01):** daftar modul dan pembagian tiga rilis (Keputusan #74 dan #75), lihat [PRD README](../prd/README.md).
+- **Belum dikonfirmasi `(assumed, confirm)`:** pecahan fase dan urutan modul di dalam Rilis 1, yang kususun dari dependensi: Akun dan pengaturan dulu sebagai dasar, lalu data master dan kantong, lalu Kantong Sisa dan Tabungan (dibutuhkan jatah dan penutup kekurangan), lalu jatah, lalu transaksi dan penutup kekurangan.
+- **Belum diisi:** butir tugas dan Definisi Selesai tiap fase (menunggu PRD per modul).
 
 ## Fase 0 — Setup `Status: belum dikonfirmasi`
 
@@ -22,19 +26,51 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 
 **Definisi Selesai:** <!-- FILL: hasil yang bisa diamati, mis. app kosong berjalan di lokal; ditentukan pemilik. -->
 
-## Usulan Fase Modul `Status: belum dikonfirmasi`
+## Rilis 1 — Inti Uang `Status: urutan fase belum dikonfirmasi`
 
-Urutan dari dependensi modul usulan (modul di [PRD README](../prd/README.md)):
+Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian dan penutup kekurangan, tanpa notifikasi.
 
-1. **Data master + Kantong dan log** (modul 01, 02). Dependensi: Fase 0. Dasar semua modul lain.
-2. **Jatah token bulanan** (modul 03). Dependensi: 1.
-3. **Pencatatan transaksi** (modul 04). Dependensi: 1, 2.
-4. **Penutup kekurangan dan pinjaman** (modul 05), **Kantong Sisa dan Tabungan** (modul 06). Dependensi: 3.
-5. **Biaya tetap** (modul 07). Dependensi: 1, 2, dan notifikasi (9).
-6. **Tutup Bulan dan riwayat** (modul 08). Dependensi: 2–6.
-7. **Notifikasi dan pengaturan** (modul 09). Dependensi: 1, dan modul yang memicunya.
+### Fase 1 — Akun dan pengaturan
+**PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
 
-Tiap fase: Tujuan, butir tugas, dan Definisi Selesai: <!-- FILL: ditentukan setelah modul dikonfirmasi. -->
+### Fase 2 — Data master dan kantong
+**PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 3 — Kantong Sisa dan Tabungan
+**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 4 — Jatah token bulanan
+**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 5 — Pencatatan transaksi dan penutup kekurangan
+**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Rilis 2 — Biaya Tetap dan Tutup Bulan `Status: belum dikonfirmasi`
+
+Harus selesai sebelum periode pertama berakhir (Keputusan #34).
+
+### Fase 6 — Biaya tetap
+**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 3), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 7 — Tutup Bulan dan riwayat
+**PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Rilis 3 — Notifikasi `Status: belum dikonfirmasi`
+
+### Fase 8 — Notifikasi di dalam app dan email
+**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Ditunda
+
+- **Laporan (modul 11):** menunggu O2 (jenis laporan dan visualisasi).
 
 ## Fase Terakhir — Rilis atau Serah-Terima
 
