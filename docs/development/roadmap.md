@@ -1,0 +1,84 @@
+# Roadmap Development — Kantong Ajaib
+
+**Status:** Draft · **Terkait:** [checklist.md](checklist.md), [git-workflow.md](git-workflow.md), [revision-log.md](revision-log.md)
+
+Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
+
+> **Aturan bagian:** fase yang belum dikonfirmasi pemilik ditandai `Status: belum dikonfirmasi`; fase yang tidak berlaku ditandai `Tidak berlaku — diputuskan …`. Isi fase hanya dari jawaban pemilik dan stack yang dikonfirmasi.
+
+## Cara Memakai
+
+- Tiap fase punya tujuan, modul PRD, dependensi, dan Definisi Selesai.
+- Pelacakan per fase di sini; rincian tugas di [checklist.md](checklist.md); keputusan ke revision log SEBELUM menulis kode; kemajuan ke work log.
+
+## Yang Sudah Dikonfirmasi dan Yang Belum
+
+- **Dikonfirmasi pemilik (2026-12-01):** daftar modul dan pembagian empat rilis (Keputusan #74, #75, dan #89 yang menempatkan laporan di Rilis 3 dan notifikasi di Rilis 4), lihat [PRD README](../prd/README.md).
+- **Belum dikonfirmasi `(assumed, confirm)`:** pecahan fase dan urutan modul di dalam Rilis 1, yang kususun dari dependensi: Akun dan pengaturan dulu sebagai dasar, lalu data master dan kantong, lalu Kantong Sisa dan Tabungan (dibutuhkan jatah dan penutup kekurangan), lalu jatah, lalu transaksi dan penutup kekurangan.
+- **Belum diisi:** butir tugas dan Definisi Selesai tiap fase (menunggu PRD per modul).
+
+## Fase 0 — Setup `Status: belum dikonfirmasi`
+
+**Tujuan:** menyiapkan fondasi proyek untuk stack yang dikonfirmasi.
+- [ ] Buat `backend/` (Laravel) dan `frontend/` (React + TypeScript), koneksi ke MySQL lokal.
+- [ ] Putuskan dan catat versi serta pustaka di [ADR-001](../architecture/00-tech-stack-adr.md).
+- [ ] Buat branch `develop` dan atur remote.
+- [ ] Siapkan cadangan otomatis harian (di VPS dan di luar VPS) dan uji pemulihannya sebelum data nyata dipakai (Keputusan #82).
+
+**Definisi Selesai:** <!-- FILL: hasil yang bisa diamati, mis. app kosong berjalan di lokal; ditentukan pemilik. -->
+
+## Rilis 1 — Inti Uang `Status: urutan fase belum dikonfirmasi`
+
+Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian dan penutup kekurangan, tanpa notifikasi.
+
+### Fase 1 — Akun dan pengaturan
+**PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 2 — Data master dan kantong
+**PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 3 — Kantong Sisa dan Tabungan
+**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 4 — Jatah token bulanan
+**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 5 — Pencatatan transaksi dan penutup kekurangan
+**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Rilis 2 — Biaya Tetap dan Tutup Bulan `Status: belum dikonfirmasi`
+
+Harus selesai sebelum periode pertama berakhir (Keputusan #34).
+
+### Fase 6 — Biaya tetap
+**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+### Fase 7 — Tutup Bulan dan riwayat
+**PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Rilis 3 — Laporan `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
+
+Laporan butuh beberapa periode ditutup agar tren terlihat; dibangun sesudah Rilis 2 supaya potret ringkasan tersedia.
+
+### Fase 8 — Laporan lintas periode
+**PRD modul:** 11. **Dependensi:** Fase 7 (potret ringkasan), 2 sampai 6. Keputusan pustaka grafik (dependensi baru) diambil di awal fase ini (O2). **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Rilis 4 — Notifikasi `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
+
+Sebelum Rilis 4, pengingat (Tutup Bulan, jatuh tempo, gaji, pinjaman) hanya berupa penanda di layar.
+
+### Fase 9 — Notifikasi di dalam app dan email
+**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** <!-- FILL -->
+- [ ] <!-- FILL -->
+
+## Fase Terakhir — Rilis atau Serah-Terima
+
+<!-- FILL: belum dibahas; app dipakai pribadi di VPS pemilik. Tentukan apakah ada langkah rilis. -->
