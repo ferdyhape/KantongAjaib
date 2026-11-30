@@ -35,7 +35,9 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 **Berkas yang diubah:**
 - `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `docs/**` — kerangka baru.
 
-**Status:** 🟡 Sedang dikerjakan (modul PRD, roadmap, simulasi satu bulan belum).
+- Simulasi satu bulan dengan angka ilustrasi dijalankan dan ditulis di `docs/spec/simulasi-satu-bulan.md`; menemukan celah O8–O14 (ditambahkan ke pertanyaan terbuka).
+
+**Status:** 🟡 Sedang dikerjakan (berkas modul PRD dan isi roadmap menunggu jawaban pemilik).
 
 **Verifikasi:** `scaffold.sh --check` dijalankan untuk mencari sisa penanda; hasil dan sisa penanda dilaporkan ke pemilik.
 

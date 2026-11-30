@@ -6,7 +6,7 @@ Kebutuhan yang diterjemahkan dari [spesifikasi](../spec/specification.md), dipec
 
 **Mulai dari sini:** [00-overview.md](00-overview.md).
 
-**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 7 pertanyaan baru masih terbuka, lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
+**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 14 pertanyaan baru masih terbuka (O1–O14), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
 
 ## Daftar Modul
 

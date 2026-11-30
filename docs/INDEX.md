@@ -19,7 +19,7 @@ docs/
 
 ## Dokumen inti
 
-- [spec/specification.md](spec/specification.md)
+- [spec/specification.md](spec/specification.md), [spec/simulasi-satu-bulan.md](spec/simulasi-satu-bulan.md) (simulasi ilustrasi untuk menguji aturan)
 - [prd/README.md](prd/README.md), [prd/00-overview.md](prd/00-overview.md), [prd/99-open-questions-and-assumptions.md](prd/99-open-questions-and-assumptions.md)
 - [architecture/README.md](architecture/README.md), [00-tech-stack-adr.md](architecture/00-tech-stack-adr.md), [01-architecture-overview.md](architecture/01-architecture-overview.md)
 - [development/roadmap.md](development/roadmap.md), [checklist.md](development/checklist.md), [git-workflow.md](development/git-workflow.md), [codebase-map.md](development/codebase-map.md), [work-log.md](development/work-log.md), [revision-log.md](development/revision-log.md)
