@@ -6,7 +6,15 @@
 | --- | --- | --- | --- |
 | R1 | Seluruh app | Semua pertanyaan di [catatan diskusi](../catatan-diskusi.md) (kantong, jenis transaksi, jatah, penutup kekurangan, Tutup Bulan, notifikasi, riwayat) | Pemilik, 2026-11-29 s.d. 2026-12-01; lihat Riwayat Keputusan #1–#56 di [spesifikasi](../spec/specification.md) |
 | R2 | Seluruh app | Stack, bentuk app, version control, paket dokumen | Pemilik, 2026-12-01; lihat #57–#64 dan [ADR-001](../architecture/00-tech-stack-adr.md) |
-
+| R3 (O7) | Penutup kekurangan | Bila satu kantong tidak cukup untuk seluruh kekurangan, dipecah ke kantong berikutnya atau seluruhnya dari kantong berikutnya? | Pemilik, 2026-12-01: dipecah, kantong dihabiskan dulu; lihat #65 |
+| R4 (O8) | Kantong | Bolehkah menabung langsung dari Dompet Utama ke Kantong Tabungan? | Pemilik, 2026-12-01: boleh lewat dua jalur sekaligus (baris tabungan di jatah bulanan, dan Pindah kapan saja di tengah bulan); lihat #66 |
+| R5 (O9) | Awal pemakaian | Bagaimana uang yang sudah ada sebelum memakai app dicatat? | Pemilik, 2026-12-01: Masuk dengan kategori Saldo Awal ke Dompet Utama, tidak dihitung pemasukan, lalu dibagi lewat jalur biasa; lihat #67 |
+| R6 (O10) | Biaya tetap dan Other | Bila pengeluaran langsung melebihi saldo Dompet Utama, apa yang terjadi? | Pemilik, 2026-12-01: dialog dengan saran urutan Kantong Tekor, Kantong Sisa, Kantong Tabungan (pinjaman); pengguna menerima sekali ketuk atau mengubah sumber dan nominal bebas; lihat #68 |
+| R7 (O11) | Penutup kekurangan | Perlukah dana untuk biaya tetap langsung dilindungi agar tidak termakan tekor? | Pemilik, 2026-12-01: tidak ditahan dan tidak dibiarkan; perkiraan nominal tagihan dicatat, dan tindakan yang membuat saldo Dompet Utama di bawah dana tagihan memunculkan reminder dulu; lihat #69 |
+| R8 (O15) | Dana tagihan | Frekuensi reminder bila tindakan yang menyentuh dana tagihan berulang? | Pemilik, 2026-12-01: sekali per hari per tagihan; lihat #70 |
+| R9 (O12) | Periode | "Bulan" itu bulan kalender atau siklus gaji, dan gaji yang dicatat sebelum bulan ditutup? | Pemilik, 2026-12-01: pengguna menentukan tanggal mulai periode (bawaan 1); gaji sebelum Tutup Bulan masuk periode baru dan dikecualikan dari sisa Dompet Utama yang dibagi; lihat #71 |
+| R10 (O13) | Pinjaman tabungan | Perlukah app menyarankan mengurangi jatah kantong yang masih bersisa sebelum meminjam dari tabungan? | Pemilik, 2026-12-01: ya, lewat dialog sebelum meminjam, dan keterangannya tampil di ringkasan Tutup Bulan; lihat #72 |
+| R11 (O14) | Kantong Tabungan | Saat ada pinjaman, angka apa yang tampil di saldo tabungan? | Pemilik, 2026-12-01: tiga angka sejajar (Seharusnya, Pinjaman dengan minus jelas, Tersedia); lihat #73 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
@@ -18,18 +26,12 @@ Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "T
 | O3 | Data master | Teks bebas di kategori Other yang sering dipakai, bisakah dijadikan kategori tetap? | Memengaruhi struktur kategori dan laporan per kategori |
 | O4 | Pemasukan | Bagaimana gaji dicatat (tanggal, apakah bisa ada beberapa kali pemasukan dalam sebulan, bonus)? | Menentukan alur masuknya uang ke Dompet Utama |
 | O5 | Keandalan | Bagaimana ekspor atau cadangan data riwayat dilakukan, dan seberapa sering? | Riwayat tidak boleh hilang; berpengaruh ke arsitektur dan operasional |
-| O7 | Penutup kekurangan | Bila Kantong Tekor hanya cukup sebagian dari kebutuhan, apakah sisa kebutuhan diambil dari kantong berikutnya (dipecah) atau seluruhnya dari kantong berikutnya? Contoh: tekor 4k, Kantong Tekor sisa 1k; apakah 1k dari Kantong Tekor dan 3k dari Kantong Sisa? `(assumed, confirm: dipecah)` | Menentukan hasil di log dan saldo tiap kantong; ditemukan saat menggambar [diagram alur](../architecture/03-flow-diagrams.md) |
-| O8 | Kantong | Bolehkah memindahkan uang dari Dompet Utama langsung ke Kantong Tabungan di tengah bulan (menabung dari gaji)? Contoh: gaji 3.000.000 masuk, pemilik ingin langsung menabung 200.000 ke Dana Darurat. Saat ini hanya ada jalur dari Kantong Sisa (#10) dan saat Tutup Bulan (#35) | Menabung adalah kebutuhan umum; tanpa jalur ini pemilik terpaksa memakai jalan memutar. Ditemukan di [simulasi](../spec/simulasi-satu-bulan.md) |
-| O9 | Awal pemakaian | Bagaimana uang yang sudah ada sebelum memakai app dicatat? Contoh: tabungan 500.000 yang sudah ada di rekening: masuk ke kantong mana, dan jenis transaksinya apa (Masuk lewat Other, atau saldo awal khusus)? | Menentukan saldo awal dan apakah total pemasukan di ringkasan bulan pertama ikut membesar |
-| O10 | Biaya tetap dan Other | Bila pengeluaran langsung (biaya tetap atau Other Keluar) lebih besar dari saldo Dompet Utama, apa yang terjadi? Contoh: listrik 250.000, Dompet Utama 100.000. Ditolak, atau memakai urutan penutup (Kantong Tekor, Kantong Sisa, lalu pinjaman tabungan)? | Aturan di #18 hanya mencakup tekor dan token habis; kasus ini tidak terdefinisi |
-| O11 | Penutup kekurangan | Dompet Utama dipakai menutup tekor sebelum biaya tetap langsung jatuh tempo. Contoh: tekor menguras Dompet Utama dari 350.000 menjadi 72.000, lalu listrik 250.000 jatuh tempo. Perlukah dana untuk biaya tetap langsung dicadangkan (mis. kantong atau penanda) agar tidak termakan tekor? | Biaya tetap bisa tidak terbayar karena tekor kecil yang terus menumpuk |
-| O12 | Periode | "Bulan" itu bulan kalender atau siklus gaji? Dan bila gaji bulan depan dicatat sebelum bulan ini ditutup, gaji itu masuk bulan mana, dan apakah sisa Dompet Utama saat Tutup Bulan ikut menghitungnya? | Menentukan batas periode, potret ringkasan, dan penguncian bulan |
-| O13 | Pinjaman tabungan | Sebelum meminjam dari Kantong Tabungan, apakah app perlu menyarankan mengurangi jatah token kebutuhan lain yang masih bersisa? Contoh: kantong Makan masih 60.000 (3 token) saat pinjaman 53.000 terjadi | Pinjaman bisa dihindari; #32 mengizinkan mengurangi jatah tetapi tidak ada saran otomatis |
-| O14 | Kantong Tabungan | Saat ada pinjaman, saldo tabungan ditampilkan 447.000 dengan catatan pinjaman 53.000, atau 500.000 dengan minus 53.000? | #19 dan #42 menyebut "tercatat minus"; tampilan memengaruhi cara membaca tabungan |
 | O6 | Modul | Apakah daftar dan urutan modul usulan di [README](README.md) sudah sesuai, dan apakah rilis tunggal atau bertahap? | Menentukan berkas modul PRD dan fase di roadmap |
 
 ## Asumsi (belum dikonfirmasi)
 
 - Rumusan "Pernyataan Masalah" di [00-overview.md](00-overview.md) `(assumed, confirm)`.
 - Alur review: digabung sendiri tanpa pull request `(assumed, confirm)`, lihat [git-workflow.md](../development/git-workflow.md).
+- Tanggal mulai periode dibatasi 1–28, dan perubahannya berlaku mulai periode berikutnya `(assumed, confirm)`, lihat Keputusan #71 di [spesifikasi](../spec/specification.md).
 - Nominal uang disimpan sebagai bilangan bulat rupiah `(assumed, confirm)`, lihat [data model](../architecture/02-data-model.md).
+- Tekor per transaksi dan token tambahan tetap memakai urutan penutup otomatis tanpa dialog `(assumed, confirm)`, kecuali langkah Kantong Tabungan yang selalu memakai dialog (Keputusan #72); lihat Keputusan #68 di [spesifikasi](../spec/specification.md).

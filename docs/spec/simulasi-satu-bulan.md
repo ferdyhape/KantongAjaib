@@ -6,11 +6,11 @@
 
 ## 1. Asumsi Simulasi
 
-- Bulan pertama memakai app. **Saldo awal Kantong Tabungan, pecahan "Dana Darurat", 500.000** `(assumed, confirm: lihat O9)`. Dompet Utama dan kantong lain mulai dari 0.
+- Bulan pertama memakai app. **Saldo awal Kantong Tabungan, pecahan "Dana Darurat", 500.000.** Menurut Keputusan #67, ini dicatat Masuk kategori Saldo Awal ke Dompet Utama lalu dipindah ke Dana Darurat; simulasi menampilkannya langsung sebagai saldo awal supaya ringkas, dan memperlakukannya sebagai bukan pemasukan. Dompet Utama dan kantong lain mulai dari 0.
 - Gaji 3.000.000 masuk di hari 1; jatah disetujui di hari 1 (dari nol).
 - Kebutuhan: Makan 30 token @ 20.000; Transport 20 token @ 15.000; Kopi 10 token @ 10.000; Kantong Tekor 50.000. Total jatah 1.050.000.
 - Biaya tetap dibayar langsung dari Dompet Utama: Kos 1.200.000 (hari 5), Listrik 250.000 (hari 20).
-- Penutup kekurangan boleh **dipecah** di beberapa kantong bila satu kantong tidak cukup `(assumed, confirm: lihat O7)`.
+- Penutup kekurangan **dipecah** di beberapa kantong bila satu kantong tidak cukup (Keputusan #65, dikonfirmasi pemilik 2026-12-01 setelah simulasi).
 
 ## 2. Garis Waktu
 
@@ -92,13 +92,13 @@ Bulan berikutnya (contoh alur): gaji masuk, dialog pinjaman muncul saat membuat 
 
 **Celah yang ditemukan** (ditambahkan ke [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md) sebagai O7–O14):
 
-1. **O7, penutup kekurangan dipecah?** Hari 16, 17, dan 25 tekor terpaksa dipecah di dua kantong. Spesifikasi tidak menyebutnya; simulasi mengasumsikan boleh dipecah.
-2. **O8, memindahkan Dompet Utama langsung ke Kantong Tabungan.** Menabung dari gaji atau saldo bebas di tengah bulan tidak diatur. Yang ada hanya: dari Kantong Sisa (Keputusan #10) dan saat Tutup Bulan (#35).
-3. **O9, saldo awal.** Bagaimana uang yang sudah ada sebelum memakai app (mis. tabungan 500.000) dicatat: kantong mana, dan jenis transaksinya apa? Simulasi mengasumsikannya begitu saja.
-4. **O10, pengeluaran langsung saat Dompet Utama kurang.** Kos, listrik, dan Other (Keluar) dibayar dari Dompet Utama. Bila saldonya kurang, tidak ada aturan: ditolak, atau memakai urutan penutup juga? Skrip simulasi sampai berhenti dengan kesalahan di kasus ini.
-5. **O11, Dompet Utama dimakan tekor padahal ada biaya tetap belum jatuh tempo.** Hari 17–21 tekor menguras Dompet Utama; seandainya tekornya lebih besar, listrik hari 20 bisa tidak terbayar. Keputusan #27 hanya menyebut biaya tetap langsung harus "dipertimbangkan", tanpa mekanisme.
-6. **O12, definisi periode dan gaji sebelum Tutup Bulan.** Apakah "bulan" bulan kalender atau siklus gaji? Bila gaji bulan depan dicatat sebelum bulan ini ditutup, sisa Dompet Utama saat Tutup Bulan ikut menghitung gaji baru.
-7. **O13, meminjam dari tabungan padahal kantong token lain masih bersisa.** Pinjaman 53.000 terjadi sementara kantong Makan masih menyimpan 60.000 untuk 3 token. Keputusan #32 mengizinkan mengurangi jatah sehingga uangnya kembali ke Dompet Utama, tetapi app tidak menyarankannya sebelum meminjam.
-8. **O14, tampilan saldo tabungan saat ada pinjaman.** Simulasi menampilkan saldo 447.000 dan pinjaman 53.000 sebagai catatan terpisah. Keputusan #19 dan #42 menyebut "tercatat minus"; perlu dipastikan apakah saldo ditampilkan 447.000 atau 500.000 dengan minus 53.000.
+1. **O7, penutup kekurangan dipecah? (terjawab: dipecah, Keputusan #65).** Hari 16, 17, dan 25 tekor terpaksa dipecah di dua kantong. Spesifikasi belum menyebutnya saat simulasi dibuat; sekarang sudah.
+2. **O8, memindahkan Dompet Utama langsung ke Kantong Tabungan (terjawab: dua jalur sekaligus, Keputusan #66).** Saat simulasi dibuat, menabung dari gaji atau saldo bebas di tengah bulan tidak diatur; yang ada hanya dari Kantong Sisa (#10) dan saat Tutup Bulan (#35).
+3. **O9, saldo awal (terjawab: Masuk kategori Saldo Awal ke Dompet Utama, Keputusan #67).** Saat simulasi dibuat, belum ada aturan untuk uang yang sudah ada sebelum memakai app (mis. tabungan 500.000).
+4. **O10, pengeluaran langsung saat Dompet Utama kurang (terjawab: dialog dengan saran urutan, Keputusan #68).** Saat simulasi dibuat, tidak ada aturan bila Dompet Utama kurang untuk kos, listrik, atau Other (Keluar); skrip simulasi sampai berhenti dengan kesalahan di kasus ini.
+5. **O11, Dompet Utama dimakan tekor padahal ada biaya tetap belum jatuh tempo (terjawab: reminder dana tagihan, Keputusan #69).** Hari 17–21 tekor menguras Dompet Utama; seandainya tekornya lebih besar, listrik hari 20 bisa tidak terbayar. Saat simulasi dibuat, Keputusan #27 hanya menyebut biaya tetap langsung harus "dipertimbangkan", tanpa mekanisme.
+6. **O12, definisi periode dan gaji sebelum Tutup Bulan (terjawab: tanggal mulai periode ditentukan pengguna, gaji sebelum Tutup Bulan dikecualikan, Keputusan #71).** Saat simulasi dibuat, belum jelas apakah "bulan" bulan kalender atau siklus gaji, dan sisa Dompet Utama saat Tutup Bulan bisa ikut menghitung gaji baru.
+7. **O13, meminjam dari tabungan padahal kantong token lain masih bersisa (terjawab: dialog sebelum meminjam dengan saran mengurangi jatah, Keputusan #72).** Pinjaman 53.000 terjadi sementara kantong Makan masih menyimpan 60.000 untuk 3 token. Keputusan #32 mengizinkan mengurangi jatah sehingga uangnya kembali ke Dompet Utama, tetapi saat simulasi dibuat app tidak menyarankannya sebelum meminjam.
+8. **O14, tampilan saldo tabungan saat ada pinjaman (terjawab: tiga angka sejajar, Keputusan #73).** Simulasi menampilkan saldo 447.000 dan pinjaman 53.000 sebagai catatan terpisah; sekarang layar menampilkan Seharusnya 500.000 · Pinjaman −53.000 · Tersedia 447.000.
 
 **Pengamatan tanpa celah (perlu diketahui):** Kantong Sisa tidak pernah menjadi "hasil hemat" bersih di bulan ini. Kembalian (8.000) seluruhnya terserap untuk menalangi tekor (8.000), dan satu-satunya isinya saat Tutup Bulan berasal dari sisa token. Ini sesuai Keputusan #18, tetapi layak dilihat pemilik.

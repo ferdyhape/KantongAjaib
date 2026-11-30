@@ -9,7 +9,7 @@
 Dari keputusan pemilik yang berdampak pada tampilan:
 
 - **Riwayat adalah fungsi pokok**: log dan ringkasan harus mudah dibuka dan dibaca (Keputusan #52, #43).
-- **Tanda jelas untuk keadaan khusus** yang tidak boleh terlewat: saldo minus pada Kantong Tabungan (pinjaman), token tambahan "bukan dari jatah", catatan "susulan" dengan tanggal asli, penalangan antar kantong (Keputusan #3, #33, #42, #54).
+- **Tanda jelas untuk keadaan khusus** yang tidak boleh terlewat: pinjaman pada Kantong Tabungan (tiga angka sejajar Seharusnya · Pinjaman minus · Tersedia, Keputusan #73), token tambahan "bukan dari jatah", catatan "susulan" dengan tanggal asli, penalangan antar kantong (Keputusan #3, #33, #42, #54).
 - **SPA yang mulus** dan terasa seperti app, bukan halaman yang dimuat ulang tiap berpindah (kebutuhan pemilik).
 - Aksi harian (memilih kebutuhan, mengisi nominal, simpan) sebaiknya cepat `(assumed, confirm: usulan dari catatan diskusi, belum dikonfirmasi sebagai prinsip desain)`.
 

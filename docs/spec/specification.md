@@ -48,10 +48,12 @@ Setiap pencatatan uang punya dua lapis (Keputusan #11, #14):
 - Kategori **Other** berisi teks bebas untuk kejadian tak terduga. Karena tidak punya Jenis Transaksi bawaan, pengguna wajib memilih Masuk, Keluar, atau Pindah saat memakainya.
 - Menabung dari Kantong Sisa ke Kantong Tabungan adalah **Pindah**, bukan Masuk (koreksi atas Keputusan #11).
 - Pemasukan non-gaji boleh dicatat lewat Other atau kategori Masuk lainnya.
+- **Saldo awal** (uang yang sudah ada sebelum memakai app) dicatat sebagai **Masuk** dengan kategori **Saldo Awal** yang mendarat di **Dompet Utama**; kategori ini **tidak dihitung sebagai pemasukan** di ringkasan bulanan. Setelah itu pemilik membagi uangnya lewat jalur biasa: baris tabungan dan token di draf jatah, atau Pindah ke pecahan tabungan (Keputusan #67).
+  - Contoh: saldo awal 10.000.000 masuk ke Dompet Utama; lalu dibagi 5.000.000 ke pecahan tabungan, 2.000.000 ke pecahan Dana Darurat, dan 3.000.000 untuk token di draf jatah beserta kantongnya. Total pembagian pas 10.000.000 dan setiap perpindahan tercatat di log.
 
 ## 5. Kebutuhan dan Token
 
-- **Kebutuhan** adalah data master (Keputusan #4, #38): nama, kategori, nilai per token, tipe (tetap atau fleksibel), cara bayar (untuk tipe tetap), tanggal jatuh tempo (untuk tipe tetap), ambang notifikasi (satuan + nilai, opsional), penanda khusus untuk Kantong Tekor, ditambah field kenyamanan (catatan, ikon atau warna, urutan tampil).
+- **Kebutuhan** adalah data master (Keputusan #4, #38): nama, kategori, nilai per token, tipe (tetap atau fleksibel), cara bayar (untuk tipe tetap), tanggal jatuh tempo (untuk tipe tetap), perkiraan nominal (opsional, untuk biaya tetap langsung), ambang notifikasi (satuan + nilai, opsional), penanda khusus untuk Kantong Tekor, ditambah field kenyamanan (catatan, ikon atau warna, urutan tampil).
 - **Satu kebutuhan punya satu nilai token.** Tingkat nilai berbeda dibuat sebagai kebutuhan terpisah (mis. Makan Hemat 15k dan Makan Normal 25k) (Keputusan #30).
 - Tiap kebutuhan punya kantong, jatah, dan ambang notifikasi sendiri.
 - Kebutuhan, kantong, dan pecahan tidak dihapus permanen; hanya dinonaktifkan atau diarsipkan (Keputusan #52).
@@ -61,6 +63,7 @@ Setiap pencatatan uang punya dua lapis (Keputusan #11, #14):
 - Jatah dibuat dari **draf** yang bisa disimpan dan dilanjutkan sebelum disetujui (Keputusan #31, #40).
 - Sumber draf: **dari nol**, **salin bulan lalu**, atau **template**. Bila bulan lalu dan template sama-sama ada, salin bulan lalu menjadi pilihan utama (Keputusan #31).
 - Pengguna bisa menyimpan jatah apa pun sebagai template.
+- Draf boleh memuat **baris tabungan** (pecahan Kantong Tabungan dan nominal) selain token kebutuhan; baris ini ikut dalam pemeriksaan total jatah terhadap saldo Dompet Utama (Keputusan #66).
 - Saat draf disetujui, uang senilai jumlah token × nilai token dipindahkan dari Dompet Utama ke kantong tiap kebutuhan (Pindah). Total jatah token + Kantong Tekor tidak boleh melebihi saldo Dompet Utama saat itu (Keputusan #16, #5).
 - Jatah menyimpan **salinan** nama, kategori, dan nilai token saat disetujui; perubahan data master kemudian tidak mengubah jatah yang sudah disetujui (Keputusan #52).
 - Jatah bulan baru **tidak bisa dibuat sebelum bulan sebelumnya ditutup** (Keputusan #34).
@@ -88,6 +91,16 @@ Urutan tunggal untuk menutup kekurangan uang, berlaku untuk tekor per transaksi 
 3. **Dompet Utama** (hanya bila Kantong Sisa juga kosong)
 4. **Kantong Tabungan** sebagai **pinjaman yang tercatat minus** (hanya bila ketiganya kosong)
 
+Bila satu kantong tidak cukup untuk seluruh kekurangan, kekurangan **dipecah**: kantong itu dihabiskan dulu, lalu sisanya diambil dari kantong berikutnya dalam urutan, dan tiap bagian tercatat sebagai entri tersendiri di log (Keputusan #65). Contoh: tekor 6.000, Kantong Tekor tinggal 5.000, Kantong Sisa 3.000: 5.000 dari Kantong Tekor, 1.000 dari Kantong Sisa (penalangan).
+
+**Pengeluaran langsung yang melebihi saldo Dompet Utama** (biaya tetap yang dibayar langsung, atau Other Keluar), Keputusan #68:
+
+- App menampilkan **dialog** berisi kekurangan dan **saran urutan** yang sama dengan urutan di atas, tanpa Dompet Utama yang sudah terpakai habis: Kantong Tekor, Kantong Sisa, lalu Kantong Tabungan sebagai pinjaman. Saran sudah terisi di dialog dan dipecah menurut aturan di atas.
+- Pengguna boleh **menerima saran** sekali ketuk, atau **mengubah sumber dan nominal tiap sumber** (kombinasi bebas); total harus pas dengan kekurangan.
+- Pembayaran nyata selalu bisa dicatat; tidak ada penolakan.
+- Tiap bagian tercatat di log dengan alasan (biaya tetap atau Other) dan penanda **saran diterima** atau **dipilih sendiri**; sumber dari Kantong Tabungan tetap berstatus pinjaman (#19).
+- Aturan otomatis urutan penutup untuk **tekor per transaksi dan token tambahan tidak berubah** (tanpa dialog) `(assumed, confirm)`, **kecuali langkah Kantong Tabungan** yang selalu memakai dialog (Keputusan #72).
+
 Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 
 - Pengguna memilih pecahan tabungan yang diambil. Bila Kantong Tabungan kosong, saldo boleh minus dengan tanda jelas di layar dan di log.
@@ -95,6 +108,8 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 - **Pengembalian berbasis input pengguna, tidak otomatis**: pengguna mencatat Pindah dari Dompet Utama ke Kantong Tabungan dan menentukan waktu serta jumlahnya. Tiga pola dibolehkan: lebih dulu sebelum jatah token, sesudah jatah token, atau dicicil.
 - Tiap pengembalian mengurangi saldo minus; bisa lunas sebagian atau penuh.
 - Pinjaman yang belum lunas terbawa antar bulan sampai dikembalikan.
+- **Dialog sebelum meminjam** (Keputusan #72): setiap kali urutan penutup akan menyentuh Kantong Tabungan, termasuk untuk tekor per transaksi dan token tambahan, muncul dialog lebih dulu. Dialog menyebut jumlah pinjaman dan **menyarankan mengurangi jatah** kantong kebutuhan yang masih bersisa (mis. "Kantong Makan masih bersisa 3 token, 60.000"), dengan tombol cepat untuk mengurangi jatah (uang kembali ke Dompet Utama, #32), atau melanjutkan meminjam. Pinjaman selalu keputusan sadar.
+- Pinjaman yang dilanjutkan dicatat bersama **keterangan kantong lain yang masih bersisa saat itu**, dan keterangan itu tampil di ringkasan Tutup Bulan untuk bahan belajar.
 - Pengingat: dialog saat membuat jatah (bagian 6) dan notifikasi tiap awal bulan serta tiap 7 hari selama belum lunas, dengan pilihan tunda 7 hari (Keputusan #45).
 
 ## 9. Kantong Sisa
@@ -112,6 +127,11 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
 - Boleh dipecah-pecah; pengguna menamai pecahan sesuai kebutuhan (per tujuan, per rekening, dll.) (Keputusan #13).
 - Pecahan boleh punya target nominal dan progres (opsional), dan boleh dipindah antar pecahan (Pindah, tercatat di log) (Keputusan #41).
 - Pecahan terbawa antar bulan.
+- **Tampilan saat ada pinjaman** (Keputusan #73): pecahan dan Kantong Tabungan menampilkan **tiga angka sejajar**: **Seharusnya** (saldo tanpa pinjaman), **Pinjaman** (dengan tanda minus yang jelas), dan **Tersedia** (uang yang benar-benar ada). Contoh: Seharusnya 500.000 · Pinjaman −53.000 · Tersedia 447.000. Di layar sempit boleh dipadatkan menjadi satu baris, tanpa menghilangkan salah satu angka.
+- **Menabung dari Dompet Utama** punya dua jalur, boleh dipakai bersamaan (Keputusan #66):
+  - **Bagian dari jatah bulanan:** draf jatah boleh memuat baris tabungan (pecahan dan nominal); saat disetujui, uangnya dipindahkan dari Dompet Utama ke pecahan itu (Pindah).
+  - **Kapan saja di tengah bulan:** Pindah dari Dompet Utama ke pecahan tabungan (kategori Nabung) selama saldo Dompet Utama cukup.
+  - Keduanya tercatat di log. Jalur lain yang sudah ada tetap berlaku: dari Kantong Sisa (#10) dan saat Tutup Bulan (#35).
 
 ## 11. Biaya Tetap
 
@@ -119,9 +139,22 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
   - **Langsung dari Dompet Utama** sebagai Keluar, tanpa token, dibayar saat jatuh tempo.
   - **Lewat token**: jatah 1 token per bulan senilai tagihan, dengan kantong sendiri.
 - Biaya tetap yang dibayar langsung dicatat **manual** saat jatuh tempo dengan nominal yang diisi bebas (Keputusan #28).
+- **Dana tagihan dan reminder** (Keputusan #69): kebutuhan biaya tetap langsung boleh punya **perkiraan nominal** (opsional) dan tanggal jatuh tempo.
+  - **Dana tagihan** = jumlah perkiraan nominal semua biaya tetap langsung bulan berjalan yang **belum dibayar**.
+  - Uang **tidak ditahan**: seluruh saldo Dompet Utama tetap bebas dipakai.
+  - Bila sebuah tindakan akan membuat saldo Dompet Utama **di bawah dana tagihan**, app menampilkan **reminder sebelum tindakan dijalankan**: tagihan apa saja yang belum dibayar, besar dana tagihan, dan saldo Dompet Utama sesudah tindakan. Pengguna memilih melanjutkan atau mengubah tindakannya (mis. memakai sumber lain).
+  - Tindakan yang memicu reminder: Pindah dari Dompet Utama (ke kantong lain atau tabungan), penambahan jatah, pengeluaran langsung Other, serta tekor atau token tambahan yang mengambil dari Dompet Utama.
+  - Bila pengguna melanjutkan, log menandai tindakan itu **dilanjutkan setelah reminder tagihan**.
+  - **Frekuensi:** untuk tindakan beruntun, reminder muncul **sekali per hari per tagihan**. Setelah pengguna melanjutkan, reminder untuk tagihan itu baru muncul lagi keesokan harinya bila saldo Dompet Utama masih di bawah dana tagihan (Keputusan #70). Tindakan yang dilanjutkan pada hari yang sama tetap tercatat di log dengan penanda yang sama.
 - Pengingat jatuh tempo dikirim H-3 dan H-0, bisa diatur per kebutuhan; bila terlewat, diingatkan H+1 lalu berhenti. Notifikasi punya tombol cepat "Catat pembayaran" yang membuka form dengan kebutuhan terisi; nominal tetap diisi pengguna dan tidak ada pencatatan otomatis (Keputusan #29, #46).
 
 ## 12. Tutup Bulan dan Riwayat
+
+- **Definisi periode** (Keputusan #71): "bulan" adalah **periode** yang dimulai pada **tanggal mulai yang ditentukan pengguna** di pengaturan (bawaan tanggal 1) dan berakhir sehari sebelum tanggal mulai yang sama di bulan kalender berikutnya. Contoh: tanggal mulai 25, periode berjalan 25 Januari sampai 24 Februari.
+  - Tanggal mulai dibatasi 1–28 `(assumed, confirm)` agar tidak bermasalah dengan bulan yang lebih pendek.
+  - Perubahan tanggal mulai berlaku mulai periode berikutnya; periode yang sedang berjalan dan yang sudah ditutup tidak berubah `(assumed, confirm)`.
+  - Setiap catatan masuk ke periode menurut **tanggal pencatatannya**; transaksi susulan mengikuti aturan #54.
+- **Gaji yang dicatat sebelum periode lama ditutup:** gaji itu masuk periode baru menurut tanggalnya, tetapi **Tutup Bulan mengecualikan pemasukan bertanggal periode baru** saat menghitung sisa Dompet Utama yang dibagi. Jadi gaji baru tidak ikut terbagi saat menutup periode lama (Keputusan #71).
 
 - Akhir bulan dijalankan lewat proses **Tutup Bulan manual**: app menampilkan ringkasan, lalu semua perpindahan dijalankan **setelah pengguna menyetujui** (Keputusan #34). Pengingat "waktunya tutup bulan" dikirim lewat notifikasi.
 - Nasib tiap kantong saat Tutup Bulan:
@@ -130,7 +163,7 @@ Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
   - Kantong Sisa dan Kantong Tabungan: terbawa.
   - Pinjaman dari tabungan yang belum lunas: terbawa.
   - **Dompet Utama**: sisa terbawa sebagai pilihan utama; pengguna boleh membagi sisa ke beberapa tujuan (terbawa, Kantong Sisa, Kantong Tabungan) dengan total pas dengan sisa; bagian yang tidak diisi terbawa (Keputusan #35).
-- **Ringkasan Tutup Bulan harus lengkap** dan disimpan sebagai riwayat yang bisa dibuka lagi (Keputusan #44). Isi: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman.
+- **Ringkasan Tutup Bulan harus lengkap** dan disimpan sebagai riwayat yang bisa dibuka lagi (Keputusan #44). Isi: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman (dengan keterangan kantong lain yang masih bersisa saat pinjaman dilanjutkan).
 - Ringkasan disimpan sebagai **potret** saat bulan ditutup; angkanya tidak berubah walau ada koreksi kemudian.
 - **Bulan yang sudah ditutup terkunci.** Transaksi susulan dicatat di bulan berjalan sebagai koreksi dengan keterangan tanggal aslinya dan ditandai jelas sebagai "susulan" (Keputusan #54).
 
@@ -232,3 +265,12 @@ Bernomor dan hanya bertambah. Koreksi adalah entri baru yang mengutip entri lama
 62. 2026-12-01 — Version control: repo lokal di `main`, remote GitHub (`ferdyhape/Kantong-Ajaib`), strategi `main` + `develop` + branch fitur. Alur review: digabung sendiri tanpa pull request `(assumed, confirm)`.
 63. 2026-12-01 — Paket dokumen opsional yang dipilih: data-model, flows, design-system, copilot. Paket uat, server-access, audit, review-package tidak dipilih.
 64. 2026-12-01 — Tidak ada push notifikasi; notifikasi hanya di dalam app dan email.
+65. 2026-12-01 — Penutup kekurangan **dipecah** bila satu kantong tidak cukup: kantong dihabiskan dulu sebelum lanjut ke kantong berikutnya, tiap bagian jadi entri log sendiri (bagian 8). Melengkapi #18; menjawab O7 dan mengonfirmasi asumsi simulasi.
+66. 2026-12-01 — Menabung dari Dompet Utama: dua jalur sekaligus. (a) Baris tabungan di draf jatah bulanan, dipindahkan saat jatah disetujui; (b) Pindah dari Dompet Utama ke pecahan tabungan kapan saja di tengah bulan selama saldo cukup. Menjawab O8; melengkapi #10 dan #35 (bagian 6, 10).
+67. 2026-12-01 — Saldo awal dicatat sebagai Masuk dengan kategori **Saldo Awal** ke Dompet Utama, tidak dihitung sebagai pemasukan di ringkasan bulanan, lalu dibagi lewat jalur biasa (baris tabungan dan token di draf jatah, atau Pindah ke pecahan tabungan). Contoh pemilik: 10.000.000 dibagi 5.000.000 tabungan, 2.000.000 Dana Darurat, 3.000.000 token. Menjawab O9 (bagian 4).
+68. 2026-12-01 — Pengeluaran langsung (biaya tetap atau Other Keluar) yang melebihi saldo Dompet Utama: dialog dengan **saran urutan** (Kantong Tekor, Kantong Sisa, Kantong Tabungan sebagai pinjaman); pengguna menerima sekali ketuk atau mengubah sumber dan nominal bebas; tidak ada penolakan; log menandai saran diterima atau dipilih sendiri. Tekor per transaksi dan token tambahan tetap otomatis `(assumed, confirm)`. Menjawab O10 (bagian 8).
+69. 2026-12-01 — Dana tagihan: biaya tetap langsung punya perkiraan nominal opsional; dana tagihan = jumlah perkiraan tagihan bulan berjalan yang belum dibayar. Uang **tidak ditahan** dan **tidak dibiarkan diam**: tindakan yang akan membuat saldo Dompet Utama di bawah dana tagihan memunculkan **reminder sebelum dijalankan**, pengguna memutuskan; log menandai "dilanjutkan setelah reminder tagihan". Jalan tengah antara opsi A (dibiarkan) dan B (ditahan). Menjawab O11 (bagian 11).
+70. 2026-12-01 — Frekuensi reminder dana tagihan: **sekali per hari per tagihan**; tindakan yang dilanjutkan di hari yang sama tetap di-log dengan penanda "dilanjutkan setelah reminder tagihan". Menjawab O15 (bagian 11).
+71. 2026-12-01 — Periode: pengguna menentukan tanggal mulai periode di pengaturan (bawaan tanggal 1; dibatasi 1–28 `(assumed, confirm)`); periode berjalan dari tanggal itu sampai sehari sebelum tanggal yang sama bulan berikutnya. Gaji yang dicatat sebelum periode lama ditutup masuk periode baru menurut tanggalnya, dan Tutup Bulan mengecualikannya dari sisa Dompet Utama yang dibagi. Menjawab O12 (bagian 12).
+72. 2026-12-01 — Dialog sebelum meminjam dari Kantong Tabungan: setiap kali urutan penutup akan menyentuh tabungan (termasuk tekor otomatis dan token tambahan), muncul dialog dengan saran mengurangi jatah kantong kebutuhan yang masih bersisa; pinjaman yang dilanjutkan dicatat dengan keterangan kantong yang masih bersisa, dan keterangan itu tampil di ringkasan Tutup Bulan. Menjawab O13; menjadi pengecualian atas asumsi tekor otomatis di #68 (bagian 8, 12).
+73. 2026-12-01 — Tampilan saldo tabungan saat ada pinjaman: tiga angka sejajar **Seharusnya · Pinjaman (minus, jelas) · Tersedia**; boleh dipadatkan menjadi satu baris di layar sempit. Menjawab O14; memperjelas #19 dan #42 (bagian 10).

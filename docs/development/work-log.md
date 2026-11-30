@@ -36,6 +36,7 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `docs/**` — kerangka baru.
 
 - Simulasi satu bulan dengan angka ilustrasi dijalankan dan ditulis di `docs/spec/simulasi-satu-bulan.md`; menemukan celah O8–O14 (ditambahkan ke pertanyaan terbuka).
+- Celah O7–O15 dibahas dan dijawab satu per satu bersama pemilik; hasilnya Keputusan #65–#73 di spesifikasi (penutup kekurangan dipecah, menabung dari Dompet Utama, saldo awal, dialog pengeluaran langsung, dana tagihan, periode dengan tanggal mulai, dialog sebelum meminjam, tampilan tiga angka tabungan).
 
 **Status:** 🟡 Sedang dikerjakan (berkas modul PRD dan isi roadmap menunggu jawaban pemilik).
 

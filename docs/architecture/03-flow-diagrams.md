@@ -14,17 +14,17 @@ flowchart TD
     C -- ya --> C1["Ambil dari Kantong Sisa (Pindah, ditandai penalangan)"]
     C -- tidak --> D{"Dompet Utama cukup?"}
     D -- ya --> D1["Ambil dari Dompet Utama (Pindah, dicatat)"]
-    D -- tidak --> E["Ambil dari Kantong Tabungan sebagai pinjaman (ditandai minus)"]
+    D -- tidak --> E["Dialog: akan meminjam dari tabungan dan saran mengurangi jatah kantong yang masih bersisa; bila dilanjutkan, ambil dari Kantong Tabungan sebagai pinjaman (ditandai minus, dengan keterangan kantong yang bersisa)"]
 ```
 
 **Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #18, #19, #3.
-**Catatan implementasi:** seluruh urutan dijalankan di server dalam satu transaksi database. Bila satu kantong tidak cukup untuk seluruh kebutuhan, apakah kebutuhan dipecah di beberapa kantong atau seluruhnya dari satu kantong: tidak diputuskan, lihat pertanyaan terbuka O7 di bawah.
+**Catatan implementasi:** seluruh urutan dijalankan di server dalam satu transaksi database. Bila satu kantong tidak cukup untuk seluruh kebutuhan, kebutuhan **dipecah**: kantong dihabiskan dulu, sisanya diambil dari kantong berikutnya, tiap bagian jadi entri log sendiri (Keputusan #65). Dalam diagram, kotak "cukup?" dibaca sebagai "ada saldo?".
 
 ## 2. Pembuatan dan Perubahan Jatah Bulanan
 
 ```mermaid
 flowchart TD
-    A["Pilih sumber draf: dari nol, salin bulan lalu, template"] --> B["Susun draf (bisa disimpan dan dilanjutkan)"]
+    A["Pilih sumber draf: dari nol, salin bulan lalu, template"] --> B["Susun draf: token per kebutuhan dan baris tabungan (bisa disimpan dan dilanjutkan)"]
     B --> C{"Bulan lalu sudah ditutup?"}
     C -- tidak --> X["Tidak bisa disetujui: tutup bulan lalu dulu"]
     C -- ya --> D{"Ada pinjaman tabungan belum lunas?"}
@@ -32,7 +32,7 @@ flowchart TD
     D -- tidak --> E
     D1 --> E{"Total jatah <= saldo Dompet Utama?"}
     E -- tidak --> X2["Tidak bisa disetujui: kurangi jatah"]
-    E -- ya --> F["Setujui: salin nilai ke butir jatah, Pindah Dompet Utama ke kantong tiap kebutuhan (dicatat)"]
+    E -- ya --> F["Setujui: salin nilai ke butir jatah, Pindah Dompet Utama ke kantong tiap kebutuhan dan ke pecahan tabungan (dicatat)"]
     F --> G["Di tengah bulan: tambah token (Pindah dari Dompet Utama) atau kurangi token belum terpakai (Pindah ke Dompet Utama)"]
 ```
 
@@ -67,6 +67,37 @@ stateDiagram-v2
 **Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #19, #42, #45.
 **Catatan implementasi:** pengembalian selalu manual berbasis input pengguna; tiga pola (sebelum jatah, sesudah jatah, dicicil) hanyalah pilihan pengguna kapan dan berapa.
 
+## 5. Pengeluaran Langsung yang Melebihi Saldo Dompet Utama
+
+```mermaid
+flowchart TD
+    A["Catat pengeluaran langsung (biaya tetap atau Other Keluar)"] --> B{"Saldo Dompet Utama cukup?"}
+    B -- ya --> B1["Keluar dari Dompet Utama (dicatat)"]
+    B -- tidak --> C["Dompet Utama dipakai sampai habis, lalu dialog menampilkan kekurangan dan saran: Kantong Tekor, Kantong Sisa, Kantong Tabungan (pinjaman)"]
+    C --> D{"Pengguna menerima saran atau mengubah sumber dan nominal?"}
+    D -- terima --> E["Pindah dari sumber saran, lalu Keluar (ditandai saran diterima)"]
+    D -- ubah --> F["Pindah dari sumber pilihan sendiri, total pas dengan kekurangan, lalu Keluar (ditandai dipilih sendiri)"]
+```
+
+**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #68.
+**Catatan implementasi:** tidak ada penolakan; pembayaran nyata selalu bisa dicatat. Tekor per transaksi dan token tambahan tidak memakai dialog ini (diagram 1) `(assumed, confirm)`.
+
+## 6. Reminder Dana Tagihan
+
+```mermaid
+flowchart TD
+    A["Tindakan yang mengurangi Dompet Utama (Pindah, tambah jatah, Other Keluar, tekor atau token tambahan)"] --> B{"Saldo Dompet Utama sesudah tindakan < dana tagihan?"}
+    B -- tidak --> Z["Jalankan tindakan (dicatat)"]
+    B -- ya --> C["Reminder: tagihan belum dibayar, besar dana tagihan, saldo sesudah tindakan"]
+    C --> D{"Pengguna memilih"}
+    D -- lanjut --> E["Jalankan tindakan, log ditandai: dilanjutkan setelah reminder tagihan"]
+    D -- ubah --> F["Kembali ke tindakan: pilih sumber lain atau kurangi nominal"]
+```
+
+**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 11, Keputusan #69. Dana tagihan = jumlah perkiraan nominal biaya tetap langsung bulan berjalan yang belum dibayar. Uang tidak ditahan.
+**Catatan implementasi:** pemeriksaan dilakukan di server (batasan keras 1 di AGENTS.md); reminder untuk tagihan yang sama muncul sekali per hari (Keputusan #70); tindakan berikutnya di hari yang sama dijalankan tanpa dialog dan tetap di-log dengan penanda.
+
 ## Pertanyaan Terbuka untuk Alur
 
-- **O7:** bila Kantong Tekor hanya cukup sebagian dari kebutuhan, apakah sisa kebutuhan diambil dari kantong berikutnya (pecah), atau seluruhnya dari kantong berikutnya? Contoh: tekor 4k, Kantong Tekor sisa 1k; apakah 1k dari Kantong Tekor dan 3k dari Kantong Sisa? `(assumed, confirm: pecah)`. Belum ditanyakan kepada pemilik.
+- **O7 (terjawab 2026-12-01):** dipecah, kantong dihabiskan dulu (Keputusan #65).
+- **O10, O11, O13:** pengeluaran langsung saat Dompet Utama kurang, Dompet Utama dimakan tekor sebelum biaya tetap jatuh tempo, dan saran sebelum meminjam dari tabungan. Alur yang terdampak (diagram 1) diperbarui setelah dijawab. Lihat [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
