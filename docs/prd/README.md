@@ -6,11 +6,11 @@ Kebutuhan yang diterjemahkan dari [spesifikasi](../spec/specification.md), dipec
 
 **Mulai dari sini:** [00-overview.md](00-overview.md).
 
-**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 5 pertanyaan baru masih terbuka (O1–O5; O6 sampai O18 terjawab), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
+**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 8 pertanyaan baru masih terbuka (O1–O5, O19–O21; O6 sampai O18 terjawab), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
 
 ## Daftar Modul
 
-Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas modul Rilis 1 sudah dibuat** (menunggu review pemilik): modul 01, 02, 03, 04, 05, 06, 10. Modul 07, 08, 09, dan 11 belum dibuat, jadi nama berkasnya masih teks, bukan tautan. Hapus `_module.md` setelah semua modul dibuat.
+Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas modul sudah dibuat untuk semua modul kecuali modul 11** (menunggu review pemilik): modul 01 sampai 10. Modul 11 (laporan) ditunda, jadi namanya masih teks, bukan tautan, dan `_module.md` dipertahankan sebagai templat untuk modul itu.
 
 | # | Berkas (rencana) | Modul | Isi | Bagian spesifikasi | Rilis |
 | --- | --- | --- | --- | --- | --- |
@@ -22,9 +22,9 @@ Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #
 | 04 | [04-pencatatan-transaksi.md](04-pencatatan-transaksi.md) | Pencatatan transaksi | Token, kembalian, tekor, token tambahan, Other | 4, 7 | 1 |
 | 05 | [05-penutup-kekurangan-dan-pinjaman.md](05-penutup-kekurangan-dan-pinjaman.md) | Penutup kekurangan dan pinjaman | Urutan, dialog, pinjaman tabungan | 8 | 1 |
 | 06 | [06-kantong-sisa-dan-tabungan.md](06-kantong-sisa-dan-tabungan.md) | Kantong Sisa dan Tabungan | Pecahan, target, tarik, pindah | 9, 10 | 1 |
-| 07 | `07-biaya-tetap.md` | Biaya tetap | Cara bayar, dana tagihan, reminder | 11 | 2 |
-| 08 | `08-tutup-bulan-dan-riwayat.md` | Tutup Bulan dan riwayat | Ringkasan potret, penguncian periode | 12 | 2 |
-| 09 | `09-notifikasi.md` | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 3 |
+| 07 | [07-biaya-tetap.md](07-biaya-tetap.md) | Biaya tetap | Cara bayar, dana tagihan, reminder | 11 | 2 |
+| 08 | [08-tutup-bulan-dan-riwayat.md](08-tutup-bulan-dan-riwayat.md) | Tutup Bulan dan riwayat | Ringkasan potret, penguncian periode | 12 | 2 |
+| 09 | [09-notifikasi.md](09-notifikasi.md) | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 3 |
 | 10 | [10-akun-dan-pengaturan.md](10-akun-dan-pengaturan.md) | Akun dan pengaturan | Login, tanggal mulai periode, email, konfigurasi | 2, 12, 14 | 1 |
 | 11 | `11-laporan.md` | Laporan | Ditunda sampai bentuk laporan diputuskan (O2) | — | ditunda |
 
