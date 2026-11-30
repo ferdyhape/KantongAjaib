@@ -66,7 +66,7 @@ Sebagai pemilik uang, saya ingin alur pencatatan harian singkat, agar saya tidak
 
 ## 6. Pertanyaan Terbuka
 
-- **O1:** laporan acuan untuk catatan susulan (tanggal kejadian atau periode pencatatan), lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+- Tidak ada pertanyaan terbuka tentang laporan acuan catatan susulan (O1 terjawab, Keputusan #88).
 - Pembatalan atau koreksi transaksi yang salah catat: entri pembalik (#52), tetapi alur layarnya belum dibahas `(assumed, confirm)`.
 
 ## Asumsi dan celah

@@ -40,6 +40,8 @@ Usulan, **belum disetujui** `(assumed, confirm)`: Vite sebagai alat build front-
 
 Versi Laravel, PHP, Node, React, dan pustaka lain: <!-- FILL: ditentukan di tahap setup. -->
 
+Pustaka grafik untuk laporan (modul 11, Keputusan #87): dependensi baru, belum dipilih, perlu konfirmasi pemilik: <!-- FILL: pustaka grafik belum dipilih. -->
+
 ## Konsekuensi & Butir Tindakan
 
 - Dua rantai alat kerja (PHP/Composer dan JavaScript/npm). Alur build dan uji harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.

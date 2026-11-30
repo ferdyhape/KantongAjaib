@@ -26,14 +26,16 @@
 | R20 (O5, bagian ekspor) | Keandalan | Perlukah riwayat bisa diekspor ke luar app? | Pemilik, 2026-12-01: log ke CSV dengan rentang periode, dan ringkasan tiap periode ke CSV serta bentuk yang mudah dibaca (PDF, dugaan); lihat #83 |
 | R21 (O3) | Data master | Teks Other yang sering dipakai, bisakah dijadikan kategori tetap? | Pemilik, 2026-12-01: app menyarankan teks yang pernah dipakai dan menyediakan pintasan "Jadikan kategori" untuk entri berikutnya, entri lama tidak diubah, tanpa pengingat otomatis; lihat #84 |
 | R22 (O4) | Pemasukan | Bagaimana gaji dicatat secara rinci? | Pemilik, 2026-12-01: manual dengan tanggal dan nominal sebenarnya, ditambah pengingat dan tombol cepat "Catat gaji" dari tanggal gajian dan perkiraan nominal di pengaturan; lihat #85 |
+| R23 (O2, bagian isi) | Laporan | Laporan apa yang dibutuhkan untuk belajar dari riwayat? | Pemilik, 2026-12-01: versi pertama berisi tren per kebutuhan lintas periode, pola selisih, dan perkembangan saldo (A, C, D); pengeluaran per kategori (B) dan pola kekurangan (E) ditunda; lihat #86 |
+| R24 (O2, bagian bentuk) | Laporan | Bagaimana laporan ditampilkan? | Pemilik, 2026-12-01: tabel dan grafik; pustaka grafik dependensi baru yang belum dipilih; lihat #87 |
+| R25 (O1) | Tutup Bulan dan riwayat | Untuk catatan susulan, laporan acuan menurut tanggal kejadian atau periode pencatatan? | Pemilik, 2026-12-01: angka dasar menurut periode pencatatan (cocok dengan potret), sel susulan ditandai, dan tombol "tampilkan menurut tanggal kejadian"; lihat #88 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
 
 | # | Modul | Pertanyaan | Mengapa penting |
 | --- | --- | --- | --- |
-| O1 | Tutup Bulan dan riwayat | Untuk catatan susulan (Keputusan #54), laporan acuan utama berdasarkan tanggal kejadian atau bulan pencatatan? Contoh: makan 30 Desember dicatat 3 Januari; masuk laporan Desember atau Januari? | Menentukan angka laporan per bulan dan perbandingan antar bulan |
-| O2 | Laporan | Laporan dan visualisasi apa yang dibutuhkan untuk belajar dari riwayat (tren per kebutuhan, per kategori, perbandingan antar bulan)? | Riwayat adalah fungsi pokok; bentuk laporan menentukan data apa yang harus disimpan |
+| O2 | Laporan | Di rilis mana modul 11 dibangun, dan pustaka grafik apa yang dipakai (dependensi baru, perlu konfirmasi)? (Isi dan bentuk sudah terjawab, lihat R23 dan R24.) | Menentukan fase roadmap dan dependensi baru |
 | O22 | Keandalan | Detail cadangan: berapa lama salinan disimpan, di mana salinan di luar VPS, format unduhan manual, dan perlukah pemberitahuan bila cadangan otomatis gagal? Ditemukan saat menyusun [modul 10](10-akun-dan-pengaturan.md) | Cadangan yang tidak bisa dipulihkan atau gagal tanpa diketahui sama saja tidak ada cadangan |
 
 ## Asumsi (belum dikonfirmasi)

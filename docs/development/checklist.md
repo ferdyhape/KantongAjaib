@@ -30,7 +30,7 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 | 6 (Rilis 2) | 07 Biaya tetap | ⬜ Belum dimulai | |
 | 7 (Rilis 2) | 08 Tutup Bulan dan riwayat | ⬜ Belum dimulai | |
 | 8 (Rilis 3) | 09 Notifikasi | ⬜ Belum dimulai | |
-| Ditunda | 11 Laporan | ⬜ Belum dimulai | Menunggu O2 |
+| Belum ditempatkan | 11 Laporan | ⬜ Belum dimulai | Isi versi pertama diputuskan (#86); rilis dan bentuk menunggu O2 |
 
 **Legenda:** ⬜ Belum dimulai · 🟡 Sedang dikerjakan · 🟢 Selesai (lolos bagian 1) · 🔴 Terblokir (alasan di Catatan + revision log)
 

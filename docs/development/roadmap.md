@@ -71,7 +71,7 @@ Harus selesai sebelum periode pertama berakhir (Keputusan #34).
 
 ## Ditunda
 
-- **Laporan (modul 11):** menunggu O2 (jenis laporan dan visualisasi).
+- **Laporan (modul 11):** isi versi pertama sudah diputuskan (Keputusan #86); rilis dan bentuk tampilannya menunggu O2.
 
 ## Fase Terakhir — Rilis atau Serah-Terima
 

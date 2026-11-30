@@ -49,7 +49,7 @@ Sebagai pemilik uang, saya ingin menyetujui penutupan, agar riwayat periode itu 
 Sebagai pemilik uang, saya ingin membuka ringkasan periode lalu, agar bisa belajar dari tiap bulan.
 
 - [ ] Daftar ringkasan semua periode yang sudah ditutup, dibuka kembali kapan saja, dan isinya sama dengan saat ditutup (#44, #52).
-- [ ] Catatan susulan terhadap periode yang sudah ditutup tampil di periode tempat ia dicatat, dengan tanggal asli dan penanda "susulan" (#54); acuan laporan utama: O1.
+- [ ] Catatan susulan terhadap periode yang sudah ditutup tampil di periode tempat ia dicatat, dengan tanggal asli dan penanda "susulan" (#54); acuan laporan: periode pencatatan, dengan pilihan menurut tanggal kejadian (#88).
 
 **US6 — Mengekspor ringkasan**
 Sebagai pemilik uang, saya ingin membawa ringkasan tiap periode keluar app, agar bisa dibaca dan diolah di tempat lain.
@@ -75,7 +75,7 @@ Sebagai pemilik uang, saya ingin membawa ringkasan tiap periode keluar app, agar
 
 ## 6. Pertanyaan Terbuka
 
-- **O1:** laporan acuan utama untuk catatan susulan (tanggal kejadian atau periode pencatatan).
+- Tidak ada pertanyaan terbuka tentang laporan acuan catatan susulan (O1 terjawab, Keputusan #88).
 - **O2:** bentuk laporan dan visualisasi untuk perbandingan antar periode.
 - Tidak ada pertanyaan terbuka tentang tagihan lewat token yang belum dibayar (O20 terjawab, Keputusan #80).
 - Apakah Tutup Bulan boleh dijalankan sebelum tanggal akhir periode? Usulan: tidak boleh `(assumed, confirm)`.

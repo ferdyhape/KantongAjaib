@@ -74,7 +74,7 @@ Sebagai pemilik uang, saya ingin mengekspor log ke spreadsheet, agar bisa belaja
 
 ## 6. Pertanyaan Terbuka
 
-- **O1:** laporan acuan utama untuk catatan susulan (tanggal kejadian atau bulan pencatatan), lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+- Tidak ada pertanyaan terbuka tentang laporan acuan catatan susulan (O1 terjawab, Keputusan #88).
 - Ekspor riwayat sudah diputuskan (O5 terjawab, Keputusan #83); lihat US6.
 - **O22:** detail cadangan (lama simpan, tempat salinan di luar VPS, format unduhan, pemberitahuan bila gagal).
 - Cara koreksi yang ramah pengguna (mis. tombol "batalkan" yang membuat entri pembalik) belum dibahas `(assumed, confirm)`.

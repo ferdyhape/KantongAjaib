@@ -32,7 +32,7 @@ Satu jenis pengguna: pemilik uang itu sendiri (Keputusan #51). Satu akun pada ta
 - Kerja offline penuh; tahap awal online-first (Keputusan #58).
 - Multiuser aktif; hanya disiapkan di desain data (Keputusan #51).
 
-**Ditunda:** modul laporan sampai bentuknya diputuskan (O2).
+**Belum ditempatkan di rilis:** modul laporan; isi versi pertama sudah diputuskan (tren per kebutuhan, pola selisih, perkembangan saldo; Keputusan #86), bentuk tampilan dan rilisnya belum (O2).
 
 **Belum diputuskan:** jenis laporan dan visualisasi untuk belajar dari riwayat, ekspor dan cadangan data. Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
 

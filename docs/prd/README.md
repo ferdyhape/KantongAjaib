@@ -6,11 +6,11 @@ Kebutuhan yang diterjemahkan dari [spesifikasi](../spec/specification.md), dipec
 
 **Mulai dari sini:** [00-overview.md](00-overview.md).
 
-**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 3 pertanyaan baru masih terbuka (O1, O2, O22; O3 sampai O21 terjawab), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
+**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; 2 pertanyaan baru masih terbuka (O2, O22; O1 dan O3 sampai O21 terjawab), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
 
 ## Daftar Modul
 
-Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas modul sudah dibuat untuk semua modul kecuali modul 11** (menunggu review pemilik): modul 01 sampai 10. Modul 11 (laporan) ditunda, jadi namanya masih teks, bukan tautan, dan `_module.md` dipertahankan sebagai templat untuk modul itu.
+Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas semua modul sudah dibuat** (menunggu review pemilik): modul 01 sampai 11. Modul 11 (laporan) sudah punya isi versi pertama (Keputusan #86), tetapi belum ditempatkan di rilis.
 
 | # | Berkas (rencana) | Modul | Isi | Bagian spesifikasi | Rilis |
 | --- | --- | --- | --- | --- | --- |
@@ -26,11 +26,11 @@ Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #
 | 08 | [08-tutup-bulan-dan-riwayat.md](08-tutup-bulan-dan-riwayat.md) | Tutup Bulan dan riwayat | Ringkasan potret, penguncian periode | 12 | 2 |
 | 09 | [09-notifikasi.md](09-notifikasi.md) | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 3 |
 | 10 | [10-akun-dan-pengaturan.md](10-akun-dan-pengaturan.md) | Akun dan pengaturan | Login, tanggal mulai periode, email, konfigurasi | 2, 12, 14 | 1 |
-| 11 | `11-laporan.md` | Laporan | Ditunda sampai bentuk laporan diputuskan (O2) | — | ditunda |
+| 11 | [11-laporan.md](11-laporan.md) | Laporan | Tren per kebutuhan, pola selisih, perkembangan saldo (versi pertama) | 12 | belum ditempatkan |
 
 ## Struktur Setiap Berkas Modul
 
-Ringkasan → Cerita Pengguna & Kriteria Penerimaan → Kebutuhan Fungsional → Kebutuhan Non-Fungsional → Dependensi → Pertanyaan Terbuka → Asumsi dan celah. Mulai dari `_module.md`: salin, ganti nama menjadi nama modul sebenarnya, lalu hapus `_module.md` setelah semua modul dibuat.
+Ringkasan → Cerita Pengguna & Kriteria Penerimaan → Kebutuhan Fungsional → Kebutuhan Non-Fungsional → Dependensi → Pertanyaan Terbuka → Asumsi dan celah. Semua berkas modul dibuat dari templat modul; templat `_module.md` sudah dihapus setelah modul terakhir dibuat. Untuk modul baru, salin struktur dari salah satu berkas modul yang ada.
 
 ## Lingkup Rilis
 
@@ -39,4 +39,4 @@ Bertahap, tiga rilis, dikonfirmasi pemilik (Keputusan #75):
 - **Rilis 1, inti uang:** modul 10, 01, 02, 03, 04, 05, 06. Pemilik bisa membagi gaji, mencatat pemakaian token, dan menutup kekurangan. Notifikasi belum ada.
 - **Rilis 2:** modul 07 dan 08 (biaya tetap, Tutup Bulan dan riwayat). Harus selesai sebelum periode pertama berakhir, karena jatah baru tidak bisa dibuat sebelum periode lama ditutup (Keputusan #34).
 - **Rilis 3:** modul 09 (notifikasi di dalam app dan email).
-- **Ditunda:** modul 11 (laporan), sampai O2 dijawab.
+- **Belum ditempatkan di rilis:** modul 11 (laporan); isi versi pertama sudah diputuskan (#86), bentuk tampilan dan rilisnya belum.
