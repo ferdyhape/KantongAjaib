@@ -1796,3 +1796,11 @@ a.link-row { color: inherit; text-decoration: none; }
 .row-meta { flex-wrap: wrap; white-space: normal; row-gap: var(--sp-1); }
 .row-main > small.row-meta { overflow: visible; white-space: normal; display: flex; align-items: center; gap: var(--sp-2); }
 body:has(.float-add) .shell-main { padding-bottom: calc(var(--sp-7) * 2); }
+/* #122 Baris dengan tombol aksi: angka turun ke bawah judul, tombol di kanan */
+.row:has(> .round) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--sp-3); align-items: center; }
+.row:has(> .round) > .tile-ic { grid-column: 1; grid-row: 1 / 3; }
+.row:has(> .round) > .row-main { grid-column: 2; grid-row: 1; }
+.row:has(> .round) > .row-amt { grid-column: 2; grid-row: 2; margin: 0; justify-self: start; }
+.row:has(> .round) > .round { grid-row: 1 / 3; }
+.row-meta .chip { max-width: 100%; }
+.row:has(> .round) > .row-amt { padding: 0; text-align: left; }
