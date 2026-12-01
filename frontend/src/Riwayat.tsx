@@ -9,10 +9,10 @@ const tone = (c: string): CSSProperties =>
   ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
 const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }> = {
-  token: { icon: 'food', color: '#4b4fd8', sign: -1 },
-  keluar: { icon: 'up', color: '#c23a3a', sign: -1 },
-  masuk: { icon: 'coin', color: '#12805c', sign: 1 },
-  pindah: { icon: 'swap', color: '#0f8b9c', sign: -1 },
+  token: { icon: 'food', color: 'var(--accent)', sign: -1 },
+  keluar: { icon: 'up', color: 'var(--bad)', sign: -1 },
+  masuk: { icon: 'coin', color: 'var(--good)', sign: 1 },
+  pindah: { icon: 'swap', color: 'var(--accent)', sign: -1 },
 }
 
 const dateLabel = (d: string) =>

@@ -260,7 +260,7 @@ export default function TabunganPage() {
         <section aria-labelledby="h-sisa" className="hari">
           <div className="sec-head"><h2 id="h-sisa">Kantong Sisa</h2></div>
           <ul className="rows">
-            <li className="row" style={tone('#12805c')}>
+            <li className="row" style={tone('var(--good)')}>
               <span className="tile-ic"><Icon name="coin" /></span>
               <span className="row-main">
                 <strong>{sisa.name}</strong>
@@ -296,7 +296,7 @@ export default function TabunganPage() {
           <div className="sec-head"><h2 id="h-pinjaman">Pinjaman dari tabungan</h2></div>
           <ul className="rows">
             {loans.data.loans.map((l) => (
-              <li key={l.pocket_id} className="row" style={tone('#c23a3a')}>
+              <li key={l.pocket_id} className="row" style={tone('var(--bad)')}>
                 <span className="tile-ic"><Icon name="swap" /></span>
                 <span className="row-main">
                   <strong className="row-title">{l.name}</strong>
