@@ -41,7 +41,6 @@ export default function KantongPage() {
 
   return (
     <>
-      <Link to="/" className="back-link"><Icon name="chev" />Beranda</Link>
       <section className="balance" aria-label={group.title}>
         <div>
           <p className="lbl">{group.title}</p>

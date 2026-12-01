@@ -60,7 +60,20 @@
   --sp-6: calc(28px * var(--dens));
   --sp-7: calc(48px * var(--dens));
 
+  --r-xs: 4px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-sheet: 24px;
+  --r-pill: 999px;
   --r-card: 16px;
+  --size-xs: 16px;
+  --size-m: 32px;
+  --size-l: 40px;
+  --size-xl: 48px;
+  --size-xxl: 64px;
+  --w-narrow: 400px;
+  --w-page: 560px;
   --r-ctl: 12px;
   --grad: linear-gradient(135deg, #6a6df0 0%, #3f43c9 100%);
   --shadow: 0 2px 12px rgba(60, 64, 160, 0.06);

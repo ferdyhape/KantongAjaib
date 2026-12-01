@@ -8,12 +8,20 @@ import Icon from './Icon'
 // Halaman utama adalah akar breadcrumb; sub-halaman ditambahkan setelah ">".
 const labels: Record<string, string> = { pengaturan: 'Pengaturan', kebutuhan: 'Kebutuhan' }
 
+// Halaman detail (di luar tab navigasi) selalu punya satu tombol kembali yang seragam.
+function backTarget(pathname: string): { to: string; label: string } | null {
+  if (/^\/riwayat-periode\/[^/]+/.test(pathname)) return { to: '/riwayat-periode', label: 'Riwayat periode' }
+  if (/^\/(kantong|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+  return null
+}
+
 export type ShellContext = { openCatat: () => void }
 
 export default function Shell() {
   const { pathname } = useLocation()
   const segments = pathname.split('/').filter(Boolean)
   const trail = segments[0] === 'pengaturan' ? segments.map((seg, i) => ({ label: labels[seg] ?? seg, to: '/' + segments.slice(0, i + 1).join('/') })) : []
+  const back = backTarget(pathname)
   const [catat, setCatat] = useState(false)
   const queryClient = useQueryClient()
   const out = useMutation({
@@ -67,6 +75,7 @@ export default function Shell() {
             ))}
           </nav>
         )}
+        {back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
         <div key={pathname} className="page-in">
         <Outlet context={{ openCatat: () => setCatat(true) } satisfies ShellContext} />
         </div>

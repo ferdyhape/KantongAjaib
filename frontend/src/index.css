@@ -63,7 +63,7 @@ a {
 /* Kerangka: kolom tunggal ala app, bilah bawah dengan tombol tengah */
 .shell {
   min-height: 100dvh;
-  max-width: 560px;
+  max-width: var(--w-page);
   margin: 0 auto;
   padding-bottom: calc(var(--nav-h) + var(--sp-6));
 }
@@ -123,7 +123,7 @@ a {
 .nav a {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: var(--sp-1);
   color: var(--ink-2);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
@@ -138,9 +138,9 @@ a {
 }
 
 .fab {
-  width: 52px;
-  height: 52px;
-  margin: -24px auto 0;
+  width: var(--size-xl);
+  height: var(--size-xl);
+  margin: calc(var(--sp-5) * -1) auto 0;
   display: grid;
   place-items: center;
   border: 4px solid var(--bg);
@@ -158,8 +158,8 @@ a {
 
 /* Merek */
 .mark {
-  width: 32px;
-  height: 32px;
+  width: var(--size-m);
+  height: var(--size-m);
   display: grid;
   place-items: center;
   border-radius: var(--r-ctl);
@@ -177,7 +177,7 @@ a {
 .balance {
   background: var(--grad);
   color: var(--on-accent);
-  border-radius: 20px;
+  border-radius: var(--r-lg);
   padding: var(--sp-5);
   display: grid;
   gap: var(--sp-4);
@@ -210,8 +210,8 @@ a {
 }
 
 .act i {
-  width: 44px;
-  height: 44px;
+  width: var(--size-l);
+  height: var(--size-l);
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -235,11 +235,11 @@ a {
 }
 
 .tile i {
-  width: 48px;
-  height: 48px;
+  width: var(--size-xl);
+  height: var(--size-xl);
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--tint);
   color: var(--tone);
 }
@@ -270,8 +270,8 @@ a {
 }
 
 .trx .ic {
-  width: 40px;
-  height: 40px;
+  width: var(--size-l);
+  height: var(--size-l);
   display: grid;
   place-items: center;
   border-radius: var(--r-ctl);
@@ -333,7 +333,7 @@ a {
 }
 
 .btn {
-  min-height: 46px;
+  min-height: var(--size-xl);
   padding: 0 var(--sp-5);
   border: 0;
   border-radius: var(--r-ctl);
@@ -407,7 +407,7 @@ a {
 
 .auth-box {
   width: 100%;
-  max-width: 400px;
+  max-width: var(--w-narrow);
   display: grid;
   gap: var(--sp-5);
 }
@@ -420,9 +420,9 @@ a {
 }
 
 .auth-brand .mark {
-  width: 56px;
-  height: 56px;
-  border-radius: 20px;
+  width: var(--size-xl);
+  height: var(--size-xl);
+  border-radius: var(--r-lg);
   font-size: var(--fs-xl);
   margin-bottom: var(--sp-2);
 }
@@ -464,8 +464,8 @@ a {
 }
 
 .dot {
-  width: 12px;
-  height: 12px;
+  width: var(--size-xs);
+  height: var(--size-xs);
   border-radius: 50%;
 }
 
@@ -476,8 +476,8 @@ a {
 }
 
 .bar {
-  height: 8px;
-  border-radius: 999px;
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -485,7 +485,7 @@ a {
 .bar > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 .hari {
@@ -594,8 +594,8 @@ a {
 }
 
 .round.small {
-  width: 32px;
-  height: 32px;
+  width: var(--size-m);
+  height: var(--size-m);
   box-shadow: none;
   background: var(--surface-2);
 }
@@ -640,8 +640,8 @@ a {
 }
 
 .tile-ic {
-  width: 40px;
-  height: 40px;
+  width: var(--size-l);
+  height: var(--size-l);
   display: grid;
   place-items: center;
   border-radius: var(--r-ctl);
@@ -651,9 +651,9 @@ a {
 }
 
 .tile-ic.big {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
+  width: var(--size-xxl);
+  height: var(--size-xxl);
+  border-radius: var(--r-lg);
 }
 
 .row-main {
@@ -698,11 +698,11 @@ a {
 }
 
 .group-ic {
-  width: 28px;
-  height: 28px;
+  width: var(--size-m);
+  height: var(--size-m);
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--accent-text);
 }
@@ -726,8 +726,8 @@ a {
 
 .chip {
   display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   background: var(--surface-2);
@@ -746,8 +746,8 @@ a {
 
 .fld {
   display: grid;
-  gap: 2px;
-  padding: 7px var(--sp-3);
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
   background: var(--surface-2);
   border: 1px solid transparent;
   border-radius: var(--r-ctl);
@@ -783,7 +783,7 @@ a {
 .fld select {
   flex: 1;
   min-width: 0;
-  min-height: 28px;
+  min-height: var(--size-m);
   padding: 0;
   border: 0;
   outline: 0;
@@ -807,10 +807,10 @@ a {
 
 .seg {
   display: flex;
-  gap: 4px;
-  padding: 4px;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
   background: var(--surface-2);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 
 .seg-opt {
@@ -827,8 +827,8 @@ a {
 .seg-opt span {
   display: grid;
   place-items: center;
-  min-height: 34px;
-  border-radius: 999px;
+  min-height: var(--size-m);
+  border-radius: var(--r-pill);
   font-size: var(--fs-s);
   font-weight: var(--fw-medium);
   color: var(--ink-2);
@@ -873,10 +873,10 @@ a {
 }
 
 .switch {
-  width: 48px;
-  height: 28px;
+  width: var(--size-xl);
+  height: var(--size-m);
   flex: none;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--line);
   position: relative;
   transition: background 0.2s;
@@ -887,8 +887,8 @@ a {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 22px;
-  height: 22px;
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
   border-radius: 50%;
   background: var(--surface);
   transition: transform 0.2s;
@@ -925,7 +925,7 @@ a {
   overflow-y: auto;
   padding: var(--sp-5) var(--sp-4) var(--sp-6);
   background: var(--surface);
-  border-radius: 24px 24px 0 0;
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
   display: grid;
   gap: var(--sp-4);
   animation: rise 0.25s ease-out;
@@ -956,7 +956,7 @@ a {
 
 .group-card.list {
   gap: 0;
-  padding: 2px var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
 }
 
 .group-card.list .link-row {
@@ -982,9 +982,9 @@ button.link-row {
 }
 
 .tile-ic.sm {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: var(--size-m);
+  height: var(--size-m);
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--accent-text);
 }
@@ -997,14 +997,14 @@ button.link-row {
 h1 {
   font-size: var(--type-page);
   font-weight: var(--fw-semibold);
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+  letter-spacing: var(--ls-snug);
+  line-height: var(--lh-tight);
 }
 
 h2 {
   font-size: var(--type-section);
   font-weight: var(--fw-semibold);
-  letter-spacing: -0.005em;
+  letter-spacing: var(--ls-snug);
 }
 
 strong,
@@ -1017,14 +1017,14 @@ b {
 .row-end small,
 .switch-text small {
   font-size: var(--type-note);
-  line-height: 1.4;
+  line-height: var(--lh-body);
   font-weight: var(--fw-regular);
 }
 
 .row-main strong,
 .link-row strong {
   font-size: var(--type-row);
-  line-height: 1.3;
+  line-height: var(--lh-tight);
 }
 
 .row-end b,
@@ -1041,7 +1041,7 @@ b {
 
 .balance .amt {
   font-size: var(--type-balance);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--ls-tight);
 }
 
 .balance .lbl {
@@ -1062,7 +1062,7 @@ b {
   font-size: var(--type-section);
   font-weight: var(--fw-semibold);
   color: var(--ink);
-  letter-spacing: -0.005em;
+  letter-spacing: var(--ls-snug);
 }
 
 .fld-label,
@@ -1121,8 +1121,8 @@ b {
 }
 
 .link-row > svg:last-child {
-  width: 16px;
-  height: 16px;
+  width: var(--size-xs);
+  height: var(--size-xs);
   stroke-width: 2;
 }
 
@@ -1139,15 +1139,15 @@ b {
 .crumbs a {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--sp-1);
   color: var(--ink-2);
   text-decoration: none;
   font-weight: var(--fw-medium);
 }
 
 .crumbs svg {
-  width: 16px;
-  height: 16px;
+  width: var(--size-xs);
+  height: var(--size-xs);
   flex: none;
 }
 
@@ -1175,8 +1175,8 @@ b {
 }
 
 .float-add .round {
-  width: 52px;
-  height: 52px;
+  width: var(--size-xl);
+  height: var(--size-xl);
   pointer-events: auto;
   box-shadow: var(--shadow-float);
 }
@@ -1186,15 +1186,15 @@ b {
   position: sticky;
   top: 0;
   z-index: 6;
-  min-height: 56px;
+  min-height: var(--size-xl);
   padding: var(--sp-3) var(--sp-4);
   background: var(--bg);
 }
 
 .topbar .mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+  width: var(--size-m);
+  height: var(--size-m);
+  border-radius: var(--r-sm);
   font-size: var(--type-brand);
   font-weight: var(--fw-bold);
   box-shadow: var(--shadow-btn);
@@ -1206,12 +1206,12 @@ b {
 
 .topbar .brand-name {
   font-size: var(--type-crumb);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-snug);
 }
 
 .topbar .round {
-  width: 38px;
-  height: 38px;
+  width: var(--size-l);
+  height: var(--size-l);
   background: transparent;
   box-shadow: none;
   color: var(--ink-2);
@@ -1225,13 +1225,13 @@ b {
 }
 
 .topbar .round svg {
-  width: 20px;
-  height: 20px;
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
 }
 
 .brand-text {
   display: grid;
-  line-height: 1.2;
+  line-height: var(--lh-tight);
 }
 
 .brand-text small {
@@ -1244,19 +1244,19 @@ b {
 }
 
 .topbar .mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
+  width: var(--size-l);
+  height: var(--size-l);
+  border-radius: var(--r-md);
   font-size: var(--fs-l);
 }
 
 .chip-period {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
+  gap: var(--sp-2);
+  height: var(--size-m);
   padding: 0 var(--sp-3);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface);
   box-shadow: var(--shadow);
   font-size: var(--type-link);
@@ -1265,8 +1265,8 @@ b {
 }
 
 .chip-period svg {
-  width: 14px;
-  height: 14px;
+  width: var(--size-xs);
+  height: var(--size-xs);
   color: var(--accent-text);
 }
 
@@ -1277,8 +1277,8 @@ b {
 
 /* Topbar v3: logo + nama, pil periode, aksi bulat berpermukaan (gaya Flowza/Fireart) */
 .topbar .mark {
-  width: 36px;
-  height: 36px;
+  width: var(--size-l);
+  height: var(--size-l);
   border-radius: var(--r-ctl);
   font-size: var(--type-crumb);
 }
@@ -1286,12 +1286,12 @@ b {
 .topbar .brand-name {
   font-size: var(--fs-l);
   font-weight: var(--fw-bold);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--ls-tight);
 }
 
 .topbar .round {
-  width: 36px;
-  height: 36px;
+  width: var(--size-l);
+  height: var(--size-l);
   background: var(--surface);
   box-shadow: var(--shadow);
   color: var(--ink);
@@ -1349,30 +1349,30 @@ b {
 /* Topbar v8: brand ukuran sedang, jarak rapat */
 .topbar {
   min-height: 0;
-  padding: 10px var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
 }
 
 .topbar .mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: var(--size-m);
+  height: var(--size-m);
+  border-radius: var(--r-sm);
   font-size: var(--type-brand);
   box-shadow: none;
 }
 
 .topbar .brand {
-  gap: 10px;
+  gap: var(--sp-3);
 }
 
 .topbar .brand-name {
   font-size: var(--fs-l);
   font-weight: var(--fw-semibold);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-snug);
 }
 
 .topbar .round {
-  width: 34px;
-  height: 34px;
+  width: var(--size-m);
+  height: var(--size-m);
 }
 
 /* Fase 3: tab Tabungan di navigasi, baris tabungan, progres */
@@ -1393,7 +1393,7 @@ b {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  gap: 2px;
+  gap: var(--sp-1);
 }
 
 .row-amt {
@@ -1404,9 +1404,9 @@ b {
 
 .bar {
   display: block;
-  height: 6px;
-  margin-top: 6px;
-  border-radius: 3px;
+  height: var(--sp-2);
+  margin-top: var(--sp-2);
+  border-radius: var(--r-xs);
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -1414,7 +1414,7 @@ b {
 .bar i {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--r-xs);
   background: var(--tone, var(--accent));
 }
 
@@ -1431,7 +1431,7 @@ button.act {
 .stack-actions {
   display: grid;
   gap: var(--sp-3);
-  margin: var(--sp-4) 0 88px;
+  margin: var(--sp-4) 0 calc(var(--nav-h) + var(--sp-6));
 }
 
 /* Baris kantong yang rapi: judul + chip sebaris, jumlah rata kanan, aksi bundar seragam */
@@ -1449,7 +1449,7 @@ button.act {
 }
 
 .row-meta .chip {
-  padding: 0 8px;
+  padding: 0 var(--sp-2);
   font-size: var(--type-label);
   line-height: 1.5;
 }
@@ -1461,19 +1461,19 @@ button.act {
 }
 
 .row .round.small {
-  width: 34px;
-  height: 34px;
+  width: var(--size-m);
+  height: var(--size-m);
   flex: none;
 }
 
 .row .round.small svg {
-  width: 17px;
-  height: 17px;
+  width: var(--size-xs);
+  height: var(--size-xs);
   stroke-width: 1.75;
 }
 
 .row-main .bar {
-  height: 6px;
+  height: var(--sp-2);
   margin-top: var(--sp-2);
 }
 
@@ -1482,13 +1482,13 @@ button.act {
 }
 
 .float-add .round.add svg {
-  width: 22px;
-  height: 22px;
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
 }
 
 .float-add .round {
-  width: 48px;
-  height: 48px;
+  width: var(--size-xl);
+  height: var(--size-xl);
 }
 /* Fase 5: catat transaksi, riwayat, pinjaman */
 a.act {
@@ -1552,7 +1552,7 @@ button.trx {
 }
 
 .btn.small {
-  min-height: 36px;
+  min-height: var(--size-l);
   padding: 0 var(--sp-4);
 }
 
@@ -1566,8 +1566,8 @@ button.trx {
 .rpt-scroll { overflow-x: auto; }
 .rpt { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
 .rpt th, .rpt td { padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); }
-.rpt thead th { color: var(--ink-2); font-weight: 600; }
-.rpt tbody th { font-weight: 600; }
+.rpt thead th { color: var(--ink-2); font-weight: var(--fw-semibold); }
+.rpt tbody th { font-weight: var(--fw-semibold); }
 .rpt td span { color: var(--ink-2); }
 .rpt td .good { color: var(--good); }
 .rpt td .bad, .rpt td span.bad { color: var(--bad); }
@@ -1624,13 +1624,13 @@ button.trx {
 
 .calc { display: grid; gap: var(--sp-3); justify-items: start; }
 .calc .btn.small { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.calc-body { display: grid; gap: var(--sp-3); width: 100%; padding: var(--sp-4); background: var(--surface-2, var(--surface)); border-radius: var(--r-card); }
+.calc-body { display: grid; gap: var(--sp-3); width: 100%; padding: var(--sp-4); background: var(--surface-2); border-radius: var(--r-card); }
 .calc-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: var(--sp-3); }
-.calc-result { margin: 0; font-weight: 600; }
-.calc-result small { font-weight: 400; color: var(--text-2, inherit); }
-.back-link { display: inline-flex; align-items: center; gap: var(--sp-1); width: fit-content; color: var(--text-2, inherit); font-size: var(--fs-sm, 0.875rem); text-decoration: none; }
+.calc-result { margin: 0; font-weight: var(--fw-semibold); }
+.calc-result small { font-weight: var(--fw-regular); color: var(--ink-2); }
+.back-link { display: inline-flex; align-items: center; gap: var(--sp-1); width: fit-content; color: var(--ink-2); font-size: var(--fs-s); text-decoration: none; }
 .back-link svg { transform: rotate(180deg); width: var(--icon-glyph); height: var(--icon-glyph); }
-.rows .link-row .row-amt { margin-left: auto; white-space: nowrap; font-weight: 600; }
+.rows .link-row .row-amt { margin-left: auto; white-space: nowrap; font-weight: var(--fw-semibold); }
 .skel-rows { height: calc(var(--touch) * 5 + var(--sp-5)); border-radius: var(--r-card); }
 .balance .hint { margin: var(--sp-2) 0 0; }
 .balance .hint { color: inherit; opacity: 0.8; }
