@@ -930,3 +930,42 @@ a {
 .fld-wrap > .error {
   padding: 0 var(--sp-2);
 }
+
+.group-card.list {
+  gap: 0;
+  padding: 2px var(--sp-3);
+}
+
+.group-card.list .link-row {
+  padding: var(--sp-3) 0;
+}
+
+.group-card.list .link-row + .link-row {
+  border-top: 1px solid var(--line);
+}
+
+button.link-row {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-row > svg:last-child {
+  color: var(--ink-2);
+  flex: none;
+}
+
+.tile-ic.sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--accent-text);
+}
+
+.group-title {
+  padding-left: var(--sp-1);
+}

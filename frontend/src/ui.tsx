@@ -103,14 +103,14 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** Satu kelompok berjudul kecil di atas, isinya satu kartu. */
-export function Group({ title, icon, note, children }: { title: string; icon?: IconName; note?: string; children: ReactNode }) {
+export function Group({ title, icon, note, list, children }: { title: string; icon?: IconName; note?: string; list?: boolean; children: ReactNode }) {
   return (
     <section className="group" aria-label={title}>
       <h2 className="group-title">
         {icon && <span className="group-ic"><Icon name={icon} /></span>}
         {title}
       </h2>
-      <div className="group-card">{children}</div>
+      <div className={list ? 'group-card list' : 'group-card'}>{children}</div>
       {note && <p className="hint group-note">{note}</p>}
     </section>
   )

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
 import Icon, { type IconName } from './Icon'
-import { Group, TextField } from './ui'
+import { Group, Sheet, TextField } from './ui'
 
 type Form = Record<keyof Settings, string>
 
@@ -31,32 +31,37 @@ function toSettings(f: Form): Settings {
   }
 }
 
-type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string }
+type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string; icon: IconName; show: (v: string) => string }
+
+const rupiah = (v: string) => `Rp ${Number(v).toLocaleString('id-ID')}`
+const tanggal = (v: string) => `Tanggal ${v}`
+const jam = (v: string) => `Jam ${v.padStart(2, '0')}:00`
+const apa = (v: string) => v
 
 const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
   {
     title: 'Periode dan zona waktu',
     icon: 'calendar',
     fields: [
-      { name: 'period_start_day', label: 'Tanggal mulai periode', type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
-      { name: 'timezone', label: 'Zona waktu', hint: 'Contoh: Asia/Jakarta' },
+      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: tanggal, type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
+      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: apa, hint: 'Contoh: Asia/Jakarta' },
     ],
   },
   {
     title: 'Gaji',
     icon: 'wallet',
     fields: [
-      { name: 'salary_day', label: 'Tanggal gajian', type: 'number', hint: '1 sampai 31' },
-      { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', type: 'number' },
+      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: tanggal, type: 'number', hint: '1 sampai 31' },
+      { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', icon: 'wallet', show: rupiah, type: 'number' },
     ],
   },
   {
     title: 'Notifikasi',
     icon: 'bell',
     fields: [
-      { name: 'notification_email', label: 'Email tujuan notifikasi', type: 'email' },
-      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', type: 'number', hint: '0 sampai 23' },
-      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', type: 'number' },
+      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email' },
+      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'bell', show: jam, type: 'number', hint: '0 sampai 23' },
+      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', icon: 'coin', show: rupiah, type: 'number' },
     ],
   },
 ]
@@ -70,21 +75,29 @@ export default function SettingsPage() {
 
 function SettingsForm({ initial }: { initial: Settings }) {
   const queryClient = useQueryClient()
-  const [form, setForm] = useState<Form>(toForm(initial))
+  const [editing, setEditing] = useState<FieldDef | null>(null)
+  const [draft, setDraft] = useState('')
 
   const mutation = useMutation({
-    mutationFn: () => saveSettings(toSettings(form)),
+    mutationFn: (f: Form) => saveSettings(toSettings(f)),
     onSuccess: (saved) => {
       queryClient.setQueryData(['settings'], saved)
-      setForm(toForm(saved))
+      setEditing(null)
     },
   })
 
+  const current = toForm(initial)
   const errors = mutation.error instanceof ApiError ? mutation.error.errors : {}
+
+  function open(f: FieldDef) {
+    mutation.reset()
+    setDraft(current[f.name])
+    setEditing(f)
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    mutation.mutate()
+    if (editing) mutation.mutate({ ...current, [editing.name]: draft })
   }
 
   return (
@@ -95,34 +108,23 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <p className="hint">Atur periode, gaji, dan notifikasi.</p>
         </div>
       </div>
-      <form className="stack" onSubmit={submit}>
-        {groups.map((g) => (
-          <Group key={g.title} title={g.title} icon={g.icon}>
-            {g.fields.map((f) => (
-              <TextField
-                key={f.name}
-                label={f.label}
-                hint={f.hint}
-                error={errors[f.name]?.[0]}
-                type={f.type ?? 'text'}
-                step={f.type === 'number' ? 'any' : undefined}
-                inputMode={f.type === 'number' ? 'decimal' : undefined}
-                value={form[f.name]}
-                onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-              />
-            ))}
-          </Group>
-        ))}
-        <div className="actions">
-          <button className="btn wide" type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? 'Menyimpan...' : 'Simpan pengaturan'}
-          </button>
-          {mutation.isSuccess && <span className="ok" role="status">Tersimpan</span>}
-        </div>
-      </form>
-      <Group title="Cadangan" icon="download" note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
+      {groups.map((g) => (
+        <Group key={g.title} title={g.title} list>
+          {g.fields.map((f) => (
+            <button key={f.name} type="button" className="link-row" onClick={() => open(f)}>
+              <span className="tile-ic sm"><Icon name={f.icon} /></span>
+              <span className="row-main">
+                <strong>{f.label}</strong>
+                <small>{current[f.name] === '' ? 'Belum diatur' : f.show(current[f.name])}</small>
+              </span>
+              <Icon name="chev" />
+            </button>
+          ))}
+        </Group>
+      ))}
+      <Group title="Cadangan" list note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
         <a className="link-row" href="/api/backup/sql" download>
-          <span className="tile-ic"><Icon name="download" /></span>
+          <span className="tile-ic sm"><Icon name="download" /></span>
           <span className="row-main">
             <strong>Basis data penuh</strong>
             <small>.sql.gz</small>
@@ -130,7 +132,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Icon name="chev" />
         </a>
         <a className="link-row" href="/api/backup/csv" download>
-          <span className="tile-ic"><Icon name="download" /></span>
+          <span className="tile-ic sm"><Icon name="download" /></span>
           <span className="row-main">
             <strong>Satu berkas per tabel</strong>
             <small>ZIP CSV</small>
@@ -138,6 +140,28 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Icon name="chev" />
         </a>
       </Group>
+
+      {editing && (
+        <Sheet title={editing.label} onClose={() => setEditing(null)}>
+          <form className="sheet-form" onSubmit={submit}>
+            <TextField
+              label={editing.label}
+              hint={editing.hint}
+              error={errors[editing.name]?.[0]}
+              type={editing.type ?? 'text'}
+              step={editing.type === 'number' ? 'any' : undefined}
+              inputMode={editing.type === 'number' ? 'decimal' : undefined}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              autoFocus
+            />
+            {mutation.error && !Object.keys(errors).length && <p className="error" role="alert">{mutation.error.message}</p>}
+            <button className="btn wide" type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
+            </button>
+          </form>
+        </Sheet>
+      )}
     </>
   )
 }

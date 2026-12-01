@@ -43,7 +43,7 @@ it('menampilkan pengaturan bila sudah login', async () => {
     ),
   )
   renderApp('/pengaturan')
-  expect(await screen.findByLabelText(/Tanggal mulai periode/)).toHaveValue(1)
+  expect(await screen.findByRole('button', { name: /Tanggal mulai periode/ })).toHaveTextContent('Tanggal 1')
 })
 
 it('menampilkan kesalahan dari server saat login gagal', async () => {
