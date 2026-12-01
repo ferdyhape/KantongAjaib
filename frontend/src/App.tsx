@@ -19,6 +19,7 @@ import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
 
 const LaporanPage = lazy(() => import('./LaporanPage'))
 
+import Icon from './Icon'
 import { SkHero, SkRows } from './Skeletons'
 
 export default function App() {
@@ -40,7 +41,13 @@ export default function App() {
             <span className="brand-name">Kantong Ajaib</span>
           </div>
         </header>
-        <nav className="nav" aria-hidden="true" />
+        <nav className="nav" aria-hidden="true">
+          <a><Icon name="home" /><span>Beranda</span></a>
+          <a><Icon name="wallet" /><span>Jatah</span></a>
+          <span className="fab"><Icon name="plus" /></span>
+          <a><Icon name="bag" /><span>Tabungan</span></a>
+          <a><Icon name="gear" /><span>Pengaturan</span></a>
+        </nav>
         <main className="shell-main">
           <div className="skel-page" role="status" aria-busy="true" aria-label="Memuat">
             <SkHero acts={3} />

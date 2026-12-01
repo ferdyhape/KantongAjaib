@@ -1672,3 +1672,65 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 .balance .chip { background: var(--glass-on-accent); color: var(--accent-ink); }
 /* Judul grup sejajar dengan judul bagian lain */
 .group-title { padding-left: 0; }
+
+
+/* #117: toast, FAB berlabel */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-h) + var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: calc(var(--w-page) - var(--sp-6));
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: var(--shadow-float);
+  font-size: var(--type-label);
+}
+.toast-act {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: var(--sp-1);
+}
+.float-add .round.ext {
+  width: auto;
+  padding: 0 var(--sp-4);
+  gap: var(--sp-2);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.day-head {
+  margin: var(--sp-4) 0 var(--sp-1);
+  font-size: var(--type-label);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.day-head:first-child {
+  margin-top: 0;
+}
+.onboard {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.onboard svg {
+  flex: none;
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
+}
+
+.balance .skel-amt { margin-top: var(--sp-2); }
