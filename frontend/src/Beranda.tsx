@@ -2,6 +2,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
+import { BerandaKantongSkeleton } from './Skeletons'
 import { rp as fmt } from './money'
 import { groups } from './kantongGroups'
 import Riwayat from './Riwayat'
@@ -91,7 +92,7 @@ export default function Beranda() {
           <h2 id="h-kantong">Kantong</h2>
         </div>
         {isPending ? (
-          <div className="skeleton skel-rows" aria-busy="true" aria-label="Memuat kantong" />
+          <BerandaKantongSkeleton />
         ) : (
           <ul className="rows stagger">
             {kantong.map((g, n) => (

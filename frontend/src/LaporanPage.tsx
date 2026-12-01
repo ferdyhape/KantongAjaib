@@ -8,7 +8,8 @@ import { fetchReport, type Report, type ReportCell } from './api'
 import Icon from './Icon'
 import { periodLabel, rp } from './money'
 import { palet } from './theme'
-import { Chip, PageSkeleton, Segmented, SelectField, Switch } from './ui'
+import { Chip, Segmented, SelectField, Switch } from './ui'
+import { LaporanSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
 
@@ -251,7 +252,7 @@ export default function LaporanPage() {
         />
       </section>
 
-      {!ok && <PageSkeleton label="Memuat laporan" />}
+      {!ok && <LaporanSkeleton />}
       {ok && data.needs.length === 0 && (
         <div className="empty">
           <span className="tile-ic big"><Icon name="coin" /></span>

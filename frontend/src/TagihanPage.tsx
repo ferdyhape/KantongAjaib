@@ -4,9 +4,10 @@ import { Link } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
-import { Chip, PageSkeleton, Sheet, TextField } from './ui'
+import { Chip, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
+import { TagihanSkeleton } from './Skeletons'
 
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })
@@ -63,7 +64,7 @@ export default function TagihanPage() {
     return (
       <>
         <h1 className="sr-only">Tagihan</h1>
-        {query.isError ? <p className="hint">Gagal memuat tagihan.</p> : <PageSkeleton />}
+        {query.isError ? <p className="hint">Gagal memuat tagihan.</p> : <TagihanSkeleton />}
       </>
     )
   }

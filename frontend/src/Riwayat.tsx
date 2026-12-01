@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchTransactions, reverseTransaction, type Txn } from './api'
 import Icon, { type IconName } from './Icon'
-import { Chip, PageSkeleton, Sheet } from './ui'
+import { TxnListSkeleton } from './Skeletons'
+import { Chip, Sheet } from './ui'
 import { rp } from './money'
 import { tone } from './theme'
 
@@ -88,8 +89,8 @@ export function Empty() {
   )
 }
 
-export function SkeletonRows({ n = 14 }: { n?: number }) {
-  return <PageSkeleton hero={false} rows={n} />
+export function SkeletonRows() {
+  return <TxnListSkeleton />
 }
 
 export default function Riwayat() {

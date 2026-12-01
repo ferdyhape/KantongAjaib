@@ -1653,3 +1653,14 @@ button.trx {
 /* Skeleton memanjang sampai ke bawah layar; saat tampil, halaman tidak bisa digulir. */
 html { scrollbar-gutter: stable; }
 html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
+
+.skel-page { gap: var(--sp-5); }
+.skel-page .rows, .skel-page .group-card { background: var(--surface); }
+.skel-bar.w30 { width: 30%; } .skel-bar.w90 { width: 90%; }
+.balance .skel-bar { background: var(--glass-on-accent); animation: none; }
+.balance .act { display: grid; justify-items: center; gap: var(--sp-2); }
+.balance .act > i { display: block; width: var(--touch); height: var(--touch); border-radius: 50%; background: var(--glass-on-accent); }
+.skel-btn { width: var(--size-xl); height: var(--touch); flex: none; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.skel-field { height: var(--touch); border-radius: var(--r-ctl); }
+.skel-card { height: var(--size-xxl); border-radius: var(--r-card); }
+.skel-page .round.skel-ic { width: var(--touch); height: var(--touch); border-radius: 50%; }

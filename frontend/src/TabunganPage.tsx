@@ -16,9 +16,10 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
-import { Chip, PageSkeleton, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
+import { TabunganSkeleton } from './Skeletons'
 
 
 /** Tujuan Pindah yang diperbolehkan dari tiap jenis kantong (modul 06); server tetap memeriksa ulang. */
@@ -242,7 +243,7 @@ export default function TabunganPage() {
     )
   }
 
-  if (pockets.isPending) return <PageSkeleton />
+  if (pockets.isPending) return <TabunganSkeleton />
 
   return (
     <>

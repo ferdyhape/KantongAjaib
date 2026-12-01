@@ -41,7 +41,7 @@ export default function RiwayatPage() {
         <TextField label="Bulan kejadian" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setPage(1) }} />
       </section>
       <section aria-label="Daftar transaksi" className="hari" data-busy={isFetching ? '' : undefined}>
-        {isPending ? <SkeletonRows n={14} /> : items.length === 0 ? <Empty /> : <TxnList key={`${page}-${jenis}-${month}-${q}`} items={items} />}
+        {isPending ? <SkeletonRows /> : items.length === 0 ? <Empty /> : <TxnList key={`${page}-${jenis}-${month}-${q}`} items={items} />}
       </section>
       {last > 1 && (
         <nav className="pager" aria-label="Halaman riwayat">

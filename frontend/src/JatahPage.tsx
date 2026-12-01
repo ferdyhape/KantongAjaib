@@ -21,9 +21,10 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
-import { Chip, PageSkeleton, Segmented, SelectField, Sheet, TextField } from './ui'
+import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
+import { JatahSkeleton } from './Skeletons'
 
 
 const periodLabel = (key: string) => {
@@ -225,7 +226,7 @@ export default function JatahPage() {
     return (
       <>
         <h1 className="sr-only">Jatah</h1>
-        {query.isError ? <p className="hint">Gagal memuat jatah.</p> : <PageSkeleton />}
+        {query.isError ? <p className="hint">Gagal memuat jatah.</p> : <JatahSkeleton />}
       </>
     )
   }

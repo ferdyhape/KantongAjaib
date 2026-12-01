@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
 import Icon, { type IconName } from './Icon'
-import { Group, PageSkeleton, Sheet, TextField } from './ui'
+import { Group, Sheet, TextField } from './ui'
 import { rp } from './money'
+import { SettingsSkeleton } from './Skeletons'
 
 type Form = Record<keyof Settings, string>
 
@@ -70,7 +71,7 @@ const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
 export default function SettingsPage() {
   const { data, isPending, error } = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
 
-  if (isPending) return <PageSkeleton />
+  if (isPending) return <SettingsSkeleton />
   if (error) return <p className="error" role="alert">{error.message}</p>
   return <SettingsForm initial={data} />
 }

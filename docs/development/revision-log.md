@@ -37,6 +37,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ## 2026-12-02 - Audit design token dan konsistensi halaman (#116)
 
+- Skeleton diganti per halaman (`Skeletons.tsx`): meniru layout asli (hero, bagian, baris, kelompok pengaturan), bukan generik. `PageSkeleton` lama sudah tidak dipakai.
+
 - Konteks: permintaan pemilik agar semua halaman memakai design token dan konsisten, lewat pemindaian menyeluruh.
 - Temuan awal: warna dan bayangan sudah lewat token; yang masih mentah adalah radius (3 sampai 24px), jarak (px), ukuran ikon dan tombol (28 sampai 56px), bobot huruf, letter-spacing, line-height. Ada dua token tak terdefinisi yang saya pakai di #114/#115 (--fs-sm, --text-2).
 - Keputusan: tambah token --r-xs/sm/md/lg/sheet/pill, --size-xs/s/m/l/xl/xxl, --w-narrow/--w-page; ganti nilai mentah ke token terdekat (selisih visual maksimum 2px); perbaiki dua token tak terdefinisi. Hanya CSS dan satu penyesuaian TSX bila ditemukan.

@@ -1,0 +1,182 @@
+import type { ReactNode } from 'react'
+import Icon from './Icon'
+
+/* Kerangka pemuatan: memakai kelas layout asli tiap halaman supaya bentuknya sama persis dengan konten. */
+
+const Bar = ({ w = 60, thin = false }: { w?: 20 | 30 | 40 | 60 | 70 | 90; thin?: boolean }) => (
+  <span className={`skel-bar w${w}${thin ? ' thin' : ''}`} />
+)
+
+function Root({ label = 'Memuat', children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="skel-page" role="status" aria-busy="true" aria-label={label}>
+      {children}
+    </div>
+  )
+}
+
+/** Kartu hero ungu (.balance): label, nominal, dan tombol aksi bulat. */
+export function SkHero({ acts = 0, foot = false }: { acts?: number; foot?: boolean }) {
+  return (
+    <section className="balance" aria-hidden="true">
+      <div>
+        <Bar w={40} thin />
+        <span className="skeleton skel-amt" />
+      </div>
+      {acts > 0 && (
+        <div className="acts">
+          {Array.from({ length: acts }, (_, i) => (
+            <span key={i} className="act"><i /><Bar w={90} thin /></span>
+          ))}
+        </div>
+      )}
+      {foot && <Bar w={60} thin />}
+    </section>
+  )
+}
+
+export function SkHead() {
+  return <div className="sec-head"><Bar w={40} /></div>
+}
+
+type RowOpts = { n?: number; icon?: boolean; sub?: boolean; amount?: boolean; acts?: number; btn?: boolean; link?: boolean }
+
+/** Daftar baris (.rows). `link` meniru baris tautan Beranda; `acts` meniru tombol bulat kecil di ujung. */
+export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 0, btn = false, link = false }: RowOpts) {
+  return (
+    <ul className="rows" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => {
+        const inner = (
+          <>
+            {icon && <span className={`tile-ic skel-ic${link ? ' sm' : ''}`} />}
+            <span className="row-main"><Bar w={60} />{sub && <Bar w={40} thin />}</span>
+            {amount && <Bar w={20} />}
+            {btn && <span className="skel-btn" />}
+            {Array.from({ length: acts }, (_, k) => <span key={k} className="round small skel-ic" />)}
+            {link && <Icon name="chev" />}
+          </>
+        )
+        return link ? <li key={i}><div className="link-row">{inner}</div></li> : <li key={i} className="row">{inner}</li>
+      })}
+    </ul>
+  )
+}
+
+/** Satu bagian: judul + daftar baris. */
+export function SkSection(props: RowOpts) {
+  return (
+    <section className="hari" aria-hidden="true">
+      <SkHead />
+      <SkRows {...props} />
+    </section>
+  )
+}
+
+export function SkBlock({ h }: { h: 'chart' | 'field' | 'card' }) {
+  return <div className={`skeleton skel-${h}`} aria-hidden="true" />
+}
+
+/** Kelompok pengaturan: judul kecil lalu kartu berisi baris tautan. */
+function SkGroup({ n }: { n: number }) {
+  return (
+    <section className="group" aria-hidden="true">
+      <h2 className="group-title"><Bar w={30} thin /></h2>
+      <div className="group-card list">
+        {Array.from({ length: n }, (_, i) => (
+          <div key={i} className="link-row">
+            <span className="row-main"><Bar w={40} /><Bar w={60} thin /></span>
+            <Icon name="chev" />
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function BerandaKantongSkeleton() {
+  return <div aria-busy="true" aria-label="Memuat kantong"><SkRows n={10} link /></div>
+}
+
+export function KantongListSkeleton() {
+  return <div aria-busy="true" aria-label="Memuat kebutuhan"><SkRows n={12} /></div>
+}
+
+export function TabunganSkeleton() {
+  return (
+    <Root>
+      <SkHero acts={1} />
+      <SkSection n={1} acts={2} />
+      <SkSection n={10} acts={1} />
+    </Root>
+  )
+}
+
+export function JatahSkeleton() {
+  return (
+    <Root>
+      <SkHero foot />
+      <SkSection n={12} />
+    </Root>
+  )
+}
+
+export function TagihanSkeleton() {
+  return (
+    <Root>
+      <SkHero foot />
+      <SkSection n={10} btn acts={1} amount={false} />
+    </Root>
+  )
+}
+
+export function TutupBulanSkeleton() {
+  return (
+    <Root>
+      <SkHero foot />
+      <SkSection n={4} icon={false} />
+      <SkSection n={8} icon={false} />
+    </Root>
+  )
+}
+
+export function LaporanSkeleton() {
+  return (
+    <Root label="Memuat laporan">
+      <SkBlock h="chart" />
+      <SkSection n={10} />
+    </Root>
+  )
+}
+
+export function SettingsSkeleton() {
+  return (
+    <Root>
+      <SkGroup n={4} />
+      <SkGroup n={3} />
+      <SkGroup n={2} />
+      <SkGroup n={3} />
+    </Root>
+  )
+}
+
+export function KebutuhanSkeleton() {
+  return <Root><SkRows n={14} acts={1} /></Root>
+}
+
+export function PeriodeListSkeleton() {
+  return <Root><SkSection n={12} /></Root>
+}
+
+export function PeriodeDetailSkeleton() {
+  return (
+    <Root>
+      <SkHero foot />
+      <SkSection n={6} icon={false} sub={false} />
+      <SkSection n={8} sub={false} />
+    </Root>
+  )
+}
+
+export function TxnListSkeleton() {
+  return <Root><SkRows n={14} /></Root>
+}

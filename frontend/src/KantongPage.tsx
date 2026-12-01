@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
+import { KantongListSkeleton } from './Skeletons'
 import { groups } from './kantongGroups'
 import { rp } from './money'
 import { palet, tone } from './theme'
@@ -62,7 +63,7 @@ export default function KantongPage() {
         <section aria-labelledby="h-daftar" className="hari">
           <div className="sec-head"><h2 id="h-daftar">{list.length} kebutuhan</h2></div>
           {loading ? (
-            <div className="tiles" aria-busy="true">{[0, 1, 2].map((n) => <div key={n} className="skeleton skel-tile" />)}</div>
+            <KantongListSkeleton />
           ) : filtered.length === 0 ? (
             <p className="hint">{q ? 'Tidak ada kebutuhan yang cocok.' : 'Belum ada kebutuhan berkantong token.'}</p>
           ) : (
