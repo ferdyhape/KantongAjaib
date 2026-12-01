@@ -663,6 +663,7 @@ a {
 }
 
 .row-main small,
+.link-row .row-main small { white-space: nowrap; }
 .row-end small {
   color: var(--ink-2);
   font-size: var(--fs-xs);
@@ -1669,7 +1670,7 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
   width: auto;
   padding: 0 var(--sp-4);
   gap: var(--sp-2);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-weight: 700;
 }
 
@@ -1706,7 +1707,7 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 }
 .chip-btn {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: var(--sp-2) var(--sp-3);
   background: var(--surface-2);
   color: var(--ink);
@@ -1778,3 +1779,11 @@ button.amt-short.tap { background: none; border: 0; padding: 0; cursor: pointer;
 input[type=date], input[type=month] { min-width: 0; max-width: 100%; }
 .fld-wrap, .fld { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .fld-body { min-width: 0; }
+
+/* #120 Riwayat periode: baris tautan tanpa gaya bawaan */
+a.link-row { color: inherit; text-decoration: none; }
+.rows > li > .link-row { padding: var(--sp-3) 0; }
+.rows > li + li { border-top: 1px solid var(--line); }
+.row-end { display: grid; justify-items: end; gap: var(--sp-1); margin-left: auto; min-width: 0; }
+.link-row .row-main small { white-space: nowrap; }
+.row-end small { color: var(--ink-2); font-size: var(--fs-xs); }

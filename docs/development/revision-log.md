@@ -34,6 +34,13 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #120 · 2026-12-02 · Riwayat periode dirapikan, audit token, seeder demo 5 bulan
+
+- **Keputusan:** baris periode jadi tautan penuh bergaya .link-row (tanpa biru bergaris bawah) dengan label Pengeluaran dan chevron; ringkasan periode memakai tile ikon.
+- **Audit token:** tidak ada warna/font hardcoded; 2 radius 999px diganti --r-pill.
+- **Seeder:** DemoSeeder kini membuat 5 bulan (gaji, jatah, ~200 transaksi, tagihan, tabungan), 4 periode ditutup, bulan ini terbuka. Wajib migrate:fresh --seed --seeder=DemoSeeder.
+
+---
 ## #119 · 2026-12-02 · Halaman masuk modern + skeleton sesuai
 
 - **Pernyataan pemilik:** login dibuat lebih menarik tapi tetap sesuai design token; skeleton login harus sesuai halaman login, bukan skeleton konten. Revisi: terlalu ramai → "simple modern", bukan simple kuno.

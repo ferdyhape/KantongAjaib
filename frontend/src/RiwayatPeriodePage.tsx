@@ -27,13 +27,19 @@ export function RiwayatPeriodePage() {
         ) : (
           <ul className="rows">
             {rows.map((r, n) => (
-              <li key={r.id} className="row" style={tone(palet[n % palet.length])}>
-                <span className="tile-ic"><Icon name="calendar" /></span>
-                <Link to={`/riwayat-periode/${r.id}`} className="row-main">
-                  <strong>{periodLabel(r.period)}</strong>
-                  <small>Pemasukan <Amt v={r.income} /></small>
+              <li key={r.id}>
+                <Link to={`/riwayat-periode/${r.id}`} className="link-row" style={tone(palet[n % palet.length])}>
+                  <span className="tile-ic"><Icon name="calendar" /></span>
+                  <span className="row-main">
+                    <strong>{periodLabel(r.period)}</strong>
+                    <small>Pemasukan <Amt v={r.income} /></small>
+                  </span>
+                  <span className="row-end">
+                    <small>Pengeluaran</small>
+                    <b className="row-amt">{rp(r.spending_total)}</b>
+                  </span>
+                  <Icon name="chev" />
                 </Link>
-                <b className="row-amt">{rp(r.spending_total)}</b>
               </li>
             ))}
           </ul>

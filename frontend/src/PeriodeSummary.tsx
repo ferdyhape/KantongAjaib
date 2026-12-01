@@ -4,9 +4,10 @@ import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
 import type { ClosingSummary } from './api'
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, icon = 'coin', n = 0 }: { label: string; value: string; icon?: string; n?: number }) {
   return (
-    <li className="row">
+    <li className="row" style={tone(palet[n % palet.length])}>
+      <span className="tile-ic"><Icon name={icon as never} /></span>
       <span className="row-main"><strong>{label}</strong></span>
       <b className="row-amt">{rp(value)}</b>
     </li>
@@ -34,12 +35,12 @@ export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
       <section aria-labelledby="h-ringkas" className="hari">
         <div className="sec-head"><h2 id="h-ringkas">Ringkasan</h2></div>
         <ul className="rows">
-          <Stat label="Pemasukan" value={s.income} />
-          <Stat label="Kembalian ke Kantong Sisa" value={s.kembalian} />
-          <Stat label="Tekor terpakai" value={s.tekor_used} />
-          <Stat label="Pinjaman diambil" value={s.loans_taken} />
-          <Stat label="Pinjaman dikembalikan" value={s.loans_repaid} />
-          <Stat label="Pinjaman belum lunas" value={s.loans_outstanding} />
+          <Stat label="Pemasukan" value={s.income} icon="plus" n={0} />
+          <Stat label="Kembalian ke Kantong Sisa" value={s.kembalian} icon="restore" n={1} />
+          <Stat label="Tekor terpakai" value={s.tekor_used} icon="alert" n={2} />
+          <Stat label="Pinjaman diambil" value={s.loans_taken} icon="out" n={3} />
+          <Stat label="Pinjaman dikembalikan" value={s.loans_repaid} icon="up" n={4} />
+          <Stat label="Pinjaman belum lunas" value={s.loans_outstanding} icon="clock" n={5} />
         </ul>
       </section>
 
@@ -108,7 +109,7 @@ export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
                 <b className="row-amt">{rp(m.amount)}</b>
               </li>
             ))}
-            <Stat label="Terbawa di Dompet Utama" value={s.penutupan.utama_terbawa} />
+            <Stat label="Terbawa di Dompet Utama" value={s.penutupan.utama_terbawa} icon="wallet" n={1} />
           </ul>
         </section>
       )}

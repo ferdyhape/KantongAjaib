@@ -24,14 +24,15 @@ class DemoSeeder extends Seeder
         if (filter_var(env('DEMO_TUTUP_BULAN', false), FILTER_VALIDATE_BOOLEAN)) {
             Carbon::setTestNow(now()->subMonthNoOverflow()->startOfMonth()->addDays(14)->setTime(9, 0));
         }
+        $end = now()->copy();
         try {
-            $this->seed();
+            $this->seed($end);
         } finally {
             Carbon::setTestNow();
         }
     }
 
-    private function seed(): void
+    private function seed(Carbon $end): void
     {
         if (app()->isProduction()) {
             $this->command?->error('DemoSeeder tidak boleh dijalankan di produksi.');
@@ -45,6 +46,7 @@ class DemoSeeder extends Seeder
             return;
         }
 
+        Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
         $user = User::create(['name' => 'Pemilik Demo', 'email' => 'demo@kantongajaib.test', 'password' => 'password']);
         $user->settings()->create();
         AkunDefaults::ensure($user);
@@ -91,21 +93,84 @@ class DemoSeeder extends Seeder
             ]);
         }
 
-        $allotment = $this->api('POST', '/api/allotments', ['source' => 'nol'])['allotment']['id'];
-        foreach ([['Makan harian', 20], ['Transport', 10], ['Kopi', 4], ['Internet', 1], ['Kantong Tekor', 2]] as [$name, $tokens]) {
-            $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $needs[$name], 'tokens' => $tokens]);
-        }
-        $this->api('POST', "/api/allotments/{$allotment}/approve");
-
-        // Transaksi contoh: token pas, kembalian, tekor yang ditutup saran, lalu uang masuk dan keluar.
-        $this->api('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs['Makan harian'], 'tokens' => 1, 'paid' => '20000']);
-        $this->api('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs['Transport'], 'tokens' => 1, 'paid' => '12000']);
-        $this->api('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs['Kopi'], 'tokens' => 1, 'paid' => '31000',
-            'sources' => [['pocket_id' => $utama, 'amount' => '6000']]]);
-        $this->api('POST', '/api/transactions', ['type' => 'masuk', 'title' => 'Bonus', 'note' => 'Bonus proyek', 'amount' => '250000']);
-        $this->api('POST', '/api/transactions', ['type' => 'keluar', 'title' => 'Cukur rambut', 'note' => 'Cukur rambut', 'amount' => '45000']);
+        $this->history($end, $needs, $utama, $darurat, $liburan);
 
         $this->command?->info('Akun demo siap: demo@kantongajaib.test / password');
+    }
+
+    /**
+     * Lima bulan berjalan: tiap bulan gaji masuk, jatah disetujui, belasan sampai puluhan transaksi,
+     * tagihan dibayar, tabungan diisi; bulan sebelum bulan ini ditutup. Acak tetap (seed 42) agar bisa diulang.
+     */
+    private function history(Carbon $end, array $needs, int $utama, int $darurat, int $liburan): void
+    {
+        mt_srand(42);
+        $first = $end->copy()->startOfMonth()->subMonthsNoOverflow(4);
+        $meals = ['Nasi padang', 'Warteg', 'Ayam geprek', 'Bakso', 'Mie ayam', 'Nasi goreng', 'Soto', 'Gado-gado'];
+        $outs = [['Belanja bulanan', 180000, 420000], ['Pulsa', 25000, 100000], ['Parkir', 3000, 10000], ['Nonton bioskop', 50000, 110000],
+            ['Servis motor', 80000, 250000], ['Obat', 20000, 90000], ['Cukur rambut', 35000, 60000], ['Hadiah teman', 75000, 200000]];
+        $ins = [['Freelance', 300000, 900000], ['Jual barang bekas', 50000, 250000], ['Bonus proyek', 200000, 600000]];
+
+        for ($m = 0; $m < 5; $m++) {
+            $start = $first->copy()->addMonthsNoOverflow($m)->startOfMonth();
+            $last = $m === 4 ? $end->copy()->startOfDay() : $start->copy()->endOfMonth()->startOfDay();
+            Carbon::setTestNow($start->copy()->setTime(8, 0));
+
+            if ($m > 0) {
+                $this->api('POST', '/api/period/close', ['accept_unpaid' => true]);
+            }
+            $this->api('POST', '/api/transactions', ['type' => 'masuk', 'title' => 'Gaji', 'note' => 'Gaji bulanan', 'amount' => '5500000']);
+
+            $allotment = $this->api('POST', '/api/allotments', ['source' => $m === 0 ? 'nol' : 'salin'])['allotment']['id'];
+            if ($m === 0) {
+                foreach ([['Makan harian', 40], ['Transport', 20], ['Kopi', 10], ['Internet', 1], ['Kantong Tekor', 2]] as [$name, $tokens]) {
+                    $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $needs[$name], 'tokens' => $tokens]);
+                }
+            }
+            $this->api('POST', "/api/allotments/{$allotment}/approve");
+
+            for ($d = $start->copy()->addDay(); $d->lte($last); $d->addDay()) {
+                Carbon::setTestNow($d->copy()->setTime(12, 0));
+                $day = (int) $d->day;
+
+                if ($day === 5) {
+                    $this->attempt('POST', '/api/transactions', ['type' => 'keluar', 'title' => 'Sewa kos', 'note' => 'Sewa kos', 'amount' => '1500000']);
+                }
+                if ($day === 20) {
+                    $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs['Internet'], 'tokens' => 1, 'paid' => '300000']);
+                }
+                if ($day === 26) {
+                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $darurat, 'amount' => (string) (250000 + $m * 50000), 'note' => 'Sisihkan bulanan']);
+                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $liburan, 'amount' => '150000', 'note' => 'Tabungan liburan']);
+                }
+
+                foreach ([['Makan harian', 20000, 55], ['Makan harian', 20000, 40], ['Transport', 15000, 60], ['Kopi', 25000, 35]] as [$name, $value, $chance]) {
+                    if (mt_rand(1, 100) <= $chance) {
+                        $paid = $value + [-3000, 0, 0, 0, 5000, 8000][mt_rand(0, 5)];
+                        $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs[$name], 'tokens' => 1, 'paid' => (string) $paid,
+                            'note' => $name === 'Makan harian' ? $meals[mt_rand(0, count($meals) - 1)] : null]);
+                    }
+                }
+                if (mt_rand(1, 100) <= 22) {
+                    [$title, $lo, $hi] = $outs[mt_rand(0, count($outs) - 1)];
+                    $this->attempt('POST', '/api/transactions', ['type' => 'keluar', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
+                }
+                if (mt_rand(1, 100) <= 7) {
+                    [$title, $lo, $hi] = $ins[mt_rand(0, count($ins) - 1)];
+                    $this->attempt('POST', '/api/transactions', ['type' => 'masuk', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
+                }
+            }
+        }
+        Carbon::setTestNow($end);
+    }
+
+    /** Seperti api(), tapi penolakan aturan bisnis (mis. token habis) dilewati agar data tetap wajar. */
+    private function attempt(string $method, string $uri, array $data = []): void
+    {
+        try {
+            $this->api($method, $uri, array_filter($data, fn ($v) => $v !== null));
+        } catch (\RuntimeException) {
+        }
     }
 
     /** Memanggil endpoint API di dalam proses sebagai akun yang sedang login. */
