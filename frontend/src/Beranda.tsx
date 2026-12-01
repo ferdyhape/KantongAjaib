@@ -2,7 +2,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
-import { BerandaKantongSkeleton } from './Skeletons'
+import { BerandaKantongSkeleton, SkRows } from './Skeletons'
 import { rp as fmt } from './money'
 import { groups } from './kantongGroups'
 import Riwayat from './Riwayat'
@@ -12,10 +12,15 @@ import type { ShellContext } from './Shell'
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
 
 export default function Beranda() {
-  const { data: pockets = [], isPending } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
-  const { data: needs = [] } = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
-  const { data: bills } = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
-  const { data: closing } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
+  const pocketsQ = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const needsQ = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
+  const billsQ = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
+  const closingQ = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
+  const pockets = pocketsQ.data ?? []
+  const needs = needsQ.data ?? []
+  const bills = billsQ.data
+  const closing = closingQ.data
+  const isPending = pocketsQ.isPending || needsQ.isPending || billsQ.isPending || closingQ.isPending
   const { openCatat } = useOutletContext<ShellContext>()
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
   const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
@@ -46,7 +51,7 @@ export default function Beranda() {
         </div>
       </section>
 
-      <div className="rows">
+      {isPending ? <SkRows n={3} link /> : <div className="rows">
         <Link to="/jatah" className="link-row">
           <span className="tile-ic sm"><Icon name="wallet" /></span>
           <span className="row-main">
@@ -80,7 +85,7 @@ export default function Beranda() {
             <Icon name="chev" />
           </Link>
         )}
-      </div>
+      </div>}
 
       <nav className="shortcuts" aria-label="Pintasan">
         <Link to="/laporan"><i><Icon name="chart" /></i>Laporan</Link>

@@ -243,7 +243,7 @@ export default function TabunganPage() {
     )
   }
 
-  if (pockets.isPending) return <TabunganSkeleton />
+  if (pockets.isPending || loans.isPending) return <TabunganSkeleton />
 
   return (
     <>

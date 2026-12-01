@@ -26,7 +26,7 @@ export function SkHero({ acts = 0, foot = false }: { acts?: number; foot?: boole
       {acts > 0 && (
         <div className="acts">
           {Array.from({ length: acts }, (_, i) => (
-            <span key={i} className="act"><i /><Bar w={90} thin /></span>
+            <span key={i} className="act skel-act"><i /><Bar w={90} thin /></span>
           ))}
         </div>
       )}
