@@ -1318,3 +1318,32 @@ b {
 .topbar .round {
   background: var(--bg);
 }
+
+/* Topbar v8: brand ukuran sedang, jarak rapat */
+.topbar {
+  min-height: 0;
+  padding: 10px var(--sp-4);
+}
+
+.topbar .mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  box-shadow: none;
+}
+
+.topbar .brand {
+  gap: 10px;
+}
+
+.topbar .brand-name {
+  font-size: 0.9375rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+}
+
+.topbar .round {
+  width: 34px;
+  height: 34px;
+}

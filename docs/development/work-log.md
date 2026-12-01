@@ -110,3 +110,4 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 
 - Topbar v6: bilah putih penuh menempel di atas, tanpa sudut membulat, garis tipis di bawah; pil periode dihapus.
 - Topbar v7: warna bilah hampir sama dengan latar (token --topbar-bg), garis tipis tetap membedakan.
+- Topbar v8: logo 32px, nama 15px semibold, padding atas-bawah dirapatkan.
