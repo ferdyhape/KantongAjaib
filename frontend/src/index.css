@@ -412,10 +412,33 @@ a {
   gap: var(--sp-5);
 }
 
-.auth-box .brand {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
+.auth-brand {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+
+.auth-brand .mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  font-size: var(--fs-xl);
+  margin-bottom: var(--sp-2);
+}
+
+.auth-brand .brand-name {
+  font-size: var(--fs-xl);
+  letter-spacing: var(--ls-tight);
+}
+
+.auth-brand p {
+  color: var(--ink-2);
+  font-size: var(--fs-m);
+}
+
+.auth-box .card {
+  padding: var(--sp-6) var(--sp-5);
 }
 
 .grid-kantong {

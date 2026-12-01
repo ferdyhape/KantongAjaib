@@ -23,13 +23,10 @@ export default function LoginPage() {
   return (
     <main className="auth">
       <div className="auth-box">
-        <div className="brand">
+        <div className="auth-brand">
           <span className="mark" aria-hidden="true">K</span>
           <span className="brand-name">Kantong Ajaib</span>
-        </div>
-        <div className="hero">
-          <p>Selamat datang</p>
-          <strong>Atur uangmu per kebutuhan.</strong>
+          <p>Atur uangmu per kebutuhan.</p>
         </div>
         <form className="card" onSubmit={submit}>
           <h1>Masuk</h1>
