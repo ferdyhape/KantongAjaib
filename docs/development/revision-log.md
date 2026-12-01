@@ -35,6 +35,18 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Pengaturan tampilan (font, ukuran, dan lain-lain)
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** uji beberapa font (Figtree, Plus Jakarta Sans, Outfit, Poppins) untuk UI.
+**Pernyataan/revisi:** "sebaiknya kita berikan opsi untuk mengubah-ubah font di pengaturan dan disimpan di semacam local storage user, ini nanti sesuai preferensi user".
+**Pernyataan lanjutan:** "berikan lebih banyak pilihan font dan sizing dan lain lain terkait appearance agar memudahkan UI UX".
+**Keputusan:** Keputusan #97, diperluas. Pilihan: tema (otomatis/terang/gelap); font (Poppins bawaan, Outfit, Plus Jakarta Sans, DM Sans, Inter, Manrope, Lexend, Nunito, Atkinson Hyperlegible, Sistem); ukuran teks (4 tingkat); kepadatan (rapat/normal/lega); sudut (tajam/normal/bulat); warna aksen (indigo bawaan, biru, ungu, hijau, teal, merah muda); kurangi gerakan. Semua lewat atribut data-* pada html yang menimpa token. Disimpan di localStorage (kunci kantong-font) per perangkat, tanpa tabel atau API. Daftar font dan bawaan (assumed, confirm).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [04-design-system.md](../architecture/04-design-system.md).
+**Dampak kode:** frontend saja (appearance.ts, tokens.css, SettingsPage).
+
+---
+
 ## 2026-12-01 — Gaya UI didekatkan ke referensi
 
 **Jenis:** revisi keputusan

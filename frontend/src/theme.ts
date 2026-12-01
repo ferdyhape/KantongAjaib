@@ -26,5 +26,5 @@ export function useTheme() {
   }, [theme])
 
   const next = () => setTheme(order[(order.indexOf(theme) + 1) % order.length])
-  return { theme, next }
+  return { theme, next, setTheme }
 }

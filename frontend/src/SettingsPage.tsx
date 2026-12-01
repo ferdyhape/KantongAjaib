@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { GROUPS, useAppearance, type GroupKey } from './appearance'
+import { useTheme, type Theme } from './theme'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
 
 type Form = Record<keyof Settings, string>
@@ -63,6 +65,94 @@ export default function SettingsPage() {
   return <SettingsForm initial={data} />
 }
 
+const themeOptions: { id: Theme; label: string }[] = [
+  { id: 'auto', label: 'Otomatis' },
+  { id: 'light', label: 'Terang' },
+  { id: 'dark', label: 'Gelap' },
+]
+
+function Choice({ name, label, checked, onChange, style, children }: {
+  name: string
+  label: string
+  checked: boolean
+  onChange: () => void
+  style?: CSSProperties
+  children?: ReactNode
+}) {
+  return (
+    <label className="opt" style={style}>
+      <input type="radio" name={name} checked={checked} onChange={onChange} />
+      {children}
+      {label}
+    </label>
+  )
+}
+
+function AppearanceCard() {
+  const { value, set, reset } = useAppearance()
+  const { theme, setTheme } = useTheme()
+  const simple = (['size', 'density', 'radius', 'motion'] as GroupKey[]).map((k) => GROUPS[k])
+  return (
+    <section className="card" aria-labelledby="g-tampilan">
+      <h2 id="g-tampilan">Tampilan</h2>
+      <p className="hint">Disimpan di perangkat ini saja.</p>
+
+      <fieldset className="opt-group">
+        <legend>Tema</legend>
+        <div className="opt-row">
+          {themeOptions.map((o) => (
+            <Choice key={o.id} name="tema" label={o.label} checked={theme === o.id} onChange={() => setTheme(o.id)} />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="opt-group">
+        <legend>{GROUPS.font.label}</legend>
+        <div className="opt-row">
+          {GROUPS.font.options.map((o) => (
+            <Choice
+              key={o.id}
+              name="font"
+              label={o.label}
+              checked={value.font === o.id}
+              onChange={() => set('font', o.id)}
+              style={{ fontFamily: `${o.family}, system-ui, sans-serif` }}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="opt-group">
+        <legend>{GROUPS.accent.label}</legend>
+        <div className="opt-row">
+          {GROUPS.accent.options.map((o) => (
+            <Choice key={o.id} name="accent" label={o.label} checked={value.accent === o.id} onChange={() => set('accent', o.id)}>
+              <span className="dot" style={{ background: `oklch(0.55 0.17 ${o.hue})` }} aria-hidden="true" />
+            </Choice>
+          ))}
+        </div>
+      </fieldset>
+
+      {simple.map((g) => {
+        const key = (Object.keys(GROUPS) as GroupKey[]).find((k) => GROUPS[k] === g)!
+        return (
+          <fieldset className="opt-group" key={key}>
+            <legend>{g.label}</legend>
+            <div className="opt-row">
+              {g.options.map((o) => (
+                <Choice key={o.id} name={key} label={o.label} checked={value[key] === o.id} onChange={() => set(key, o.id)} />
+              ))}
+            </div>
+          </fieldset>
+        )
+      })}
+
+      <button className="btn secondary" type="button" onClick={reset}>
+        Kembalikan ke bawaan
+      </button>
+    </section>
+  )
+}
 function SettingsForm({ initial }: { initial: Settings }) {
   const queryClient = useQueryClient()
   const [form, setForm] = useState<Form>(toForm(initial))
@@ -117,6 +207,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           {mutation.isSuccess && <span className="ok" role="status">Tersimpan</span>}
         </div>
       </form>
+      <AppearanceCard />
       <section className="card" aria-labelledby="g-cadangan">
         <h2 id="g-cadangan">Cadangan</h2>
         <p className="hint">Unduh salinan seluruh data. Simpan di tempat yang aman.</p>

@@ -39,7 +39,7 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 | Keluar / buruk | `#C23A3A` | `#F07A7A` |
 | Peringatan | `#9A5B06` | `#E0A94A` |
 
-- **Tipografi** (semua di tokens.css, tidak ada ukuran/bobot di luar token): Poppins, dimuat lokal.
+- **Tipografi** (semua di tokens.css, tidak ada ukuran/bobot di luar token): Poppins (bawaan), dimuat lokal. Pengguna dapat mengganti font (10 pilihan) di Pengaturan > Tampilan (Keputusan #97).
   - Ukuran: xs 12 (label kecil), s 14 (petunjuk, label), m 16 (isi), l 20 (judul layar, judul kartu), xl 28 (judul besar), xxl 36 (angka saldo).
   - Bobot: regular 400, medium 500, semibold 600, bold 700, extrabold 800 (hanya angka saldo dan monogram).
   - Tinggi baris: 1,5 untuk isi, 1,15 untuk angka dan judul besar. Jarak huruf: -0,01em untuk judul, -0,02em untuk angka besar.
@@ -63,3 +63,17 @@ Dibuat di `frontend/src/ui/`: kerangka aplikasi (navigasi bawah/rel), kartu, tom
 - Susunan layar selain masuk dan pengaturan; set ikon; palet warna kebutuhan.
 - Pustaka grafik sudah diputuskan (Chart.js, #91) tetapi gaya grafiknya belum.
 - Perilaku tampilan saat offline (SPA online-first, lihat ADR-001).
+
+## Preferensi tampilan pengguna (#97)
+
+Disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasang sebagai atribut `data-*` pada `<html>` yang menimpa token di tokens.css. Tanpa atribut = nilai bawaan.
+
+| Atribut | Pilihan (bawaan tebal) | Token yang berubah |
+|---|---|---|
+| data-theme | **otomatis**, terang, gelap | palet |
+| data-font | **poppins**, outfit, jakarta, dmsans, inter, manrope, lexend, nunito, atkinson, system | `--font` |
+| data-size | kecil, **normal**, besar, sangat-besar | font-size akar (semua ukuran memakai rem) |
+| data-density | rapat, **normal**, lega | `--dens` (skala `--sp-*`) |
+| data-radius | tajam, **normal**, bulat | `--r-card`, `--r-ctl` |
+| data-accent | **indigo**, biru, ungu, hijau, teal, merah-muda | `--hue`/`--chroma` menurunkan `--accent`, `--grad` |
+| data-motion | **normal**, kurang | mematikan transisi dan animasi |
