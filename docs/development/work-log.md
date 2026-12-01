@@ -159,3 +159,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Topbar v7: warna bilah hampir sama dengan latar (token --topbar-bg), garis tipis tetap membedakan.
 - Topbar v8: logo 32px, nama 15px semibold, padding atas-bawah dirapatkan.
 - Topbar: teks nama brand 17px, logo tetap 32px.
+
+- #112-#117: Riwayat berfilter, kantong dikelompokkan, kalkulator token, audit token CSS, tombol kembali + skeleton sesuai layout, nav solid, lalu peningkatan UX (toast+batalkan, FAB berlabel, chip nominal cepat, tarik-untuk-muat, kartu onboarding Pengaturan, tanggal default hari ini). Mode gelap ditunda.

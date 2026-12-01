@@ -1126,38 +1126,6 @@ b {
   stroke-width: 2;
 }
 
-/* Breadcrumb */
-.crumbs {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-width: 0;
-  font-size: var(--type-crumb);
-  color: var(--ink-2);
-}
-
-.crumbs a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  color: var(--ink-2);
-  text-decoration: none;
-  font-weight: var(--fw-medium);
-}
-
-.crumbs svg {
-  width: var(--size-xs);
-  height: var(--size-xs);
-  flex: none;
-}
-
-.crumbs [aria-current='page'] {
-  color: var(--ink);
-  font-weight: var(--fw-semibold);
-}
-.crumbs {
-  padding: var(--sp-3) 0 var(--sp-1);
-}
 
 
 /* Tombol tambah mengambang di kanan bawah, di atas nav (tengah dipakai FAB transaksi) */
@@ -1577,9 +1545,7 @@ button.trx {
 @keyframes shimmer { 0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .skeleton { background: var(--surface-2); border-radius: var(--r-ctl); animation: shimmer 1.2s ease-in-out infinite; }
-.skel-row { height: 56px; margin-bottom: var(--sp-2); }
 
-.skel-chart { height: 220px; margin-bottom: var(--sp-4); border-radius: var(--r-card); }
 .spinner { display: block; width: var(--icon-glyph); height: var(--icon-glyph); border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
 .page-in { animation: fade 0.22s ease-out; }
 .swap-in { animation: fade 0.2s ease-out; }
@@ -1633,7 +1599,6 @@ button.trx {
 .back-link { display: inline-flex; align-items: center; gap: var(--sp-1); width: fit-content; color: var(--ink-2); font-size: var(--fs-s); text-decoration: none; }
 .back-link svg { transform: rotate(180deg); width: var(--icon-glyph); height: var(--icon-glyph); margin-left: calc(var(--sp-2) * -1 + var(--sp-1) / 2); }
 .rows .link-row .row-amt { margin-left: auto; white-space: nowrap; font-weight: var(--fw-semibold); }
-.skel-rows { height: calc(var(--touch) * 5 + var(--sp-5)); border-radius: var(--r-card); }
 .balance .hint { margin: var(--sp-2) 0 0; }
 .balance .hint { color: inherit; opacity: 0.8; }
 
@@ -1641,7 +1606,6 @@ button.trx {
 .skel-page { display: grid; gap: var(--sp-5); align-content: start; }
 .skel-hero { display: grid; gap: var(--sp-3); padding: var(--sp-5); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); min-height: calc(var(--size-xxl) * 2.4); align-content: center; }
 .skel-list { display: grid; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-card); background: var(--surface); }
-.skel-line { display: flex; align-items: center; gap: var(--sp-3); }
 .skel-txt { display: grid; gap: var(--sp-2); flex: 1; }
 .skel-ic { width: var(--icon-tile); height: var(--icon-tile); flex: none; border-radius: var(--r-ctl); }
 .skel-bar { display: block; height: var(--fs-m); border-radius: var(--r-pill); }
@@ -1664,7 +1628,6 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 .balance .act.skel-act > i { display: block; width: var(--touch); height: var(--touch); border-radius: 50%; background: var(--glass-on-accent); }
 .skel-btn { width: var(--size-xl); height: var(--touch); flex: none; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 10%, transparent); }
 .skel-field { height: var(--touch); border-radius: var(--r-ctl); }
-.skel-card { height: var(--size-xxl); border-radius: var(--r-card); }
 .skel-page .round.skel-ic { width: var(--touch); height: var(--touch); border-radius: 50%; }
 /* Chip sebaris: rata tengah dengan teks, jarak seragam, kontras di atas kartu aksen */
 .chip { display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--sp-2); padding: var(--sp-1) var(--sp-2); font-size: var(--type-label); line-height: var(--lh-tight); white-space: nowrap; }
@@ -1756,3 +1719,5 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
   background: var(--accent);
   color: var(--accent-ink);
 }
+.float-add .round.ext { flex-direction: row; white-space: nowrap; font-size: var(--type-label); }
+.float-add .round.ext { display: inline-flex; align-items: center; justify-content: center; }

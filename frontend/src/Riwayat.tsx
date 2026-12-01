@@ -76,10 +76,7 @@ export function TxnList({ items }: { items: Txn[] }) {
             <span className="ic"><Icon name={v.icon} /></span>
             <span className="ket">
               {t.title}
-              <small>
-                {dateLabel(t.occurred_on)}
-                {t.reversed_at && <> <Chip tone="warn">Dibatalkan</Chip></>}
-              </small>
+              {t.reversed_at && <small><Chip tone="warn">Dibatalkan</Chip></small>}
             </span>
             <span className={v.sign > 0 ? 'jml masuk' : 'jml'}>{v.sign > 0 ? '+' : '-'}{rp(t.type === 'token' ? t.paid : t.amount)}</span>
           </button>
