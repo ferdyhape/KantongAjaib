@@ -7,7 +7,7 @@ import Riwayat from './Riwayat'
 import { palet, tone } from './theme'
 import type { ShellContext } from './Shell'
 
-const icons: Partial<Record<Pocket['kind'], IconName>> = { utama: 'wallet', tabungan: 'bag', token: 'food', sisa: 'coin', tekor: 'swap' }
+const icons: Partial<Record<Pocket['kind'], IconName>> = { utama: 'wallet', tabungan: 'bag', token: 'tag', sisa: 'coin', tekor: 'swap' }
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
 const sisaSingkat = (n: number) =>
   Math.abs(n) >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID')} jt` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)} rb` : String(n)
@@ -34,39 +34,42 @@ export default function Beranda() {
         </div>
       </section>
 
-      <Link to="/jatah" className="link-row">
-        <span className="tile-ic sm"><Icon name="wallet" /></span>
-        <span className="row-main">
-          <strong>Jatah token bulanan</strong>
-          <small>Bagi gaji ke kantong tiap kebutuhan</small>
-        </span>
-        <Icon name="chev" />
-      </Link>
-
-      {bills?.bills?.length ? (
-        <Link to="/tagihan" className="link-row">
-          <span className="tile-ic sm"><Icon name="calendar" /></span>
+      <div className="rows">
+        <Link to="/jatah" className="link-row">
+          <span className="tile-ic sm"><Icon name="wallet" /></span>
           <span className="row-main">
-            <strong>Tagihan bulan ini</strong>
-            <small>
-              {bills.bills.filter((b) => !b.paid).length} belum dibayar
-              {Number(bills.fund) > 0 && ` · dana ${rp(Number(bills.fund))}`}
-            </small>
+            <strong>Jatah token bulanan</strong>
+            <small>Bagi gaji ke kantong tiap kebutuhan</small>
           </span>
           <Icon name="chev" />
         </Link>
-      ) : null}
+  
+        {bills?.bills?.length ? (
+          <Link to="/tagihan" className="link-row">
+            <span className="tile-ic sm"><Icon name="calendar" /></span>
+            <span className="row-main">
+              <strong>Tagihan bulan ini</strong>
+              <small>
+                {bills.bills.filter((b) => !b.paid).length} belum dibayar
+                {Number(bills.fund) > 0 && ` · dana ${rp(Number(bills.fund))}`}
+              </small>
+            </span>
+            <Icon name="chev" />
+          </Link>
+        ) : null}
+  
+        {closing?.target?.closable && (
+          <Link to="/tutup-bulan" className="link-row">
+            <span className="tile-ic sm"><Icon name="lock" /></span>
+            <span className="row-main">
+              <strong>Tutup bulan</strong>
+              <small>Periode {closing.target.period} sudah berakhir</small>
+            </span>
+            <Icon name="chev" />
+          </Link>
+        )}
+      </div>
 
-      {closing?.target?.closable && (
-        <Link to="/tutup-bulan" className="link-row">
-          <span className="tile-ic sm"><Icon name="lock" /></span>
-          <span className="row-main">
-            <strong>Tutup bulan</strong>
-            <small>Periode {closing.target.period} sudah berakhir</small>
-          </span>
-          <Icon name="chev" />
-        </Link>
-      )}
       <nav className="shortcuts" aria-label="Pintasan">
         <Link to="/laporan"><i><Icon name="coin" /></i>Laporan</Link>
         <Link to="/riwayat-periode"><i><Icon name="clock" /></i>Riwayat periode</Link>

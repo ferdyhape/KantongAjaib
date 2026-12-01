@@ -6,8 +6,9 @@ const paths: Record<string, ReactNode> = {
   home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,
   gear: (
     <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" />
+      <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+      <circle cx="16" cy="7" r="2.5" />
+      <circle cx="8" cy="17" r="2.5" />
     </>
   ),
   moon: <path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z" />,

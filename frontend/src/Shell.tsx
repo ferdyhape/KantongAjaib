@@ -39,13 +39,18 @@ export default function Shell() {
           <Icon name="home" />
           <span>Beranda</span>
         </NavLink>
-        <NavLink to="/tabungan">
-          <Icon name="bag" />
-          <span>Tabungan</span>
+        <NavLink to="/jatah">
+          <Icon name="wallet" />
+          <span>Jatah</span>
         </NavLink>
         <button type="button" className="fab" onClick={() => setCatat(true)} aria-label="Catat transaksi" title="Catat transaksi">
           <Icon name="plus" />
         </button>
+        <NavLink to="/tabungan">
+          <Icon name="bag" />
+          <span>Tabungan</span>
+        </NavLink>
+
         <NavLink to="/pengaturan">
           <Icon name="gear" />
           <span>Pengaturan</span>

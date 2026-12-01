@@ -1599,3 +1599,16 @@ button.trx {
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary svg { margin-left: auto; transition: transform 0.2s; }
 .fold[open] > summary svg { transform: rotate(90deg); }
+/* Perapian #111: navigasi 5 slot sejajar, jarak antarbagian konsisten */
+.nav { grid-template-columns: 1fr 1fr 72px 1fr 1fr; padding: 0 var(--sp-2); }
+.nav a { gap: var(--sp-1); padding: var(--sp-2) 0; }
+.nav a svg { width: var(--icon-glyph); height: var(--icon-glyph); }
+.nav a[aria-current='page'] { color: var(--accent-text); }
+.shell-main { gap: var(--sp-5); padding-bottom: var(--sp-5); }
+.hari { gap: var(--sp-3); }
+.sec-head { align-items: center; min-height: var(--touch); }
+.rows .link-row { padding: var(--sp-3) 0; }
+.shortcuts { margin-top: 0; }
+.shortcuts a { color: var(--ink); text-decoration: none; }
+.shortcuts a span, .shortcuts a { line-height: var(--lh-tight); }
+.page-in { display: grid; gap: var(--sp-5); align-content: start; }
