@@ -220,7 +220,7 @@ export default function JatahPage() {
     return (
       <>
         <h1 className="sr-only">Jatah</h1>
-        <p className="hint">{query.isError ? 'Gagal memuat jatah.' : 'Memuat...'}</p>
+        {query.isError ? <p className="hint">Gagal memuat jatah.</p> : <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>}
       </>
     )
   }

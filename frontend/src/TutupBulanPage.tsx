@@ -29,7 +29,7 @@ export default function TutupBulanPage() {
     return (
       <>
         <h1 className="sr-only">Tutup Bulan</h1>
-        <p className="hint">{query.isError ? 'Gagal memuat.' : 'Memuat...'}</p>
+        {query.isError ? <p className="hint">Gagal memuat.</p> : <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>}
       </>
     )
   }

@@ -39,6 +39,7 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Navbar jadi 5 slot sejajar (Beranda, Jatah, +, Tabungan, Pengaturan); ikon pengaturan diganti slider; ikon grafik baru untuk Laporan.
 - Grid tile kantong 3 kolom agar tidak ada baris yatim; tautan Beranda dikelompokkan; jarak antarbagian memakai --sp-5.
+- Tombol tambah halaman tidak lagi melayang (menumpuk dengan FAB); teks Memuat diganti skeleton; rute tak dikenal diarahkan ke Beranda.
 - Dicatat setelah kode (terlewat di commit a41e6ec).
 
 ## 2026-12-02 - Perapian UI/UX seluruh halaman (#111)

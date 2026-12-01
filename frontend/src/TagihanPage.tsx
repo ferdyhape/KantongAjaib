@@ -63,7 +63,7 @@ export default function TagihanPage() {
     return (
       <>
         <h1 className="sr-only">Tagihan</h1>
-        <p className="hint">{query.isError ? 'Gagal memuat tagihan.' : 'Memuat...'}</p>
+        {query.isError ? <p className="hint">Gagal memuat tagihan.</p> : <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>}
       </>
     )
   }

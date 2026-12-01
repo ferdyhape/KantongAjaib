@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
 import RiwayatPage from './RiwayatPage'
@@ -55,6 +55,7 @@ export default function App() {
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   )
