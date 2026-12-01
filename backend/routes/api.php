@@ -58,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/bills/{needId}/due', [BillController::class, 'due']);
     Route::get('/loans', [LoanController::class, 'index']);
     Route::post('/loans/repay', [LoanController::class, 'repay']);
+    Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'show']);
     Route::get('/period/close', [PeriodClosingController::class, 'preview']);
     Route::post('/period/close', [PeriodClosingController::class, 'close']);
     Route::get('/period/closings', [PeriodClosingController::class, 'index']);
