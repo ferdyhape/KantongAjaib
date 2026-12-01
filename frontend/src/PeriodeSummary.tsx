@@ -1,0 +1,123 @@
+import Icon from './Icon'
+import { Chip } from './ui'
+import { periodLabel, rp } from './money'
+import { palet, tone } from './theme'
+import type { ClosingSummary } from './api'
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <li className="row">
+      <span className="row-main"><strong>{label}</strong></span>
+      <b className="row-amt">{rp(value)}</b>
+    </li>
+  )
+}
+
+/** Ringkasan satu periode; dipakai pratinjau Tutup Bulan dan potret riwayat. */
+export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
+  const delta = s.comparison ? Number(s.spending_total) - Number(s.comparison.spending_total) : 0
+
+  return (
+    <>
+      <section className="balance" aria-label="Ringkasan periode">
+        <div>
+          <p className="lbl">Pengeluaran {periodLabel(s.period)}</p>
+          <p className="amt">{rp(s.spending_total)}</p>
+        </div>
+        <p className="lbl">
+          {s.comparison
+            ? `${delta === 0 ? 'Sama dengan' : delta > 0 ? `Naik ${rp(delta)} dari` : `Turun ${rp(-delta)} dari`} ${periodLabel(s.comparison.period)}`
+            : 'Belum ada periode sebelumnya untuk dibandingkan'}
+        </p>
+      </section>
+
+      <section aria-labelledby="h-ringkas" className="hari">
+        <div className="sec-head"><h2 id="h-ringkas">Ringkasan</h2></div>
+        <ul className="rows">
+          <Stat label="Pemasukan" value={s.income} />
+          <Stat label="Kembalian ke Kantong Sisa" value={s.kembalian} />
+          <Stat label="Tekor terpakai" value={s.tekor_used} />
+          <Stat label="Pinjaman diambil" value={s.loans_taken} />
+          <Stat label="Pinjaman dikembalikan" value={s.loans_repaid} />
+          <Stat label="Pinjaman belum lunas" value={s.loans_outstanding} />
+        </ul>
+      </section>
+
+      <section aria-labelledby="h-kategori" className="hari">
+        <div className="sec-head"><h2 id="h-kategori">Pengeluaran per kategori</h2></div>
+        {s.spending_by_category.length === 0 ? (
+          <p className="hint">Tidak ada pengeluaran di periode ini.</p>
+        ) : (
+          <ul className="rows">
+            {s.spending_by_category.map((c, n) => (
+              <li key={c.category} className="row" style={tone(palet[n % palet.length])}>
+                <span className="tile-ic"><Icon name="tag" /></span>
+                <span className="row-main"><strong>{c.category}</strong></span>
+                <b className="row-amt">{rp(c.total)}</b>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="h-saldo" className="hari">
+        <div className="sec-head"><h2 id="h-saldo">Saldo kantong</h2></div>
+        <ul className="rows">
+          {s.pockets.map((p, n) => (
+            <li key={`${p.kind}-${p.pocket}`} className="row" style={tone(palet[n % palet.length])}>
+              <span className="tile-ic"><Icon name="wallet" /></span>
+              <span className="row-main">
+                <strong>{p.pocket}</strong>
+                <small>Awal {rp(p.opening)}</small>
+              </span>
+              <b className="row-amt">{rp(p.closing)}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {s.bills.length > 0 && (
+        <section aria-labelledby="h-bill" className="hari">
+          <div className="sec-head"><h2 id="h-bill">Biaya tetap</h2></div>
+          <ul className="rows">
+            {s.bills.map((b) => (
+              <li key={b.name} className="row">
+                <span className="row-main">
+                  <strong>{b.name} <Chip tone={b.paid ? 'accent' : 'warn'}>{b.paid ? 'Dibayar' : 'Belum'}</Chip></strong>
+                </span>
+                {b.paid_amount && <b className="row-amt">{rp(b.paid_amount)}</b>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {s.penutupan && (
+        <section aria-labelledby="h-tutup" className="hari">
+          <div className="sec-head"><h2 id="h-tutup">Saat ditutup</h2></div>
+          <ul className="rows">
+            {s.penutupan.sisa_dipindah.map((m) => (
+              <li key={m.pocket} className="row">
+                <span className="row-main"><strong>Sisa {m.pocket}</strong><small>Dipindah ke Kantong Sisa</small></span>
+                <b className="row-amt">{rp(m.amount)}</b>
+              </li>
+            ))}
+            {s.penutupan.pecahan_utama.map((m) => (
+              <li key={m.pocket} className="row">
+                <span className="row-main"><strong>Sisa Dompet Utama</strong><small>Dibagi ke {m.pocket}</small></span>
+                <b className="row-amt">{rp(m.amount)}</b>
+              </li>
+            ))}
+            <Stat label="Terbawa di Dompet Utama" value={s.penutupan.utama_terbawa} />
+          </ul>
+        </section>
+      )}
+
+      {s.unpaid_token_bills && s.unpaid_token_bills.length > 0 && (
+        <p className="hint">
+          Belum dibayar saat periode ditutup: {s.unpaid_token_bills.map((b) => b.name).join(', ')}.
+        </p>
+      )}
+    </>
+  )
+}

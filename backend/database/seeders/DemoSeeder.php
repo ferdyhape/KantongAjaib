@@ -7,6 +7,7 @@ use App\Services\AkunDefaults;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
@@ -17,7 +18,20 @@ use Laravel\Sanctum\Sanctum;
  */
 class DemoSeeder extends Seeder
 {
+    /** DEMO_TUTUP_BULAN=1 menyiapkan data di bulan lalu sehingga periodenya sudah bisa ditutup. */
     public function run(): void
+    {
+        if (filter_var(env('DEMO_TUTUP_BULAN', false), FILTER_VALIDATE_BOOLEAN)) {
+            Carbon::setTestNow(now()->subMonthNoOverflow()->startOfMonth()->addDays(14)->setTime(9, 0));
+        }
+        try {
+            $this->seed();
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    private function seed(): void
     {
         if (app()->isProduction()) {
             $this->command?->error('DemoSeeder tidak boleh dijalankan di produksi.');

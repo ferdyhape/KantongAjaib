@@ -52,3 +52,4 @@ Perbarui berkas ini dalam perubahan YANG SAMA yang menambah atau menghapus titik
 
 - `frontend/src/styles/tokens.css`: token warna/jarak/tipografi (terang, gelap, otomatis). `index.css`: gaya dasar dan komponen.
 - `Shell.tsx`: kerangka + navigasi; `theme.ts`: pengganti tema (localStorage `kantong-theme`).
+- Fase 7: backend Services/PeriodClosing.php, PeriodClosingController.php, tabel period_closings; frontend TutupBulanPage.tsx, RiwayatPeriodePage.tsx, PeriodeSummary.tsx.
