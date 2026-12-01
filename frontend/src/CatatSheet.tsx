@@ -144,7 +144,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
   const [categoryId, setCategoryId] = useState('')
   const [amount, setAmount] = useState(directBill && bill?.estimate ? String(Number(bill.estimate)) : '')
   const [note, setNote] = useState('')
-  const [date, setDate] = useState('')
+  const [date, setDate] = useState(today)
   const [preview, setPreview] = useState<{ body: NewTxn; data: TxnPreview } | null>(null)
 
   const usableNeeds = (needs.data ?? []).filter((n) => !n.archived && !n.is_tekor)
@@ -297,7 +297,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
           </>
         )}
 
-        <TextField label="Tanggal (kosong = hari ini)" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} error={errors.occurred_on?.[0]} />
+        <TextField label="Tanggal" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} error={errors.occurred_on?.[0]} />
 
         {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
         <button className="btn wide" type="submit" disabled={busy || (kind === 'token' && !need)}>Simpan</button>
