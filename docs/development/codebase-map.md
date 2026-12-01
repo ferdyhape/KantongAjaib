@@ -40,4 +40,4 @@ Perbarui berkas ini dalam perubahan YANG SAMA yang menambah atau menghapus titik
 
 ## Menjalankan semuanya
 
-`.\dev.ps1` dari root: memilih dua port bebas otomatis, menjalankan backend dan frontend, mengatur proxy Vite dan SANCTUM_STATEFUL_DOMAINS, lalu mencetak URL aplikasi. Ctrl+C menghentikan keduanya.
+`./dev.sh` dari root (Git Bash/WSL): memilih dua port bebas otomatis, menjalankan backend dan frontend, mengatur proxy Vite dan SANCTUM_STATEFUL_DOMAINS, lalu mencetak URL aplikasi. Ctrl+C menghentikan keduanya.
