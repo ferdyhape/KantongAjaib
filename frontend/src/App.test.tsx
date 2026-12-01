@@ -101,9 +101,11 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
     }),
   )
   renderApp('/kebutuhan')
+  await user.click(await screen.findByRole('button', { name: 'Tambah kebutuhan' }))
   await user.type(await screen.findByLabelText('Nama'), 'Jajan')
   await user.selectOptions(screen.getByLabelText('Kategori'), '5')
   await user.type(screen.getByLabelText(/Nilai satu token/), '10000')
-  await user.click(screen.getByRole('button', { name: 'Tambah kebutuhan' }))
-  expect(await screen.findByText(/Fleksibel · Rp 10\.000/)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  expect(await screen.findByText('Fleksibel')).toBeInTheDocument()
+  expect(screen.getByText('Rp 10.000')).toBeInTheDocument()
 })

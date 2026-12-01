@@ -3,6 +3,8 @@ import { useState, type CSSProperties, type FormEvent, type ReactNode } from 're
 import { GROUPS, useAppearance, type GroupKey } from './appearance'
 import { useTheme, type Theme } from './theme'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
+import Icon, { type IconName } from './Icon'
+import { Group, TextField } from './ui'
 
 type Form = Record<keyof Settings, string>
 
@@ -33,9 +35,10 @@ function toSettings(f: Form): Settings {
 
 type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string }
 
-const groups: { title: string; fields: FieldDef[] }[] = [
+const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
   {
     title: 'Periode dan zona waktu',
+    icon: 'calendar',
     fields: [
       { name: 'period_start_day', label: 'Tanggal mulai periode', type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
       { name: 'timezone', label: 'Zona waktu', hint: 'Contoh: Asia/Jakarta' },
@@ -43,6 +46,7 @@ const groups: { title: string; fields: FieldDef[] }[] = [
   },
   {
     title: 'Gaji',
+    icon: 'wallet',
     fields: [
       { name: 'salary_day', label: 'Tanggal gajian', type: 'number', hint: '1 sampai 31' },
       { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', type: 'number' },
@@ -50,6 +54,7 @@ const groups: { title: string; fields: FieldDef[] }[] = [
   },
   {
     title: 'Notifikasi',
+    icon: 'bell',
     fields: [
       { name: 'notification_email', label: 'Email tujuan notifikasi', type: 'email' },
       { name: 'default_send_hour', label: 'Jam pengiriman bawaan', type: 'number', hint: '0 sampai 23' },
@@ -93,9 +98,7 @@ function AppearanceCard() {
   const { theme, setTheme } = useTheme()
   const simple = (['size', 'density', 'radius', 'motion'] as GroupKey[]).map((k) => GROUPS[k])
   return (
-    <section className="card" aria-labelledby="g-tampilan">
-      <h2 id="g-tampilan">Tampilan</h2>
-      <p className="hint">Disimpan di perangkat ini saja.</p>
+    <Group title="Tampilan" icon="palette" note="Disimpan di perangkat ini saja.">
 
       <fieldset className="opt-group">
         <legend>Tema</legend>
@@ -150,7 +153,7 @@ function AppearanceCard() {
       <button className="btn secondary" type="button" onClick={reset}>
         Kembalikan ke bawaan
       </button>
-    </section>
+    </Group>
   )
 }
 function SettingsForm({ initial }: { initial: Settings }) {
@@ -174,52 +177,56 @@ function SettingsForm({ initial }: { initial: Settings }) {
 
   return (
     <>
-      <h1>Pengaturan</h1>
-      <form className="form-grid" onSubmit={submit}>
+      <div className="page-head">
+        <div>
+          <h1>Pengaturan</h1>
+          <p className="hint">Atur periode, gaji, notifikasi, dan tampilan.</p>
+        </div>
+      </div>
+      <form className="stack" onSubmit={submit}>
         {groups.map((g) => (
-          <section className="card" key={g.title} aria-labelledby={`g-${g.title}`}>
-            <h2 id={`g-${g.title}`}>{g.title}</h2>
+          <Group key={g.title} title={g.title} icon={g.icon}>
             {g.fields.map((f) => (
-              <label className="field" key={f.name}>
-                {f.label}
-                <input
-                  type={f.type ?? 'text'}
-                  step={f.type === 'number' ? 'any' : undefined}
-                  inputMode={f.type === 'number' ? 'decimal' : undefined}
-                  value={form[f.name]}
-                  aria-invalid={errors[f.name] ? true : undefined}
-                  onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-                />
-                {f.hint && <span className="hint">{f.hint}</span>}
-                {errors[f.name] && (
-                  <span className="error" role="alert">
-                    {errors[f.name][0]}
-                  </span>
-                )}
-              </label>
+              <TextField
+                key={f.name}
+                label={f.label}
+                hint={f.hint}
+                error={errors[f.name]?.[0]}
+                type={f.type ?? 'text'}
+                step={f.type === 'number' ? 'any' : undefined}
+                inputMode={f.type === 'number' ? 'decimal' : undefined}
+                value={form[f.name]}
+                onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
+              />
             ))}
-          </section>
+          </Group>
         ))}
         <div className="actions">
-          <button className="btn" type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
+          <button className="btn wide" type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Menyimpan...' : 'Simpan pengaturan'}
           </button>
           {mutation.isSuccess && <span className="ok" role="status">Tersimpan</span>}
         </div>
       </form>
       <AppearanceCard />
-      <section className="card" aria-labelledby="g-cadangan">
-        <h2 id="g-cadangan">Cadangan</h2>
-        <p className="hint">Unduh salinan seluruh data. Simpan di tempat yang aman.</p>
-        <div className="link-list">
-          <a href="/api/backup/sql" download>
-            Basis data penuh <span>.sql.gz</span>
-          </a>
-          <a href="/api/backup/csv" download>
-            Satu berkas per tabel <span>ZIP CSV</span>
-          </a>
-        </div>
-      </section>
+      <Group title="Cadangan" icon="download" note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
+        <a className="link-row" href="/api/backup/sql" download>
+          <span className="tile-ic"><Icon name="download" /></span>
+          <span className="row-main">
+            <strong>Basis data penuh</strong>
+            <small>.sql.gz</small>
+          </span>
+          <Icon name="chev" />
+        </a>
+        <a className="link-row" href="/api/backup/csv" download>
+          <span className="tile-ic"><Icon name="download" /></span>
+          <span className="row-main">
+            <strong>Satu berkas per tabel</strong>
+            <small>ZIP CSV</small>
+          </span>
+          <Icon name="chev" />
+        </a>
+      </Group>
     </>
   )
 }

@@ -35,6 +35,16 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 - Form dan pengaturan dirombak mengikuti referensi
+
+**Jenis:** keputusan
+**Pernyataan/revisi:** pemilik: tampilan frontend, form, dan pengaturan terasa kuno dan tidak sesuai gaya referensi di docs/frontend-reference.
+**Keputusan:** Keputusan #100. Komponen form memakai gaya referensi (Finology/Payou): kolom isian dengan label kecil di dalam kotak, saklar, kontrol segmen, daftar baris berikon, dan lembar bawah (bottom sheet) untuk tambah data; halaman Pengaturan menjadi daftar berkelompok. Perilaku dan data tidak berubah. Detail visual (assumed, confirm).
+**Dokumen yang diperbarui:** docs/architecture/04-design-system.md, work-log.md.
+**Dampak kode:** frontend (ui.tsx baru, KebutuhanPage, SettingsPage, LoginPage, index.css).
+
+---
+
 ## 2026-12-01 - Nama perintah teknis berbahasa Inggris
 
 **Jenis:** keputusan

@@ -87,3 +87,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 
 **Hambatan/catatan:**
 - Daftar modul PRD, versi teknologi, alat uji, dan strategi cadangan belum dikonfirmasi.
+
+- Form, Kebutuhan, dan Pengaturan dirombak mengikuti referensi (Keputusan #100): komponen `ui.tsx` (TextField, Segmented, Switch, Sheet, Group), halaman Kebutuhan berbentuk daftar baris dengan lembar tambah.

@@ -1,12 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
-import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type NewNeed } from './api'
+import { useState, type CSSProperties, type FormEvent } from 'react'
+import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from './api'
+import Icon from './Icon'
+import { Chip, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 
 const rp = (v: string) => `Rp ${Number(v).toLocaleString('id-ID')}`
+const palet = ['#4b4fd8', '#12805c', '#c23a3a', '#b7791f', '#7a3fd0', '#0f8b9c']
+const tone = (c: string): CSSProperties =>
+  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
-export default function KebutuhanPage() {
+function describe(n: Need) {
+  if (n.type === 'tetap') return `Tetap, tiap tanggal ${n.due_day}`
+  return n.is_tekor ? 'Fleksibel, boleh minus' : 'Fleksibel'
+}
+
+function NeedForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient()
-  const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
   const [name, setName] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -16,26 +25,17 @@ export default function KebutuhanPage() {
   const [dueDay, setDueDay] = useState('1')
   const [tekor, setTekor] = useState(false)
 
-  const done = () => {
-    qc.invalidateQueries({ queryKey: ['needs'] })
-    qc.invalidateQueries({ queryKey: ['pockets'] })
-  }
   const add = useMutation({
     mutationFn: createNeed,
     onSuccess: () => {
-      setName('')
-      setValue('')
-      setTekor(false)
-      done()
+      qc.invalidateQueries({ queryKey: ['needs'] })
+      qc.invalidateQueries({ queryKey: ['pockets'] })
+      onDone()
     },
-  })
-  const archive = useMutation({
-    mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
-    onSuccess: done,
   })
 
   const usable = (cats.data ?? []).filter((c) => !c.archived && c.kind !== 'masuk')
-  const fieldErrors = add.error instanceof ApiError ? add.error.errors : {}
+  const errors = add.error instanceof ApiError ? add.error.errors : {}
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -49,81 +49,126 @@ export default function KebutuhanPage() {
   }
 
   return (
-    <>
-      <h1 className="page-title">Kebutuhan</h1>
-      <section className="card" aria-labelledby="g-baru">
-        <h2 id="g-baru">Kebutuhan baru</h2>
-        <form className="form-grid" onSubmit={submit}>
-          <label className="field">
-            <span>Nama</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
-            {fieldErrors.name && <span className="error">{fieldErrors.name[0]}</span>}
-          </label>
-          <label className="field">
-            <span>Kategori</span>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-              <option value="">Pilih kategori</option>
-              {usable.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            <span>Nilai satu token (Rp)</span>
-            <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} required />
-            {fieldErrors.token_value && <span className="error">{fieldErrors.token_value[0]}</span>}
-          </label>
-          <label className="field">
-            <span>Jenis</span>
-            <select value={type} onChange={(e) => setType(e.target.value as 'tetap' | 'fleksibel')}>
-              <option value="fleksibel">Fleksibel</option>
-              <option value="tetap">Tetap</option>
-            </select>
-          </label>
-          {type === 'tetap' ? (
-            <>
-              <label className="field">
-                <span>Cara bayar</span>
-                <select value={payMethod} onChange={(e) => setPayMethod(e.target.value as 'langsung' | 'token')}>
-                  <option value="token">Lewat token</option>
-                  <option value="langsung">Langsung</option>
-                </select>
-              </label>
-              <label className="field">
-                <span>Tanggal jatuh tempo</span>
-                <input type="number" min={1} max={31} value={dueDay} onChange={(e) => setDueDay(e.target.value)} required />
-              </label>
-            </>
-          ) : (
-            <label className="opt-row">
-              <input type="checkbox" checked={tekor} onChange={(e) => setTekor(e.target.checked)} />
-              <span>Kantong Tekor (boleh minus)</span>
-            </label>
-          )}
-          {add.error && !Object.keys(fieldErrors).length && <p className="error" role="alert">{add.error.message}</p>}
-          <button className="btn" type="submit" disabled={add.isPending}>Tambah kebutuhan</button>
-        </form>
-      </section>
+    <form className="sheet-form" onSubmit={submit}>
+      <TextField label="Nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={errors.name?.[0]} />
+      <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
+        <option value="">Pilih kategori</option>
+        {usable.map((c) => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
+      </SelectField>
+      <TextField
+        label="Nilai satu token"
+        prefix="Rp"
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        required
+        error={errors.token_value?.[0]}
+      />
+      <Segmented
+        label="Jenis"
+        value={type}
+        onChange={setType}
+        options={[
+          { id: 'fleksibel', label: 'Fleksibel' },
+          { id: 'tetap', label: 'Tetap' },
+        ]}
+      />
+      {type === 'tetap' ? (
+        <>
+          <Segmented
+            label="Cara bayar"
+            value={payMethod}
+            onChange={setPayMethod}
+            options={[
+              { id: 'token', label: 'Lewat token' },
+              { id: 'langsung', label: 'Langsung' },
+            ]}
+          />
+          <TextField label="Tanggal jatuh tempo" type="number" min={1} max={31} value={dueDay} onChange={(e) => setDueDay(e.target.value)} required />
+        </>
+      ) : (
+        <Switch label="Kantong Tekor" hint="Saldonya boleh minus." checked={tekor} onChange={setTekor} />
+      )}
+      {add.error && !Object.keys(errors).length && <p className="error" role="alert">{add.error.message}</p>}
+      <button className="btn wide" type="submit" disabled={add.isPending}>Simpan</button>
+    </form>
+  )
+}
 
-      <section className="card" aria-labelledby="g-daftar">
-        <h2 id="g-daftar">Daftar kebutuhan</h2>
-        {needs.data?.length === 0 && <p className="hint">Belum ada kebutuhan.</p>}
-        <ul className="need-list">
-          {needs.data?.map((n) => (
-            <li key={n.id} className={n.archived ? 'need arsip' : 'need'}>
-              <span className="ket">
-                {n.name}
-                <small>
-                  {n.type === 'tetap' ? `Tetap, tgl ${n.due_day}` : n.is_tekor ? 'Tekor' : 'Fleksibel'} · {rp(n.token_value)}/token
-                </small>
-              </span>
-              <button type="button" className="btn secondary" onClick={() => archive.mutate({ id: n.id, archived: !n.archived })}>
-                {n.archived ? 'Pulihkan' : 'Arsipkan'}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+export default function KebutuhanPage() {
+  const qc = useQueryClient()
+  const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
+  const [open, setOpen] = useState(false)
+  const archive = useMutation({
+    mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['needs'] })
+      qc.invalidateQueries({ queryKey: ['pockets'] })
+    },
+  })
+
+  const active = needs.data?.filter((n) => !n.archived) ?? []
+  const archived = needs.data?.filter((n) => n.archived) ?? []
+
+  const row = (n: Need, i: number) => (
+    <li key={n.id} className={n.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
+      <span className="tile-ic"><Icon name={n.type === 'tetap' ? 'calendar' : 'coin'} /></span>
+      <span className="row-main">
+        <strong>{n.name}</strong>
+        <small>{describe(n)}</small>
+      </span>
+      <span className="row-end">
+        <b>{rp(n.token_value)}</b>
+        <small>per token</small>
+      </span>
+      <button
+        type="button"
+        className="round small"
+        aria-label={`${n.archived ? 'Pulihkan' : 'Arsipkan'} ${n.name}`}
+        title={n.archived ? 'Pulihkan' : 'Arsipkan'}
+        onClick={() => archive.mutate({ id: n.id, archived: !n.archived })}
+      >
+        <Icon name={n.archived ? 'restore' : 'archive'} />
+      </button>
+    </li>
+  )
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Kebutuhan</h1>
+          <p className="hint">Tiap kebutuhan punya kantong sendiri.</p>
+        </div>
+        <button type="button" className="round add" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
+          <Icon name="plus" />
+        </button>
+      </div>
+
+      {needs.data?.length === 0 && (
+        <div className="empty">
+          <span className="tile-ic big"><Icon name="wallet" /></span>
+          <strong>Belum ada kebutuhan</strong>
+          <p className="hint">Ketuk tombol + untuk menambah yang pertama.</p>
+        </div>
+      )}
+
+      {active.length > 0 && <ul className="rows">{active.map(row)}</ul>}
+
+      {archived.length > 0 && (
+        <section aria-label="Diarsipkan">
+          <h2 className="group-title">Diarsipkan <Chip>{archived.length}</Chip></h2>
+          <ul className="rows">{archived.map((n, i) => row(n, i))}</ul>
+        </section>
+      )}
+
+      {open && (
+        <Sheet title="Kebutuhan baru" onClose={() => setOpen(false)}>
+          <NeedForm onDone={() => setOpen(false)} />
+        </Sheet>
+      )}
     </>
   )
 }

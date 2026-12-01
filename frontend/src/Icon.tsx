@@ -34,10 +34,25 @@ const paths: Record<string, ReactNode> = {
       <path d="M12 7v10M9.5 9.5C10 8.6 11 8 12 8c1.7 0 2.5 1 2.5 2s-.8 1.7-2.5 2-2.5 1-2.5 2 .8 2 2.5 2c1 0 2-.5 2.5-1.5" />
     </>
   ),
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  archive: <path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" />,
+  restore: <path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.5M3 4v4h4" />,
+  tag: <path d="M3 12V3h9l9 9-9 9zM8 8h.01" />,
+  calendar: <path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4" />,
+  mail: <path d="M3 5h18v14H3zM3 6l9 7 9-7" />,
+  globe: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />,
+  wallet: <path d="M3 7h16a2 2 0 012 2v10H5a2 2 0 01-2-2zM3 7l12-3v3M16 14h.01" />,
+  palette: <path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3A9 9 0 0012 3zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01" />,
+  download: <path d="M12 4v11M7 11l5 5 5-5M4 20h16" />,
+  bell: <path d="M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4" />,
+  chev: <path d="M9 6l6 6-6 6" />,
+  lock: <path d="M5 11h14v9H5zM8 11V8a4 4 0 118 0v3" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
 }
 
-export default function Icon({ name }: { name: keyof typeof paths }) {
+export type IconName = keyof typeof paths
+
+export default function Icon({ name }: { name: IconName }) {
   return (
     <svg
       viewBox="0 0 24 24"
