@@ -57,6 +57,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - Detail transaksi: aksi *Bagikan* (Web Share, fallback salin). *Edit* sengaja tidak ada karena log append-only; koreksi lewat *Batalkan*.
 - A11y: area sentuh tombol bulat >= 44px (`::after`), `:focus-visible` global.
 - Validasi/keyboard numerik form Rupiah sudah ada sebelumnya.
+- Skeleton ganda dihapus (kerangka umum saat start, lazy Laporan, bagian detail yang terisi menyusul); satu skeleton per halaman.
+- Scroll ke atas saat pindah halaman; pull-to-refresh dipusatkan di Shell. Token baru `--touch-min` (44px).
 
 ---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)

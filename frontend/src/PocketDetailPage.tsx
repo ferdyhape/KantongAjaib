@@ -17,7 +17,7 @@ export default function PocketDetailPage() {
   const logs = useQuery({ queryKey: ['pockets', id, 'logs'], queryFn: () => fetchPocketLogs(id) })
   const [dialog, setDialog] = useState<'edit' | 'transfer' | null>(null)
 
-  if (pockets.isPending) return <PocketDetailSkeleton />
+  if (pockets.isPending || logs.isPending) return <PocketDetailSkeleton />
   if (pockets.isError) return <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
   const p = pockets.data?.find((x) => x.id === id && x.kind === 'tabungan')
   if (!p) {
@@ -51,7 +51,7 @@ export default function PocketDetailPage() {
 
       <section aria-labelledby="h-mutasi" className="hari">
         <div className="sec-head"><h2 id="h-mutasi">Mutasi terakhir</h2></div>
-        {logs.isPending ? null : logs.isError ? (
+        {logs.isError ? (
           <ErrorState onRetry={() => logs.refetch()} retrying={logs.isFetching} title="Mutasi gagal dimuat" />
         ) : (logs.data ?? []).length === 0 ? (
           <EmptyState compact icon="clock" title="Belum ada mutasi" hint="Setiap dana masuk dan keluar pecahan ini tercatat di sini." />

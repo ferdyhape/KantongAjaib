@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { PullToRefresh } from './PullToRefresh'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from './api'
 import CatatSheet from './CatatSheet'
@@ -19,27 +20,13 @@ function backTarget(pathname: string): { to: string; label: string } | null {
 
 export type ShellContext = { openCatat: () => void }
 
-function usePullRefresh() {
-  const qc = useQueryClient()
-  useEffect(() => {
-    let y0 = -1
-    const start = (e: TouchEvent) => { y0 = window.scrollY <= 0 ? e.touches[0].clientY : -1 }
-    const end = (e: TouchEvent) => {
-      if (y0 >= 0 && e.changedTouches[0].clientY - y0 > 90) qc.invalidateQueries()
-      y0 = -1
-    }
-    window.addEventListener('touchstart', start, { passive: true })
-    window.addEventListener('touchend', end, { passive: true })
-    return () => { window.removeEventListener('touchstart', start); window.removeEventListener('touchend', end) }
-  }, [qc])
-}
-
 export default function Shell() {
-  usePullRefresh()
+  const queryClient = useQueryClient()
   const { pathname } = useLocation()
+  const refresh = useCallback(() => queryClient.refetchQueries({ type: 'active' }), [queryClient])
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const back = backTarget(pathname)
   const [catat, setCatat] = useState(false)
-  const queryClient = useQueryClient()
   const out = useMutation({
     mutationFn: logout,
     onSuccess: () => queryClient.setQueryData(['me'], null),
@@ -84,6 +71,7 @@ export default function Shell() {
       <main className="shell-main">
         {back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
         <div key={pathname} className="page-in">
+        <PullToRefresh onRefresh={refresh} />
         <Outlet context={{ openCatat: () => setCatat(true) } satisfies ShellContext} />
         </div>
       </main>

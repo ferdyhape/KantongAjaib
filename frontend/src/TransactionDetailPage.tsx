@@ -33,7 +33,7 @@ export default function TransactionDetailPage() {
       <ErrorState onRetry={() => tx.refetch()} retrying={tx.isFetching} />
     )
   }
-  if (!tx.data) return <TransactionDetailSkeleton />
+  if (!tx.data || needs.isPending) return <TransactionDetailSkeleton />
   const t = tx.data
   const need = needs.data?.find((n) => n.id === t.need_id)
   const share = async () => {

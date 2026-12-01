@@ -121,6 +121,18 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
 - `npx tsc -b` bersih dan `npx vitest run` lulus.
 - Laporkan hanya yang benar-benar terlihat atau teruji.
-- Keadaan kosong memakai `EmptyState` (ikon, kalimat, aksi); gagal memuat memakai `ErrorState` dengan *Coba lagi*; jangan hanya teks `hint`.
-- Riwayat: filter aktif tampil sebagai chip yang bisa dihapus + Reset. Beranda dan Riwayat mendukung pull-to-refresh.
-- Tombol bulat punya area sentuh minimal 44px; fokus keyboard selalu terlihat.
+
+### Keadaan halaman (#125)
+- Kosong: `EmptyState` (ikon, satu kalimat, aksi; `compact` di dalam seksi). Gagal memuat: `ErrorState` dengan tombol *Coba lagi*. Jangan hanya teks `hint`. Hasil filter kosong memakai pesan khusus + *Reset filter*.
+- Satu halaman = satu skeleton: tahan skeleton sampai SEMUA query yang membentuk layout selesai (hindari skeleton A lalu skeleton B, atau bagian kosong yang terisi menyusul). Jangan memakai kerangka umum sebelum kerangka halaman, dan jangan lazy-load halaman yang punya skeleton sendiri.
+- Pindah halaman selalu mulai dari paling atas (`Shell`: scroll ke 0 saat `pathname` berubah); tombol pager juga menggulir ke atas.
+- Pull-to-refresh hanya satu, di `Shell` (`PullToRefresh`), berlaku di semua halaman; respek `prefers-reduced-motion`.
+- Riwayat: filter aktif tersimpan di URL dan tampil sebagai chip yang bisa dihapus + *Reset* (chip memakai `.chip-btn.removable`, ikon `--icon-glyph` abu-abu).
+- Detail transaksi: *Bagikan* (Web Share, cadangan salin) dan *Batalkan*; tidak ada *Edit* karena log append-only.
+
+### Aksesibilitas (#125)
+- Tombol bulat (`.round`) punya area sentuh minimal `--touch-min` (44px) lewat `::after`; `:focus-visible` global memakai `--accent`.
+- Tombol hanya ikon wajib `aria-label`.
+
+### Cara memeriksa
+- Lihat bagian *Cara memeriksa* di atas; berlaku untuk semua perubahan di atas.

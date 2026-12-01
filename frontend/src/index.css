@@ -1839,9 +1839,9 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .chip-btn.removable svg { width: var(--icon-glyph); height: var(--icon-glyph); }
 .chip-btn.reset { background: transparent; color: var(--accent); min-height: var(--touch); }
 .round, .round.small { position: relative; }
-.round::after, .round.small::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.round::after, .round.small::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, var(--touch-min)); height: max(100%, var(--touch-min)); transform: translate(-50%, -50%); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ptr { display: grid; place-items: center; height: 0; overflow: hidden; color: var(--ink-2); font-size: var(--fs-s); transition: height var(--dur-2, 160ms) ease; }
+.ptr { display: grid; place-items: center; height: 0; overflow: hidden; color: var(--ink-2); font-size: var(--fs-s); transition: height 160ms ease; }
 .ptr[data-on] { height: var(--sp-7); }
 @media (prefers-reduced-motion: reduce) { .ptr { transition: none; } }
 

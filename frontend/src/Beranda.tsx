@@ -1,7 +1,5 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import { useCallback } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { PullToRefresh } from './PullToRefresh'
+import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
 import { Amt, ErrorState } from './ui'
@@ -25,11 +23,7 @@ export default function Beranda() {
   const closing = closingQ.data
   const isPending = pocketsQ.isPending || needsQ.isPending || billsQ.isPending || closingQ.isPending
   const { openCatat } = useOutletContext<ShellContext>()
-  const qc = useQueryClient()
-  const refresh = useCallback(
-    () => Promise.all(['pockets', 'needs', 'bills', 'closing-preview', 'transactions'].map((k) => qc.refetchQueries({ queryKey: [k] }))),
-    [qc],
-  )
+
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
   const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
   const live = pockets.filter((p) => !p.archived)
@@ -46,7 +40,6 @@ export default function Beranda() {
   ].filter((g) => g.show)
   return (
     <>
-      <PullToRefresh onRefresh={refresh} />
       <h1 className="sr-only">Beranda</h1>
       <section className="balance" aria-label="Sisa seluruh kantong">
         <div>

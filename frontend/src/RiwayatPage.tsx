@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchNeeds, fetchTransactionsPage, type Txn } from './api'
 import Icon from './Icon'
-import { PullToRefresh } from './PullToRefresh'
 import { Empty, SkeletonRows, TxnList } from './Riwayat'
 import { EmptyState, ErrorState, Segmented, TextField } from './ui'
 
@@ -64,7 +63,6 @@ export default function RiwayatPage() {
 
   return (
     <>
-      <PullToRefresh onRefresh={() => refetch()} />
       <h1 className="sr-only">Semua riwayat</h1>
       <section className="filters" aria-label="Saring riwayat">
         <TextField label="Cari judul atau catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />

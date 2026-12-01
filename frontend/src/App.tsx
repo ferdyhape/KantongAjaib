@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
 import RiwayatPage from './RiwayatPage'
 import JatahPage from './JatahPage'
 import KantongPage from './KantongPage'
+import LaporanPage from './LaporanPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
-import { LaporanSkeleton } from './Skeletons'
 import TabunganPage from './TabunganPage'
 import TagihanPage from './TagihanPage'
 import TutupBulanPage from './TutupBulanPage'
@@ -20,10 +20,9 @@ import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
 import KebutuhanDetailPage from './KebutuhanDetailPage'
 import PocketDetailPage from './PocketDetailPage'
 import TransactionDetailPage from './TransactionDetailPage'
-const LaporanPage = lazy(() => import('./LaporanPage'))
 
 import Icon from './Icon'
-import { AuthSkeleton, SkHero, SkRows } from './Skeletons'
+import { AuthSkeleton } from './Skeletons'
 
 /** Petunjuk sesi sebelumnya: menentukan kerangka mana (konten atau masuk) yang ditampilkan saat status login belum diketahui. */
 const AUTH_HINT = 'kantong-authed'
@@ -61,10 +60,7 @@ export default function App() {
           <a><Icon name="gear" /><span>Pengaturan</span></a>
         </nav>
         <main className="shell-main">
-          <div className="skel-page" role="status" aria-busy="true" aria-label="Memuat">
-            <SkHero acts={3} />
-            <SkRows n={6} />
-          </div>
+          <span className="sr-only" role="status" aria-busy="true">Memuat</span>
         </main>
       </div>
     )
@@ -88,7 +84,7 @@ export default function App() {
         <Route path="/kebutuhan/:id" element={<KebutuhanDetailPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
-        <Route path="/laporan" element={<Suspense fallback={<LaporanSkeleton />}><LaporanPage /></Suspense>} />
+        <Route path="/laporan" element={<LaporanPage />} />
         <Route path="/riwayat" element={<RiwayatPage />} />
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />

@@ -16,7 +16,7 @@ export default function KebutuhanDetailPage() {
   const bills = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const txns = useQuery({ queryKey: ['transactions', 'page', 1, { need_id: id }], queryFn: () => fetchTransactionsPage(1, { need_id: id }) })
 
-  if (needs.isPending) return <KebutuhanDetailSkeleton />
+  if (needs.isPending || txns.isPending || pockets.isPending || bills.isPending) return <KebutuhanDetailSkeleton />
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   const need = needs.data?.find((n) => n.id === id)
   if (!need) {
@@ -65,7 +65,7 @@ export default function KebutuhanDetailPage() {
 
       <section aria-labelledby="h-trx" className="hari">
         <div className="sec-head"><h2 id="h-trx">Transaksi terakhir</h2></div>
-        {txns.isPending ? null : txns.isError ? (
+        {txns.isError ? (
           <ErrorState onRetry={() => txns.refetch()} retrying={txns.isFetching} title="Transaksi gagal dimuat" />
         ) : items.length === 0 ? (
           <EmptyState compact icon="clock" title="Belum ada transaksi" hint="Transaksi untuk kebutuhan ini akan muncul di sini." />
