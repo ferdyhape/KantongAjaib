@@ -1,16 +1,20 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from './api'
+import CatatSheet from './CatatSheet'
 import Icon from './Icon'
 
 // Halaman utama adalah akar breadcrumb; sub-halaman ditambahkan setelah ">".
 const labels: Record<string, string> = { pengaturan: 'Pengaturan', kebutuhan: 'Kebutuhan' }
 
+export type ShellContext = { openCatat: () => void }
+
 export default function Shell() {
   const { pathname } = useLocation()
   const segments = pathname.split('/').filter(Boolean)
   const trail = segments[0] === 'pengaturan' ? segments.map((seg, i) => ({ label: labels[seg] ?? seg, to: '/' + segments.slice(0, i + 1).join('/') })) : []
+  const [catat, setCatat] = useState(false)
   const queryClient = useQueryClient()
   const out = useMutation({
     mutationFn: logout,
@@ -39,7 +43,7 @@ export default function Shell() {
           <Icon name="bag" />
           <span>Tabungan</span>
         </NavLink>
-        <button type="button" className="fab" disabled aria-label="Catat transaksi (segera hadir)" title="Segera hadir">
+        <button type="button" className="fab" onClick={() => setCatat(true)} aria-label="Catat transaksi" title="Catat transaksi">
           <Icon name="plus" />
         </button>
         <NavLink to="/pengaturan">
@@ -58,8 +62,9 @@ export default function Shell() {
             ))}
           </nav>
         )}
-        <Outlet />
+        <Outlet context={{ openCatat: () => setCatat(true) } satisfies ShellContext} />
       </main>
+      {catat && <CatatSheet onClose={() => setCatat(false)} />}
     </div>
   )
 }

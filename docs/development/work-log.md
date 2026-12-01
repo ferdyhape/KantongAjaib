@@ -4,6 +4,12 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 - Agen - Fase 5 (Transaksi dan penutup kekurangan)
+
+- Backend: transaksi (token/masuk/keluar/pindah), pratinjau kekurangan, penutup berurutan Tekor, Sisa, Utama, tabungan, Pinjaman dan pengembalian, pembatalan lewat entri pembalik (28 tes Pest lulus).
+- Frontend: tombol + di tengah membuka sheet Catat (Token, Keluar, Masuk, tanggal susulan, saran teks Other), langkah Tutup kekurangan dengan peringatan pinjaman, Riwayat nyata di Beranda dengan pembatalan, bagian Pinjaman dan pengembalian di Tabungan, pengingat pinjaman di Jatah (8 tes Vitest lulus). Baris Tabungan dirapikan; halaman login ditata ulang.
+- Belum: tombol kurangi jatah di dialog pinjaman, Pindah lewat sheet Catat (Pindah tetap di Tabungan), uji manual dan konfirmasi pemilik.
+
 ## 2026-12-01 - Agen - Fase 4 (Jatah token bulanan)
 
 - Backend: migrasi jatah, periode, API draf/setujui/template/ubah tengah periode (22 tes Pest lulus).

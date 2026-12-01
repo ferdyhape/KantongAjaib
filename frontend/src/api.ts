@@ -143,3 +143,53 @@ export const updateAllotmentItem = (id: number, item: number, v: { tokens: numbe
 export const removeAllotmentItem = (id: number, item: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}/items/${item}`)
 export const approveAllotment = (id: number) => request<AllotmentState>('POST', `/api/allotments/${id}/approve`)
 export const saveAllotmentTemplate = (id: number) => request<AllotmentState>('POST', `/api/allotments/${id}/template`)
+
+export type Txn = {
+  id: number
+  type: 'token' | 'masuk' | 'keluar' | 'pindah'
+  title: string
+  note: string | null
+  amount: string
+  paid: string
+  change: string
+  shortfall: string
+  occurred_on: string
+  backdated: boolean
+  reversed_at: string | null
+}
+export type SourceRow = { pocket_id: number; amount: string }
+export type PlanRow = { pocket_id: number; name: string; kind: Pocket['kind']; amount: string; available: string }
+export type NewTxn = {
+  type: 'token' | 'masuk' | 'keluar'
+  need_id?: number
+  tokens?: number
+  paid?: string
+  amount?: string
+  category_id?: number
+  note?: string
+  occurred_on?: string
+  sources?: SourceRow[]
+}
+export type TxnPreview = {
+  title: string
+  value: string
+  paid: string
+  used_tokens: number
+  extra_tokens: number
+  change: string
+  shortfall: string
+  plan: PlanRow[]
+  uncovered: string
+  options: PlanRow[]
+  borrows: boolean
+  loan_total: string
+}
+export type Loans = { loans: { pocket_id: number; name: string; owed: string }[]; total_owed: string }
+
+export const fetchTransactions = () => request<Txn[]>('GET', '/api/transactions')
+export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
+export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
+export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)
+export const reverseTransaction = (id: number) => request<Txn>('POST', `/api/transactions/${id}/reverse`)
+export const fetchLoans = () => request<Loans>('GET', '/api/loans')
+export const repayLoan = (r: { pocket_id: number; amount: string; note?: string }) => request<unknown>('POST', '/api/loans/repay', r)

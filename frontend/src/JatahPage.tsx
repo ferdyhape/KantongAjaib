@@ -5,6 +5,7 @@ import {
   approveAllotment,
   ApiError,
   createAllotment,
+  fetchLoans,
   discardAllotment,
   fetchAllotment,
   fetchNeeds,
@@ -16,6 +17,7 @@ import {
   type AllotmentItem,
   type AllotmentState,
 } from './api'
+import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
 
@@ -166,6 +168,7 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
 }
 
 function StartCard({ state }: { state: AllotmentState }) {
+  const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
   const start = useAllotmentMutation(createAllotment)
   const options = [
     ...(state.can_copy ? [{ id: 'salin' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'swap' as const }] : []),
@@ -176,6 +179,16 @@ function StartCard({ state }: { state: AllotmentState }) {
   return (
     <section aria-labelledby="h-mulai" className="hari">
       <div className="sec-head"><h2 id="h-mulai">Buat jatah {periodLabel(state.period)}</h2></div>
+      {loans.data && Number(loans.data.total_owed) > 0 && (
+        <Link to="/tabungan" className="link-row" role="status">
+          <span className="tile-ic sm"><Icon name="bag" /></span>
+          <span className="row-main">
+            <strong>Ada pinjaman tabungan {rp(loans.data.total_owed)}</strong>
+            <small>Pertimbangkan menyisihkan jatah untuk mengembalikannya</small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      )}
       <ul className="rows">
         {options.map((o, i) => (
           <li key={o.id} className="row" style={tone(palet[i % palet.length])}>

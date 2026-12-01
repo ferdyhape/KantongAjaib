@@ -81,6 +81,7 @@ it('membuat pecahan tabungan dari halaman Tabungan', async () => {
         pockets.push(made)
         return Promise.resolve(json(made, 201))
       }
+      if (url === '/api/loans') return Promise.resolve(json({ loans: [], total_owed: '0.00' }))
       return Promise.resolve(json(url === '/api/pockets' ? pockets : []))
     }),
   )
@@ -140,4 +141,52 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   expect(await screen.findByText('Fleksibel')).toBeInTheDocument()
   expect(screen.getByText('Rp 10.000')).toBeInTheDocument()
+})
+it('mencatat token yang kurang lalu menutup dari kantong lain', async () => {
+  const user = userEvent.setup()
+  const need = { id: 3, category_id: 1, name: 'Kopi', token_value: '25000.00', type: 'fleksibel', pay_method: 'token', due_day: null, is_tekor: false, archived: false }
+  const preview = {
+    title: '1 token Kopi', value: '25000.00', paid: '31000.00', used_tokens: 1, extra_tokens: 0, change: '0.00', shortfall: '6000.00',
+    plan: [{ pocket_id: 9, name: 'Dompet Utama', kind: 'utama', amount: '6000.00', available: '500000.00' }],
+    uncovered: '0.00', borrows: false, loan_total: '0.00',
+    options: [{ pocket_id: 9, name: 'Dompet Utama', kind: 'utama', amount: '0.00', available: '500000.00' }],
+  }
+  let saved: unknown = null
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/needs') return Promise.resolve(json([need]))
+      if (url === '/api/transactions/preview') return Promise.resolve(json(preview))
+      if (url === '/api/transactions' && init?.method === 'POST') {
+        saved = JSON.parse(String(init.body))
+        return Promise.resolve(json({ id: 1 }, 201))
+      }
+      return Promise.resolve(json([]))
+    }),
+  )
+  renderApp('/')
+  await user.click(await screen.findByRole('button', { name: 'Catat transaksi' }))
+  const paid = await screen.findByLabelText(/Uang yang dibayar/)
+  await user.clear(paid)
+  await user.type(paid, '31000')
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  expect(await screen.findByText(/Terisi Rp 6\.000 dari Rp 6\.000/)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Simpan transaksi' }))
+  await vi.waitFor(() => expect(saved).toMatchObject({ type: 'token', need_id: 3, paid: '31000', sources: [{ pocket_id: 9, amount: '6000' }] }))
+})
+
+it('menampilkan riwayat nyata di Beranda', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/transactions')
+        return Promise.resolve(json([{ id: 1, type: 'masuk', title: 'Bonus', note: null, amount: '250000.00', paid: '250000.00', change: '0.00', shortfall: '0.00', occurred_on: '2026-12-01', backdated: false, reversed_at: null }]))
+      return Promise.resolve(json([]))
+    }),
+  )
+  renderApp('/')
+  expect(await screen.findByText('Bonus')).toBeInTheDocument()
+  expect(screen.getByText('+Rp 250.000')).toBeInTheDocument()
 })

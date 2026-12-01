@@ -34,6 +34,7 @@ Titik masuk: `backend/routes/api.php` (API: akun, pengaturan, cadangan, kategori
 ## Uji
 
 - Transaksi: `TransactionController` + `ShortfallPlanner` + `LoanController` (backend).
+- Fase 5 frontend: `CatatSheet.tsx` (sheet Catat dan langkah Tutup kekurangan, dibuka dari FAB di `Shell.tsx`), `Riwayat.tsx` (daftar dan pembatalan di Beranda), bagian Pinjaman dan `RepayForm` di `TabunganPage.tsx`.
 - Data uji: `cd backend; php artisan db:seed --class=DemoSeeder` membuat akun `demo@kantongajaib.test` / `password` beserta jatah dan transaksi contoh (hanya non-produksi).
 - Backend: Pest di `backend/tests` (`cd backend; php artisan test`); uji memakai SQLite memori, bukan MySQL.
 - Front-end: Vitest + React Testing Library, berkas `*.test.tsx` di samping kode (`cd frontend; npm test`).

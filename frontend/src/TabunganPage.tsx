@@ -3,12 +3,15 @@ import { useState, type CSSProperties, type FormEvent } from 'react'
 import {
   ApiError,
   createSaving,
+  repayLoan,
   fetchCategories,
+  fetchLoans,
   fetchPockets,
   setPocketArchived,
   transfer,
   updateSaving,
   withdrawSisa,
+  type Loans,
   type Pocket,
 } from './api'
 import Icon from './Icon'
@@ -124,6 +127,28 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
   )
 }
 
+function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () => void }) {
+  const qc = useQueryClient()
+  const [amount, setAmount] = useState(String(Number(loan.owed)))
+  const repay = useMutation({
+    mutationFn: () => repayLoan({ pocket_id: loan.pocket_id, amount }),
+    onSuccess: () => {
+      for (const key of ['pockets', 'loans', 'transactions']) qc.invalidateQueries({ queryKey: [key] })
+      onDone()
+    },
+  })
+  const errors = fieldErrors(repay.error)
+
+  return (
+    <form className="sheet-form" onSubmit={(e) => { e.preventDefault(); repay.mutate() }}>
+      <p className="hint">Uang diambil dari Dompet Utama dan dikembalikan ke {loan.name}.</p>
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={`Pinjaman ${rp(loan.owed)}`} />
+      {repay.error && !Object.keys(errors).length && <p className="error" role="alert">{repay.error.message}</p>}
+      <button className="btn wide" type="submit" disabled={repay.isPending}>Kembalikan</button>
+    </form>
+  )
+}
+
 function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => void }) {
   const [name, setName] = useState(saving?.name ?? '')
   const [target, setTarget] = useState(saving?.target ? String(Number(saving.target)) : '')
@@ -168,10 +193,11 @@ function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => void })
   )
 }
 
-type Dialog = { kind: 'transfer'; from?: number } | { kind: 'withdraw' } | { kind: 'saving'; saving?: Pocket } | null
+type Dialog = { kind: 'transfer'; from?: number } | { kind: 'withdraw' } | { kind: 'repay'; loan: Loans['loans'][number] } | { kind: 'saving'; saving?: Pocket } | null
 
 export default function TabunganPage() {
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
   const [dialog, setDialog] = useState<Dialog>(null)
   const close = () => setDialog(null)
 
@@ -265,6 +291,27 @@ export default function TabunganPage() {
         )}
       </section>
 
+      {loans.data && loans.data.loans.length > 0 && (
+        <section aria-labelledby="h-pinjaman" className="hari">
+          <div className="sec-head"><h2 id="h-pinjaman">Pinjaman dari tabungan</h2></div>
+          <ul className="rows">
+            {loans.data.loans.map((l) => (
+              <li key={l.pocket_id} className="row" style={tone('#c23a3a')}>
+                <span className="tile-ic"><Icon name="swap" /></span>
+                <span className="row-main">
+                  <strong className="row-title">{l.name}</strong>
+                  <small>Perlu dikembalikan</small>
+                </span>
+                <b className="row-amt">{rp(l.owed)}</b>
+                <button type="button" className="round small" aria-label={`Kembalikan pinjaman ${l.name}`} title="Kembalikan" onClick={() => setDialog({ kind: 'repay', loan: l })}>
+                  <Icon name="restore" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {archived.length > 0 && (
         <section aria-label="Diarsipkan">
           <h2 className="group-title">Diarsipkan <Chip>{archived.length}</Chip></h2>
@@ -286,6 +333,11 @@ export default function TabunganPage() {
       {dialog?.kind === 'withdraw' && sisa && (
         <Sheet title="Tarik dari Kantong Sisa" onClose={close}>
           <WithdrawForm sisa={sisa} onDone={close} />
+        </Sheet>
+      )}
+      {dialog?.kind === 'repay' && (
+        <Sheet title="Kembalikan pinjaman" onClose={close}>
+          <RepayForm loan={dialog.loan} onDone={close} />
         </Sheet>
       )}
       {dialog?.kind === 'saving' && (
