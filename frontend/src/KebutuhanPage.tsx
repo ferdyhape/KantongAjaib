@@ -140,6 +140,8 @@ export default function KebutuhanPage() {
     </li>
   )
 
+  if (needs.isPending) return <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-row" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+
   return (
     <>
       <div className="float-add">

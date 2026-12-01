@@ -7,7 +7,7 @@ import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
 
 export function RiwayatPeriodePage() {
-  const { data } = useQuery({ queryKey: ['closings'], queryFn: fetchClosings })
+  const { data, isPending } = useQuery({ queryKey: ['closings'], queryFn: fetchClosings })
   const rows = Array.isArray(data) ? data : []
 
   return (
@@ -15,7 +15,9 @@ export function RiwayatPeriodePage() {
       <h1 className="sr-only">Riwayat periode</h1>
       <section aria-labelledby="h-periode" className="hari">
         <div className="sec-head"><h2 id="h-periode">Periode yang sudah ditutup</h2></div>
-        {rows.length === 0 ? (
+        {isPending ? (
+          <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-row" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+        ) : rows.length === 0 ? (
           <div className="empty">
             <span className="tile-ic big"><Icon name="clock" /></span>
             <strong>Belum ada periode yang ditutup</strong>

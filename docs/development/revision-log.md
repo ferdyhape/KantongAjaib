@@ -41,7 +41,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - Temuan awal: warna dan bayangan sudah lewat token; yang masih mentah adalah radius (3 sampai 24px), jarak (px), ukuran ikon dan tombol (28 sampai 56px), bobot huruf, letter-spacing, line-height. Ada dua token tak terdefinisi yang saya pakai di #114/#115 (--fs-sm, --text-2).
 - Keputusan: tambah token --r-xs/sm/md/lg/sheet/pill, --size-xs/s/m/l/xl/xxl, --w-narrow/--w-page; ganti nilai mentah ke token terdekat (selisih visual maksimum 2px); perbaiki dua token tak terdefinisi. Hanya CSS dan satu penyesuaian TSX bila ditemukan.
 - Nilai 1px (garis) dan dimensi khusus (tinggi grafik 220px, skeleton) tidak ditokenkan.
-- Konsistensi navigasi: tombol kembali kini satu mekanisme di Shell untuk semua halaman detail (kantong, tagihan, tutup bulan, laporan, riwayat, riwayat periode, detail periode); sebelumnya hanya halaman Kantong yang punya. Pengaturan tetap memakai breadcrumb.
+- Konsistensi navigasi: tombol kembali kini satu mekanisme di Shell untuk semua halaman detail (kantong, tagihan, tutup bulan, laporan, riwayat, riwayat periode, detail periode); sebelumnya hanya halaman Kantong yang punya. Kebutuhan juga memakai tombol kembali ke Pengaturan (breadcrumb dihapus). Tab utama (Beranda, Jatah, Tabungan, Pengaturan) tidak punya tombol kembali.
+- Umpan balik muat: bilah progres tipis di atas layar saat ada fetch/mutasi, plus skeleton untuk Tabungan, Kebutuhan, dan Riwayat periode yang sebelumnya kosong saat memuat (Riwayat periode bahkan sempat menampilkan state kosong palsu).
 
 ## 2026-12-02 - Kantong di Beranda dikelompokkan, tiap kelompok punya halaman (#115)
 

@@ -242,6 +242,8 @@ export default function TabunganPage() {
     )
   }
 
+  if (pockets.isPending) return <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+
   return (
     <>
       <section className="balance" aria-label="Total tabungan">
