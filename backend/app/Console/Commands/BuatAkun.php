@@ -38,6 +38,7 @@ class BuatAkun extends Command
             'password' => $password,
         ]);
         $user->settings()->create();
+        \App\Services\AkunDefaults::ensure($user);
 
         $this->info("Akun {$user->email} dibuat.");
 
