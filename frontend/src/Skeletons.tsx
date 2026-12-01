@@ -49,7 +49,7 @@ export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 
         const inner = (
           <>
             {icon && <span className={`tile-ic skel-ic${link ? ' sm' : ''}`} />}
-            <span className="row-main"><Bar w={60} />{sub && <Bar w={40} thin />}</span>
+            <span className="row-main skel-txt"><Bar w={60} />{sub && <Bar w={40} thin />}</span>
             {amount && <Bar w={20} />}
             {btn && <span className="skel-btn" />}
             {Array.from({ length: acts }, (_, k) => <span key={k} className="round small skel-ic" />)}
@@ -84,7 +84,7 @@ function SkGroup({ n }: { n: number }) {
       <div className="group-card list">
         {Array.from({ length: n }, (_, i) => (
           <div key={i} className="link-row">
-            <span className="row-main"><Bar w={40} /><Bar w={60} thin /></span>
+            <span className="row-main skel-txt"><Bar w={40} /><Bar w={60} thin /></span>
             <Icon name="chev" />
           </div>
         ))}
