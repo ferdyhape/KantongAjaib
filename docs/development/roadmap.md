@@ -59,8 +59,10 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 - [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 5 — Pencatatan transaksi dan penutup kekurangan
-**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** pemilik bisa mencatat pemakaian token (kembalian ke Kantong Sisa, tekor dan token tambahan lewat dialog penutup kekurangan), pengeluaran Other, transaksi susulan, mencatat dan membatalkan lewat entri pembalik; pinjaman dari tabungan tercatat minus dan bisa dikembalikan manual; semuanya atomik dan tercatat di log; lolos tes Pest dan Vitest (#105).
+- [ ] Migrasi dan API transaksi, penutup kekurangan, pinjaman dengan tes Pest
+- [ ] Sheet Catat transaksi, dialog penutup, Pinjaman, dan Riwayat di SPA dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ## Rilis 2 — Biaya Tetap dan Tutup Bulan `Status: belum dikonfirmasi`
 

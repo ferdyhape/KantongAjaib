@@ -59,7 +59,7 @@ Hanya batasan yang dinyatakan atau dikonfirmasi pemilik, masing-masing dengan su
 
 ### Format pertanyaan klarifikasi
 
-Pisahkan apa yang tertulis dari apa yang kamu simpulkan. Setiap pertanyaan memuat: **konteks sumber** (apa yang sudah tertulis), **apa yang belum jelas** dan mengapa penting, **contoh konkret** dengan angka nyata, **opsi dan dampaknya** (rekomendasi boleh), dan **satu pertanyaan langsung**. Setelah dijawab: ringkas sekali, catat di revision log dan dokumen sumber, baru ubah perilaku.
+Pisahkan apa yang tertulis dari apa yang kamu simpulkan. Setiap pertanyaan memuat: **konteks sumber** (apa yang sudah tertulis), **apa yang belum jelas** dan mengapa penting, **contoh konkret** dengan angka nyata, **opsi dan dampaknya** (rekomendasi boleh), dan **satu pertanyaan langsung**. Setelah dijawab: ringkas sekali, catat di revision log dan dokumen sumber, baru ubah perilaku. **Berlaku juga untuk formulir/pilihan interaktif (ask_user):** kolom pilihan tidak boleh berupa judul singkat saja. Pesan pertanyaan harus lengkap sendiri (konteks, contoh angka nyata, dampak tiap opsi), karena pemilik tidak membaca dokumen saat menjawab (Keputusan #105).
 
 ## 6. Referensi Cepat
 
