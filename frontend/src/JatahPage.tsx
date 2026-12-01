@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import {
   addAllotmentItem,
   approveAllotment,
@@ -21,11 +21,9 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
+import { rp } from './money'
+import { palet, tone } from './theme'
 
-const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
-const palet = ['#4b4fd8', '#12805c', '#b7791f', '#7a3fd0', '#0f8b9c', '#c23a3a']
-const tone = (c: string): CSSProperties =>
-  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
 const periodLabel = (key: string) => {
   const [y, m] = key.split('-').map(Number)

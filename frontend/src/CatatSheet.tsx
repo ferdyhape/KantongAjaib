@@ -17,10 +17,10 @@ import {
 import { useReminderGate } from './ReminderGate'
 import { TransferForm } from './TabunganPage'
 import { Segmented, SelectField, Sheet, TextField } from './ui'
+import { rp } from './money'
 
 type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
 
-const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
 const today = () => new Date().toLocaleDateString('sv-SE')
 
 function fieldErrors(error: unknown) {

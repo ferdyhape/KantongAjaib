@@ -1,13 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from './api'
 import Icon from './Icon'
 import { Chip, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
+import { rp } from './money'
+import { palet, tone } from './theme'
 
-const rp = (v: string) => `Rp ${Number(v).toLocaleString('id-ID')}`
-const palet = ['#4b4fd8', '#12805c', '#c23a3a', '#b7791f', '#7a3fd0', '#0f8b9c']
-const tone = (c: string): CSSProperties =>
-  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
 function describe(n: Need) {
   if (n.type === 'tetap') return `Tetap, tiap tanggal ${n.due_day}`

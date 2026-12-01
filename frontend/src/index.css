@@ -117,7 +117,7 @@ a {
   align-items: center;
   background: var(--surface);
   border-radius: var(--r-card) var(--r-card) 0 0;
-  box-shadow: 0 -6px 20px rgba(60, 64, 160, 0.08);
+  box-shadow: var(--shadow-up);
 }
 
 .nav a {
@@ -146,8 +146,8 @@ a {
   border: 4px solid var(--bg);
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(63, 67, 201, 0.35);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-float);
   cursor: pointer;
 }
 
@@ -164,7 +164,7 @@ a {
   place-items: center;
   border-radius: 12px;
   background: var(--grad);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: var(--fw-extrabold);
 }
 
@@ -176,12 +176,12 @@ a {
 /* Kartu saldo dengan tombol aksi bundar */
 .balance {
   background: var(--grad);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: 20px;
   padding: var(--sp-5);
   display: grid;
   gap: var(--sp-4);
-  box-shadow: 0 8px 20px rgba(63, 67, 201, 0.22);
+  box-shadow: var(--shadow-float-soft);
 }
 
 .balance .lbl {
@@ -215,7 +215,7 @@ a {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--glass-on-accent);
 }
 
 /* Petak kantong pastel, 4 kolom */
@@ -539,7 +539,7 @@ a {
 /* Panel sorotan berwarna */
 .hero {
   background: var(--grad);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: var(--r-card);
   padding: var(--sp-5);
   display: grid;
@@ -890,7 +890,7 @@ a {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   transition: transform 0.2s;
 }
 
@@ -915,7 +915,7 @@ a {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(20, 22, 50, 0.45);
+  background: var(--scrim);
   animation: fade 0.2s;
 }
 
@@ -1045,7 +1045,7 @@ b {
 }
 
 .balance .lbl {
-  font-size: 0.75rem;
+  font-size: var(--type-link);
 }
 
 .act,
@@ -1088,7 +1088,7 @@ b {
 }
 
 .brand-name {
-  font-size: 0.9375rem;
+  font-size: var(--type-brand);
   font-weight: var(--fw-semibold);
 }
 
@@ -1174,7 +1174,7 @@ b {
   width: 52px;
   height: 52px;
   pointer-events: auto;
-  box-shadow: 0 8px 20px rgba(63, 67, 201, 0.35);
+  box-shadow: var(--shadow-float);
 }
 
 /* Topbar: lengket, menyatu dengan latar, aksi ghost tanpa bayangan (#102) */
@@ -1191,9 +1191,9 @@ b {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  font-size: 0.9375rem;
+  font-size: var(--type-brand);
   font-weight: var(--fw-bold);
-  box-shadow: 0 4px 10px rgba(63, 67, 201, 0.28);
+  box-shadow: var(--shadow-btn);
 }
 
 .topbar .brand {
@@ -1201,7 +1201,7 @@ b {
 }
 
 .topbar .brand-name {
-  font-size: 1rem;
+  font-size: var(--type-crumb);
   letter-spacing: -0.01em;
 }
 
@@ -1236,14 +1236,14 @@ b {
 }
 
 .topbar .brand-text .brand-name {
-  font-size: 0.9375rem;
+  font-size: var(--type-brand);
 }
 
 .topbar .mark {
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  font-size: 1.0625rem;
+  font-size: var(--fs-l);
 }
 
 .chip-period {
@@ -1276,11 +1276,11 @@ b {
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  font-size: 1rem;
+  font-size: var(--type-crumb);
 }
 
 .topbar .brand-name {
-  font-size: 1.0625rem;
+  font-size: var(--fs-l);
   font-weight: var(--fw-bold);
   letter-spacing: -0.02em;
 }
@@ -1319,7 +1319,7 @@ b {
   margin: 0;
   padding: var(--sp-3) var(--sp-4);
   border-radius: 0 0 var(--r-card) var(--r-card);
-  box-shadow: 0 6px 20px rgba(60, 64, 160, 0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .shell-main {
@@ -1335,7 +1335,7 @@ b {
 /* Topbar v7: hampir sama dengan latar, tetap terbaca sebagai bilah */
 .topbar {
   background: var(--topbar-bg);
-  box-shadow: 0 1px 0 var(--topbar-line), 0 4px 12px rgba(60, 64, 160, 0.04);
+  box-shadow: var(--shadow-bar);
 }
 
 .topbar .round {
@@ -1352,7 +1352,7 @@ b {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  font-size: 0.9375rem;
+  font-size: var(--type-brand);
   box-shadow: none;
 }
 
@@ -1361,7 +1361,7 @@ b {
 }
 
 .topbar .brand-name {
-  font-size: 1.0625rem;
+  font-size: var(--fs-l);
   font-weight: var(--fw-semibold);
   letter-spacing: -0.01em;
 }

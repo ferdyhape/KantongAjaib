@@ -221,7 +221,7 @@ export type Bill = {
   paid_amount: string | null
   days_left: number
 }
-export type Bills = { period: string; bills: Bill[]; fund: { total: string; bills: Bill[] } }
+export type Bills = { period: string; bills: Bill[]; fund: string }
 
 export const fetchBills = () => request<Bills>('GET', '/api/bills')
 export const setBillDue = (needId: number, due_on: string | null) => request<Bills>('PUT', `/api/bills/${needId}/due`, { due_on })

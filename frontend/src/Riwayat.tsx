@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { fetchTransactions, reverseTransaction, type Txn } from './api'
 import Icon, { type IconName } from './Icon'
 import { Chip, Sheet } from './ui'
+import { rp } from './money'
+import { tone } from './theme'
 
-const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
-const tone = (c: string): CSSProperties =>
-  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
 const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }> = {
   token: { icon: 'food', color: 'var(--accent)', sign: -1 },

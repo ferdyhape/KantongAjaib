@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
 import Icon, { type IconName } from './Icon'
 import { Group, Sheet, TextField } from './ui'
+import { rp } from './money'
 
 type Form = Record<keyof Settings, string>
 
@@ -34,7 +35,7 @@ function toSettings(f: Form): Settings {
 
 type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string; icon: IconName; show: (v: string) => string }
 
-const rupiah = (v: string) => `Rp ${Number(v).toLocaleString('id-ID')}`
+const rupiah = (v: string) => rp(v)
 const tanggal = (v: string) => `Tanggal ${v}`
 const jam = (v: string) => `Jam ${v.padStart(2, '0')}:00`
 const apa = (v: string) => v

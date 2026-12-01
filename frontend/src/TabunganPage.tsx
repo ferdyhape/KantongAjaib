@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import {
   ApiError,
   createSaving,
@@ -17,11 +17,9 @@ import {
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
 import { Chip, SelectField, Sheet, Switch, TextField } from './ui'
+import { rp } from './money'
+import { palet, tone } from './theme'
 
-const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
-const palet = ['#4b4fd8', '#12805c', '#b7791f', '#7a3fd0', '#0f8b9c', '#c23a3a']
-const tone = (c: string): CSSProperties =>
-  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
 /** Tujuan Pindah yang diperbolehkan dari tiap jenis kantong (modul 06); server tetap memeriksa ulang. */
 function destinations(from: Pocket | undefined, pockets: Pocket[]) {

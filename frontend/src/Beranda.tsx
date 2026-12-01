@@ -1,19 +1,15 @@
-import type { CSSProperties } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchPockets } from './api'
 import Icon from './Icon'
+import { rp as fmt } from './money'
 import Riwayat from './Riwayat'
+import { palet, tone } from './theme'
 import type { ShellContext } from './Shell'
 
-const rp = (n: number) => `${n < 0 ? '-' : ''}Rp ${Math.abs(n).toLocaleString('id-ID')}`
+const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
 const sisaSingkat = (n: number) =>
   Math.abs(n) >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID')} jt` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)} rb` : String(n)
-const palet = ['#4b4fd8', '#12805c', '#c23a3a', '#b7791f', '#7a3fd0', '#0f8b9c']
-
-// Satu warna per kantong; latar pastelnya diturunkan dari warna itu agar tema gelap ikut benar.
-const tone = (c: string): CSSProperties =>
-  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
 
 export default function Beranda() {
   const { data: pockets = [] } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
@@ -52,7 +48,7 @@ export default function Beranda() {
             <strong>Tagihan bulan ini</strong>
             <small>
               {bills.bills.filter((b) => !b.paid).length} belum dibayar
-              {Number(bills.fund.total) > 0 && ` · dana ${rp(Number(bills.fund.total))}`}
+              {Number(bills.fund) > 0 && ` · dana ${rp(Number(bills.fund))}`}
             </small>
           </span>
           <Icon name="chev" />

@@ -200,7 +200,7 @@ it('menampilkan daftar tagihan dan dana tagihan', async () => {
     'fetch',
     vi.fn((url: string) => {
       if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
-      if (url === '/api/bills') return Promise.resolve(json({ period: '2026-12', bills: [bill], fund: { total: '1200000.00', bills: [bill] } }))
+      if (url === '/api/bills') return Promise.resolve(json({ period: '2026-12', bills: [bill], fund: '1200000.00' }))
       return Promise.resolve(json([]))
     }),
   )

@@ -1,4 +1,4 @@
-import { useEffect, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useEffect, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import Icon, { type IconName } from './Icon'
 
 type FieldProps = {
@@ -26,7 +26,28 @@ function FieldShell({ label, hint, error, prefix, children }: FieldProps) {
   )
 }
 
+const groupRibu = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+
 export function TextField({ label, hint, error, prefix, ...rest }: Omit<FieldProps, 'children'> & InputHTMLAttributes<HTMLInputElement>) {
+  if (prefix === 'Rp') {
+    // Nominal rupiah: tampil dengan titik ribuan, nilai ke pemanggil tetap angka murni.
+    const { value, onChange, ...others } = rest
+    const raw = String(value ?? '').split('.')[0].replace(/\D/g, '')
+    return (
+      <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
+        <input
+          {...others}
+          inputMode="numeric"
+          value={groupRibu(raw)}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+            onChange?.({ ...e, target: { value: digits }, currentTarget: { value: digits } } as unknown as ChangeEvent<HTMLInputElement>)
+          }}
+          aria-invalid={error ? true : undefined}
+        />
+      </FieldShell>
+    )
+  }
   return (
     <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
       <input {...rest} aria-invalid={error ? true : undefined} />

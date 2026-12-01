@@ -2,8 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { ApiError, type Reminder } from './api'
 import { Sheet } from './ui'
+import { rp } from './money'
 
-const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 
 function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder; busy: boolean; onGo: () => void; onCancel: () => void }) {
