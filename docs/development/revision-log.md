@@ -35,6 +35,17 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Arah UI/UX: referensi, tema terang dan gelap, aksen biru-indigo
+
+**Jenis:** keputusan
+**Konteks:** Fase 1 selesai tanpa desain visual; pemilik menambah 6 referensi di docs/frontend-reference dan meminta token UI dari referensi itu, tanpa tampilan generik ('AI slop').
+**Pernyataan/revisi:** Tema terang dan gelap sejak awal; aksen biru-indigo seperti referensi; UI/UX diimplementasikan untuk fitur yang sudah ada.
+**Keputusan:** Mobile-first dengan navigasi bawah; kartu datar tanpa gradasi, kaca, atau bayangan; satu warna aksen, warna hijau/merah hanya untuk data; angka tabular; istilah produk (kantong, token). Token ada di docs/architecture/04-design-system.md. Nilai detail (ukuran, jarak) bertanda (assumed, confirm).
+**Dokumen yang diperbarui:** architecture/04-design-system.md, spec (#95).
+**Dampak kode:** frontend/src (token CSS, kerangka aplikasi, halaman masuk dan pengaturan).
+
+---
+
 ## 2026-12-01 — Fase 0 dikonfirmasi dan stack dipilih
 
 **Jenis:** keputusan
