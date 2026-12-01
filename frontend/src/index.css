@@ -1670,3 +1670,5 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 .chip { display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--sp-2); padding: var(--sp-1) var(--sp-2); font-size: var(--type-label); line-height: var(--lh-tight); white-space: nowrap; }
 .row-meta .chip, .group-title .chip { margin-left: 0; }
 .balance .chip { background: var(--glass-on-accent); color: var(--accent-ink); }
+/* Judul grup sejajar dengan judul bagian lain */
+.group-title { padding-left: 0; }
