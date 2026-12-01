@@ -34,7 +34,7 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 ### Fase 1 — Akun dan pengaturan
 **PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** pemilik bisa login/logout, menyimpan dan membaca pengaturan (tanggal mulai 1-28, email, ambang, zona waktu, jam, gajian), tanpa login API menolak; akun dibuat lewat perintah server (assumed, confirm).
 - [x] API login/logout/me (Sanctum cookie) dan pengaturan, dengan tes Pest
-- [x] Perintah akun:buat dan akun:atur-ulang-sandi (#76)
+- [x] Perintah account:create dan account:reset-password (#76)
 - [x] Layar masuk dan pengaturan di SPA, dengan tes Vitest
 - [x] Tombol unduh cadangan (.sql.gz dan ZIP CSV, #90)
 - [ ] Uji manual end-to-end di browser dan konfirmasi pemilik

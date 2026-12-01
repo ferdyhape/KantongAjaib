@@ -20,7 +20,17 @@ Entri HARUS dirambatkan ke dokumen sumber:
 - Perubahan data/arsitektur → perbarui dokumen arsitektur yang terpengaruh (ADR, ikhtisar, model data, diagram alur).
 Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengganti.
 
-## Cara Mengisi (terbaru dulu: sisipkan entri baru di ATAS, di bawah `---`)
+## Cara Mengisi (terbaru dulu: sisipkan entri baru di ATAS, di bawah `---
+
+## 2026-12-01 - Nama perintah teknis berbahasa Inggris
+
+**Jenis:** keputusan
+**Pernyataan/revisi:** pemilik: perintah-perintah teknis seharusnya berbahasa Inggris.
+**Keputusan:** Keputusan #99. Perintah artisan memakai bahasa Inggris: `akun:buat` menjadi `account:create`, `akun:atur-ulang-sandi` menjadi `account:reset-password` (kelas `CreateAccount`, `ResetPassword`). Teks bantuan dan pesan untuk pemilik tetap bahasa Indonesia. Nama rute API dan istilah domain (kebutuhan, kantong) tidak diubah; berlaku (assumed, confirm).
+**Dokumen yang diperbarui:** roadmap.md, work-log.md.
+**Dampak kode:** backend/app/Console/Commands, tes Pest.
+
+---`)
 
 ```markdown
 ## YYYY-MM-DD — <topik singkat>

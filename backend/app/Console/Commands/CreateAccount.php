@@ -8,14 +8,14 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
-#[Signature('akun:buat {email : Email login} {--name=Pemilik : Nama tampilan}')]
+#[Signature('account:create {email : Email login} {--name=Pemilik : Nama tampilan}')]
 #[Description('Membuat akun pemilik (hanya satu akun pada tahap awal, tanpa halaman pendaftaran)')]
-class BuatAkun extends Command
+class CreateAccount extends Command
 {
     public function handle(): int
     {
         if (User::query()->exists()) {
-            $this->error('Akun sudah ada. Untuk lupa kata sandi pakai akun:atur-ulang-sandi.');
+            $this->error('Akun sudah ada. Untuk lupa kata sandi pakai account:reset-password.');
 
             return self::FAILURE;
         }
