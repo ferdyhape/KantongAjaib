@@ -34,6 +34,11 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #124 · 2026-12-02 · Baris tabungan disederhanakan
+
+- **Keputusan:** #122 dan #123 di-revert (tata letak dua baris terasa dipaksakan). Baris pecahan hanya tile, judul, dan nominal; tombol bulat di dalam baris dihapus (Pindah ada di kartu total). Aksi Kantong Sisa menjadi tombol berlabel Tarik/Pindah di bawah kartu.
+
+---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 
 - **Keputusan:** teks kiri baris dipotong (subjudul ellipsis, judul boleh 2 baris), angka kanan tidak menyusut, chip meta boleh membungkus; label baris periode diringkas jadi Keluar; ruang bawah untuk FAB.

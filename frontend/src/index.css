@@ -1796,3 +1796,6 @@ a.link-row { color: inherit; text-decoration: none; }
 .row-meta { flex-wrap: wrap; white-space: normal; row-gap: var(--sp-1); }
 .row-main > small.row-meta { overflow: visible; white-space: normal; display: flex; align-items: center; gap: var(--sp-2); }
 body:has(.float-add) .shell-main { padding-bottom: calc(var(--sp-7) * 2); }
+/* #124 Baris tabungan sederhana */
+.sisa-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin-top: var(--sp-3); }
+.sisa-acts .btn { width: 100%; }
