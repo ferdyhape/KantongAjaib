@@ -1308,3 +1308,13 @@ b {
   border-radius: 0;
   box-shadow: 0 1px 0 var(--line);
 }
+
+/* Topbar v7: hampir sama dengan latar, tetap terbaca sebagai bilah */
+.topbar {
+  background: var(--topbar-bg);
+  box-shadow: 0 1px 0 var(--topbar-line), 0 4px 12px rgba(60, 64, 160, 0.04);
+}
+
+.topbar .round {
+  background: var(--bg);
+}
