@@ -20,6 +20,7 @@ import {
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
+import TokenCalc from './TokenCalc'
 import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
@@ -96,7 +97,10 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
         </SelectField>
       )}
       {kind === 'token' ? (
-        <TextField label="Jumlah token" inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))} required />
+        <>
+          <TextField label="Jumlah token" inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))} required />
+          <TokenCalc period={allotment.period} tokenValue={Number(needOptions.find((n) => String(n.id) === chosen)?.token_value ?? 0)} onUse={(n: number) => setTokens(String(n))} />
+        </>
       ) : (
         <TextField label="Nominal" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       )}
@@ -140,6 +144,7 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
             required
             hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` · bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
           />
+          <TokenCalc period={allotment.period} tokenValue={Number(item.token_value ?? 0)} onUse={(n: number) => setTokens(String(n))} />
         </>
       ) : (
         <TextField

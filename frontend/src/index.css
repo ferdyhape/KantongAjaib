@@ -1621,3 +1621,10 @@ button.trx {
 .skel-amt { display: block; width: 60%; height: var(--fs-xxl); }
 .filters { grid-template-columns: 1fr 1fr; }
 .filters .seg-group { grid-column: 1 / -1; order: -1; }
+
+.calc { display: grid; gap: var(--sp-3); justify-items: start; }
+.calc .btn.small { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.calc-body { display: grid; gap: var(--sp-3); width: 100%; padding: var(--sp-4); background: var(--surface-2, var(--surface)); border-radius: var(--r-card); }
+.calc-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: var(--sp-3); }
+.calc-result { margin: 0; font-weight: 600; }
+.calc-result small { font-weight: 400; color: var(--text-2, inherit); }

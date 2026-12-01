@@ -50,6 +50,12 @@ const paths: Record<string, ReactNode> = {
   lock: <path d="M5 11h14v9H5zM8 11V8a4 4 0 118 0v3" />,
   bag: <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" />,
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  calc: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
+    </>
+  ),
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
 }
 

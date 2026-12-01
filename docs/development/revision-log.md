@@ -35,6 +35,13 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Kalkulator token di form Jatah (#114)
+
+- Konteks: pembagian token sulit dihitung manual (makan 2x sehari, galon 2 minggu sekali, susu 3x seminggu).
+- Keputusan pemilik: alat ada di form Jatah (tambah dan ubah butir), hasilnya mengisi jumlah token otomatis; pembulatan memakai jumlah hari periode, ke atas.
+- Rumus: token = ceil(kali x hari periode / (setiap x hari per satuan)); satuan hari=1, minggu=7, bulan=jumlah hari periode. Contoh Desember (31 hari): makan 2x/hari = 62; susu 3x/minggu = 14; galon 1x/2 minggu = 3.
+- Hanya frontend; backend tidak berubah (jumlah token tetap divalidasi server).
+
 ## 2026-12-02 - Halaman Riwayat berfilter, tombol tambah melayang, aksi kartu rata kanan (#113)
 
 - Konteks: pemilik menilai riwayat hanya di Beranda akan memanjang jika data ribuan; tombol + tidak boleh kehilangan posisi kanan-bawah; tombol aksi kartu utama rata kanan.
