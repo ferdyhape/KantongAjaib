@@ -79,6 +79,9 @@ class DemoSeeder extends Seeder
             'name' => 'Internet', 'category_id' => $categories['Tagihan'], 'token_value' => '300000', 'type' => 'tetap',
             'pay_method' => 'token', 'due_day' => 20,
         ])['id'];
+        $needs['Kantong Tekor'] = $this->api('POST', '/api/needs', [
+            'name' => 'Kantong Tekor', 'category_id' => $categories['Tagihan'], 'token_value' => '100000', 'type' => 'fleksibel', 'is_tekor' => true,
+        ])['id'];
         $darurat = $this->api('POST', '/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])['id'];
         $liburan = $this->api('POST', '/api/pockets', ['name' => 'Liburan', 'target' => '3000000'])['id'];
         foreach ([[$darurat, '1500000'], [$liburan, '400000']] as [$id, $amount]) {
@@ -89,7 +92,7 @@ class DemoSeeder extends Seeder
         }
 
         $allotment = $this->api('POST', '/api/allotments', ['source' => 'nol'])['allotment']['id'];
-        foreach ([['Makan harian', 20], ['Transport', 10], ['Kopi', 4], ['Internet', 1]] as [$name, $tokens]) {
+        foreach ([['Makan harian', 20], ['Transport', 10], ['Kopi', 4], ['Internet', 1], ['Kantong Tekor', 2]] as [$name, $tokens]) {
             $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $needs[$name], 'tokens' => $tokens]);
         }
         $this->api('POST', "/api/allotments/{$allotment}/approve");

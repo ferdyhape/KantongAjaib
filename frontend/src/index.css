@@ -1628,3 +1628,9 @@ button.trx {
 .calc-row { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: var(--sp-3); }
 .calc-result { margin: 0; font-weight: 600; }
 .calc-result small { font-weight: 400; color: var(--text-2, inherit); }
+.back-link { display: inline-flex; align-items: center; gap: var(--sp-1); width: fit-content; color: var(--text-2, inherit); font-size: var(--fs-sm, 0.875rem); text-decoration: none; }
+.back-link svg { transform: rotate(180deg); width: var(--icon-glyph); height: var(--icon-glyph); }
+.rows .link-row .row-amt { margin-left: auto; white-space: nowrap; font-weight: 600; }
+.skel-rows { height: calc(var(--touch) * 5 + var(--sp-5)); border-radius: var(--r-card); }
+.balance .hint { margin: var(--sp-2) 0 0; }
+.balance .hint { color: inherit; opacity: 0.8; }

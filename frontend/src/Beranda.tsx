@@ -1,24 +1,35 @@
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { fetchBills, fetchClosingPreview, fetchPockets, type Pocket } from './api'
-import Icon, { type IconName } from './Icon'
+import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
+import Icon from './Icon'
 import { rp as fmt } from './money'
+import { groups } from './kantongGroups'
 import Riwayat from './Riwayat'
 import { palet, tone } from './theme'
 import type { ShellContext } from './Shell'
 
-const icons: Partial<Record<Pocket['kind'], IconName>> = { utama: 'wallet', tabungan: 'bag', token: 'tag', sisa: 'coin', tekor: 'swap' }
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
-const sisaSingkat = (n: number) =>
-  Math.abs(n) >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID')} jt` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)} rb` : String(n)
 
 export default function Beranda() {
   const { data: pockets = [], isPending } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const { data: needs = [] } = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const { data: bills } = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const { data: closing } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
   const { openCatat } = useOutletContext<ShellContext>()
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
-
+  const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
+  const live = pockets.filter((p) => !p.archived)
+  const sum = (list: Pocket[]) => list.reduce((s, p) => s + Number(p.balance), 0)
+  const ofKind = (k: Pocket['kind']) => live.filter((p) => p.kind === k && !(k === 'token' && direct.has(p.name)))
+  const tokens = ofKind('token')
+  const savings = ofKind('tabungan')
+  const kantong = [
+    { to: '/kantong/utama', title: 'Dompet Utama', note: groups.utama.note, icon: groups.utama.icon, amount: sum(ofKind('utama')), show: true },
+    { to: '/kantong/token', title: 'Kantong Token', note: `${tokens.length} kebutuhan`, icon: groups.token.icon, amount: sum(tokens), show: true },
+    { to: '/kantong/sisa', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.sisa.icon, amount: sum(ofKind('sisa')), show: ofKind('sisa').length > 0 },
+    { to: ofKind('tekor').length ? '/kantong/tekor' : '/pengaturan/kebutuhan', title: 'Kantong Tekor', note: ofKind('tekor').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.tekor.icon, amount: sum(ofKind('tekor')), show: true },
+    { to: '/tabungan', title: 'Kantong Tabungan', note: `${savings.length} tabungan`, icon: 'bag' as const, amount: sum(savings), show: true },
+  ].filter((g) => g.show)
   return (
     <>
       <h1 className="sr-only">Beranda</h1>
@@ -78,27 +89,27 @@ export default function Beranda() {
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">
           <h2 id="h-kantong">Kantong</h2>
-          <Link to="/pengaturan/kebutuhan" className="round small" aria-label="Kelola kebutuhan" title="Kelola kebutuhan"><Icon name="gear" /></Link>
         </div>
         {isPending ? (
-          <div className="tiles" aria-busy="true" aria-label="Memuat kantong">
-            {[0, 1, 2, 3].map((n) => <div key={n} className="skeleton skel-tile" />)}
-          </div>
+          <div className="skeleton skel-rows" aria-busy="true" aria-label="Memuat kantong" />
         ) : (
-        <div className="tiles stagger">
-          {pockets.map((p, n) => (
-            <div className="tile" key={p.id} style={{ ...tone(palet[n % palet.length]), '--i': n } as React.CSSProperties}>
-              <i><Icon name={icons[p.kind] ?? 'coin'} /></i>
-              {p.name}
-              <small>{sisaSingkat(Number(p.balance))}</small>
-            </div>
-          ))}
-        </div>
+          <ul className="rows stagger">
+            {kantong.map((g, n) => (
+              <li key={g.to} style={{ ...tone(palet[n % palet.length]), '--i': n } as React.CSSProperties}>
+                <Link to={g.to} className="link-row">
+                  <span className="tile-ic sm"><Icon name={g.icon} /></span>
+                  <span className="row-main">
+                    <strong>{g.title}</strong>
+                    <small>{g.note}</small>
+                  </span>
+                  <b className="row-amt">{rp(g.amount)}</b>
+                  <Icon name="chev" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
-
-
-
       <section aria-labelledby="h-riwayat" className="hari">
         <div className="sec-head">
           <h2 id="h-riwayat">Riwayat terbaru</h2>

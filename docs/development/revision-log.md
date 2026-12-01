@@ -35,6 +35,14 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Kantong di Beranda dikelompokkan, tiap kelompok punya halaman (#115)
+
+- Konteks: grid ubin menampilkan semua kantong, termasuk tiap kebutuhan; makin banyak kebutuhan makin panjang. Kebutuhan bayar langsung (mis. Sewa kos) ikut tampil dengan saldo 0 padahal tidak punya kantong token (keputusan 27).
+- Keputusan pemilik: kebutuhan masuk kelompok Kantong Token. Beranda hanya menampilkan kelompok: Dompet Utama, Kantong Token, Kantong Sisa, Kantong Tekor (hanya bila ada), Kantong Tabungan; masing-masing satu baris ringkas ke halaman detail.
+- Halaman baru /kantong/:kind (utama, token, sisa, tekor). Kantong Token punya pencarian dan tombol Tampilkan lebih banyak (20 per tampilan) serta menyembunyikan kebutuhan bayar langsung. Tabungan memakai halaman /tabungan yang sudah ada.
+- Kantong Tekor selalu tampil; bila belum dibuat barisnya mengarah ke Kebutuhan. Seeder demo kini membuat Kantong Tekor (2 token) agar terlihat.
+- Hanya frontend dan seeder.
+
 ## 2026-12-02 - Kalkulator token di form Jatah (#114)
 
 - Konteks: pembagian token sulit dihitung manual (makan 2x sehari, galon 2 minggu sekali, susu 3x seminggu).

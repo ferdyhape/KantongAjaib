@@ -5,6 +5,7 @@ import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
 import RiwayatPage from './RiwayatPage'
 import JatahPage from './JatahPage'
+import KantongPage from './KantongPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
 import SettingsPage from './SettingsPage'
@@ -45,6 +46,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Beranda />} />
+        <Route path="/kantong/:kind" element={<KantongPage />} />
         <Route path="/jatah" element={<JatahPage />} />
         <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
