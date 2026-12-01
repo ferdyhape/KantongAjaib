@@ -17,7 +17,7 @@ export function RiwayatPeriodePage() {
       <section aria-labelledby="h-periode" className="hari">
         <div className="sec-head"><h2 id="h-periode">Periode yang sudah ditutup</h2></div>
         {isPending ? (
-          <PageSkeleton hero={false} rows={4} />
+          <PageSkeleton hero={false} />
         ) : rows.length === 0 ? (
           <div className="empty">
             <span className="tile-ic big"><Icon name="clock" /></span>
@@ -50,7 +50,7 @@ export function RiwayatPeriodeDetail() {
     return (
       <>
         <h1 className="sr-only">Detail periode</h1>
-        <PageSkeleton rows={3} />
+        <PageSkeleton />
       </>
     )
   }

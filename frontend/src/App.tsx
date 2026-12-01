@@ -52,7 +52,7 @@ export default function App() {
         <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
-        <Route path="/laporan" element={<Suspense fallback={<PageSkeleton rows={2} />}><LaporanPage /></Suspense>} />
+        <Route path="/laporan" element={<Suspense fallback={<PageSkeleton />}><LaporanPage /></Suspense>} />
         <Route path="/riwayat" element={<RiwayatPage />} />
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />

@@ -140,7 +140,7 @@ export default function KebutuhanPage() {
     </li>
   )
 
-  if (needs.isPending) return <PageSkeleton hero={false} rows={5} />
+  if (needs.isPending) return <PageSkeleton hero={false} />
 
   return (
     <>

@@ -88,7 +88,7 @@ export function Empty() {
   )
 }
 
-export function SkeletonRows({ n = 3 }: { n?: number }) {
+export function SkeletonRows({ n = 14 }: { n?: number }) {
   return <PageSkeleton hero={false} rows={n} />
 }
 

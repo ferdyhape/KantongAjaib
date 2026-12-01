@@ -1650,3 +1650,6 @@ button.trx {
 .skel-hero .skel-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent) 25%, color-mix(in srgb, var(--accent) 30%, transparent) 50%, color-mix(in srgb, var(--accent) 16%, transparent) 75%); background-size: 200% 100%; }
 @keyframes sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skel-ic, .skel-bar { animation: none; } }
+/* Skeleton memanjang sampai ke bawah layar; saat tampil, halaman tidak bisa digulir. */
+html { scrollbar-gutter: stable; }
+html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }

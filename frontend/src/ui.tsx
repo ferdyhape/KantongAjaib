@@ -142,7 +142,7 @@ export function Chip({ tone = 'neutral', children }: { tone?: 'neutral' | 'accen
 }
 
 /** Kerangka pemuatan yang meniru bentuk halaman: kartu hero (opsional) lalu daftar baris. */
-export function PageSkeleton({ hero = true, rows = 4, label = 'Memuat' }: { hero?: boolean; rows?: number; label?: string }) {
+export function PageSkeleton({ hero = true, rows = 14, label = 'Memuat' }: { hero?: boolean; rows?: number; label?: string }) {
   return (
     <div className="skel-page" aria-busy="true" aria-label={label} role="status">
       {hero && (

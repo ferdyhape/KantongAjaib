@@ -251,7 +251,7 @@ export default function LaporanPage() {
         />
       </section>
 
-      {!ok && <PageSkeleton rows={2} label="Memuat laporan" />}
+      {!ok && <PageSkeleton label="Memuat laporan" />}
       {ok && data.needs.length === 0 && (
         <div className="empty">
           <span className="tile-ic big"><Icon name="coin" /></span>
