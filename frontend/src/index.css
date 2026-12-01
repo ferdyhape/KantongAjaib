@@ -16,7 +16,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: var(--fw-regular) var(--fs-m) / var(--lh-body) var(--font);
-  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -968,4 +968,119 @@ button.link-row {
 
 .group-title {
   padding-left: var(--sp-1);
+}
+
+/* Hierarki tipografi (satu tempat): judul halaman 20/600, judul bagian 14/600,
+   judul baris 13.5/500, keterangan 11.5/400, angka 600 dan tabular. */
+h1 {
+  font-size: 1.25rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--fs-m);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.005em;
+}
+
+strong,
+b {
+  font-weight: var(--fw-medium);
+}
+
+.page-head .hint {
+  margin-top: 2px;
+}
+
+.hint,
+.row-main small,
+.row-end small,
+.tile small,
+.switch-text small {
+  font-size: 0.71875rem;
+  line-height: 1.4;
+  font-weight: var(--fw-regular);
+}
+
+.row-main strong,
+.link-row strong {
+  font-size: 0.84375rem;
+  line-height: 1.3;
+}
+
+.row-end b,
+.trx b,
+.balance .amt,
+.tile small {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-end b {
+  font-size: 0.84375rem;
+}
+
+.balance .amt {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.balance .lbl {
+  font-size: 0.75rem;
+}
+
+.act,
+.tile {
+  font-size: 0.71875rem;
+}
+
+.group-title,
+.sec-head h2 {
+  font-size: 0.875rem;
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+  letter-spacing: -0.005em;
+}
+
+.fld-label,
+.seg-group legend {
+  font-size: 0.6875rem;
+  font-weight: var(--fw-regular);
+}
+
+.fld input,
+.fld select {
+  font-size: 0.875rem;
+  font-weight: var(--fw-medium);
+}
+
+.btn {
+  font-size: 0.875rem;
+  font-weight: var(--fw-semibold);
+}
+
+.nav a {
+  font-size: 0.65625rem;
+  font-weight: var(--fw-medium);
+}
+
+.nav a[aria-current='page'] {
+  font-weight: var(--fw-semibold);
+}
+
+.brand-name {
+  font-size: 0.9375rem;
+  font-weight: var(--fw-semibold);
+}
+
+.link-row > svg:last-child {
+  width: 18px;
+  height: 18px;
+}
+.sec-head a {
+  font-size: 0.75rem;
+  font-weight: var(--fw-medium);
+  text-decoration: none;
 }

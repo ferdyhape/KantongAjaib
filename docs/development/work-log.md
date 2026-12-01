@@ -93,3 +93,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Pengaturan tampilan dihapus sementara (Keputusan #101): UI statis terang + Poppins; token diskalakan ke referensi (teks kecil, jarak rapat, radius 16/12, tombol solid).
 
 - Pengaturan diubah menjadi daftar baris berikon (label + nilai + chevron); edit lewat lembar bawah, satu isian per lembar.
+
+- Hierarki tipografi dirapikan (judul 20/600, bagian 14/600, baris 13.5/500, keterangan 11.5/400, angka tabular saja); tautan bagian tanpa garis bawah.
