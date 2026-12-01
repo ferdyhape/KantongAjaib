@@ -7,10 +7,10 @@ import App from './App'
 
 afterEach(() => vi.unstubAllGlobals())
 
-function renderApp() {
+function renderApp(path = '/') {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -42,7 +42,7 @@ it('menampilkan pengaturan bila sudah login', async () => {
       Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : json(settings)),
     ),
   )
-  renderApp()
+  renderApp('/pengaturan')
   expect(await screen.findByLabelText(/Tanggal mulai periode/)).toHaveValue(1)
 })
 

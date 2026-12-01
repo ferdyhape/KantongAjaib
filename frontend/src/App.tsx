@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
+import Beranda from './Beranda'
 import LoginPage from './LoginPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
@@ -32,7 +33,8 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route path="/" element={<SettingsPage />} />
+        <Route path="/" element={<Beranda />} />
+        <Route path="/pengaturan" element={<SettingsPage />} />
       </Route>
     </Routes>
   )

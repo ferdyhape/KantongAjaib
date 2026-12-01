@@ -20,7 +20,8 @@ export default function Shell() {
           <span className="mark" aria-hidden="true">K</span>
           <span className="brand-name">Kantong Ajaib</span>
         </div>
-        <NavLink to="/">Pengaturan</NavLink>
+        <NavLink to="/" end>Beranda</NavLink>
+        <NavLink to="/pengaturan">Pengaturan</NavLink>
         <span className="nav-spacer" />
         <button type="button" onClick={next}>{themeLabel[theme]}</button>
         <button type="button" onClick={() => out.mutate()}>Keluar</button>

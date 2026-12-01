@@ -301,6 +301,101 @@ a {
   gap: var(--sp-3);
 }
 
+.saldo-hero strong {
+  font-size: 2.5rem;
+}
+
+.grid-kantong {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.kantong {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  padding: var(--sp-4);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.kantong .nama {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.kantong .sisa {
+  font-size: var(--fs-l);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.hari {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.hari h3 {
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.trx {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  background: var(--surface);
+  border-radius: var(--r-ctl);
+  padding: var(--sp-3) var(--sp-4);
+  min-height: var(--touch);
+}
+
+.trx .ket {
+  flex: 1;
+  display: grid;
+}
+
+.trx .ket small {
+  color: var(--ink-2);
+}
+
+.trx .jml {
+  font-weight: 600;
+  text-align: right;
+}
+
+.jml.masuk {
+  color: var(--good);
+}
+
+.contoh {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
 .shell-main > h1 {
   font-size: var(--fs-xl);
 }
