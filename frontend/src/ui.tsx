@@ -1,5 +1,6 @@
-import { useEffect, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useEffect, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import Icon, { type IconName } from './Icon'
+import { rp, rpShort } from './money'
 
 type FieldProps = {
   label: string
@@ -150,6 +151,18 @@ export function Group({ title, icon, note, list, children }: { title: string; ic
       <div className={list ? 'group-card list' : 'group-card'}>{children}</div>
       {note && <p className="hint group-note">{note}</p>}
     </section>
+  )
+}
+
+/** Nominal sekunder yang diringkas. Nominal lengkap selalu ada di title/aria-label; `tap` membuatnya bisa diketuk untuk membuka angka exact. */
+export function Amt({ v, tap = false }: { v: string | number | null | undefined; tap?: boolean }) {
+  const [exact, setExact] = useState(false)
+  const full = rp(v)
+  if (!tap) return <span className="amt-short" title={full} aria-label={full}>{rpShort(v)}</span>
+  return (
+    <button type="button" className="amt-short tap" title={full} aria-label={full} aria-pressed={exact} onClick={() => setExact((e) => !e)}>
+      {exact ? full : rpShort(v)}
+    </button>
   )
 }
 

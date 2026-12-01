@@ -8,7 +8,7 @@ import { fetchReport, type Report, type ReportCell } from './api'
 import Icon from './Icon'
 import { periodLabel, rp } from './money'
 import { palet } from './theme'
-import { Chip, Segmented, SelectField, Switch } from './ui'
+import { Amt, Chip, Segmented, SelectField, Switch } from './ui'
 import { LaporanSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
@@ -35,7 +35,7 @@ function chartBase() {
 
 function Susulan({ c }: { c: Pick<ReportCell, 'susulan_count' | 'susulan_amount'> }) {
   if (!c.susulan_count) return null
-  return <small className="rpt-note">{c.susulan_count} susulan · {rp(c.susulan_amount)}</small>
+  return <small className="rpt-note">{c.susulan_count} susulan · <Amt v={c.susulan_amount} tap /></small>
 }
 
 function PeriodHead({ r }: { r: Report }) {
@@ -138,8 +138,8 @@ function Selisih({ r }: { r: Report }) {
                   <td key={t.period}>
                     <b className={tone(t.net)}>{rp(t.net)}</b>
                     <Verdict v={t.verdict} />
-                    <small className="rpt-note">kembalian {rp(t.kembalian)}</small>
-                    <small className="rpt-note">tekor {rp(t.tekor)}</small>
+                    <small className="rpt-note">kembalian <Amt v={t.kembalian} /></small>
+                    <small className="rpt-note">tekor <Amt v={t.tekor} /></small>
                     <Susulan c={t} />
                   </td>
                 ))}

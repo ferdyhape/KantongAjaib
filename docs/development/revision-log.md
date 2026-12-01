@@ -34,6 +34,14 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #118 · 2026-12-02 · Nominal sekunder diringkas
+
+- **Pernyataan pemilik:** nominal yang sifatnya sekunder boleh diringkas (Rb, Jt, dst) agar elemen rapi, tanpa menghilangkan akses ke angka exact.
+- **Uji primer:** exact bila (1) jumlah yang dibayar/dipindah/dicatat, (2) jawaban utama halaman, atau (3) dibandingkan dengan angka lain di layar. Lolos ketiganya = sekunder.
+- **Keputusan:** `rp()` default exact; `rpShort()` hanya lewat `<Amt>` (nominal lengkap di `title` dan `aria-label`; `tap` untuk ketuk-buka exact). Diringkas: dana Tagihan dan total grup Kantong (Beranda), Saldo Dompet Utama (Jatah), Pemasukan (Riwayat periode), perkiraan tagihan, kembalian/tekor/susulan (Laporan, susulan bisa diketuk), ambang Kantong Sisa. Tetap exact: "Awal" per kantong, hint saldo/pinjaman di form, semua saldo, transaksi, dan tabel.
+- Tiap angka ringkas punya exact di halaman tujuan (Tagihan, halaman Kantong, detail periode, Pengaturan).
+
+---
 ## #117 · 2026-12-02 · Peningkatan UX
 
 - Toast "Tersimpan" dengan aksi Batalkan setelah Catat transaksi (memakai reverseTransaction); pindah saldo memakai toast tanpa batal.

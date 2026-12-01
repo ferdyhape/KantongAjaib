@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
-import { Chip, Sheet, TextField } from './ui'
+import { Amt, Chip, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TagihanSkeleton } from './Skeletons'
@@ -16,10 +16,10 @@ const periodLabel = (key: string) => {
   return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 }
 
-function dueNote(b: Bill) {
+function dueNote(b: Bill): ReactNode {
   if (b.paid) return `Dibayar ${b.paid_on ? dayLabel(b.paid_on) : ''}${b.paid_amount ? ` · ${rp(b.paid_amount)}` : ''}`
   const when = b.days_left < 0 ? `Terlambat ${-b.days_left} hari` : b.days_left === 0 ? 'Jatuh tempo hari ini' : `Jatuh tempo ${dayLabel(b.due_on)}`
-  return b.estimate ? `${when} · perkiraan ${rp(b.estimate)}` : when
+  return b.estimate ? <>{when} · perkiraan <Amt v={b.estimate} /></> : when
 }
 
 function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {

@@ -2,6 +2,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
+import { Amt } from './ui'
 import { BerandaKantongSkeleton, SkRows } from './Skeletons'
 import { rp as fmt } from './money'
 import { groups } from './kantongGroups'
@@ -69,7 +70,7 @@ export default function Beranda() {
               <small>
                 {bills.bills.filter((b) => !b.paid).length} belum dibayar
                 {bills.bills.some((b) => !b.paid && b.days_left < 0) && ` · ${bills.bills.filter((b) => !b.paid && b.days_left < 0).length} terlambat`}
-                {Number(bills.fund) > 0 && ` · dana ${rp(Number(bills.fund))}`}
+                {Number(bills.fund) > 0 && <> · dana <Amt v={bills.fund} /></>}
               </small>
             </span>
             <Icon name="chev" />
@@ -109,7 +110,7 @@ export default function Beranda() {
                     <strong>{g.title}</strong>
                     <small>{g.note}</small>
                   </span>
-                  <b className="row-amt">{rp(g.amount)}</b>
+                  <b className="row-amt"><Amt v={g.amount} /></b>
                   <Icon name="chev" />
                 </Link>
               </li>

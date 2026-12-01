@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
 import PeriodeSummary from './PeriodeSummary'
-import { Switch, TextField } from './ui'
+import { Amt, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
 import { TutupBulanSkeleton } from './Skeletons'
 
@@ -109,7 +109,7 @@ export default function TutupBulanPage() {
 
       {p.sisa_suggestion && (
         <p className="hint">
-          Kantong Sisa {rp(p.sisa_suggestion.balance)} sudah melewati ambang {rp(p.sisa_suggestion.threshold)}. Pertimbangkan memindahkannya ke Tabungan.
+          Kantong Sisa {rp(p.sisa_suggestion.balance)} sudah melewati ambang <Amt v={p.sisa_suggestion.threshold} />. Pertimbangkan memindahkannya ke Tabungan.
         </p>
       )}
 

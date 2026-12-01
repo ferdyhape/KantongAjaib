@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
-import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
+import { Amt, Chip, Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { JatahSkeleton } from './Skeletons'
@@ -244,7 +244,7 @@ export default function JatahPage() {
           <p className="lbl">Jatah {periodLabel(state.period)} {a && <Chip tone={draft ? 'warn' : 'accent'}>{draft ? 'Draf' : 'Disetujui'}</Chip>}</p>
           <p className="amt">{rp(a?.total ?? 0)}</p>
         </div>
-        <p className="lbl">Saldo Dompet Utama {rp(state.utama_balance)}</p>
+        <p className="lbl">Saldo Dompet Utama <Amt v={state.utama_balance} /></p>
       </section>
 
       {state.blocked_by && draft && (

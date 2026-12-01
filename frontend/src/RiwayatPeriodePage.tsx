@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { PeriodeDetailSkeleton, PeriodeListSkeleton } from './Skeletons'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
+import { Amt } from './ui'
 import PeriodeSummary from './PeriodeSummary'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
@@ -30,7 +31,7 @@ export function RiwayatPeriodePage() {
                 <span className="tile-ic"><Icon name="calendar" /></span>
                 <Link to={`/riwayat-periode/${r.id}`} className="row-main">
                   <strong>{periodLabel(r.period)}</strong>
-                  <small>Pemasukan {rp(r.income)}</small>
+                  <small>Pemasukan <Amt v={r.income} /></small>
                 </Link>
                 <b className="row-amt">{rp(r.spending_total)}</b>
               </li>

@@ -1721,3 +1721,6 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 }
 .float-add .round.ext { flex-direction: row; white-space: nowrap; font-size: var(--type-label); }
 .float-add .round.ext { display: inline-flex; align-items: center; justify-content: center; }
+
+.amt-short { font: inherit; color: inherit; }
+button.amt-short.tap { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
