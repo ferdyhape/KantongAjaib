@@ -1432,15 +1432,22 @@ button.act {
 
 /* Baris kantong yang rapi: judul + chip sebaris, jumlah rata kanan, aksi bundar seragam */
 .row-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-2);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.row-title .chip {
-  padding: 1px 8px;
+.row-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.row-meta .chip {
+  padding: 0 8px;
   font-size: var(--type-label);
+  line-height: 1.5;
 }
 
 .row .row-amt {

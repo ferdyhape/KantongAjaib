@@ -188,18 +188,22 @@ export default function TabunganPage() {
       <li key={p.id} className={p.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
         <span className="tile-ic"><Icon name="bag" /></span>
         <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'saving', saving: p })} aria-label={`Ubah ${p.name}`}>
-          <strong className="row-title">
-            {p.name} {p.is_default_loan && <Chip tone="accent">Pinjaman bawaan</Chip>}
-          </strong>
+          <strong className="row-title">{p.name}</strong>
           {target > 0 ? (
             <>
-              <small>{Math.round(pct)}% dari target {rp(target)}</small>
+              <small className="row-meta">
+                {Math.round(pct)}%
+                {p.is_default_loan && <Chip tone="accent">Pinjaman bawaan</Chip>}
+              </small>
               <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
                 <i style={{ width: `${pct}%` }} />
               </span>
             </>
           ) : (
-            <small>Tanpa target</small>
+            <small className="row-meta">
+              Tanpa target
+              {p.is_default_loan && <Chip tone="accent">Pinjaman bawaan</Chip>}
+            </small>
           )}
         </button>
         <b className="row-amt">{rp(p.balance)}</b>
