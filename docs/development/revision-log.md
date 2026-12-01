@@ -35,6 +35,17 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Lingkup Fase 2 (data master dan kantong)
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** Fase 2 belum punya Definisi Selesai; ditanyakan ke pemilik setelah Fase 1 dan UI digabung ke develop.
+**Pernyataan/revisi:** pemilik memilih "data master + kantong sekaligus" dan "boleh arsipkan kebutuhan yang masih punya jatah, berlaku mulai jatah berikutnya".
+**Keputusan:** Keputusan #98. Fase 2 mencakup: tabel kategori, kebutuhan, kantong, dan log perpindahan (append-only, dijaga di database dengan trigger); seed kategori awal (#77); kantong Dompet Utama, Sisa, dan satu Kantong Token/Tekor per kebutuhan; API dan layar kelola kategori dan kebutuhan; daftar kantong dengan saldo dihitung dari log; daftar log dengan filter. Di luar Fase 2: gaji, saldo awal, Pindah, entri pembalik (Fase 5), kantong Tabungan dan pecahan (Fase 3), ekspor CSV log dan pemeriksaan konsistensi (P1, menyusul).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [roadmap.md](roadmap.md).
+**Dampak kode:** backend (migrasi, model, API, tes Pest) dan frontend (layar Kebutuhan, daftar kantong).
+
+---
+
 ## 2026-12-01 — Pengaturan tampilan (font, ukuran, dan lain-lain)
 
 **Jenis:** keputusan · perubahan lingkup
