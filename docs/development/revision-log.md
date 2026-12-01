@@ -41,7 +41,9 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - Tombol tambah halaman (.float-add) berlabel agar beda dari FAB Catat; empty state punya tombol aksi.
 - Tagihan: urut terlambat/belum dulu; Beranda menampilkan jumlah terlambat.
 - Riwayat: judul per hari.
-- Ditunda: mode gelap (butuh palet gelap penuh), onboarding Pengaturan, pull-to-refresh.
+- Onboarding Pengaturan (kartu "Lengkapi N pengaturan") dan pull-to-refresh (sentuh, tarik >90px).
+- Kolom Rp: tombol cepat (000, +1rb, +10rb, +100rb, Hapus) dan singkatan k/rb/jt; tanggal Catat default hari ini.
+- Ditunda: mode gelap (butuh palet gelap penuh).
 
 ---
 
