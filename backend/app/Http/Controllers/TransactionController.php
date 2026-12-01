@@ -68,6 +68,9 @@ class TransactionController extends Controller
             if ($tx->reversed_at !== null) {
                 throw ValidationException::withMessages(['transaction' => 'Transaksi ini sudah dibatalkan.']);
             }
+            if (\App\Services\PeriodClosing::isClosed($user, $tx->period)) {
+                throw ValidationException::withMessages(['transaction' => 'Periode '.$tx->period.' sudah ditutup; koreksi lewat entri susulan.']);
+            }
 
             $logs = $user->pocketLogs()->where('transaction_id', $tx->id)->whereNull('reverses_id')->orderBy('id')->get();
             $delta = [];

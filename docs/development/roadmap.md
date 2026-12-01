@@ -75,8 +75,11 @@ Harus selesai sebelum periode pertama berakhir (Keputusan #34).
 - [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 7 — Tutup Bulan dan riwayat
-**PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** Tutup Bulan manual berjalan atomik dengan potret ringkasan tersimpan, periode terkunci, riwayat dapat dibuka kembali, dan ekspor CSV (keputusan #109).
+- [x] Backend: pratinjau dan penutupan periode (sisa token dan Tekor ke Sisa, pecahan Utama, closed_at, potret) dengan tes Pest.
+- [x] Kunci periode tertutup dan peringatan tagihan token belum dibayar.
+- [x] SPA: layar Tutup Bulan, riwayat dan detail potret, penanda akhir periode di Beranda, ekspor CSV, dengan tes Vitest.
+- [x] Seeder dapat menyiapkan periode yang bisa ditutup; pemilik menguji manual.
 
 ## Rilis 3 — Laporan `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
 

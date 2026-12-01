@@ -28,7 +28,7 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 | 4 (Rilis 1) | 03 Jatah token bulanan | ⬜ Belum dimulai | |
 | 5 (Rilis 1) | 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman | ⬜ Belum dimulai | |
 | 6 (Rilis 2) | 07 Biaya tetap | ⬜ Belum dimulai | |
-| 7 (Rilis 2) | 08 Tutup Bulan dan riwayat | ⬜ Belum dimulai | |
+| 7 (Rilis 2) | 08 Tutup Bulan dan riwayat | 🟡 Sedang dikerjakan | Kode selesai, menunggu uji manual pemilik (#109) |
 | 8 (Rilis 3) | 11 Laporan | ⬜ Belum dimulai | Isi versi pertama diputuskan (#86); pustaka grafik Chart.js + react-chartjs-2 (#91) |
 | 9 (Rilis 4) | 09 Notifikasi | ⬜ Belum dimulai | |
 

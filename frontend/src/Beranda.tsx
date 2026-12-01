@@ -1,6 +1,6 @@
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { fetchBills, fetchPockets } from './api'
+import { fetchBills, fetchClosingPreview, fetchPockets } from './api'
 import Icon from './Icon'
 import { rp as fmt } from './money'
 import Riwayat from './Riwayat'
@@ -14,6 +14,7 @@ const sisaSingkat = (n: number) =>
 export default function Beranda() {
   const { data: pockets = [] } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const { data: bills } = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
+  const { data: closing } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
   const { openCatat } = useOutletContext<ShellContext>()
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
 
@@ -54,6 +55,22 @@ export default function Beranda() {
           <Icon name="chev" />
         </Link>
       ) : null}
+
+      {closing?.target?.closable && (
+        <Link to="/tutup-bulan" className="link-row">
+          <span className="tile-ic sm"><Icon name="lock" /></span>
+          <span className="row-main">
+            <strong>Tutup bulan</strong>
+            <small>Periode {closing.target.period} sudah berakhir</small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      )}
+      <Link to="/riwayat-periode" className="link-row">
+        <span className="tile-ic sm"><Icon name="clock" /></span>
+        <span className="row-main"><strong>Riwayat periode</strong></span>
+        <Icon name="chev" />
+      </Link>
 
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">

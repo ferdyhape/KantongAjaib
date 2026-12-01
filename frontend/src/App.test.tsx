@@ -242,3 +242,32 @@ it('menahan tindakan dengan reminder tagihan lalu mengulang dengan konfirmasi', 
   expect(bodies[0].confirm_bill_reminder).toBe(false)
   expect(bodies[1].confirm_bill_reminder).toBe(true)
 })
+it('menampilkan layar Tutup Bulan dan mengunci tombol sampai tagihan token disetujui', async () => {
+  const user = userEvent.setup()
+  const summary = {
+    period: '2027-01', income: '3000000.00', spending_total: '1000000.00', spending_by_category: [{ category: 'Makan', total: '1000000.00' }],
+    kembalian: '5000.00', tekor_used: '0.00', extra_tokens: 0, loans_taken: '0.00', loans_repaid: '0.00', loans_outstanding: '0.00',
+    bills: [], pockets: [{ pocket: 'Dompet Utama', kind: 'utama', opening: '0.00', closing: '2000000.00' }], comparison: null,
+  }
+  const preview = {
+    target: { allotment_id: 1, period: '2027-01', starts_on: '2027-01-01', ends_on: '2027-01-31', closable: true },
+    unpaid_token_bills: [{ need_id: 3, name: 'Internet', due_on: '2027-01-10' }],
+    leftover: [], utama: { balance: '2000000.00', new_income: '0.00', splittable: '2000000.00' },
+    split_targets: [{ id: 2, name: 'Kantong Sisa', kind: 'sisa' }], sisa_suggestion: null, summary,
+  }
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/period/close') return Promise.resolve(json(preview))
+      return Promise.resolve(json([]))
+    }),
+  )
+  renderApp('/tutup-bulan')
+  const btn = await screen.findByRole('button', { name: /Tutup bulan/ })
+  expect(screen.getByText('Internet')).toBeInTheDocument()
+  expect(screen.getByText('Belum ada periode sebelumnya untuk dibandingkan')).toBeInTheDocument()
+  expect(btn).toBeDisabled()
+  await user.click(screen.getByRole('switch', { name: /Lanjutkan konversi/ }))
+  expect(btn).toBeEnabled()
+})

@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Lingkup Fase 7: Tutup Bulan dan riwayat
+
+- **Jenis:** Perubahan lingkup (permintaan pemilik: "Penuh sesuai PRD")
+- **Keputusan (#109):** (1) Tutup Bulan manual, hanya boleh sesudah tanggal akhir periode lewat, sasarannya periode disetujui tertua yang belum ditutup; tidak bisa dibatalkan, koreksi lewat entri susulan (assumed, confirm). (2) Satu transaksi basis data: sisa token tiap kebutuhan dan sisa Tekor dipindah ke Kantong Sisa (event pindah, alasan Tutup Bulan), pecahan sisa Dompet Utama dijalankan (Sisa Utama tidak menghitung pemasukan bertanggal periode baru, #71; bagian yang tidak dibagi terbawa otomatis), closed_at diisi, potret ringkasan disimpan di tabel period_closings (JSON, tidak diubah lagi). (3) Tagihan token yang belum dibayar: pemilik memilih bayar dulu (di layar Tagihan) atau menyetujui lanjutkan konversi; server menolak penutupan tanpa persetujuan itu dan menandai tagihannya "belum dibayar saat periode ditutup" di potret. (4) Ringkasan memuat pemasukan (tanpa Saldo Awal), pengeluaran per kategori, kembalian, tekor, token tambahan, pinjaman diambil/dikembalikan, tagihan tetap, saldo awal/akhir tiap kantong, dan perbandingan dengan periode sebelumnya (atau "tidak ada" bila periode pertama). (5) Saran Kantong Sisa hanya muncul bila ambang kantong_sisa_threshold diisi dan terlampaui. (6) Kunci periode: transaksi yang tercatat di periode tertutup tidak bisa dibatalkan; entri susulan tercatat di periode pencatatan dengan penanda susulan. (7) Ekspor CSV riwayat disertakan; PDF ditunda karena butuh dependensi baru (ADR-001) dan belum disetujui pemilik.
+- **Dokumen yang diperbarui:** revision-log, roadmap (Fase 7).
+- **Dampak kode:** migrasi period_closings; PeriodClosing (service) dan PeriodClosingController; kunci pembatalan di TransactionController; SPA layar Tutup Bulan dan Riwayat; DemoSeeder; tes Pest dan Vitest.
+
+---
+
 ## 2026-12-01 - Nominal tanpa NaN dan titik ribuan otomatis
 
 - **Jenis:** Revisi (permintaan pemilik)

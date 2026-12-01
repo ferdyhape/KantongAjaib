@@ -225,3 +225,41 @@ export type Bills = { period: string; bills: Bill[]; fund: string }
 
 export const fetchBills = () => request<Bills>('GET', '/api/bills')
 export const setBillDue = (needId: number, due_on: string | null) => request<Bills>('PUT', `/api/bills/${needId}/due`, { due_on })
+export type ClosingSummary = {
+  period: string
+  income: string
+  spending_total: string
+  spending_by_category: { category: string; total: string }[]
+  kembalian: string
+  tekor_used: string
+  extra_tokens: number
+  loans_taken: string
+  loans_repaid: string
+  loans_outstanding: string
+  bills: { name: string; paid: boolean; paid_amount: string | null; pay_method: string }[]
+  pockets: { pocket: string; kind: string; opening: string; closing: string }[]
+  comparison: { period: string; income: string; spending_total: string } | null
+  unpaid_token_bills?: { name: string; catatan: string }[]
+  penutupan?: {
+    sisa_dipindah: { pocket: string; amount: string }[]
+    pecahan_utama: { pocket: string; amount: string }[]
+    utama_terbawa: string
+  }
+}
+export type ClosingPreview = {
+  target: { allotment_id: number; period: string; starts_on: string; ends_on: string; closable: boolean } | null
+  unpaid_token_bills?: { need_id: number; name: string; due_on: string }[]
+  leftover?: { pocket_id: number; name: string; kind: string; amount: string }[]
+  utama?: { balance: string; new_income: string; splittable: string }
+  split_targets?: { id: number; name: string; kind: string }[]
+  sisa_suggestion?: { balance: string; threshold: string } | null
+  summary?: ClosingSummary
+}
+export type ClosingRow = { id: number; period: string; closed_at: string; income: string; spending_total: string }
+export type ClosingDetail = { id: number; period: string; closed_at: string; summary: ClosingSummary }
+
+export const fetchClosingPreview = () => request<ClosingPreview>('GET', '/api/period/close')
+export const closePeriod = (b: { accept_unpaid: boolean; utama_split: { pocket_id: number; amount: string }[] }) =>
+  request<{ period: string; summary: ClosingSummary }>('POST', '/api/period/close', b)
+export const fetchClosings = () => request<ClosingRow[]>('GET', '/api/period/closings')
+export const fetchClosing = (id: number) => request<ClosingDetail>('GET', `/api/period/closings/${id}`)

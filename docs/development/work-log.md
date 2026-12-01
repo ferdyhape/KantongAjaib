@@ -4,6 +4,12 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-02 - Agen - Fase 7 (Tutup Bulan dan riwayat)
+
+- Backend: tabel period_closings, PeriodClosing (pratinjau, tutup atomik, potret JSON), PeriodClosingController (pratinjau, tutup, riwayat, detail, CSV), kunci pembatalan transaksi di periode tertutup (38 tes Pest lulus).
+- Frontend: /tutup-bulan, /riwayat-periode dan detailnya, tautan di Beranda, unduh CSV (11 tes Vitest lulus). DemoSeeder: DEMO_TUTUP_BULAN=1 menyiapkan data bulan lalu agar bisa ditutup.
+- Ditunda: PDF (dependensi baru), penanda akhir periode berupa tautan Tutup bulan di Beranda saja. Belum: uji manual dan konfirmasi pemilik.
+
 ## 2026-12-01 - Agen - Fase 6 (Biaya tetap)
 
 - Backend: tabel bill_due_overrides dan bill_reminders, BillFund (tagihan periode, dana tagihan, penjaga reminder), BillController, pembayaran langsung lewat Keluar dengan need_id, penjaga reminder di transaksi, pindah, dan jatah (35 tes Pest lulus).
