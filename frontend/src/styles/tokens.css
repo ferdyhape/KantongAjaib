@@ -31,6 +31,21 @@
   --ls-snug: -0.01em;
   --ls-tight: -0.02em;
 
+  /* Hierarki tipografi (#102): ukuran / bobot per peran */
+  --type-page: 1.25rem;
+  --type-section: 0.875rem;
+  --type-row: 0.84375rem;
+  --type-note: 0.71875rem;
+  --type-amount: 0.84375rem;
+  --type-balance: 1.75rem;
+  --type-label: 0.6875rem;
+  --type-field: 0.875rem;
+  --type-button: 0.875rem;
+  --type-nav: 0.65625rem;
+  --type-link: 0.75rem;
+  --icon-tile: 40px;
+  --icon-glyph: 20px;
+
   --dens: 1;
   --chroma: 0.17;
   --sp-1: calc(4px * var(--dens));

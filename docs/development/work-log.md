@@ -95,3 +95,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Pengaturan diubah menjadi daftar baris berikon (label + nilai + chevron); edit lewat lembar bawah, satu isian per lembar.
 
 - Hierarki tipografi dirapikan (judul 20/600, bagian 14/600, baris 13.5/500, keterangan 11.5/400, angka tabular saja); tautan bagian tanpa garis bawah.
+
+- #102: tipografi jadi token --type-*, breadcrumb di topbar, ikon tile Pengaturan 20px dalam tile 40px.

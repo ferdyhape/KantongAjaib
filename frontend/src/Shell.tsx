@@ -1,9 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from './api'
 import Icon from './Icon'
 
+const titles: Record<string, string> = { '/pengaturan': 'Pengaturan', '/kebutuhan': 'Kebutuhan' }
+
 export default function Shell() {
+  const { pathname } = useLocation()
+  const current = titles[pathname]
   const queryClient = useQueryClient()
   const out = useMutation({
     mutationFn: logout,
@@ -13,10 +17,18 @@ export default function Shell() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand">
-          <span className="mark" aria-hidden="true">K</span>
-          <span className="brand-name">Kantong Ajaib</span>
-        </div>
+        {current ? (
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link to="/">Beranda</Link>
+            <Icon name="chev" />
+            <span aria-current="page">{current}</span>
+          </nav>
+        ) : (
+          <div className="brand">
+            <span className="mark" aria-hidden="true">K</span>
+            <span className="brand-name">Kantong Ajaib</span>
+          </div>
+        )}
         <div className="topbar-actions">
           <button type="button" className="round" onClick={() => out.mutate()} aria-label="Keluar" title="Keluar">
             <Icon name="out" />

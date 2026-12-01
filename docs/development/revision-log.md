@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 - Tipografi masuk token, breadcrumb, ikon Pengaturan
+
+**Jenis:** perubahan desain
+**Pernyataan/revisi:** pemilik: "ini lebih baik, pastikan itu di tulis di token ya, dan kita perlu membuat breadcrumb nya yang lebih baik deh; dan ini kok sepertinya sesak sekali ya iconnya di pengaturan".
+**Keputusan:** Keputusan #102. (1) Hierarki tipografi (judul halaman 20/600, judul bagian 14/600, judul baris 13.5/500, keterangan 11.5/400, angka 600 tabular, saldo 28/700, tombol 14/600, label field 11, nav 10.5) menjadi token `--type-*` di tokens.css; index.css hanya memakai token. (2) Breadcrumb "Beranda > Halaman" di topbar untuk halaman selain Beranda, dengan tautan kembali (assumed, confirm). (3) Ikon di tile Pengaturan 20px dalam tile 40px agar lega.
+**Dokumen yang diperbarui:** docs/architecture/04-design-system.md, work-log.md.
+**Dampak kode:** tokens.css, index.css, Shell.tsx, Icon (ukuran).
+
+---
 ## 2026-12-01 - Pengaturan tampilan dihapus sementara (UI statis)
 
 **Jenis:** perubahan lingkup

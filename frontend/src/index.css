@@ -970,17 +970,16 @@ button.link-row {
   padding-left: var(--sp-1);
 }
 
-/* Hierarki tipografi (satu tempat): judul halaman 20/600, judul bagian 14/600,
-   judul baris 13.5/500, keterangan 11.5/400, angka 600 dan tabular. */
+/* Hierarki tipografi: nilai ada di tokens.css (--type-*). */
 h1 {
-  font-size: 1.25rem;
+  font-size: var(--type-page);
   font-weight: var(--fw-semibold);
   letter-spacing: -0.015em;
   line-height: 1.25;
 }
 
 h2 {
-  font-size: var(--fs-m);
+  font-size: var(--type-section);
   font-weight: var(--fw-semibold);
   letter-spacing: -0.005em;
 }
@@ -990,23 +989,18 @@ b {
   font-weight: var(--fw-medium);
 }
 
-.page-head .hint {
-  margin-top: 2px;
-}
-
 .hint,
 .row-main small,
 .row-end small,
-.tile small,
 .switch-text small {
-  font-size: 0.71875rem;
+  font-size: var(--type-note);
   line-height: 1.4;
   font-weight: var(--fw-regular);
 }
 
 .row-main strong,
 .link-row strong {
-  font-size: 0.84375rem;
+  font-size: var(--type-row);
   line-height: 1.3;
 }
 
@@ -1019,11 +1013,11 @@ b {
 }
 
 .row-end b {
-  font-size: 0.84375rem;
+  font-size: var(--type-amount);
 }
 
 .balance .amt {
-  font-size: 1.75rem;
+  font-size: var(--type-balance);
   letter-spacing: -0.02em;
 }
 
@@ -1033,12 +1027,12 @@ b {
 
 .act,
 .tile {
-  font-size: 0.71875rem;
+  font-size: var(--type-note);
 }
 
 .group-title,
 .sec-head h2 {
-  font-size: 0.875rem;
+  font-size: var(--type-section);
   font-weight: var(--fw-semibold);
   color: var(--ink);
   letter-spacing: -0.005em;
@@ -1046,23 +1040,23 @@ b {
 
 .fld-label,
 .seg-group legend {
-  font-size: 0.6875rem;
+  font-size: var(--type-label);
   font-weight: var(--fw-regular);
 }
 
 .fld input,
 .fld select {
-  font-size: 0.875rem;
+  font-size: var(--type-field);
   font-weight: var(--fw-medium);
 }
 
 .btn {
-  font-size: 0.875rem;
+  font-size: var(--type-button);
   font-weight: var(--fw-semibold);
 }
 
 .nav a {
-  font-size: 0.65625rem;
+  font-size: var(--type-nav);
   font-weight: var(--fw-medium);
 }
 
@@ -1075,12 +1069,59 @@ b {
   font-weight: var(--fw-semibold);
 }
 
-.link-row > svg:last-child {
-  width: 18px;
-  height: 18px;
-}
 .sec-head a {
-  font-size: 0.75rem;
+  font-size: var(--type-link);
   font-weight: var(--fw-medium);
   text-decoration: none;
+}
+
+/* Ikon lega di dalam tile (#102) */
+.tile-ic {
+  width: var(--icon-tile);
+  height: var(--icon-tile);
+}
+
+.tile-ic.sm {
+  width: var(--icon-tile);
+  height: var(--icon-tile);
+  border-radius: 12px;
+}
+
+.tile-ic:not(.big) svg {
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
+  stroke-width: 1.75;
+}
+
+.link-row > svg:last-child {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/* Breadcrumb */
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  font-size: var(--type-link);
+  color: var(--ink-2);
+}
+
+.crumbs a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-weight: var(--fw-medium);
+}
+
+.crumbs svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.crumbs [aria-current='page'] {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
 }

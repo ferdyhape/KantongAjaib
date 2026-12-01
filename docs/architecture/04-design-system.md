@@ -79,3 +79,6 @@ Disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasa
 | data-motion | **normal**, kurang | mematikan transisi dan animasi |
 
 > **Catatan (#101):** pilihan tampilan (#97) dihapus sementara; UI statis (terang, Poppins) sampai kemiripan dengan referensi tercapai.
+
+
+> #102: hierarki tipografi dan ukuran ikon ada di token --type-* / --icon-* (tokens.css). Halaman selain Beranda memakai breadcrumb di topbar.
