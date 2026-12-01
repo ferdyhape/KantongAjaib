@@ -28,8 +28,10 @@
   --sp-6: 32px;
   --sp-7: 48px;
 
-  --r-card: 12px;
-  --r-ctl: 10px;
+  --r-card: 20px;
+  --r-ctl: 14px;
+  --grad: linear-gradient(135deg, #6a6df0 0%, #3f43c9 100%);
+  --shadow: 0 6px 20px rgba(60, 64, 160, 0.08);
   --touch: 44px;
   --nav-h: 64px;
   --rail-w: 220px;
@@ -43,7 +45,8 @@
   --ink-2: #a3a6c2;
   --line: #2a2c47;
   --accent: #6c70f0;
-  --accent-ink: #0e0f1a;
+  --accent-ink: #ffffff;
+  --shadow: none;
   --accent-text: #9b9eff;
   --good: #3fbf94;
   --bad: #f07a7a;
@@ -59,7 +62,8 @@
     --ink-2: #a3a6c2;
     --line: #2a2c47;
     --accent: #6c70f0;
-    --accent-ink: #0e0f1a;
+    --accent-ink: #ffffff;
+    --shadow: none;
   --accent-text: #9b9eff;
     --good: #3fbf94;
     --bad: #f07a7a;

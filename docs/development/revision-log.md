@@ -35,6 +35,17 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Gaya UI didekatkan ke referensi
+
+**Jenis:** revisi keputusan
+**Konteks:** Hasil Fondasi UI dinilai tidak sama dengan sampel.
+**Pernyataan/revisi:** 'kok tidak sama dengan sample di gambar ya'; pemilik memilih 'dekatkan gaya: boleh kartu berwarna, gradasi halus, sudut lebih bulat'.
+**Keputusan:** Keputusan #96 merevisi sebagian #95: gradasi halus pada aksen (tombol, merek, panel sambutan), kartu berwarna untuk sorotan, radius lebih besar (20), bayangan lembut pada kartu. Tetap: satu aksen, tanpa kaca buram, angka tabular. (assumed, confirm)
+**Dokumen yang diperbarui:** architecture/04-design-system.md, spec (#96).
+**Dampak kode:** tokens.css, index.css, LoginPage, SettingsPage.
+
+---
+
 ## 2026-12-01 — Arah UI/UX: referensi, tema terang dan gelap, aksen biru-indigo
 
 **Jenis:** keputusan

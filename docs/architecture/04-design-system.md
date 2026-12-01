@@ -10,7 +10,7 @@ Sumber: enam referensi pemilik di [../frontend-reference/](../frontend-reference
 - **Tanda jelas untuk keadaan khusus**: pinjaman Kantong Tabungan (tiga angka sejajar, #73), token tambahan "bukan dari jatah", catatan "susulan" dengan tanggal asli, penalangan antar kantong (#3, #33, #42, #54).
 - **SPA yang mulus**, terasa seperti app.
 - **Warna ada pada data, bukan pada kerangka.** Satu aksen untuk aksi utama dan data utama; hijau dan merah hanya untuk arti (masuk/keluar, baik/buruk).
-- **Datar**: tanpa gradasi, kaca buram, glow, atau bayangan pada benda diam. Permukaan dipisahkan selisih nada, bukan garis tebal.
+- **Gaya mengikuti referensi (#96)**: gradasi halus hanya pada aksen (tombol, merek, panel sorotan), kartu sorotan berwarna, radius besar (20), bayangan lembut pada kartu. Tanpa kaca buram dan glow. Permukaan dipisahkan selisih nada.
 - **Angka adalah tipografi**: angka besar tanpa ikon dalam lingkaran berwarna; font angka tabular; nominal rata kanan.
 - **Kosakata produk** (kantong, token, tekor, tutup bulan), bukan istilah generik ("Items", "Records").
 - **Keadaan jujur**: nol tampil sebagai nol, data kosong tampil sebagai tanda strip, bagian kosong tetap punya bingkai.
@@ -41,7 +41,7 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 
 - **Tipografi**: satu keluarga, Figtree (variabel), dimuat lokal. Skala: 12, 14, 16, 20, 28, 40. Angka besar 40, judul layar 20, isi 16, catatan 14. Angka memakai `font-variant-numeric: tabular-nums`.
 - **Jarak**: kelipatan 4 (4, 8, 12, 16, 24, 32, 48).
-- **Bentuk**: radius 12 untuk kartu, 10 untuk kontrol, penuh untuk chip. Satu keputusan, dipakai di mana-mana.
+- **Bentuk**: radius 20 untuk kartu, 14 untuk kontrol, penuh untuk chip. Satu keputusan, dipakai di mana-mana.
 - **Sentuhan**: target minimal 44px.
 - **Ikon**: belum diputuskan; ikon dan warna kebutuhan menyusul bersama data master (#38).
 

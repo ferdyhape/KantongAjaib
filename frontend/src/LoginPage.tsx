@@ -26,6 +26,10 @@ export default function LoginPage() {
           <span className="mark" aria-hidden="true">K</span>
           <span className="brand-name">Kantong Ajaib</span>
         </div>
+        <div className="hero">
+          <p>Selamat datang</p>
+          <strong>Atur uangmu per kebutuhan.</strong>
+        </div>
         <form className="card" onSubmit={submit}>
           <h1>Masuk</h1>
           <label className="field">
