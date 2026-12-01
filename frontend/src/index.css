@@ -1,4 +1,4 @@
-@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/plus-jakarta-sans';
 @import './styles/tokens.css';
 
 *,
@@ -537,4 +537,9 @@ a {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.sec-head h2 {
+  font-size: var(--fs-l);
+  letter-spacing: var(--ls-snug);
 }

@@ -39,7 +39,7 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 | Keluar / buruk | `#C23A3A` | `#F07A7A` |
 | Peringatan | `#9A5B06` | `#E0A94A` |
 
-- **Tipografi** (semua di tokens.css, tidak ada ukuran/bobot di luar token): Figtree variabel, dimuat lokal.
+- **Tipografi** (semua di tokens.css, tidak ada ukuran/bobot di luar token): Plus Jakarta Sans variabel, dimuat lokal.
   - Ukuran: xs 12 (label kecil), s 14 (petunjuk, label), m 16 (isi), l 20 (judul layar, judul kartu), xl 28 (judul besar), xxl 36 (angka saldo).
   - Bobot: regular 400, medium 500, semibold 600, bold 700, extrabold 800 (hanya angka saldo dan monogram).
   - Tinggi baris: 1,5 untuk isi, 1,15 untuk angka dan judul besar. Jarak huruf: -0,01em untuk judul, -0,02em untuk angka besar.
