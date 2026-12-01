@@ -4,6 +4,12 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 - Agen - Fase 2 (Data master dan kantong)
+
+- Backend: migrasi (categories, needs, pockets, pocket_logs append-only via trigger), model, AkunDefaults (seed idempoten), API kategori/kebutuhan/kantong/log. 13 tes Pest lulus.
+- Frontend: halaman /kebutuhan (tambah, arsip, pulihkan) dan Beranda memakai kantong dan saldo nyata. Lint, 5 tes Vitest, build lulus.
+- Belum: layar kelola kategori, uji manual pemilik, konfirmasi Definisi Selesai.
+
 ## 2026-12-01 — Agen — Fondasi UI
 
 - Token terang/gelap (rontend/src/styles/tokens.css), font Figtree lokal, kerangka (bilah bawah/rel samping), pengganti tema, halaman masuk dan pengaturan didesain ulang. Keputusan #95; nilai detail (assumed, confirm).

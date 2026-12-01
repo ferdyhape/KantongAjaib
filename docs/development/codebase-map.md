@@ -20,7 +20,7 @@ Jalankan lokal (dua terminal):
 - `cd backend; php artisan serve --port=8000` (butuh MySQL; salin `.env.example` ke `.env`, isi `DB_PASSWORD`, lalu `php artisan migrate`).
 - `cd frontend; npm run dev` (port 5173, proxy `/api` ke 127.0.0.1:8000; ubah dengan `-- --port`).
 
-Titik masuk: `backend/routes/api.php` (API, saat ini `GET /api/health`), `frontend/src/main.tsx` dan `frontend/src/App.tsx`.
+Titik masuk: `backend/routes/api.php` (API: akun, pengaturan, cadangan, kategori, kebutuhan, kantong, log), `frontend/src/main.tsx` dan `frontend/src/App.tsx`.
 
 ## Area dan Tanggung Jawab
 

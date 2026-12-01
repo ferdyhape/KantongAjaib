@@ -41,9 +41,9 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 
 ### Fase 2 — Data master dan kantong `Status: lingkup dikonfirmasi (#98), sedang dikerjakan`
 **PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** pemilik bisa membuat, mengubah, dan mengarsipkan kategori dan kebutuhan (tanpa hapus permanen); kategori awal ter-seed; tiap kebutuhan punya Kantong Token (atau Tekor); daftar kantong menampilkan saldo yang dihitung dari log; log tidak bisa diubah atau dihapus (dijaga di database); semua lolos tes Pest dan Vitest.
-- [ ] Migrasi, model, dan seed (kategori, kebutuhan, kantong, log)
-- [ ] API kategori, kebutuhan, kantong, log, dengan tes Pest
-- [ ] Layar kelola kategori dan kebutuhan serta daftar kantong di SPA, dengan tes Vitest
+- [x] Migrasi, model, dan seed (kategori, kebutuhan, kantong, log)
+- [x] API kategori, kebutuhan, kantong, log, dengan tes Pest
+- [x] Layar kelola kebutuhan dan kantong di Beranda (kategori baru lewat API; layar kategori menyusul), dengan tes Vitest
 - [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 3 — Kantong Sisa dan Tabungan

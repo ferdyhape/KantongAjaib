@@ -83,3 +83,27 @@ it('menyimpan pilihan tampilan di perangkat dan memasangnya ke html', async () =
   expect(document.documentElement).not.toHaveAttribute('data-size')
   expect(localStorage.getItem('kantong-appearance')).toBeNull()
 })
+
+it('menambah kebutuhan dari halaman Kebutuhan', async () => {
+  const user = userEvent.setup()
+  const needs: unknown[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/categories')
+        return Promise.resolve(json([{ id: 5, name: 'Makan', kind: 'keluar', archived: false, locked: false }]))
+      if (url === '/api/needs' && init?.method === 'POST') {
+        needs.push({ id: 1, ...JSON.parse(String(init.body)), is_tekor: false, archived: false, due_day: null })
+        return Promise.resolve(json(needs[0], 201))
+      }
+      return Promise.resolve(json(url === '/api/needs' ? needs : []))
+    }),
+  )
+  renderApp('/kebutuhan')
+  await user.type(await screen.findByLabelText('Nama'), 'Jajan')
+  await user.selectOptions(screen.getByLabelText('Kategori'), '5')
+  await user.type(screen.getByLabelText(/Nilai satu token/), '10000')
+  await user.click(screen.getByRole('button', { name: 'Tambah kebutuhan' }))
+  expect(await screen.findByText(/Fleksibel · Rp 10\.000/)).toBeInTheDocument()
+})

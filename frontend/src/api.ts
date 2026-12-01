@@ -10,6 +10,29 @@ export type Settings = {
   salary_estimate: string | null
 }
 
+export type Category = { id: number; name: string; kind: string | null; archived: boolean; locked: boolean }
+export type Need = {
+  id: number
+  category_id: number
+  name: string
+  token_value: string
+  type: 'tetap' | 'fleksibel'
+  pay_method: 'langsung' | 'token' | null
+  due_day: number | null
+  is_tekor: boolean
+  archived: boolean
+}
+export type NewNeed = {
+  name: string
+  category_id: number
+  token_value: string
+  type: 'tetap' | 'fleksibel'
+  pay_method?: 'langsung' | 'token'
+  due_day?: number
+  is_tekor?: boolean
+}
+export type Pocket = { id: number; kind: 'utama' | 'token' | 'tekor' | 'sisa'; name: string; balance: string; archived: boolean }
+
 export class ApiError extends Error {
   status: number
   errors: Record<string, string[]>
@@ -54,3 +77,10 @@ export async function login(email: string, password: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
   return request<User>('POST', '/api/login', { email, password })
 }
+
+export const fetchCategories = () => request<Category[]>('GET', '/api/categories')
+export const fetchNeeds = () => request<Need[]>('GET', '/api/needs')
+export const fetchPockets = () => request<Pocket[]>('GET', '/api/pockets')
+export const createNeed = (n: NewNeed) => request<Need>('POST', '/api/needs', n)
+export const setNeedArchived = (id: number, archive: boolean) =>
+  request<Need>('POST', `/api/needs/${id}/${archive ? 'archive' : 'restore'}`)

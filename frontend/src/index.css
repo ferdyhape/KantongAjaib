@@ -613,3 +613,32 @@ a {
   background-image: none;
   box-shadow: none;
 }
+
+.page-title {
+  font-size: 1.5rem;
+  margin: var(--sp-4) 0;
+}
+
+.need-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.need {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+}
+
+.need.arsip .ket {
+  opacity: 0.5;
+}
+
+.need .ket small {
+  display: block;
+  color: var(--muted, inherit);
+}
+
