@@ -34,34 +34,45 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 ### Fase 1 — Akun dan pengaturan
 **PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** pemilik bisa login/logout, menyimpan dan membaca pengaturan (tanggal mulai 1-28, email, ambang, zona waktu, jam, gajian), tanpa login API menolak; akun dibuat lewat perintah server (assumed, confirm).
 - [x] API login/logout/me (Sanctum cookie) dan pengaturan, dengan tes Pest
-- [x] Perintah akun:buat dan akun:atur-ulang-sandi (#76)
+- [x] Perintah account:create dan account:reset-password (#76)
 - [x] Layar masuk dan pengaturan di SPA, dengan tes Vitest
 - [x] Tombol unduh cadangan (.sql.gz dan ZIP CSV, #90)
 - [ ] Uji manual end-to-end di browser dan konfirmasi pemilik
 
-### Fase 2 — Data master dan kantong
-**PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+### Fase 2 — Data master dan kantong `Status: lingkup dikonfirmasi (#98), sedang dikerjakan`
+**PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** pemilik bisa membuat, mengubah, dan mengarsipkan kategori dan kebutuhan (tanpa hapus permanen); kategori awal ter-seed; tiap kebutuhan punya Kantong Token (atau Tekor); daftar kantong menampilkan saldo yang dihitung dari log; log tidak bisa diubah atau dihapus (dijaga di database); semua lolos tes Pest dan Vitest.
+- [x] Migrasi, model, dan seed (kategori, kebutuhan, kantong, log)
+- [x] API kategori, kebutuhan, kantong, log, dengan tes Pest
+- [x] Layar kelola kebutuhan dan kantong di Beranda (kategori baru lewat API; layar kategori menyusul), dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
-### Fase 3 — Kantong Sisa dan Tabungan
-**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+### Fase 3 — Kantong Sisa dan Tabungan Status: lingkup dikonfirmasi (#103), sedang dikerjakan`n**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** pemilik bisa membuat, mengubah, menargetkan, dan mengarsipkan (saldo nol) pecahan tabungan; memindahkan uang Dompet Utama ke pecahan, antar pecahan, dan dari Kantong Sisa ke Dompet Utama atau pecahan; menarik Kantong Sisa untuk Keluar atau Other; semuanya atomik dan tercatat di log; tab Tabungan menampilkan pecahan dan Kantong Sisa; lolos tes Pest dan Vitest. Angka Pinjaman menyusul di Fase 5.
+- [x] Migrasi dan API pecahan tabungan
+- [x] API Pindah dan tarik Kantong Sisa, dengan tes Pest
+- [x] Tab Tabungan di SPA, dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
-### Fase 4 — Jatah token bulanan
-**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+### Fase 4 — Jatah token bulanan Status: lingkup dikonfirmasi (#104), sedang dikerjakan
+**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** pemilik bisa menyusun draf jatah (dari nol, salin periode lalu, template), menyimpan dan melanjutkannya, menyetujui sehingga uang berpindah atomik dari Dompet Utama ke kantong kebutuhan dan pecahan (ditolak bila melebihi saldo atau periode sebelumnya belum ditutup), menyimpan template, serta menambah atau mengurangi jatah di tengah periode; layar Jatah dibuka dari Beranda; lolos tes Pest dan Vitest. Dialog pinjaman menyusul di Fase 5.
+- [x] Migrasi, periode, dan API jatah dengan tes Pest
+- [x] Halaman Jatah di SPA dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 5 — Pencatatan transaksi dan penutup kekurangan
-**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** pemilik bisa mencatat pemakaian token (kembalian ke Kantong Sisa, tekor dan token tambahan lewat dialog penutup kekurangan), pengeluaran Other, transaksi susulan, mencatat dan membatalkan lewat entri pembalik; pinjaman dari tabungan tercatat minus dan bisa dikembalikan manual; semuanya atomik dan tercatat di log; lolos tes Pest dan Vitest (#105).
+- [x] Migrasi dan API transaksi, penutup kekurangan, pinjaman dengan tes Pest
+- [x] Sheet Catat transaksi, dialog penutup, Pinjaman, dan Riwayat di SPA dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ## Rilis 2 — Biaya Tetap dan Tutup Bulan `Status: belum dikonfirmasi`
 
 Harus selesai sebelum periode pertama berakhir (Keputusan #34).
 
 ### Fase 6 — Biaya tetap
-**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** pemilik bisa menandai kebutuhan tetap dengan cara bayar langsung atau token, melihat daftar tagihan periode berjalan beserta status dan jatuh tempo (bisa diubah per periode), mencatat pembayaran dengan nominal bebas, dan mendapat reminder dana tagihan sekali per hari sebelum tindakan yang menurunkan Dompet Utama di bawahnya; lolos tes Pest dan Vitest (#107).
+- [x] Migrasi dan API tagihan, dana tagihan, reminder dengan tes Pest
+- [x] Layar Tagihan, dialog reminder, perkiraan nominal di form kebutuhan, dan dua butir tertunda Fase 5 di SPA dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 7 — Tutup Bulan dan riwayat
 **PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** <!-- FILL -->

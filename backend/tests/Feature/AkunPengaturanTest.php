@@ -57,11 +57,11 @@ it('cadangan butuh login dan CSV tidak memuat kata sandi', function () {
     unlink($tmp);
 });
 
-it('perintah akun:buat hanya untuk akun pertama', function () {
+it('perintah account:create hanya untuk akun pertama', function () {
     User::query()->delete();
-    $this->artisan('akun:buat', ['email' => 'p@q.test'])
+    $this->artisan('account:create', ['email' => 'p@q.test'])
         ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'sandi12345')->assertSuccessful();
     expect(User::first()->settings)->not->toBeNull();
 
-    $this->artisan('akun:buat', ['email' => 'z@q.test'])->assertFailed();
+    $this->artisan('account:create', ['email' => 'z@q.test'])->assertFailed();
 });

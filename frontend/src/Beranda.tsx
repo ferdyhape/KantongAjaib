@@ -1,31 +1,21 @@
-import type { CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { fetchBills, fetchPockets } from './api'
 import Icon from './Icon'
+import { rp as fmt } from './money'
+import Riwayat from './Riwayat'
+import { palet, tone } from './theme'
+import type { ShellContext } from './Shell'
 
-// DATA CONTOH untuk menilai gaya. Bukan data nyata; diganti saat modul Kantong dan Token dibuat.
-const kantong = [
-  { nama: 'Makan', sisa: 1250000, ikon: 'food', warna: '#4b4fd8' },
-  { nama: 'Transport', sisa: 380000, ikon: 'bus', warna: '#12805c' },
-  { nama: 'Tagihan', sisa: 0, ikon: 'bolt', warna: '#c23a3a' },
-  { nama: 'Tabungan', sisa: 3000000, ikon: 'coin', warna: '#b7791f' },
-] as const
-
-const riwayat = [
-  { ket: 'Makan siang', kantong: 'Makan', jml: -45000, ikon: 'food', warna: '#4b4fd8' },
-  { ket: 'Parkir', kantong: 'Transport', jml: -5000, ikon: 'bus', warna: '#12805c' },
-  { ket: 'Gaji masuk', kantong: 'Pemasukan', jml: 12000000, ikon: 'coin', warna: '#b7791f' },
-  { ket: 'Listrik', kantong: 'Tagihan', jml: -350000, ikon: 'bolt', warna: '#c23a3a' },
-] as const
-
-const rp = (n: number) => `${n < 0 ? '-' : ''}Rp ${Math.abs(n).toLocaleString('id-ID')}`
-const sisaSingkat = (n: number) => (n >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID')} jt` : `${Math.round(n / 1000)} rb`)
-
-// Satu warna per kantong; latar pastelnya diturunkan dari warna itu agar tema gelap ikut benar.
-const tone = (c: string): CSSProperties =>
-  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
+const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
+const sisaSingkat = (n: number) =>
+  Math.abs(n) >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID')} jt` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)} rb` : String(n)
 
 export default function Beranda() {
-  const total = kantong.reduce((s, k) => s + k.sisa, 0)
+  const { data: pockets = [] } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const { data: bills } = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
+  const { openCatat } = useOutletContext<ShellContext>()
+  const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
 
   return (
     <>
@@ -36,48 +26,58 @@ export default function Beranda() {
           <p className="amt">{rp(total)}</p>
         </div>
         <div className="acts">
-          <span className="act"><i><Icon name="up" /></i>Catat</span>
-          <span className="act"><i><Icon name="swap" /></i>Pindah</span>
-          <span className="act"><i><Icon name="clock" /></i>Riwayat</span>
+          <button type="button" className="act" onClick={openCatat}><i><Icon name="up" /></i>Catat</button>
+          <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>
+          <a href="#h-riwayat" className="act"><i><Icon name="clock" /></i>Riwayat</a>
         </div>
       </section>
+
+      <Link to="/jatah" className="link-row">
+        <span className="tile-ic sm"><Icon name="wallet" /></span>
+        <span className="row-main">
+          <strong>Jatah token bulanan</strong>
+          <small>Bagi gaji ke kantong tiap kebutuhan</small>
+        </span>
+        <Icon name="chev" />
+      </Link>
+
+      {bills?.bills?.length ? (
+        <Link to="/tagihan" className="link-row">
+          <span className="tile-ic sm"><Icon name="calendar" /></span>
+          <span className="row-main">
+            <strong>Tagihan bulan ini</strong>
+            <small>
+              {bills.bills.filter((b) => !b.paid).length} belum dibayar
+              {Number(bills.fund) > 0 && ` · dana ${rp(Number(bills.fund))}`}
+            </small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      ) : null}
 
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">
           <h2 id="h-kantong">Kantong</h2>
+          <Link to="/pengaturan/kebutuhan">Kelola kebutuhan</Link>
         </div>
         <div className="tiles">
-          {kantong.map((k) => (
-            <div className="tile" key={k.nama} style={tone(k.warna)}>
-              <i><Icon name={k.ikon} /></i>
-              {k.nama}
-              <small>{sisaSingkat(k.sisa)}</small>
+          {pockets.map((p, n) => (
+            <div className="tile" key={p.id} style={tone(palet[n % palet.length])}>
+              <i><Icon name="coin" /></i>
+              {p.name}
+              <small>{sisaSingkat(Number(p.balance))}</small>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="banner" aria-label="Saran">
-        <strong>Kantong Tagihan sudah habis</strong>
-        <span className="hint">Ambil dari Kantong Sisa untuk menutup tagihan berikutnya.</span>
-      </section>
+
 
       <section aria-labelledby="h-riwayat" className="hari">
         <div className="sec-head">
           <h2 id="h-riwayat">Riwayat terbaru</h2>
-          <Link to="/pengaturan">Pengaturan</Link>
         </div>
-        {riwayat.map((t) => (
-          <div className="trx" key={t.ket} style={tone(t.warna)}>
-            <span className="ic"><Icon name={t.ikon} /></span>
-            <span className="ket">
-              {t.ket}
-              <small>{t.kantong}</small>
-            </span>
-            <span className={t.jml > 0 ? 'jml masuk' : 'jml'}>{rp(t.jml)}</span>
-          </div>
-        ))}
-        <p className="contoh">Tampilan contoh dengan data tiruan; data nyata menyusul bersama modul Kantong dan Token.</p>
+        <Riwayat />
       </section>
     </>
   )

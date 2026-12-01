@@ -1,8 +1,10 @@
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
-import { GROUPS, useAppearance, type GroupKey } from './appearance'
-import { useTheme, type Theme } from './theme'
+import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
+import Icon, { type IconName } from './Icon'
+import { Group, Sheet, TextField } from './ui'
+import { rp } from './money'
 
 type Form = Record<keyof Settings, string>
 
@@ -31,29 +33,37 @@ function toSettings(f: Form): Settings {
   }
 }
 
-type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string }
+type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string; icon: IconName; show: (v: string) => string }
 
-const groups: { title: string; fields: FieldDef[] }[] = [
+const rupiah = (v: string) => rp(v)
+const tanggal = (v: string) => `Tanggal ${v}`
+const jam = (v: string) => `Jam ${v.padStart(2, '0')}:00`
+const apa = (v: string) => v
+
+const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
   {
     title: 'Periode dan zona waktu',
+    icon: 'calendar',
     fields: [
-      { name: 'period_start_day', label: 'Tanggal mulai periode', type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
-      { name: 'timezone', label: 'Zona waktu', hint: 'Contoh: Asia/Jakarta' },
+      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: tanggal, type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
+      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: apa, hint: 'Contoh: Asia/Jakarta' },
     ],
   },
   {
     title: 'Gaji',
+    icon: 'wallet',
     fields: [
-      { name: 'salary_day', label: 'Tanggal gajian', type: 'number', hint: '1 sampai 31' },
-      { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', type: 'number' },
+      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: tanggal, type: 'number', hint: '1 sampai 31' },
+      { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', icon: 'wallet', show: rupiah, type: 'number' },
     ],
   },
   {
     title: 'Notifikasi',
+    icon: 'bell',
     fields: [
-      { name: 'notification_email', label: 'Email tujuan notifikasi', type: 'email' },
-      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', type: 'number', hint: '0 sampai 23' },
-      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', type: 'number' },
+      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email' },
+      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'bell', show: jam, type: 'number', hint: '0 sampai 23' },
+      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', icon: 'coin', show: rupiah, type: 'number' },
     ],
   },
 ]
@@ -65,161 +75,99 @@ export default function SettingsPage() {
   return <SettingsForm initial={data} />
 }
 
-const themeOptions: { id: Theme; label: string }[] = [
-  { id: 'auto', label: 'Otomatis' },
-  { id: 'light', label: 'Terang' },
-  { id: 'dark', label: 'Gelap' },
-]
-
-function Choice({ name, label, checked, onChange, style, children }: {
-  name: string
-  label: string
-  checked: boolean
-  onChange: () => void
-  style?: CSSProperties
-  children?: ReactNode
-}) {
-  return (
-    <label className="opt" style={style}>
-      <input type="radio" name={name} checked={checked} onChange={onChange} />
-      {children}
-      {label}
-    </label>
-  )
-}
-
-function AppearanceCard() {
-  const { value, set, reset } = useAppearance()
-  const { theme, setTheme } = useTheme()
-  const simple = (['size', 'density', 'radius', 'motion'] as GroupKey[]).map((k) => GROUPS[k])
-  return (
-    <section className="card" aria-labelledby="g-tampilan">
-      <h2 id="g-tampilan">Tampilan</h2>
-      <p className="hint">Disimpan di perangkat ini saja.</p>
-
-      <fieldset className="opt-group">
-        <legend>Tema</legend>
-        <div className="opt-row">
-          {themeOptions.map((o) => (
-            <Choice key={o.id} name="tema" label={o.label} checked={theme === o.id} onChange={() => setTheme(o.id)} />
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="opt-group">
-        <legend>{GROUPS.font.label}</legend>
-        <div className="opt-row">
-          {GROUPS.font.options.map((o) => (
-            <Choice
-              key={o.id}
-              name="font"
-              label={o.label}
-              checked={value.font === o.id}
-              onChange={() => set('font', o.id)}
-              style={{ fontFamily: `${o.family}, system-ui, sans-serif` }}
-            />
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="opt-group">
-        <legend>{GROUPS.accent.label}</legend>
-        <div className="opt-row">
-          {GROUPS.accent.options.map((o) => (
-            <Choice key={o.id} name="accent" label={o.label} checked={value.accent === o.id} onChange={() => set('accent', o.id)}>
-              <span className="dot" style={{ background: `oklch(0.55 0.17 ${o.hue})` }} aria-hidden="true" />
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-
-      {simple.map((g) => {
-        const key = (Object.keys(GROUPS) as GroupKey[]).find((k) => GROUPS[k] === g)!
-        return (
-          <fieldset className="opt-group" key={key}>
-            <legend>{g.label}</legend>
-            <div className="opt-row">
-              {g.options.map((o) => (
-                <Choice key={o.id} name={key} label={o.label} checked={value[key] === o.id} onChange={() => set(key, o.id)} />
-              ))}
-            </div>
-          </fieldset>
-        )
-      })}
-
-      <button className="btn secondary" type="button" onClick={reset}>
-        Kembalikan ke bawaan
-      </button>
-    </section>
-  )
-}
 function SettingsForm({ initial }: { initial: Settings }) {
   const queryClient = useQueryClient()
-  const [form, setForm] = useState<Form>(toForm(initial))
+  const [editing, setEditing] = useState<FieldDef | null>(null)
+  const [draft, setDraft] = useState('')
 
   const mutation = useMutation({
-    mutationFn: () => saveSettings(toSettings(form)),
+    mutationFn: (f: Form) => saveSettings(toSettings(f)),
     onSuccess: (saved) => {
       queryClient.setQueryData(['settings'], saved)
-      setForm(toForm(saved))
+      setEditing(null)
     },
   })
 
+  const current = toForm(initial)
   const errors = mutation.error instanceof ApiError ? mutation.error.errors : {}
+
+  function open(f: FieldDef) {
+    mutation.reset()
+    setDraft(current[f.name])
+    setEditing(f)
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    mutation.mutate()
+    if (editing) mutation.mutate({ ...current, [editing.name]: draft })
   }
 
   return (
     <>
-      <h1>Pengaturan</h1>
-      <form className="form-grid" onSubmit={submit}>
-        {groups.map((g) => (
-          <section className="card" key={g.title} aria-labelledby={`g-${g.title}`}>
-            <h2 id={`g-${g.title}`}>{g.title}</h2>
-            {g.fields.map((f) => (
-              <label className="field" key={f.name}>
-                {f.label}
-                <input
-                  type={f.type ?? 'text'}
-                  step={f.type === 'number' ? 'any' : undefined}
-                  inputMode={f.type === 'number' ? 'decimal' : undefined}
-                  value={form[f.name]}
-                  aria-invalid={errors[f.name] ? true : undefined}
-                  onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-                />
-                {f.hint && <span className="hint">{f.hint}</span>}
-                {errors[f.name] && (
-                  <span className="error" role="alert">
-                    {errors[f.name][0]}
-                  </span>
-                )}
-              </label>
-            ))}
-          </section>
-        ))}
-        <div className="actions">
-          <button className="btn" type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
-          </button>
-          {mutation.isSuccess && <span className="ok" role="status">Tersimpan</span>}
-        </div>
-      </form>
-      <AppearanceCard />
-      <section className="card" aria-labelledby="g-cadangan">
-        <h2 id="g-cadangan">Cadangan</h2>
-        <p className="hint">Unduh salinan seluruh data. Simpan di tempat yang aman.</p>
-        <div className="link-list">
-          <a href="/api/backup/sql" download>
-            Basis data penuh <span>.sql.gz</span>
-          </a>
-          <a href="/api/backup/csv" download>
-            Satu berkas per tabel <span>ZIP CSV</span>
-          </a>
-        </div>
-      </section>
+      {groups.map((g) => (
+        <Group key={g.title} title={g.title} list>
+          {g.fields.map((f) => (
+            <button key={f.name} type="button" className="link-row" onClick={() => open(f)}>
+              <span className="tile-ic sm"><Icon name={f.icon} /></span>
+              <span className="row-main">
+                <strong>{f.label}</strong>
+                <small>{current[f.name] === '' ? 'Belum diatur' : f.show(current[f.name])}</small>
+              </span>
+              <Icon name="chev" />
+            </button>
+          ))}
+        </Group>
+      ))}
+      <Group title="Data master" list>
+        <Link to="/pengaturan/kebutuhan" className="link-row">
+          <span className="tile-ic sm"><Icon name="wallet" /></span>
+          <span className="row-main">
+            <strong>Kebutuhan</strong>
+            <small>Tiap kebutuhan punya kantong sendiri</small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      </Group>
+      <Group title="Cadangan" list note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
+        <a className="link-row" href="/api/backup/sql" download>
+          <span className="tile-ic sm"><Icon name="download" /></span>
+          <span className="row-main">
+            <strong>Basis data penuh</strong>
+            <small>.sql.gz</small>
+          </span>
+          <Icon name="chev" />
+        </a>
+        <a className="link-row" href="/api/backup/csv" download>
+          <span className="tile-ic sm"><Icon name="download" /></span>
+          <span className="row-main">
+            <strong>Satu berkas per tabel</strong>
+            <small>ZIP CSV</small>
+          </span>
+          <Icon name="chev" />
+        </a>
+      </Group>
+
+      {editing && (
+        <Sheet title={editing.label} onClose={() => setEditing(null)}>
+          <form className="sheet-form" onSubmit={submit}>
+            <TextField
+              label={editing.label}
+              hint={editing.hint}
+              error={errors[editing.name]?.[0]}
+              type={editing.type ?? 'text'}
+              step={editing.type === 'number' ? 'any' : undefined}
+              inputMode={editing.type === 'number' ? 'decimal' : undefined}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              autoFocus
+            />
+            {mutation.error && !Object.keys(errors).length && <p className="error" role="alert">{mutation.error.message}</p>}
+            <button className="btn wide" type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
+            </button>
+          </form>
+        </Sheet>
+      )}
     </>
   )
 }

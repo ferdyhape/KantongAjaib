@@ -10,14 +10,57 @@ export type Settings = {
   salary_estimate: string | null
 }
 
+export type Category = { id: number; name: string; kind: string | null; archived: boolean; locked: boolean }
+export type Need = {
+  id: number
+  category_id: number
+  name: string
+  token_value: string
+  type: 'tetap' | 'fleksibel'
+  pay_method: 'langsung' | 'token' | null
+  due_day: number | null
+  is_tekor: boolean
+  estimate: string | null
+  archived: boolean
+}
+export type NewNeed = {
+  name: string
+  category_id: number
+  token_value: string
+  type: 'tetap' | 'fleksibel'
+  pay_method?: 'langsung' | 'token'
+  due_day?: number
+  estimate?: string
+  is_tekor?: boolean
+}
+export type Pocket = {
+  id: number
+  kind: 'utama' | 'token' | 'tekor' | 'sisa' | 'tabungan'
+  name: string
+  balance: string
+  archived: boolean
+  target: string | null
+  is_default_loan: boolean
+}
+export type SavingInput = { name: string; target?: string | null; is_default_loan?: boolean }
+
+export type Reminder = {
+  fund: string
+  balance: string
+  after: string
+  bills: { need_id: number; name: string; estimate: string | null; due_on: string }[]
+}
+
 export class ApiError extends Error {
   status: number
   errors: Record<string, string[]>
+  reminder?: Reminder
 
-  constructor(status: number, message: string, errors: Record<string, string[]> = {}) {
+  constructor(status: number, message: string, errors: Record<string, string[]> = {}, reminder?: Reminder) {
     super(message)
     this.status = status
     this.errors = errors
+    this.reminder = reminder
   }
 }
 
@@ -39,7 +82,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   })
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    throw new ApiError(res.status, data.message ?? `Server menjawab ${res.status}`, data.errors)
+    throw new ApiError(res.status, data.message ?? `Server menjawab ${res.status}`, data.errors, data.reminder)
   }
   return res.json()
 }
@@ -54,3 +97,131 @@ export async function login(email: string, password: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
   return request<User>('POST', '/api/login', { email, password })
 }
+
+export const fetchCategories = () => request<Category[]>('GET', '/api/categories')
+export const fetchNeeds = () => request<Need[]>('GET', '/api/needs')
+export const fetchPockets = () => request<Pocket[]>('GET', '/api/pockets')
+export const createNeed = (n: NewNeed) => request<Need>('POST', '/api/needs', n)
+export const setNeedArchived = (id: number, archive: boolean) =>
+  request<Need>('POST', `/api/needs/${id}/${archive ? 'archive' : 'restore'}`)
+export const createSaving = (s: SavingInput) => request<Pocket>('POST', '/api/pockets', s)
+export const updateSaving = (id: number, s: SavingInput) => request<Pocket>('PUT', `/api/pockets/${id}`, s)
+export const setPocketArchived = (id: number, archive: boolean) =>
+  request<Pocket>('POST', `/api/pockets/${id}/${archive ? 'archive' : 'restore'}`)
+export const transfer = (t: { from_pocket_id: number; to_pocket_id: number; amount: string; note?: string; confirm_bill_reminder?: boolean }) =>
+  request<unknown>('POST', '/api/transfers', t)
+export const withdrawSisa = (id: number, w: { category_id: number; amount: string; note?: string }) =>
+  request<unknown>('POST', `/api/pockets/${id}/withdraw`, w)
+
+export type AllotmentItem = {
+  id: number
+  kind: 'token' | 'tabungan'
+  need_id: number | null
+  pocket_id: number | null
+  name: string
+  category_name: string | null
+  token_value: string | null
+  tokens: number | null
+  amount: string
+  inactive: boolean
+  reducible?: number
+}
+export type Allotment = {
+  id: number
+  period: string
+  status: 'draft' | 'approved'
+  source: 'nol' | 'salin' | 'template'
+  items: AllotmentItem[]
+  total: string
+}
+export type AllotmentState = {
+  period: string
+  allotment: Allotment | null
+  can_copy: boolean
+  previous_period: string | null
+  has_template: boolean
+  blocked_by: string | null
+  utama_balance: string
+}
+export type AllotmentRow = { need_id: number; tokens: number } | { pocket_id: number; amount: string }
+
+export const fetchAllotment = () => request<AllotmentState>('GET', '/api/allotments/current')
+export const createAllotment = (source: Allotment['source']) => request<AllotmentState>('POST', '/api/allotments', { source })
+export const discardAllotment = (id: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}`)
+export type Confirm = { confirm_bill_reminder?: boolean }
+export const addAllotmentItem = (id: number, row: AllotmentRow & Confirm) => request<AllotmentState>('POST', `/api/allotments/${id}/items`, row)
+export const updateAllotmentItem = (id: number, item: number, v: ({ tokens: number } | { amount: string }) & Confirm) =>
+  request<AllotmentState>('PUT', `/api/allotments/${id}/items/${item}`, v)
+export const removeAllotmentItem = (id: number, item: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}/items/${item}`)
+export const approveAllotment = (id: number, c: Confirm = {}) => request<AllotmentState>('POST', `/api/allotments/${id}/approve`, c)
+export const saveAllotmentTemplate = (id: number) => request<AllotmentState>('POST', `/api/allotments/${id}/template`)
+
+export type Txn = {
+  id: number
+  type: 'token' | 'masuk' | 'keluar' | 'pindah'
+  title: string
+  note: string | null
+  amount: string
+  paid: string
+  change: string
+  shortfall: string
+  occurred_on: string
+  backdated: boolean
+  reversed_at: string | null
+}
+export type SourceRow = { pocket_id: number; amount: string }
+export type PlanRow = { pocket_id: number; name: string; kind: Pocket['kind']; amount: string; available: string }
+export type NewTxn = {
+  type: 'token' | 'masuk' | 'keluar'
+  need_id?: number
+  tokens?: number
+  paid?: string
+  amount?: string
+  category_id?: number
+  note?: string
+  occurred_on?: string
+  sources?: SourceRow[]
+  confirm_bill_reminder?: boolean
+}
+export type TxnPreview = {
+  title: string
+  value: string
+  paid: string
+  used_tokens: number
+  extra_tokens: number
+  change: string
+  shortfall: string
+  plan: PlanRow[]
+  uncovered: string
+  options: PlanRow[]
+  borrows: boolean
+  loan_total: string
+}
+export type Loans = { loans: { pocket_id: number; name: string; owed: string }[]; total_owed: string }
+
+export const fetchTransactions = () => request<Txn[]>('GET', '/api/transactions')
+export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
+export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
+export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)
+export const reverseTransaction = (id: number) => request<Txn>('POST', `/api/transactions/${id}/reverse`)
+export const fetchLoans = () => request<Loans>('GET', '/api/loans')
+export const repayLoan = (r: { pocket_id: number; amount: string; note?: string }) => request<unknown>('POST', '/api/loans/repay', r)
+
+export type Bill = {
+  need_id: number
+  name: string
+  pay_method: 'langsung' | 'token'
+  due_day: number
+  due_on: string
+  overridden: boolean
+  estimate: string | null
+  token_value: string
+  paid: boolean
+  paid_on: string | null
+  paid_amount: string | null
+  days_left: number
+}
+export type Bills = { period: string; bills: Bill[]; fund: string }
+
+export const fetchBills = () => request<Bills>('GET', '/api/bills')
+export const setBillDue = (needId: number, due_on: string | null) => request<Bills>('PUT', `/api/bills/${needId}/due`, { due_on })

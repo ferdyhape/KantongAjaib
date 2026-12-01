@@ -1,30 +1,8 @@
-import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 
-export type Theme = 'auto' | 'light' | 'dark'
+/** Enam warna kategori dari token (--cat-1..6); urutan sama di semua halaman. */
+export const palet = [1, 2, 3, 4, 5, 6].map((n) => `var(--cat-${n})`)
 
-const KEY = 'kantong-theme'
-const order: Theme[] = ['auto', 'light', 'dark']
-
-function stored(): Theme {
-  const v = localStorage.getItem(KEY)
-  return v === 'light' || v === 'dark' ? v : 'auto'
-}
-
-// 'auto' membiarkan CSS mengikuti prefers-color-scheme; pilihan manual memasang data-theme.
-export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(stored)
-
-  useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'auto') {
-      root.removeAttribute('data-theme')
-      localStorage.removeItem(KEY)
-    } else {
-      root.setAttribute('data-theme', theme)
-      localStorage.setItem(KEY, theme)
-    }
-  }, [theme])
-
-  const next = () => setTheme(order[(order.indexOf(theme) + 1) % order.length])
-  return { theme, next, setTheme }
-}
+// Satu warna per kantong; latar pastelnya diturunkan dari warna itu agar tema gelap ikut benar.
+export const tone = (c: string): CSSProperties =>
+  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties

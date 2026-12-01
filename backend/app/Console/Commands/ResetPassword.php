@@ -8,9 +8,9 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-#[Signature('akun:atur-ulang-sandi {email : Email akun}')]
+#[Signature('account:reset-password {email : Email akun}')]
 #[Description('Mengatur ulang kata sandi akun yang lupa kata sandi')]
-class AturUlangSandi extends Command
+class ResetPassword extends Command
 {
     public function handle(): int
     {

@@ -4,6 +4,37 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 - Agen - Fase 6 (Biaya tetap)
+
+- Backend: tabel bill_due_overrides dan bill_reminders, BillFund (tagihan periode, dana tagihan, penjaga reminder), BillController, pembayaran langsung lewat Keluar dengan need_id, penjaga reminder di transaksi, pindah, dan jatah (35 tes Pest lulus).
+- Frontend: layar Tagihan (/tagihan, kartu di Beranda), dialog reminder bersama (ReminderGate) di Catat, Pindah, dan jatah, perkiraan nominal di form kebutuhan, Pindah di sheet Catat, tombol kurangi jatah di dialog pinjaman (10 tes Vitest lulus). DemoSeeder ditambah Sewa kos dan Internet.
+- Belum: uji manual dan konfirmasi pemilik.
+
+## 2026-12-01 - Agen - Fase 5 (Transaksi dan penutup kekurangan)
+
+- Backend: transaksi (token/masuk/keluar/pindah), pratinjau kekurangan, penutup berurutan Tekor, Sisa, Utama, tabungan, Pinjaman dan pengembalian, pembatalan lewat entri pembalik (28 tes Pest lulus).
+- Frontend: tombol + di tengah membuka sheet Catat (Token, Keluar, Masuk, tanggal susulan, saran teks Other), langkah Tutup kekurangan dengan peringatan pinjaman, Riwayat nyata di Beranda dengan pembatalan, bagian Pinjaman dan pengembalian di Tabungan, pengingat pinjaman di Jatah (8 tes Vitest lulus). Baris Tabungan dirapikan; halaman login ditata ulang.
+- Belum: tombol kurangi jatah di dialog pinjaman, Pindah lewat sheet Catat (Pindah tetap di Tabungan), uji manual dan konfirmasi pemilik.
+
+## 2026-12-01 - Agen - Fase 4 (Jatah token bulanan)
+
+- Backend: migrasi jatah, periode, API draf/setujui/template/ubah tengah periode (22 tes Pest lulus).
+- Frontend: halaman Jatah (/jatah) dibuka dari Beranda; mulai dari nol/salin/template, ubah butir, setujui (6 tes Vitest lulus).
+- Dialog pinjaman menyusul di Fase 5; kunci periode aktif tetapi closed_at baru diisi di Fase 8.
+- Menunggu uji manual dan konfirmasi pemilik.
+
+## 2026-12-01 - Agen - Fase 3 (Kantong Sisa dan Tabungan)
+
+- Backend: migrasi target dan pinjaman bawaan, API pecahan, Pindah, dan tarik Kantong Sisa (17 tes Pest lulus).
+- Frontend: tab Tabungan di navigasi, halaman pecahan, form Pindah/Tarik/pecahan (5 tes Vitest lulus).
+- Menunggu uji manual dan konfirmasi pemilik.
+
+## 2026-12-01 - Agen - Fase 2 (Data master dan kantong)
+
+- Backend: migrasi (categories, needs, pockets, pocket_logs append-only via trigger), model, AkunDefaults (seed idempoten), API kategori/kebutuhan/kantong/log. 13 tes Pest lulus.
+- Frontend: halaman /kebutuhan (tambah, arsip, pulihkan) dan Beranda memakai kantong dan saldo nyata. Lint, 5 tes Vitest, build lulus.
+- Belum: layar kelola kategori, uji manual pemilik, konfirmasi Definisi Selesai.
+
 ## 2026-12-01 — Agen — Fondasi UI
 
 - Token terang/gelap (rontend/src/styles/tokens.css), font Figtree lokal, kerangka (bilah bawah/rel samping), pengganti tema, halaman masuk dan pengaturan didesain ulang. Keputusan #95; nilai detail (assumed, confirm).
@@ -13,7 +44,7 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 
 **Selesai:**
 - Fase 0 digabung ke develop; cabang feature/fase-1-akun-pengaturan.
-- Backend: tabel user_settings, API login/logout/me/settings, perintah akun:buat dan akun:atur-ulang-sandi; 6 tes Pest lulus.
+- Backend: tabel user_settings, API login/logout/me/settings, perintah account:create dan account:reset-password; 6 tes Pest lulus.
 - Frontend: layar masuk dan pengaturan, CSRF cookie Sanctum, proxy /sanctum; 3 tes Vitest, build dan lint bersih.
 
 **Belum:** tombol unduh cadangan, uji manual di browser. Catatan: sesi cookie hanya aktif dari host di SANCTUM_STATEFUL_DOMAINS (bawaan localhost:5173; port lain perlu ditambahkan di .env).
@@ -81,3 +112,28 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 
 **Hambatan/catatan:**
 - Daftar modul PRD, versi teknologi, alat uji, dan strategi cadangan belum dikonfirmasi.
+
+- Form, Kebutuhan, dan Pengaturan dirombak mengikuti referensi (Keputusan #100): komponen `ui.tsx` (TextField, Segmented, Switch, Sheet, Group), halaman Kebutuhan berbentuk daftar baris dengan lembar tambah.
+
+- Pengaturan tampilan dihapus sementara (Keputusan #101): UI statis terang + Poppins; token diskalakan ke referensi (teks kecil, jarak rapat, radius 16/12, tombol solid).
+
+- Pengaturan diubah menjadi daftar baris berikon (label + nilai + chevron); edit lewat lembar bawah, satu isian per lembar.
+
+- Hierarki tipografi dirapikan (judul 20/600, bagian 14/600, baris 13.5/500, keterangan 11.5/400, angka tabular saja); tautan bagian tanpa garis bawah.
+
+- #102: tipografi jadi token --type-*, breadcrumb di topbar, ikon tile Pengaturan 20px dalam tile 40px.
+
+- Breadcrumb: halaman utama adalah akar (Pengaturan / Kebutuhan), tanda > hanya untuk sub-halaman; judul halaman dan keterangan dihapus.
+
+- Kebutuhan jadi sub-halaman Pengaturan (/pengaturan/kebutuhan, assumed, confirm); baris 'Kebutuhan' di grup Data master; breadcrumb 16px (token --type-crumb).
+
+- Tombol tambah kebutuhan jadi float kanan bawah di atas nav (pilihan pemilik).
+
+- Topbar dimodernkan: lengket, menyatu dengan latar, logo bergaya, aksi ghost tanpa lingkaran putih.
+
+- Topbar v3 (gaya Flowza/Fireart): logo + nama tebal, pil periode (bulan berjalan), tombol keluar bulat berpermukaan.
+
+- Topbar v6: bilah putih penuh menempel di atas, tanpa sudut membulat, garis tipis di bawah; pil periode dihapus.
+- Topbar v7: warna bilah hampir sama dengan latar (token --topbar-bg), garis tipis tetap membedakan.
+- Topbar v8: logo 32px, nama 15px semibold, padding atas-bawah dirapatkan.
+- Topbar: teks nama brand 17px, logo tetap 32px.

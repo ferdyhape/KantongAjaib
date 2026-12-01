@@ -20,17 +20,23 @@ Jalankan lokal (dua terminal):
 - `cd backend; php artisan serve --port=8000` (butuh MySQL; salin `.env.example` ke `.env`, isi `DB_PASSWORD`, lalu `php artisan migrate`).
 - `cd frontend; npm run dev` (port 5173, proxy `/api` ke 127.0.0.1:8000; ubah dengan `-- --port`).
 
-Titik masuk: `backend/routes/api.php` (API, saat ini `GET /api/health`), `frontend/src/main.tsx` dan `frontend/src/App.tsx`.
+Titik masuk: `backend/routes/api.php` (API: akun, pengaturan, cadangan, kategori, kebutuhan, kantong, log), `frontend/src/main.tsx` dan `frontend/src/App.tsx`.
 
 ## Area dan Tanggung Jawab
 
 - **`backend/`:** aturan bisnis, transaksi atomik, log append-only, penjadwal, email SMTP, API.
 - **`frontend/`:** layar dan interaksi; tanpa aturan bisnis.
 
+- Jatah: `AllotmentController` + `PeriodService` + `Ledger` (backend); `JatahPage.tsx` (frontend).
+
 <!-- FILL: rincian area di dalam masing-masing setelah ada kode. -->
 
 ## Uji
 
+- Transaksi: `TransactionController` + `ShortfallPlanner` + `LoanController` (backend).
+- Fase 6: backend Services/BillFund.php, BillController.php, penjaga reminder dipanggil di TransactionController, TransferController, AllotmentController; frontend TagihanPage.tsx dan ReminderGate.tsx (hook useReminderGate untuk semua aksi yang bisa memicu 409 reminder).
+- Fase 5 frontend: `CatatSheet.tsx` (sheet Catat dan langkah Tutup kekurangan, dibuka dari FAB di `Shell.tsx`), `Riwayat.tsx` (daftar dan pembatalan di Beranda), bagian Pinjaman dan `RepayForm` di `TabunganPage.tsx`.
+- Data uji: `cd backend; php artisan db:seed --class=DemoSeeder` membuat akun `demo@kantongajaib.test` / `password` beserta jatah dan transaksi contoh (hanya non-produksi).
 - Backend: Pest di `backend/tests` (`cd backend; php artisan test`); uji memakai SQLite memori, bukan MySQL.
 - Front-end: Vitest + React Testing Library, berkas `*.test.tsx` di samping kode (`cd frontend; npm test`).
 
