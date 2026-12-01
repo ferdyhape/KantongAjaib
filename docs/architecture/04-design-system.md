@@ -82,3 +82,42 @@ Disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasa
 
 
 > #102: hierarki tipografi dan ukuran ikon ada di token --type-* / --icon-* (tokens.css). Halaman selain Beranda memakai breadcrumb di topbar.
+
+
+## 7. Aturan UI/UX yang Sudah Diputuskan (#124)
+
+Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diingatkan. Bila ingin menyimpang, tanyakan dulu.
+
+### Token dan konsistensi
+- Semua warna, jarak, radius, ukuran huruf, bayangan dan z-index lewat token (`tokens.css`). Hex hanya boleh ada di `tokens.css`. Nilai literal hanya untuk struktur (garis 1px, knob switch, tinggi grafik, ornamen dekoratif).
+- Satu gaya untuk satu peran: jangan membuat varian baru bila sudah ada (`.btn`, `.btn.soft`, `.chip`, `.row`, `.trx`, `.detail`, `.hari`).
+- Teks aksi pada kartu utama berukuran sedang, tidak mencolok; tombolnya yang mewakili aksi, bukan teksnya.
+
+### Tombol
+- Tombol harus tampak seperti tombol: teks sedikit, ada bentuk. Dilarang gaya "teks bergaris bawah" untuk aksi. Aksi sekunder memakai `.btn.soft` (putih, bayangan, teks aksen, ikon chevron bila menuju halaman lain).
+- Tautan berbentuk tombol (`a.btn`) tanpa garis bawah, rata tengah.
+- Tombol sekunder yang dinonaktifkan: opasitas turun, tanpa bayangan.
+
+### Baris, kartu, dan tautan
+- Setiap kartu/baris yang punya halaman rujukan harus dapat diklik (`Link`) agar halaman saling tersambung; sediakan halaman detail bila teks dipotong.
+- Baris tunggal: teks kiri dipotong dengan elipsis, angka kanan tidak menyusut (#121). Judul boleh membungkus hanya bila di dalam `.row-main`.
+- Jangan menumpuk banyak elemen dekoratif pada satu baris (judul, nominal+persen, bar sudah cukup). Penanda kecil seperti "Pinjaman bawaan" memakai ikon (`Icon name="loan"`) di samping judul, bukan chip teks. Chip teks hanya di halaman detail.
+- Kartu utama (hero) pada halaman detail tidak memakai progress bar; persen/target cukup sebagai teks.
+- Baris Tabungan: judul, lalu nominal + persen, lalu bar (hanya bila ada target).
+
+### Margin dan kerapian
+- Jarak antarbagian konsisten (`--sp-*`); breadcrumb "kembali" di topbar untuk halaman selain Beranda.
+- Uji di lebar ±360px. Tidak boleh ada teks sesak, tumpang tindih, atau terpotong tanpa elipsis.
+- Pagination: tombol Berikut/Sebelum menggulir ke atas halaman.
+- Filter Riwayat tersimpan di URL (`?q`, `?type`, `?month`, `?need_id`) agar bisa ditautkan.
+
+### Skeleton dan animasi
+- Skeleton harus mengikuti bentuk konten asli (jumlah kolom, ikon, tombol, ketebalan). Bila halaman sudah menampilkan judul/seksi asli, skeleton TIDAK boleh memuat judul/seksi sendiri (hindari skeleton ganda). Judul yang bergantung data (mis. "N kebutuhan") memakai teks netral saat memuat.
+- Setiap halaman baru wajib punya skeleton sendiri; setiap perubahan layout wajib menyesuaikan skeleton-nya.
+- Tunda animasi bertahap (`.stagger`) dibatasi maksimum 6 langkah agar baris bawah tidak tampak transparan. Elemen beranimasi tidak boleh menimpa navbar (`.nav` z-index 7, `.topbar` 6, FAB 5).
+- Semua animasi mati di bawah `prefers-reduced-motion`.
+
+### Cara memeriksa (wajib sebelum menyatakan selesai)
+- Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
+- `npx tsc -b` bersih dan `npx vitest run` lulus.
+- Laporkan hanya yang benar-benar terlihat atau teruji.

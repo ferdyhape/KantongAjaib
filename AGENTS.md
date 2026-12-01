@@ -73,3 +73,4 @@ Pisahkan apa yang tertulis dari apa yang kamu simpulkan. Setiap pertanyaan memua
 | Keputusan sebelum coding | `docs/spec/` Riwayat Keputusan |
 | Keputusan saat coding | `docs/development/revision-log.md` |
 | Dokumen opsional (model data, alur, design system) | tercantum di `docs/INDEX.md` |
+| Aturan UI/UX (WAJIB untuk setiap perubahan tampilan) | `docs/architecture/04-design-system.md` bagian 7 |

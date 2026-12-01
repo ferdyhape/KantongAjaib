@@ -47,6 +47,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Addendum #124: baris Tabungan v2 (nominal+persen di bawah judul, chip Pinjaman bawaan di baris sendiri); kartu utama detail pecahan tanpa progress bar; skeleton ganda di Riwayat Periode dan Laporan dibenahi.
 
+- Addendum #124: scan token seluruh halaman (hex hanya di tokens.css; literal tersisa hanya struktural). Keputusan UI/UX dikodifikasi di 04-design-system.md bagian 7 dan ditunjuk dari AGENTS.md; penanda Pinjaman bawaan di daftar Tabungan kini ikon.
+
 ---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 
