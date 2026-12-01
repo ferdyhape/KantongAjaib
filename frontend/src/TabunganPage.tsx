@@ -234,6 +234,11 @@ export default function TabunganPage() {
           )}
         </button>
         <b className="row-amt">{rp(p.balance)}</b>
+        {!p.archived && (
+          <button type="button" className="round small" aria-label={`Pindah dari ${p.name}`} title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: p.id })}>
+            <Icon name="swap" />
+          </button>
+        )}
       </li>
     )
   }
@@ -265,12 +270,14 @@ export default function TabunganPage() {
                 <small>Hasil hemat terkumpul</small>
               </span>
               <b className="row-amt">{rp(sisa.balance)}</b>
+              <button type="button" className="round small" aria-label="Tarik dari Kantong Sisa" title="Tarik" onClick={() => setDialog({ kind: 'withdraw' })}>
+                <Icon name="up" />
+              </button>
+              <button type="button" className="round small" aria-label="Pindah dari Kantong Sisa" title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: sisa.id })}>
+                <Icon name="swap" />
+              </button>
             </li>
           </ul>
-          <div className="sisa-acts">
-            <button type="button" className="btn soft" onClick={() => setDialog({ kind: 'withdraw' })}>Tarik</button>
-            <button type="button" className="btn soft" onClick={() => setDialog({ kind: 'transfer', from: sisa.id })}>Pindah</button>
-          </div>
         </section>
       )}
 
