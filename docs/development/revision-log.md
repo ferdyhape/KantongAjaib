@@ -34,6 +34,11 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #123 · 2026-12-02 · Napas baris aksi
+
+- **Keputusan:** baris dengan tombol aksi diberi jarak vertikal lebih lega, angka lebih besar, tile rata atas; jarak antarbagian dinaikkan.
+
+---
 ## #122 · 2026-12-02 · Baris dengan tombol aksi dua baris
 
 - **Keputusan:** baris Tabungan/Kantong Sisa yang punya tombol aksi menaruh angka di bawah judul, tombol di kanan, agar teks tidak terpotong.
