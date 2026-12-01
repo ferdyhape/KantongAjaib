@@ -1,4 +1,4 @@
-import { useIsFetching, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from './api'
@@ -18,7 +18,6 @@ export type ShellContext = { openCatat: () => void }
 export default function Shell() {
   const { pathname } = useLocation()
   const back = backTarget(pathname)
-  const busy = useIsFetching() + useIsMutating() > 0
   const [catat, setCatat] = useState(false)
   const queryClient = useQueryClient()
   const out = useMutation({
@@ -28,7 +27,6 @@ export default function Shell() {
 
   return (
     <div className="shell">
-      <div className={busy ? 'progress on' : 'progress'} role="progressbar" aria-label="Memuat" aria-hidden={!busy} />
       <header className="topbar">
         <div className="brand">
           <span className="mark" aria-hidden="true">K</span>

@@ -1634,8 +1634,3 @@ button.trx {
 .skel-rows { height: calc(var(--touch) * 5 + var(--sp-5)); border-radius: var(--r-card); }
 .balance .hint { margin: var(--sp-2) 0 0; }
 .balance .hint { color: inherit; opacity: 0.8; }
-
-.progress { position: fixed; inset: 0 0 auto 0; height: var(--sp-1); z-index: 60; background: var(--accent); transform-origin: left; transform: scaleX(0); opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
-.progress.on { opacity: 1; animation: progress 1.4s ease-out forwards; }
-@keyframes progress { from { transform: scaleX(0.05); } to { transform: scaleX(0.9); } }
-@media (prefers-reduced-motion: reduce) { .progress.on { animation: none; transform: scaleX(0.6); } }
