@@ -37,7 +37,7 @@ Daftar modul dikonfirmasi pemilik (Keputusan #74); pemetaan ke komponen di bawah
 | 08 Tutup Bulan dan riwayat | `backend/` domain periode | Potret ringkasan, penguncian bulan |
 | 09 Notifikasi dan pengaturannya | `backend/` + penjadwal + SMTP | Kelompok dan jenis sebagai data |
 | 10 Akun dan pengaturan | `backend/` autentikasi dan konfigurasi, `frontend/` layar pengaturan | Satu akun dulu, data punya pemilik; tanggal mulai periode, email, konfigurasi |
-| 11 Laporan (ditunda) | belum ditentukan | Menunggu O2 |
+| 11 Laporan (ditunda) | Chart.js + react-chartjs-2 (#91) | Dibangun di Rilis 3 |
 
 ## 3. Struktur Kode
 
@@ -72,4 +72,4 @@ Struktur di dalam masing-masing bagian: <!-- FILL: belum diputuskan. -->
 
 ## 7. Skala & Keandalan
 
-Satu pengguna pada tahap awal; desain data siap multiuser (setiap data punya pemilik). Skala lebih besar: belum didefinisikan. Cadangan: otomatis harian di server (di VPS dan di luar VPS) dan manual lewat tombol unduh di app; pemulihan wajib diuji (Keputusan #82). Detail: lihat O22.
+Satu pengguna pada tahap awal; desain data siap multiuser (setiap data punya pemilik). Skala lebih besar: belum didefinisikan. Cadangan: otomatis harian di server (di VPS dan di luar VPS) dan manual lewat tombol unduh di app; pemulihan wajib diuji (Keputusan #82). Detail: simpan 30 hari, salinan luar VPS ke Google Drive atau Dropbox, unduhan .sql.gz dan ZIP CSV, email bila gagal (Keputusan #90).

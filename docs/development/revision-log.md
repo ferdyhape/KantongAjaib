@@ -35,6 +35,24 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Sisa pertanyaan dan asumsi dihabiskan (O2, #91-#93)
+
+**Jenis:** keputusan · perubahan perilaku
+**Konteks:** pemilik meminta seluruh pertanyaan terbuka dan asumsi dituntaskan.
+**Pernyataan/revisi:** O2 Chart.js + react-chartjs-2; nominal boleh ada sen; tekor per transaksi dan token tambahan selalu lewat dialog; alur review, tanggal mulai periode 1-28, dan rumusan masalah dikonfirmasi.
+**Keputusan:** Keputusan #91, #92 (mengubah asumsi #68 dan #72), #93. Diagram alur 1 dan user story PRD 05 sudah disesuaikan.
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [data model](../architecture/02-data-model.md), [alur](../architecture/03-flow-diagrams.md), PRD 00, 01, 02, 05, [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
+## 2026-12-01 — Detail cadangan diputuskan (O22)
+
+**Jenis:** keputusan
+**Konteks:** menjawab O22, detail cadangan dari Keputusan #82.
+**Pernyataan/revisi:** pemilik memilih simpan 30 hari saja, salinan luar VPS ke Google Drive atau Dropbox, unduhan manual dua format, dan email bila cadangan otomatis gagal.
+**Keputusan:** Keputusan #90. Catatan: email gagal-cadangan butuh SMTP sebelum modul 09 (Rilis 4); mekanismenya (assumed, confirm). Pilihan Google Drive atau Dropbox diputuskan di Fase 0.
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md), [modul 10](../prd/10-akun-dan-pengaturan.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
 ## 2026-12-01 — Urutan rilis diubah: laporan Rilis 3, notifikasi Rilis 4
 
 **Jenis:** perubahan lingkup

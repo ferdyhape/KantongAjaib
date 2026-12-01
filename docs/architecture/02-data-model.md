@@ -12,7 +12,7 @@ Seluruh data disimpan di database MySQL. Setiap data memiliki pemilik (pengguna)
 - **Salinan (snapshot)** nilai pada jatah yang disetujui dan ringkasan bulan yang ditutup.
 - **Tidak ada hapus permanen** untuk kebutuhan, kantong, dan pecahan; hanya dinonaktifkan atau diarsipkan.
 - **Keterlacakan**: tiap entri log memuat periode (bulan), kebutuhan terkait, dan referensi pemicu.
-- Nominal uang disimpan sebagai bilangan bulat rupiah `(assumed, confirm)`.
+- Nominal uang disimpan dengan dua digit desimal (Keputusan #91).
 
 ## 2. Entitas dan Relasi
 

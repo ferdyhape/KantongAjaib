@@ -42,7 +42,7 @@ Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi
 
 ## 4. Kebutuhan Non-Fungsional
 
-- Validasi nilai token (bilangan bulat positif rupiah `(assumed, confirm)`) di server.
+- Validasi nilai token (bilangan positif dengan dua digit desimal, #91) di server.
 - Semua perubahan data master tercatat dengan waktu perubahan `(assumed, confirm: pencatatan perubahan master belum dibahas)`.
 
 ## 5. Dependensi
@@ -57,4 +57,4 @@ Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi
 
 ## Asumsi dan celah
 
-- Nilai token dan nominal disimpan sebagai bilangan bulat rupiah `(assumed, confirm)`.
+- Nilai token dan nominal disimpan dengan dua digit desimal (#91).

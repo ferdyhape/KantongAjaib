@@ -10,13 +10,14 @@
 
 ## 2. Cerita Pengguna & Kriteria Penerimaan
 
-**US1 — Menutup tekor dan token tambahan secara otomatis**
-Sebagai pemilik uang, saya ingin tekor ditutup dari sumber yang sudah disepakati, agar saya tidak perlu memutuskan tiap kali.
+**US1 — Menutup tekor dan token tambahan lewat dialog saran**
+Sebagai pemilik uang, saya ingin tekor ditutup dari sumber yang disarankan app dan saya setujui, agar tidak ada perpindahan uang yang terjadi tanpa saya sadari.
 
-- [ ] Urutan: (1) Kantong Tekor, (2) Kantong Sisa (hanya bila Kantong Tekor sudah nol), (3) Dompet Utama (hanya bila Kantong Sisa kosong), (4) Kantong Tabungan sebagai pinjaman (hanya bila ketiganya kosong) (resolved 2026-12-01, #18, #19, #3).
+- [ ] Saat tekor per transaksi atau token tambahan terjadi, muncul dialog yang menampilkan kekurangan dan **saran pembagian** menurut urutan di bawah; pemilik menerima sekali ketuk atau mengubah sumber dan nominal tiap sumber (total harus pas), seperti dialog US3 (#92, #68).
+- [ ] Urutan saran: (1) Kantong Tekor, (2) Kantong Sisa (disarankan hanya bila Kantong Tekor sudah nol), (3) Dompet Utama (disarankan hanya bila Kantong Sisa kosong), (4) Kantong Tabungan sebagai pinjaman (disarankan hanya bila ketiganya kosong) (resolved 2026-12-01, #18, #19, #3).
 - [ ] Bila satu kantong tidak cukup untuk seluruh kekurangan, kekurangan **dipecah**: kantong dihabiskan dulu, sisanya dari kantong berikutnya, tiap bagian jadi entri log sendiri (#65). Contoh: tekor 6.000, Kantong Tekor 5.000, Kantong Sisa 3.000: 5.000 dari Kantong Tekor, 1.000 dari Kantong Sisa.
 - [ ] Penalangan Kantong Sisa ditandai di log (#3).
-- [ ] Langkah (1) sampai (3) berjalan tanpa dialog `(assumed, confirm)`; langkah (4) selalu lewat dialog (US2).
+- [ ] Log menandai tiap bagian "saran diterima" atau "dipilih sendiri" (#92). Bila saran menyentuh Kantong Tabungan, dialog ditambah saran pengurangan jatah (US2).
 
 **US2 — Dialog sebelum meminjam dari tabungan**
 Sebagai pemilik uang, saya ingin diberi tahu sebelum tabungan saya dipinjam, agar pinjaman selalu keputusan sadar.
@@ -55,7 +56,8 @@ Sebagai pemilik uang, saya ingin mengembalikan pinjaman kapan dan sebesar yang s
 
 ## 3. Kebutuhan Fungsional
 
-**Wajib (P0):** urutan penutup dengan pecahan; dialog sebelum meminjam; dialog pengeluaran langsung; pinjaman dengan minus; pengembalian manual.
+**Wajib (P0):** urutan saran penutup dengan pecahan dan dialog untuk tekor, token tambahan, dan pengeluaran langsung; dialog sebelum meminjam; dialog pengeluaran langsung; pinjaman dengan minus; pengembalian manual.
+Dialog tekor dan token tambahan memakai komponen dan aturan yang sama dengan dialog pengeluaran langsung (US3).
 **Sebaiknya (P1):** tombol cepat pengurangan jatah di dialog; keterangan kantong bersisa di ringkasan.
 
 ## 4. Kebutuhan Non-Fungsional
@@ -71,8 +73,8 @@ Sebagai pemilik uang, saya ingin mengembalikan pinjaman kapan dan sebesar yang s
 ## 6. Pertanyaan Terbuka
 
 - Tidak ada pertanyaan terbuka tentang saran pecahan pinjaman (O18 terjawab, Keputusan #78).
-- Konfirmasi: tekor per transaksi langkah (1) sampai (3) tanpa dialog `(assumed, confirm)`.
+- Terjawab: tekor per transaksi langkah (1) sampai (3) memakai dialog (#92).
 
 ## Asumsi dan celah
 
-- Langkah (1) sampai (3) tanpa dialog `(assumed, confirm)` (#68).
+- Tidak ada asumsi tersisa; dialog untuk tekor dan token tambahan dikonfirmasi (#92, mengubah asumsi #68).

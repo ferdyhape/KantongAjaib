@@ -8,17 +8,18 @@
 
 ```mermaid
 flowchart TD
-    A["Butuh uang: tekor transaksi atau token tambahan"] --> B{"Kantong Tekor cukup?"}
-    B -- ya --> B1["Ambil dari Kantong Tekor (Pindah, dicatat)"]
-    B -- tidak --> C{"Kantong Sisa cukup?"}
-    C -- ya --> C1["Ambil dari Kantong Sisa (Pindah, ditandai penalangan)"]
-    C -- tidak --> D{"Dompet Utama cukup?"}
-    D -- ya --> D1["Ambil dari Dompet Utama (Pindah, dicatat)"]
-    D -- tidak --> E["Dialog: akan meminjam dari tabungan dan saran mengurangi jatah kantong yang masih bersisa; bila dilanjutkan, ambil dari Kantong Tabungan sebagai pinjaman (ditandai minus, dengan keterangan kantong yang bersisa)"]
+    A["Butuh uang: tekor transaksi atau token tambahan"] --> B["Server menyusun saran pembagian menurut urutan: Kantong Tekor, Kantong Sisa, Dompet Utama, Kantong Tabungan; kantong dihabiskan dulu, sisanya ke kantong berikutnya"]
+    B --> C{"Saran menyentuh Kantong Tabungan?"}
+    C -- ya --> C1["Dialog ditambah: akan meminjam dari tabungan dan saran mengurangi jatah kantong yang masih bersisa"]
+    C -- tidak --> D
+    C1 --> D["Dialog menampilkan kekurangan dan saran pembagian"]
+    D --> E{"Pengguna menerima saran atau mengubah sumber dan nominal?"}
+    E -- terima --> F["Pindah dari sumber saran, tiap bagian entri log (ditandai saran diterima; Kantong Sisa ditandai penalangan; tabungan ditandai pinjaman minus dengan keterangan kantong yang bersisa)"]
+    E -- ubah --> G["Pindah dari sumber pilihan sendiri, total pas dengan kekurangan (ditandai dipilih sendiri)"]
 ```
 
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #18, #19, #3.
-**Catatan implementasi:** seluruh urutan dijalankan di server dalam satu transaksi database. Bila satu kantong tidak cukup untuk seluruh kebutuhan, kebutuhan **dipecah**: kantong dihabiskan dulu, sisanya diambil dari kantong berikutnya, tiap bagian jadi entri log sendiri (Keputusan #65). Dalam diagram, kotak "cukup?" dibaca sebagai "ada saldo?".
+**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #18, #19, #3, #65, #68, #72, #92.
+**Catatan implementasi:** dialog dan saran dihitung di server; pembagian yang disetujui dijalankan dalam satu transaksi database. Bila satu kantong tidak cukup untuk seluruh kebutuhan, kebutuhan **dipecah**, tiap bagian jadi entri log sendiri (Keputusan #65). "Cukup" dibaca sebagai "ada saldo". Dialog yang sama dipakai oleh diagram 5.
 
 ## 2. Pembuatan dan Perubahan Jatah Bulanan
 
@@ -80,7 +81,7 @@ flowchart TD
 ```
 
 **Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #68.
-**Catatan implementasi:** tidak ada penolakan; pembayaran nyata selalu bisa dicatat. Tekor per transaksi dan token tambahan tidak memakai dialog ini (diagram 1) `(assumed, confirm)`.
+**Catatan implementasi:** tidak ada penolakan; pembayaran nyata selalu bisa dicatat. Tekor per transaksi dan token tambahan juga memakai dialog ini (Keputusan #92, diagram 1).
 
 ## 6. Reminder Dana Tagihan
 
