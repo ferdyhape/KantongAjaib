@@ -137,7 +137,7 @@ export default function KebutuhanPage() {
 
   return (
     <>
-      <div className="page-head end">
+      <div className="float-add">
         <button type="button" className="round add" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
           <Icon name="plus" />
         </button>

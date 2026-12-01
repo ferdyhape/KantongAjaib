@@ -101,3 +101,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Breadcrumb: halaman utama adalah akar (Pengaturan / Kebutuhan), tanda > hanya untuk sub-halaman; judul halaman dan keterangan dihapus.
 
 - Kebutuhan jadi sub-halaman Pengaturan (/pengaturan/kebutuhan, assumed, confirm); baris 'Kebutuhan' di grup Data master; breadcrumb 16px (token --type-crumb).
+
+- Tombol tambah kebutuhan jadi float kanan bawah di atas nav (pilihan pemilik).

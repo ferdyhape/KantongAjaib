@@ -1133,6 +1133,23 @@ b {
 }
 
 
-.page-head.end {
+/* Tombol tambah mengambang di kanan bawah, di atas nav (tengah dipakai FAB transaksi) */
+.float-add {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--sp-4));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 560px);
+  display: flex;
   justify-content: flex-end;
+  padding: 0 var(--sp-4);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.float-add .round {
+  width: 52px;
+  height: 52px;
+  pointer-events: auto;
+  box-shadow: 0 8px 20px rgba(63, 67, 201, 0.35);
 }
