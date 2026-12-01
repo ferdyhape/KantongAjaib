@@ -663,7 +663,6 @@ a {
 }
 
 .row-main small,
-.link-row .row-main small { white-space: nowrap; }
 .row-end small {
   color: var(--ink-2);
   font-size: var(--fs-xs);
@@ -1785,5 +1784,15 @@ a.link-row { color: inherit; text-decoration: none; }
 .rows > li > .link-row { padding: var(--sp-3) 0; }
 .rows > li + li { border-top: 1px solid var(--line); }
 .row-end { display: grid; justify-items: end; gap: var(--sp-1); margin-left: auto; min-width: 0; }
-.link-row .row-main small { white-space: nowrap; }
 .row-end small { color: var(--ink-2); font-size: var(--fs-xs); }
+
+/* #121 Aturan baris tunggal: teks kiri dipotong, angka kanan tidak menyusut */
+.row-main > strong, .row-main > small { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.row-amt, .row-end { flex: none; white-space: nowrap; }
+.link-row, .row { gap: var(--sp-3); }
+.link-row > svg:last-child { flex: none; }
+.row-end small { white-space: nowrap; }
+.row-main > strong { white-space: normal; overflow-wrap: break-word; text-overflow: clip; overflow: visible; }
+.row-meta { flex-wrap: wrap; white-space: normal; row-gap: var(--sp-1); }
+.row-main > small.row-meta { overflow: visible; white-space: normal; display: flex; align-items: center; gap: var(--sp-2); }
+body:has(.float-add) .shell-main { padding-bottom: calc(var(--sp-7) * 2); }

@@ -35,7 +35,7 @@ export function RiwayatPeriodePage() {
                     <small>Pemasukan <Amt v={r.income} /></small>
                   </span>
                   <span className="row-end">
-                    <small>Pengeluaran</small>
+                    <small>Keluar</small>
                     <b className="row-amt">{rp(r.spending_total)}</b>
                   </span>
                   <Icon name="chev" />

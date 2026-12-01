@@ -34,6 +34,11 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
+
+- **Keputusan:** teks kiri baris dipotong (subjudul ellipsis, judul boleh 2 baris), angka kanan tidak menyusut, chip meta boleh membungkus; label baris periode diringkas jadi Keluar; ruang bawah untuk FAB.
+
+---
 ## #120 · 2026-12-02 · Riwayat periode dirapikan, audit token, seeder demo 5 bulan
 
 - **Keputusan:** baris periode jadi tautan penuh bergaya .link-row (tanpa biru bergaris bawah) dengan label Pengeluaran dan chevron; ringkasan periode memakai tile ikon.
