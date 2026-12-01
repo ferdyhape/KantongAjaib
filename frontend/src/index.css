@@ -1761,3 +1761,7 @@ button.amt-short.tap { background: none; border: 0; padding: 0; cursor: pointer;
 .auth-skel-card .field .skel-bar { height: var(--fs-s); }
 .auth-skel-card { border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: none; padding: var(--sp-6) var(--sp-5); }
 .skel-auth-btn { display: block; height: var(--size-xl); border-radius: var(--r-pill); }
+/* Cegah halaman melebar: kolom grid dan teks baris boleh menyusut */
+.shell-main, .page-in { grid-template-columns: minmax(0, 1fr); }
+.row-main { min-width: 0; }
+.row-main > strong, .row-main > small { overflow-wrap: anywhere; }
