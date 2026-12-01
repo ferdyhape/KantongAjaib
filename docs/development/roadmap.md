@@ -32,8 +32,12 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian dan penutup kekurangan, tanpa notifikasi.
 
 ### Fase 1 — Akun dan pengaturan
-**PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** pemilik bisa login/logout, menyimpan dan membaca pengaturan (tanggal mulai 1-28, email, ambang, zona waktu, jam, gajian), tanpa login API menolak; akun dibuat lewat perintah server (assumed, confirm).
+- [x] API login/logout/me (Sanctum cookie) dan pengaturan, dengan tes Pest
+- [x] Perintah akun:buat dan akun:atur-ulang-sandi (#76)
+- [x] Layar masuk dan pengaturan di SPA, dengan tes Vitest
+- [ ] Tombol unduh cadangan (.sql.gz dan ZIP CSV, #90)
+- [ ] Uji manual end-to-end di browser dan konfirmasi pemilik
 
 ### Fase 2 — Data master dan kantong
 **PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** <!-- FILL -->
