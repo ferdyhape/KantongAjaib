@@ -103,3 +103,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Kebutuhan jadi sub-halaman Pengaturan (/pengaturan/kebutuhan, assumed, confirm); baris 'Kebutuhan' di grup Data master; breadcrumb 16px (token --type-crumb).
 
 - Tombol tambah kebutuhan jadi float kanan bawah di atas nav (pilihan pemilik).
+
+- Topbar dimodernkan: lengket, menyatu dengan latar, logo bergaya, aksi ghost tanpa lingkaran putih.
