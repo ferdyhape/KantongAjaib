@@ -69,7 +69,22 @@ function xsrfToken() {
   return m ? decodeURIComponent(m[1]) : ''
 }
 
+// Hanya dev: ?loading=2000 menahan GET 2 detik, ?loading=hold menahan tanpa batas, ?loading=off mematikan.
+// Disimpan di sessionStorage agar tetap aktif saat pindah halaman.
+function loadingHold(): number {
+  if (!import.meta.env.DEV) return 0
+  const q = new URLSearchParams(location.search).get('loading')
+  if (q !== null) sessionStorage.setItem('loadingHold', q)
+  const v = sessionStorage.getItem('loadingHold')
+  if (v === 'hold') return Infinity
+  const ms = Number(v)
+  return Number.isFinite(ms) && ms > 0 ? ms : 0
+}
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  const hold = method === 'GET' && !url.startsWith('/api/me') ? loadingHold() : 0
+  if (hold === Infinity) await new Promise<never>(() => {})
+  else if (hold > 0) await new Promise((r) => setTimeout(r, hold))
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') headers['X-XSRF-TOKEN'] = xsrfToken()
