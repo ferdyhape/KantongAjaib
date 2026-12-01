@@ -52,9 +52,11 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 - [x] Tab Tabungan di SPA, dengan tes Vitest
 - [ ] Uji manual dan konfirmasi pemilik
 
-### Fase 4 — Jatah token bulanan
-**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+### Fase 4 — Jatah token bulanan Status: lingkup dikonfirmasi (#104), sedang dikerjakan
+**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** pemilik bisa menyusun draf jatah (dari nol, salin periode lalu, template), menyimpan dan melanjutkannya, menyetujui sehingga uang berpindah atomik dari Dompet Utama ke kantong kebutuhan dan pecahan (ditolak bila melebihi saldo atau periode sebelumnya belum ditutup), menyimpan template, serta menambah atau mengurangi jatah di tengah periode; layar Jatah dibuka dari Beranda; lolos tes Pest dan Vitest. Dialog pinjaman menyusul di Fase 5.
+- [ ] Migrasi, periode, dan API jatah dengan tes Pest
+- [ ] Halaman Jatah di SPA dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 5 — Pencatatan transaksi dan penutup kekurangan
 **PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** <!-- FILL -->

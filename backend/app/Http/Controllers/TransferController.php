@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pocket;
 use App\Models\PocketLog;
+use App\Services\Ledger;
 use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class TransferController extends Controller
         $log = DB::transaction(function () use ($user, $from, $to, $data) {
             $this->assertEnough($user->id, $from, (float) $data['amount']);
 
-            return $this->record($user->id, [
+            return Ledger::record($user->id, [
                 'event' => 'pindah',
                 'from_pocket_id' => $from->id,
                 'to_pocket_id' => $to->id,
@@ -75,7 +76,7 @@ class TransferController extends Controller
         $log = DB::transaction(function () use ($user, $sisa, $category, $data, $note) {
             $this->assertEnough($user->id, $sisa, (float) $data['amount']);
 
-            return $this->record($user->id, [
+            return Ledger::record($user->id, [
                 'event' => 'keluar',
                 'from_pocket_id' => $sisa->id,
                 'to_pocket_id' => null,
@@ -103,17 +104,5 @@ class TransferController extends Controller
         $note = trim((string) $note);
 
         return $note === '' ? $base : $base.': '.$note;
-    }
-
-    private function record(int $userId, array $attrs): PocketLog
-    {
-        $now = now();
-        $log = new PocketLog($attrs + ['reference' => null]);
-        $log->user_id = $userId;
-        $log->period = $now->format('Y-m');
-        $log->occurred_at = $now;
-        $log->save();
-
-        return $log;
     }
 }

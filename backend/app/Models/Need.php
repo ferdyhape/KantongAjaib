@@ -30,6 +30,11 @@ class Need extends Model
         return $this->archived_at !== null;
     }
 
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
     public function pocket()
     {
         return $this->hasOne(Pocket::class);

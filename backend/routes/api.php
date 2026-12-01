@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllotmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
@@ -36,6 +37,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/pockets/{id}/restore', [PocketController::class, 'restore']);
     Route::post('/pockets/{id}/withdraw', [TransferController::class, 'withdraw']);
     Route::post('/transfers', [TransferController::class, 'store']);
+    Route::get('/allotments/current', [AllotmentController::class, 'current']);
+    Route::post('/allotments', [AllotmentController::class, 'store']);
+    Route::delete('/allotments/{id}', [AllotmentController::class, 'destroy']);
+    Route::post('/allotments/{id}/items', [AllotmentController::class, 'addItem']);
+    Route::put('/allotments/{id}/items/{itemId}', [AllotmentController::class, 'updateItem']);
+    Route::delete('/allotments/{id}/items/{itemId}', [AllotmentController::class, 'destroyItem']);
+    Route::post('/allotments/{id}/approve', [AllotmentController::class, 'approve']);
+    Route::post('/allotments/{id}/template', [AllotmentController::class, 'saveTemplate']);
     Route::get('/log', [LogController::class, 'index']);
     Route::get('/backup/sql', [BackupController::class, 'sql']);
     Route::get('/backup/csv', [BackupController::class, 'csv']);

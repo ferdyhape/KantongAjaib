@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 - Lingkup Fase 4: Jatah token bulanan
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** atas pertanyaan lingkup, pemilik memilih: "Penuh sesuai PRD (draf dari nol/periode lalu/template, simpan draf, setujui, tambah/kurangi di tengah periode, baris tabungan)"; kunci periode: "Pasang aturannya sekarang; periode pertama selalu boleh, periode berikutnya terkunci sampai Tutup Bulan ada"; letak layar: "Kartu/aksi di Beranda yang membuka halaman Jatah"; kebutuhan nonaktif: "Ikut tersalin, ditandai nonaktif, pemilik pilih pertahankan atau buang".
+**Keputusan:** Keputusan #104. (1) Satu jatah per periode (draf lalu disetujui); periode dihitung dari tanggal mulai periode di pengaturan, kunci berbentuk YYYY-MM dari tanggal mulai. (2) Butir jatah menyimpan salinan nama, kategori, nilai token; baris tabungan menyimpan pecahan dan nominal. (3) Persetujuan atomik: Dompet Utama ke kantong kebutuhan (event jatah) dan ke pecahan (event pindah); ditolak bila total melebihi saldo Dompet Utama, dengan pesan yang menyebut kelebihannya (assumed, confirm). (4) Jatah periode baru ditolak bila ada jatah periode sebelumnya yang belum ditutup (kolom closed_at, diisi Fase 8); periode pertama bebas. (5) Template: satu per akun, boleh memuat baris tabungan (assumed, confirm); jatah apa pun bisa disimpan sebagai template. (6) Ubah tengah periode: tambah memindahkan dari Dompet Utama; kurangi hanya sebanyak token yang masih utuh di kantong (saldo kantong dibagi nilai token, tanpa menunggu Fase 5), uang kembali ke Dompet Utama; baris tabungan hanya bisa ditambah. (7) Dialog pinjaman tabungan (#20) menunggu Fase 5 karena pinjaman belum ada. (8) Layar Jatah: kartu di Beranda, bukan tab baru. (9) Log baru memakai periode dari tanggal mulai periode, bukan bulan kalender.
+**Dokumen yang diperbarui:** roadmap.md (Fase 4), PRD 03 tidak berubah.
+**Dampak kode:** migrasi allotments, allotment_items, allotment_templates; PeriodService; AllotmentController; route; SPA halaman Jatah; tes Pest dan Vitest.
+
+---
 ## 2026-12-01 - Lingkup Fase 3: Kantong Sisa dan Tabungan
 
 **Jenis:** perubahan lingkup
