@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Fase 0 dikonfirmasi dan stack dipilih
+
+**Jenis:** keputusan
+**Konteks:** memulai Fase 0 setelah semua pertanyaan terbuka terjawab.
+**Pernyataan/revisi:** pemilik memilih Laravel 13 (semula Laravel 12; diubah setelah pemilik menanyakannya dan Laravel 13 terbukti rilis dan cocok dengan PHP 8.3), Vite + React 19 + TypeScript dengan TanStack Query, React Router, vite-plugin-pwa; Sanctum; Pest dan Vitest; PDF ditunda; scaffold keduanya sekaligus.
+**Keputusan:** Keputusan #94. Definisi Selesai Fase 0 adalah usulan (assumed, confirm).
+**Dokumen yang diperbarui:** [ADR-001](../architecture/00-tech-stack-adr.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md), [spesifikasi](../spec/specification.md).
+**Dampak kode:** membuat `backend/` dan `frontend/`.
+
 ## 2026-12-01 — Sisa pertanyaan dan asumsi dihabiskan (O2, #91-#93)
 
 **Jenis:** keputusan · perubahan perilaku
