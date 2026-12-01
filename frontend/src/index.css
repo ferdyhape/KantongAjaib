@@ -1,4 +1,4 @@
-﻿@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/figtree';
 @import './styles/tokens.css';
 
 *,
@@ -11,7 +11,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 var(--fs-m) / 1.5 var(--font);
+  font: var(--fw-regular) var(--fs-m) / var(--lh-body) var(--font);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -23,15 +23,21 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 h1 {
   font-size: var(--fs-l);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-snug);
 }
 
 h2 {
   font-size: var(--fs-m);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
 }
 
 a {
@@ -115,8 +121,8 @@ a {
   justify-items: center;
   gap: 2px;
   color: var(--ink-2);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
   text-decoration: none;
   min-height: var(--touch);
   align-content: center;
@@ -124,7 +130,7 @@ a {
 
 .nav a[aria-current='page'] {
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 .fab {
@@ -155,12 +161,12 @@ a {
   border-radius: 12px;
   background: var(--grad);
   color: #fff;
-  font-weight: 800;
+  font-weight: var(--fw-extrabold);
 }
 
 .brand-name {
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-snug);
 }
 
 /* Kartu saldo dengan tombol aksi bundar */
@@ -180,10 +186,10 @@ a {
 }
 
 .balance .amt {
-  font-size: 2.25rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: var(--fs-xxl);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: var(--ls-tight);
+  line-height: var(--lh-tight);
 }
 
 .balance .acts {
@@ -196,7 +202,7 @@ a {
   justify-items: center;
   gap: var(--sp-1);
   font-size: var(--fs-s);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .act i {
@@ -221,7 +227,7 @@ a {
   gap: var(--sp-1);
   text-align: center;
   font-size: var(--fs-s);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .tile i {
@@ -236,7 +242,7 @@ a {
 
 .tile small {
   color: var(--ink-2);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 /* Banner pastel */
@@ -250,7 +256,7 @@ a {
 
 .banner strong {
   font-size: var(--fs-l);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-snug);
 }
 
 .sec-head {
@@ -293,7 +299,7 @@ a {
   display: grid;
   gap: var(--sp-1);
   font-size: var(--fs-s);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .field input,
@@ -304,7 +310,7 @@ a {
   border-radius: var(--r-ctl);
   background: var(--surface-2);
   color: var(--ink);
-  font: 400 var(--fs-m) var(--font);
+  font: var(--fw-regular) var(--fs-m) var(--font);
 }
 
 .field input:focus {
@@ -319,7 +325,7 @@ a {
 .error {
   color: var(--bad);
   font-size: var(--fs-s);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .btn {
@@ -329,7 +335,7 @@ a {
   border-radius: var(--r-ctl);
   background: var(--grad);
   color: var(--accent-ink);
-  font: 600 var(--fs-m) var(--font);
+  font: var(--fw-semibold) var(--fs-m) var(--font);
   cursor: pointer;
   transition: opacity 0.15s;
 }
@@ -356,7 +362,7 @@ a {
 
 .ok {
   color: var(--good);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .form-grid {
@@ -378,7 +384,7 @@ a {
   background: var(--surface-2);
   color: var(--ink);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: var(--fw-medium);
 }
 
 .link-list a span {
@@ -408,10 +414,6 @@ a {
   gap: var(--sp-3);
 }
 
-.saldo-hero strong {
-  font-size: 2.5rem;
-}
-
 .grid-kantong {
   display: grid;
   gap: var(--sp-3);
@@ -431,7 +433,7 @@ a {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
 }
 
 .dot {
@@ -442,8 +444,8 @@ a {
 
 .kantong .sisa {
   font-size: var(--fs-l);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-snug);
 }
 
 .bar {
@@ -467,7 +469,7 @@ a {
 .hari h3 {
   font-size: var(--fs-s);
   color: var(--ink-2);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
 }
 
 .trx {
@@ -490,7 +492,7 @@ a {
 }
 
 .trx .jml {
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   text-align: right;
 }
 
@@ -524,8 +526,8 @@ a {
 
 .hero strong {
   font-size: var(--fs-xxl);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tight);
 }
 
 .sr-only {
