@@ -1765,3 +1765,16 @@ button.amt-short.tap { background: none; border: 0; padding: 0; cursor: pointer;
 .shell-main, .page-in { grid-template-columns: minmax(0, 1fr); }
 .row-main { min-width: 0; }
 .row-main > strong, .row-main > small { overflow-wrap: anywhere; }
+.hari, .rows, .fold { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.row-meta { white-space: nowrap; min-width: 0; }
+.row-meta .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row-btn { min-width: 0; }
+.filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filters > * { min-width: 0; }
+.seg { overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg-opt { flex: 1 0 auto; }
+.seg-opt span { padding: 0 var(--sp-3); white-space: nowrap; }
+input[type=date], input[type=month] { min-width: 0; max-width: 100%; }
+.fld-wrap, .fld { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.fld-body { min-width: 0; }
