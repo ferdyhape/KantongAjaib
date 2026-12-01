@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
@@ -116,6 +117,16 @@ function SettingsForm({ initial }: { initial: Settings }) {
           ))}
         </Group>
       ))}
+      <Group title="Data master" list>
+        <Link to="/pengaturan/kebutuhan" className="link-row">
+          <span className="tile-ic sm"><Icon name="wallet" /></span>
+          <span className="row-main">
+            <strong>Kebutuhan</strong>
+            <small>Tiap kebutuhan punya kantong sendiri</small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      </Group>
       <Group title="Cadangan" list note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
         <a className="link-row" href="/api/backup/sql" download>
           <span className="tile-ic sm"><Icon name="download" /></span>

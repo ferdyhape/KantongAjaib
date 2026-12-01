@@ -5,12 +5,12 @@ import { logout } from './api'
 import Icon from './Icon'
 
 // Halaman utama adalah akar breadcrumb; sub-halaman ditambahkan setelah ">".
-const roots: Record<string, string> = { pengaturan: 'Pengaturan', kebutuhan: 'Kebutuhan' }
+const labels: Record<string, string> = { pengaturan: 'Pengaturan', kebutuhan: 'Kebutuhan' }
 
 export default function Shell() {
   const { pathname } = useLocation()
-  const [root, ...subs] = pathname.split('/').filter(Boolean)
-  const trail = root && roots[root] ? [{ label: roots[root], to: '/' + root }, ...subs.map((x) => ({ label: x, to: '' }))] : []
+  const segments = pathname.split('/').filter(Boolean)
+  const trail = segments[0] === 'pengaturan' ? segments.map((seg, i) => ({ label: labels[seg] ?? seg, to: '/' + segments.slice(0, i + 1).join('/') })) : []
   const queryClient = useQueryClient()
   const out = useMutation({
     mutationFn: logout,

@@ -81,7 +81,7 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
       return Promise.resolve(json(url === '/api/needs' ? needs : []))
     }),
   )
-  renderApp('/kebutuhan')
+  renderApp('/pengaturan/kebutuhan')
   await user.click(await screen.findByRole('button', { name: 'Tambah kebutuhan' }))
   await user.type(await screen.findByLabelText('Nama'), 'Jajan')
   await user.selectOptions(screen.getByLabelText('Kategori'), '5')

@@ -35,7 +35,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Beranda />} />
-        <Route path="/kebutuhan" element={<KebutuhanPage />} />
+        <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
       </Route>
     </Routes>

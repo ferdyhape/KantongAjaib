@@ -1105,7 +1105,7 @@ b {
   align-items: center;
   gap: var(--sp-1);
   min-width: 0;
-  font-size: var(--type-link);
+  font-size: var(--type-crumb);
   color: var(--ink-2);
 }
 
@@ -1119,8 +1119,8 @@ b {
 }
 
 .crumbs svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: none;
 }
 

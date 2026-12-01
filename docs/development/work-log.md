@@ -99,3 +99,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - #102: tipografi jadi token --type-*, breadcrumb di topbar, ikon tile Pengaturan 20px dalam tile 40px.
 
 - Breadcrumb: halaman utama adalah akar (Pengaturan / Kebutuhan), tanda > hanya untuk sub-halaman; judul halaman dan keterangan dihapus.
+
+- Kebutuhan jadi sub-halaman Pengaturan (/pengaturan/kebutuhan, assumed, confirm); baris 'Kebutuhan' di grup Data master; breadcrumb 16px (token --type-crumb).

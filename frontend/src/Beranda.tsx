@@ -43,7 +43,7 @@ export default function Beranda() {
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">
           <h2 id="h-kantong">Kantong</h2>
-          <Link to="/kebutuhan">Kelola kebutuhan</Link>
+          <Link to="/pengaturan/kebutuhan">Kelola kebutuhan</Link>
         </div>
         <div className="tiles">
           {pockets.map((p, n) => (
