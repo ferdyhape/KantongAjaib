@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
+import RiwayatPage from './RiwayatPage'
 import JatahPage from './JatahPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
@@ -29,7 +30,7 @@ export default function App() {
   if (isPending)
     return (
       <div className="auth">
-        <p className="hint">Memuat...</p>
+        <span className="spinner" role="status" aria-label="Memuat" />
       </div>
     )
   if (error)
@@ -48,7 +49,8 @@ export default function App() {
         <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
-        <Route path="/laporan" element={<Suspense fallback={<p className="hint">Memuat...</p>}><LaporanPage /></Suspense>} />
+        <Route path="/laporan" element={<Suspense fallback={<div className="skeleton skel-chart" aria-busy="true" />}><LaporanPage /></Suspense>} />
+        <Route path="/riwayat" element={<RiwayatPage />} />
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />

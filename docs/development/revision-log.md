@@ -35,6 +35,12 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Perapian UI/UX seluruh halaman (#111)
+
+**Pernyataan pemilik:** tidak semua data asal ditampilkan; pertimbangkan hierarki, highlight, halaman detail, paginasi dan tombol Lihat semua; aksi berupa teks mentah (mis. Kelola kebutuhan) diganti ikon; tambah umpan balik (loading, animasi) agar tidak terkesan ala kadarnya. Acuan: docs/frontend-reference dan design token.
+
+**Keputusan:** (1) Beranda: riwayat dibatasi 5 baris + Lihat semua ke halaman /riwayat berpaginasi (GET /api/transactions?page=); Laporan dan Riwayat periode menjadi pintasan ikon ringkas, bukan baris tautan bertumpuk. (2) Aksi teks diganti tombol ikon beraria-label. (3) Daftar diarsipkan dilipat. (4) Laporan dibagi per bagian dengan pilihan Tren, Selisih, Saldo. (5) Umpan balik: kerangka pemuat (skeleton), transisi halaman, efek tekan, masuk bertahap; semua dimatikan oleh prefers-reduced-motion. (6) Radius px mentah diganti token.
+
 ## 2026-12-02 - Lingkup Fase 8: Laporan lintas periode
 
 - **Jenis:** Keputusan (jawaban pemilik atas tiga asumsi PRD 11)

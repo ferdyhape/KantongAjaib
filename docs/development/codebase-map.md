@@ -52,5 +52,6 @@ Perbarui berkas ini dalam perubahan YANG SAMA yang menambah atau menghapus titik
 
 - `frontend/src/styles/tokens.css`: token warna/jarak/tipografi (terang, gelap, otomatis). `index.css`: gaya dasar dan komponen.
 - `Shell.tsx`: kerangka + navigasi; `theme.ts`: pengganti tema (localStorage `kantong-theme`).
+- Perapian UI (#111): RiwayatPage.tsx (/riwayat berpaginasi), TxnList/SkeletonRows di Riwayat.tsx, kelas skeleton/page-in/stagger/shortcuts/fold di index.css.
 - Fase 8: backend Services/Report.php, ReportController.php (GET /api/reports: from, to, last, basis); frontend LaporanPage.tsx (Chart.js, dimuat lazy), tipe dan fetchReport di api.ts.
 - Fase 7: backend Services/PeriodClosing.php, PeriodClosingController.php, tabel period_closings; frontend TutupBulanPage.tsx, RiwayatPeriodePage.tsx, PeriodeSummary.tsx.

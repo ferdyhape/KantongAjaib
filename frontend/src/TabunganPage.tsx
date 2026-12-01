@@ -313,10 +313,10 @@ export default function TabunganPage() {
       )}
 
       {archived.length > 0 && (
-        <section aria-label="Diarsipkan">
-          <h2 className="group-title">Diarsipkan <Chip>{archived.length}</Chip></h2>
+        <details className="fold">
+          <summary className="group-title">Diarsipkan <Chip>{archived.length}</Chip><Icon name="chev" /></summary>
           <ul className="rows">{archived.map(row)}</ul>
-        </section>
+        </details>
       )}
 
       <div className="float-add">

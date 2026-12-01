@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { fetchTransactions, reverseTransaction, type Txn } from './api'
 import Icon, { type IconName } from './Icon'
 import { Chip, Sheet } from './ui'
@@ -52,26 +53,14 @@ function Detail({ tx, onClose }: { tx: Txn; onClose: () => void }) {
   )
 }
 
-export default function Riwayat() {
-  const { data = [], isPending } = useQuery({ queryKey: ['transactions'], queryFn: fetchTransactions })
+export function TxnList({ items }: { items: Txn[] }) {
   const [open, setOpen] = useState<Txn | null>(null)
-  const list = data.slice(0, 10)
-
-  if (!isPending && list.length === 0)
-    return (
-      <div className="empty">
-        <span className="tile-ic big"><Icon name="clock" /></span>
-        <strong>Belum ada transaksi</strong>
-        <p className="hint">Ketuk tombol + di tengah untuk mencatat yang pertama.</p>
-      </div>
-    )
-
   return (
-    <>
-      {list.map((t) => {
+    <div className="stagger">
+      {items.map((t, n) => {
         const v = look[t.type]
         return (
-          <button type="button" className="trx" key={t.id} style={tone(v.color)} data-reversed={t.reversed_at ? '' : undefined} onClick={() => setOpen(t)}>
+          <button type="button" className="trx" key={t.id} style={{ ...tone(v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined} onClick={() => setOpen(t)}>
             <span className="ic"><Icon name={v.icon} /></span>
             <span className="ket">
               {t.title}
@@ -85,6 +74,41 @@ export default function Riwayat() {
         )
       })}
       {open && <Detail tx={open} onClose={() => setOpen(null)} />}
+    </div>
+  )
+}
+
+export function Empty() {
+  return (
+    <div className="empty">
+      <span className="tile-ic big"><Icon name="clock" /></span>
+      <strong>Belum ada transaksi</strong>
+      <p className="hint">Ketuk tombol + di tengah untuk mencatat yang pertama.</p>
+    </div>
+  )
+}
+
+export function SkeletonRows({ n = 3 }: { n?: number }) {
+  return (
+    <div aria-busy="true" aria-label="Memuat">
+      {Array.from({ length: n }, (_, i) => <div key={i} className="skeleton skel-row" />)}
+    </div>
+  )
+}
+
+export default function Riwayat() {
+  const { data, isPending } = useQuery({ queryKey: ['transactions'], queryFn: fetchTransactions })
+  const all = Array.isArray(data) ? data : []
+
+  if (isPending) return <SkeletonRows />
+  if (all.length === 0) return <Empty />
+
+  return (
+    <>
+      <TxnList items={all.slice(0, 5)} />
+      {all.length > 5 && (
+        <Link to="/riwayat" className="btn wide soft">Lihat semua riwayat</Link>
+      )}
     </>
   )
 }

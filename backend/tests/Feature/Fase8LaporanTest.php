@@ -49,3 +49,11 @@ it('menaruh catatan susulan di periode pencatatan atau tanggal kejadian sesuai p
     expect($one['periods'])->toHaveCount(1)->and($one['available_periods'])->toHaveCount(2);
     $this->getJson('/api/reports?basis=salah')->assertStatus(422);
 });
+
+it('melayani transaksi berpaginasi hanya bila page diberikan', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    $this->getJson('/api/transactions?page=1')->assertOk()->assertJsonStructure(['data', 'current_page', 'last_page']);
+    $this->getJson('/api/transactions')->assertOk()->assertJsonMissingPath('current_page');
+});

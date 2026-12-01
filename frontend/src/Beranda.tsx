@@ -1,18 +1,19 @@
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { fetchBills, fetchClosingPreview, fetchPockets } from './api'
-import Icon from './Icon'
+import { fetchBills, fetchClosingPreview, fetchPockets, type Pocket } from './api'
+import Icon, { type IconName } from './Icon'
 import { rp as fmt } from './money'
 import Riwayat from './Riwayat'
 import { palet, tone } from './theme'
 import type { ShellContext } from './Shell'
 
+const icons: Partial<Record<Pocket['kind'], IconName>> = { utama: 'wallet', tabungan: 'bag', token: 'food', sisa: 'coin', tekor: 'swap' }
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
 const sisaSingkat = (n: number) =>
   Math.abs(n) >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID')} jt` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)} rb` : String(n)
 
 export default function Beranda() {
-  const { data: pockets = [] } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const { data: pockets = [], isPending } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const { data: bills } = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const { data: closing } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
   const { openCatat } = useOutletContext<ShellContext>()
@@ -66,31 +67,31 @@ export default function Beranda() {
           <Icon name="chev" />
         </Link>
       )}
-      <Link to="/laporan" className="link-row">
-        <span className="tile-ic sm"><Icon name="coin" /></span>
-        <span className="row-main"><strong>Laporan</strong><small>Tren hemat, boros, dan saldo antar periode</small></span>
-        <Icon name="chev" />
-      </Link>
-      <Link to="/riwayat-periode" className="link-row">
-        <span className="tile-ic sm"><Icon name="clock" /></span>
-        <span className="row-main"><strong>Riwayat periode</strong></span>
-        <Icon name="chev" />
-      </Link>
+      <nav className="shortcuts" aria-label="Pintasan">
+        <Link to="/laporan"><i><Icon name="coin" /></i>Laporan</Link>
+        <Link to="/riwayat-periode"><i><Icon name="clock" /></i>Riwayat periode</Link>
+      </nav>
 
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">
           <h2 id="h-kantong">Kantong</h2>
-          <Link to="/pengaturan/kebutuhan">Kelola kebutuhan</Link>
+          <Link to="/pengaturan/kebutuhan" className="round small" aria-label="Kelola kebutuhan" title="Kelola kebutuhan"><Icon name="gear" /></Link>
         </div>
-        <div className="tiles">
+        {isPending ? (
+          <div className="tiles" aria-busy="true" aria-label="Memuat kantong">
+            {[0, 1, 2, 3].map((n) => <div key={n} className="skeleton skel-tile" />)}
+          </div>
+        ) : (
+        <div className="tiles stagger">
           {pockets.map((p, n) => (
-            <div className="tile" key={p.id} style={tone(palet[n % palet.length])}>
-              <i><Icon name="coin" /></i>
+            <div className="tile" key={p.id} style={{ ...tone(palet[n % palet.length]), '--i': n } as React.CSSProperties}>
+              <i><Icon name={icons[p.kind] ?? 'coin'} /></i>
               {p.name}
               <small>{sisaSingkat(Number(p.balance))}</small>
             </div>
           ))}
         </div>
+        )}
       </section>
 
 

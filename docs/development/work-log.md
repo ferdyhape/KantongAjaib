@@ -4,6 +4,14 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-02 - Agen - Perapian UI/UX (#111)
+
+- Beranda: pintasan ikon (Laporan, Riwayat periode), Kelola kebutuhan jadi ikon, riwayat 5 baris + Lihat semua ke /riwayat (GET /api/transactions?page=), ikon tile per jenis kantong.
+- Daftar diarsipkan dilipat; Laporan dibagi tab Tren/Selisih/Saldo.
+- Umpan balik: skeleton, spinner, transisi halaman, masuk bertahap, efek tekan; mati lewat prefers-reduced-motion.
+- Radius 12/16px diganti token. Sisa px mentah (lebar/tinggi ikon) belum ditokenkan.
+- Pest 41/41, Vitest 13/13. Belum dicek visual di browser.
+
 ## 2026-12-02 - Agen - Fase 8 (Laporan)
 
 - Backend laporan A (tren), C (selisih), D (saldo) hanya baca; rentang cepat 3/6/12 (parameter last) dan bebas (from/to); periode berjalan ditandai sementara; mode tanggal kejadian hanya mengubah tampilan.

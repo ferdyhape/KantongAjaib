@@ -296,3 +296,22 @@ it('menampilkan laporan dengan tanda sementara dan tanpa NaN', async () => {
   expect(screen.getByText('+1 tambahan')).toBeInTheDocument()
   expect(document.body.textContent).not.toContain('NaN')
 })
+it('halaman Semua riwayat berpaginasi', async () => {
+  const user = userEvent.setup()
+  const tx = (id: number) => ({ id, type: 'keluar', title: `Jajan ${id}`, amount: '10000.00', paid: '10000.00', change: '0.00', shortfall: '0.00', occurred_on: '2026-12-01', backdated: false, reversed_at: null, note: null })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(
+        url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' })
+        : url.includes('page=2') ? json({ data: [tx(2)], current_page: 2, last_page: 2 })
+        : url.startsWith('/api/transactions?page=') ? json({ data: [tx(1)], current_page: 1, last_page: 2 })
+        : json([]),
+      ),
+    ),
+  )
+  renderApp('/riwayat')
+  expect(await screen.findByText('Jajan 1')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Berikutnya' }))
+  expect(await screen.findByText('Jajan 2')).toBeInTheDocument()
+})

@@ -162,7 +162,7 @@ a {
   height: 32px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--r-ctl);
   background: var(--grad);
   color: var(--on-accent);
   font-weight: var(--fw-extrabold);
@@ -274,7 +274,7 @@ a {
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--r-ctl);
   background: var(--tint);
   color: var(--tone);
   flex: none;
@@ -644,7 +644,7 @@ a {
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--r-ctl);
   background: var(--tint, var(--surface-2));
   color: var(--tone, var(--accent-text));
   flex: none;
@@ -1111,7 +1111,7 @@ b {
 .tile-ic.sm {
   width: var(--icon-tile);
   height: var(--icon-tile);
-  border-radius: 12px;
+  border-radius: var(--r-ctl);
 }
 
 .tile-ic:not(.big) svg {
@@ -1279,7 +1279,7 @@ b {
 .topbar .mark {
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: var(--r-ctl);
   font-size: var(--type-crumb);
 }
 
@@ -1573,3 +1573,29 @@ button.trx {
 .rpt td .bad, .rpt td span.bad { color: var(--bad); }
 .rpt-note { display: block; color: var(--ink-2); font-size: var(--fs-xs); margin-top: var(--sp-1); }
 .rpt-total th, .rpt-total td { background: var(--surface-2); }
+/* Umpan balik (#111): kerangka pemuat, transisi halaman, efek tekan. Semua mati lewat prefers-reduced-motion di atas. */
+@keyframes shimmer { 0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.skeleton { background: var(--surface-2); border-radius: var(--r-ctl); animation: shimmer 1.2s ease-in-out infinite; }
+.skel-row { height: 56px; margin-bottom: var(--sp-2); }
+.skel-tile { height: 84px; }
+.skel-chart { height: 220px; margin-bottom: var(--sp-4); border-radius: var(--r-card); }
+.spinner { display: block; width: var(--icon-glyph); height: var(--icon-glyph); border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+.page-in { animation: fade 0.22s ease-out; }
+.swap-in { animation: fade 0.2s ease-out; }
+.stagger > * { animation: rise-s 0.3s ease-out backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes rise-s { from { transform: translateY(8px); opacity: 0; } }
+.link-row, .tile, .trx, .act, .shortcuts a, .round, .btn { transition: transform 0.12s ease, background 0.15s, opacity 0.15s; }
+.link-row:active, .tile:active, .trx:active, .act:active, .shortcuts a:active, .round:active, .btn:active { transform: scale(0.97); }
+.btn:disabled { cursor: progress; }
+[data-busy] { opacity: 0.6; transition: opacity 0.15s; }
+.progress i, .bar i { transition: width 0.4s ease; }
+
+.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
+.shortcuts a { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--surface); border-radius: var(--r-card); font-size: var(--type-row); font-weight: var(--fw-medium); box-shadow: var(--shadow); }
+.shortcuts i { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--r-ctl); background: var(--surface-2); color: var(--accent-text); }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); }
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--sp-2); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary svg { margin-left: auto; transition: transform 0.2s; }
+.fold[open] > summary svg { transform: rotate(90deg); }

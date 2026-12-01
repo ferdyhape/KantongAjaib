@@ -62,7 +62,9 @@ export default function Shell() {
             ))}
           </nav>
         )}
+        <div key={pathname} className="page-in">
         <Outlet context={{ openCatat: () => setCatat(true) } satisfies ShellContext} />
+        </div>
       </main>
       {catat && <CatatSheet onClose={() => setCatat(false)} />}
     </div>

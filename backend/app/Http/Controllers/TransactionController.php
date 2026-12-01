@@ -20,7 +20,13 @@ class TransactionController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $rows = $request->user()->transactions()->orderByDesc('id')->limit(30)->get();
+        $query = $request->user()->transactions()->orderByDesc('id');
+
+        if ($request->filled('page')) {
+            return response()->json($query->paginate(20));
+        }
+
+        $rows = $query->limit(30)->get();
 
         return response()->json($rows);
     }

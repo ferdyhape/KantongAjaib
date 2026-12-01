@@ -200,6 +200,8 @@ export type TxnPreview = {
 export type Loans = { loans: { pocket_id: number; name: string; owed: string }[]; total_owed: string }
 
 export const fetchTransactions = () => request<Txn[]>('GET', '/api/transactions')
+export type TxnPage = { data: Txn[]; current_page: number; last_page: number }
+export const fetchTransactionsPage = (page: number) => request<TxnPage>('GET', `/api/transactions?page=${page}`)
 export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
 export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
 export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)

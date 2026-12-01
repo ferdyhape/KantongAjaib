@@ -204,6 +204,7 @@ export default function LaporanPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [byEvent, setByEvent] = useState(false)
+  const [tab, setTab] = useState<'tren' | 'selisih' | 'saldo'>('tren')
   const basis = byEvent ? 'event' : 'record'
   const free = range === 'bebas' && from !== '' && to !== ''
 
@@ -250,7 +251,7 @@ export default function LaporanPage() {
         />
       </section>
 
-      {!ok && <p className="hint">Memuat...</p>}
+      {!ok && <div aria-busy="true" aria-label="Memuat laporan"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /></div>}
       {ok && data.needs.length === 0 && (
         <div className="empty">
           <span className="tile-ic big"><Icon name="coin" /></span>
@@ -259,9 +260,17 @@ export default function LaporanPage() {
       )}
       {ok && data.needs.length > 0 && (
         <>
-          <Trend r={data} />
-          <Selisih r={data} />
-          <Saldo r={data} />
+          <Segmented
+            label="Bagian laporan"
+            value={tab}
+            onChange={setTab}
+            options={[{ id: 'tren', label: 'Tren' }, { id: 'selisih', label: 'Selisih' }, { id: 'saldo', label: 'Saldo' }]}
+          />
+          <div key={tab} className="swap-in">
+            {tab === 'tren' && <Trend r={data} />}
+            {tab === 'selisih' && <Selisih r={data} />}
+            {tab === 'saldo' && <Saldo r={data} />}
+          </div>
         </>
       )}
     </>

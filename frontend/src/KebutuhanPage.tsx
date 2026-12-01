@@ -159,10 +159,10 @@ export default function KebutuhanPage() {
       {active.length > 0 && <ul className="rows">{active.map(row)}</ul>}
 
       {archived.length > 0 && (
-        <section aria-label="Diarsipkan">
-          <h2 className="group-title">Diarsipkan <Chip>{archived.length}</Chip></h2>
+        <details className="fold">
+          <summary className="group-title">Diarsipkan <Chip>{archived.length}</Chip><Icon name="chev" /></summary>
           <ul className="rows">{archived.map((n, i) => row(n, i))}</ul>
-        </section>
+        </details>
       )}
 
       {open && (
