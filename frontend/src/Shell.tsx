@@ -1,13 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Fragment } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from './api'
 import Icon from './Icon'
 
-const titles: Record<string, string> = { '/pengaturan': 'Pengaturan', '/kebutuhan': 'Kebutuhan' }
+// Halaman utama adalah akar breadcrumb; sub-halaman ditambahkan setelah ">".
+const roots: Record<string, string> = { pengaturan: 'Pengaturan', kebutuhan: 'Kebutuhan' }
 
 export default function Shell() {
   const { pathname } = useLocation()
-  const current = titles[pathname]
+  const [root, ...subs] = pathname.split('/').filter(Boolean)
+  const trail = root && roots[root] ? [{ label: roots[root], to: '/' + root }, ...subs.map((x) => ({ label: x, to: '' }))] : []
   const queryClient = useQueryClient()
   const out = useMutation({
     mutationFn: logout,
@@ -41,11 +44,14 @@ export default function Shell() {
         </NavLink>
       </nav>
       <main className="shell-main">
-        {current && (
+        {trail.length > 0 && (
           <nav className="crumbs" aria-label="Breadcrumb">
-            <Link to="/">Beranda</Link>
-            <Icon name="chev" />
-            <span aria-current="page">{current}</span>
+            {trail.map((c, i) => (
+              <Fragment key={c.label}>
+                {i > 0 && <Icon name="chev" />}
+                {i === trail.length - 1 ? <span aria-current="page">{c.label}</span> : <Link to={c.to}>{c.label}</Link>}
+              </Fragment>
+            ))}
           </nav>
         )}
         <Outlet />

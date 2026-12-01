@@ -1132,3 +1132,7 @@ b {
   padding: var(--sp-3) 0 var(--sp-1);
 }
 
+
+.page-head.end {
+  justify-content: flex-end;
+}

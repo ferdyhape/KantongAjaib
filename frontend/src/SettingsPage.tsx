@@ -102,12 +102,6 @@ function SettingsForm({ initial }: { initial: Settings }) {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Pengaturan</h1>
-          <p className="hint">Atur periode, gaji, dan notifikasi.</p>
-        </div>
-      </div>
       {groups.map((g) => (
         <Group key={g.title} title={g.title} list>
           {g.fields.map((f) => (

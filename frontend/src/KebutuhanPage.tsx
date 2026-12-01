@@ -137,11 +137,7 @@ export default function KebutuhanPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Kebutuhan</h1>
-          <p className="hint">Tiap kebutuhan punya kantong sendiri.</p>
-        </div>
+      <div className="page-head end">
         <button type="button" className="round add" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
           <Icon name="plus" />
         </button>
