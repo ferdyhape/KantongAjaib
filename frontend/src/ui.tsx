@@ -33,19 +33,35 @@ export function TextField({ label, hint, error, prefix, ...rest }: Omit<FieldPro
     // Nominal rupiah: tampil dengan titik ribuan, nilai ke pemanggil tetap angka murni.
     const { value, onChange, ...others } = rest
     const raw = String(value ?? '').split('.')[0].replace(/\D/g, '')
+    const emit = (digits: string) =>
+      onChange?.({ target: { value: digits }, currentTarget: { value: digits } } as unknown as ChangeEvent<HTMLInputElement>)
+    const quick = [{ l: '000', f: (n: number) => n * 1000 }, ...[1, 10, 100].map((k) => ({ l: `+${k}rb`, f: (n: number) => n + k * 1000 }))]
     return (
-      <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
-        <input
-          {...others}
-          inputMode="numeric"
-          value={groupRibu(raw)}
-          onChange={(e) => {
-            const digits = e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
-            onChange?.({ ...e, target: { value: digits }, currentTarget: { value: digits } } as unknown as ChangeEvent<HTMLInputElement>)
-          }}
-          aria-invalid={error ? true : undefined}
-        />
-      </FieldShell>
+      <>
+        <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
+          <input
+            {...others}
+            inputMode="numeric"
+            value={groupRibu(raw)}
+            onChange={(e) => {
+              const short = e.target.value.trim().match(/^(\d+)\s*(k|rb|jt)$/i)
+              const digits = short
+                ? String(Number(short[1]) * (short[2].toLowerCase() === 'jt' ? 1_000_000 : 1000))
+                : e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
+              emit(digits)
+            }}
+            aria-invalid={error ? true : undefined}
+          />
+        </FieldShell>
+        {!others.readOnly && !others.disabled && (
+          <div className="quick-amt" role="group" aria-label="Pilihan nominal cepat">
+            {quick.map((q) => (
+              <button key={q.l} type="button" className="chip-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => emit(String(q.f(Number(raw || 0))))}>{q.l}</button>
+            ))}
+            <button type="button" className="chip-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => emit('')}>Hapus</button>
+          </div>
+        )}
+      </>
     )
   }
   return (

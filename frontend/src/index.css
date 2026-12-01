@@ -1734,3 +1734,25 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 }
 
 .balance .skel-amt { margin-top: var(--sp-2); }
+
+.quick-amt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: calc(var(--sp-2) * -1);
+}
+.chip-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--type-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip-btn:active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
