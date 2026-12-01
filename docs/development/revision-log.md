@@ -35,6 +35,12 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Perapian navbar dan Beranda (#112)
+
+- Navbar jadi 5 slot sejajar (Beranda, Jatah, +, Tabungan, Pengaturan); ikon pengaturan diganti slider; ikon grafik baru untuk Laporan.
+- Grid tile kantong 3 kolom agar tidak ada baris yatim; tautan Beranda dikelompokkan; jarak antarbagian memakai --sp-5.
+- Dicatat setelah kode (terlewat di commit a41e6ec).
+
 ## 2026-12-02 - Perapian UI/UX seluruh halaman (#111)
 
 **Pernyataan pemilik:** tidak semua data asal ditampilkan; pertimbangkan hierarki, highlight, halaman detail, paginasi dan tombol Lihat semua; aksi berupa teks mentah (mis. Kelola kebutuhan) diganti ikon; tambah umpan balik (loading, animasi) agar tidak terkesan ala kadarnya. Acuan: docs/frontend-reference dan design token.

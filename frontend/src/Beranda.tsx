@@ -71,7 +71,7 @@ export default function Beranda() {
       </div>
 
       <nav className="shortcuts" aria-label="Pintasan">
-        <Link to="/laporan"><i><Icon name="coin" /></i>Laporan</Link>
+        <Link to="/laporan"><i><Icon name="chart" /></i>Laporan</Link>
         <Link to="/riwayat-periode"><i><Icon name="clock" /></i>Riwayat periode</Link>
       </nav>
 

@@ -1612,3 +1612,9 @@ button.trx {
 .shortcuts a { color: var(--ink); text-decoration: none; }
 .shortcuts a span, .shortcuts a { line-height: var(--lh-tight); }
 .page-in { display: grid; gap: var(--sp-5); align-content: start; }
+
+.tiles { grid-template-columns: repeat(3, 1fr); }
+
+/* Tombol tambah tidak lagi melayang agar tidak menumpuk dengan FAB navigasi (#112) */
+.float-add { position: static; transform: none; width: 100%; padding: 0; }
+.float-add .round, .float-add .round.add { width: var(--touch); height: var(--touch); box-shadow: none; background: var(--accent); color: var(--on-accent); }
