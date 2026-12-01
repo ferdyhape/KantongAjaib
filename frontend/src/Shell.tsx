@@ -35,6 +35,10 @@ export default function Shell() {
           <Icon name="home" />
           <span>Beranda</span>
         </NavLink>
+        <NavLink to="/tabungan">
+          <Icon name="bag" />
+          <span>Tabungan</span>
+        </NavLink>
         <button type="button" className="fab" disabled aria-label="Catat transaksi (segera hadir)" title="Segera hadir">
           <Icon name="plus" />
         </button>

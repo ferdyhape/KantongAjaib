@@ -31,7 +31,16 @@ export type NewNeed = {
   due_day?: number
   is_tekor?: boolean
 }
-export type Pocket = { id: number; kind: 'utama' | 'token' | 'tekor' | 'sisa'; name: string; balance: string; archived: boolean }
+export type Pocket = {
+  id: number
+  kind: 'utama' | 'token' | 'tekor' | 'sisa' | 'tabungan'
+  name: string
+  balance: string
+  archived: boolean
+  target: string | null
+  is_default_loan: boolean
+}
+export type SavingInput = { name: string; target?: string | null; is_default_loan?: boolean }
 
 export class ApiError extends Error {
   status: number
@@ -84,3 +93,11 @@ export const fetchPockets = () => request<Pocket[]>('GET', '/api/pockets')
 export const createNeed = (n: NewNeed) => request<Need>('POST', '/api/needs', n)
 export const setNeedArchived = (id: number, archive: boolean) =>
   request<Need>('POST', `/api/needs/${id}/${archive ? 'archive' : 'restore'}`)
+export const createSaving = (s: SavingInput) => request<Pocket>('POST', '/api/pockets', s)
+export const updateSaving = (id: number, s: SavingInput) => request<Pocket>('PUT', `/api/pockets/${id}`, s)
+export const setPocketArchived = (id: number, archive: boolean) =>
+  request<Pocket>('POST', `/api/pockets/${id}/${archive ? 'archive' : 'restore'}`)
+export const transfer = (t: { from_pocket_id: number; to_pocket_id: number; amount: string; note?: string }) =>
+  request<unknown>('POST', '/api/transfers', t)
+export const withdrawSisa = (id: number, w: { category_id: number; amount: string; note?: string }) =>
+  request<unknown>('POST', `/api/pockets/${id}/withdraw`, w)

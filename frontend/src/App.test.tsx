@@ -65,6 +65,35 @@ it('menampilkan kesalahan dari server saat login gagal', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Email atau kata sandi salah.')
 })
 
+it('membuat pecahan tabungan dari halaman Tabungan', async () => {
+  const user = userEvent.setup()
+  const pockets: unknown[] = [
+    { id: 1, kind: 'utama', name: 'Dompet Utama', balance: '0.00', archived: false, target: null, is_default_loan: false },
+    { id: 2, kind: 'sisa', name: 'Kantong Sisa', balance: '25000.00', archived: false, target: null, is_default_loan: false },
+  ]
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/pockets' && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body))
+        const made = { id: 3, kind: 'tabungan', balance: '0.00', archived: false, ...body }
+        pockets.push(made)
+        return Promise.resolve(json(made, 201))
+      }
+      return Promise.resolve(json(url === '/api/pockets' ? pockets : []))
+    }),
+  )
+  renderApp('/tabungan')
+  expect(await screen.findByText('Rp 25.000')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Tambah pecahan' }))
+  await user.type(await screen.findByLabelText('Nama pecahan'), 'Dana Darurat')
+  await user.type(screen.getByLabelText(/Target/), '1000000')
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  expect(await screen.findByText('Dana Darurat')).toBeInTheDocument()
+  expect(screen.getByText(/dari Rp 1\.000\.000/)).toBeInTheDocument()
+})
+
 it('menambah kebutuhan dari halaman Kebutuhan', async () => {
   const user = userEvent.setup()
   const needs: unknown[] = []

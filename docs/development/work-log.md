@@ -4,6 +4,12 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 - Agen - Fase 3 (Kantong Sisa dan Tabungan)
+
+- Backend: migrasi target dan pinjaman bawaan, API pecahan, Pindah, dan tarik Kantong Sisa (17 tes Pest lulus).
+- Frontend: tab Tabungan di navigasi, halaman pecahan, form Pindah/Tarik/pecahan (5 tes Vitest lulus).
+- Menunggu uji manual dan konfirmasi pemilik.
+
 ## 2026-12-01 - Agen - Fase 2 (Data master dan kantong)
 
 - Backend: migrasi (categories, needs, pockets, pocket_logs append-only via trigger), model, AkunDefaults (seed idempoten), API kategori/kebutuhan/kantong/log. 13 tes Pest lulus.

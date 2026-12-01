@@ -47,6 +47,7 @@ const paths: Record<string, ReactNode> = {
   bell: <path d="M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4" />,
   chev: <path d="M9 6l6 6-6 6" />,
   lock: <path d="M5 11h14v9H5zM8 11V8a4 4 0 118 0v3" />,
+  bag: <path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
 }
 

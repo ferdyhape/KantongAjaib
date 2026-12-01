@@ -6,6 +6,7 @@ import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
+import TabunganPage from './TabunganPage'
 
 export default function App() {
   const { data: user, isPending, error } = useQuery({
@@ -35,6 +36,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Beranda />} />
+        <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
       </Route>
