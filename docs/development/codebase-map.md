@@ -37,3 +37,7 @@ Titik masuk: `backend/routes/api.php` (API, saat ini `GET /api/health`), `fronte
 ## Pemeliharaan
 
 Perbarui berkas ini dalam perubahan YANG SAMA yang menambah atau menghapus titik masuk, atau mengubah tanggung jawab berkas inti. Jelaskan tanggung jawab dan hubungan, bukan daftar berkas.
+
+## Menjalankan semuanya
+
+`.\dev.ps1` dari root: memilih dua port bebas otomatis, menjalankan backend dan frontend, mengatur proxy Vite dan SANCTUM_STATEFUL_DOMAINS, lalu mencetak URL aplikasi. Ctrl+C menghentikan keduanya.

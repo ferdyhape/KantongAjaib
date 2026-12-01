@@ -17,8 +17,8 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
-      '/sanctum': 'http://127.0.0.1:8000',
+      '/api': process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
+      '/sanctum': process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
     },
   },
   test: {
