@@ -66,6 +66,11 @@ export default function Beranda() {
           <Icon name="chev" />
         </Link>
       )}
+      <Link to="/laporan" className="link-row">
+        <span className="tile-ic sm"><Icon name="coin" /></span>
+        <span className="row-main"><strong>Laporan</strong><small>Tren hemat, boros, dan saldo antar periode</small></span>
+        <Icon name="chev" />
+      </Link>
       <Link to="/riwayat-periode" className="link-row">
         <span className="tile-ic sm"><Icon name="clock" /></span>
         <span className="row-main"><strong>Riwayat periode</strong></span>

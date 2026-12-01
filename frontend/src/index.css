@@ -1560,3 +1560,16 @@ button.trx {
   display: grid;
   gap: var(--sp-2);
 }
+
+/* Laporan */
+.chart-box { position: relative; height: 220px; margin-bottom: var(--sp-4); }
+.rpt-scroll { overflow-x: auto; }
+.rpt { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+.rpt th, .rpt td { padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.rpt thead th { color: var(--ink-2); font-weight: 600; }
+.rpt tbody th { font-weight: 600; }
+.rpt td span { color: var(--ink-2); }
+.rpt td .good { color: var(--good); }
+.rpt td .bad, .rpt td span.bad { color: var(--bad); }
+.rpt-note { display: block; color: var(--ink-2); font-size: var(--fs-xs); margin-top: var(--sp-1); }
+.rpt-total th, .rpt-total td { background: var(--surface-2); }

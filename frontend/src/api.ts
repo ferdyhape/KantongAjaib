@@ -263,3 +263,42 @@ export const closePeriod = (b: { accept_unpaid: boolean; utama_split: { pocket_i
   request<{ period: string; summary: ClosingSummary }>('POST', '/api/period/close', b)
 export const fetchClosings = () => request<ClosingRow[]>('GET', '/api/period/closings')
 export const fetchClosing = (id: number) => request<ClosingDetail>('GET', `/api/period/closings/${id}`)
+
+export type ReportCell = {
+  period: string
+  jatah_tokens: number
+  jatah_amount: string
+  used_tokens: number
+  extra_tokens: number
+  kembalian: string
+  tekor: string
+  net: string
+  verdict: 'hemat' | 'boros' | 'seimbang'
+  susulan_count: number
+  susulan_amount: string
+}
+export type ReportNeed = { need_id: number | null; name: string; color: string | null; cells: ReportCell[] }
+export type ReportTotal = Omit<ReportCell, 'jatah_tokens' | 'jatah_amount' | 'used_tokens' | 'extra_tokens'>
+export type ReportSaldo = {
+  period: string
+  sisa: string
+  loans_outstanding: string
+  tabungan: { pocket_id: number; name: string; seharusnya: string; pinjaman: string; tersedia: string }[]
+}
+export type ReportPeriod = { period: string; status: 'closed' | 'open' }
+export type Report = {
+  basis: 'record' | 'event'
+  available_periods: ReportPeriod[]
+  range: { from: string; to: string }
+  periods: ReportPeriod[]
+  needs: ReportNeed[]
+  totals: ReportTotal[]
+  saldo: ReportSaldo[]
+}
+export const fetchReport = (q: { from?: string; to?: string; last?: number; basis: 'record' | 'event' }) => {
+  const p = new URLSearchParams({ basis: q.basis })
+  if (q.from) p.set('from', q.from)
+  if (q.to) p.set('to', q.to)
+  if (q.last) p.set('last', String(q.last))
+  return request<Report>('GET', `/api/reports?${p}`)
+}

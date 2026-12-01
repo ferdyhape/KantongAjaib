@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from './App'
 
+vi.mock('react-chartjs-2', () => ({ Bar: () => <div />, Line: () => <div /> }))
+
 afterEach(() => vi.unstubAllGlobals())
 
 function renderApp(path = '/') {
@@ -270,4 +272,27 @@ it('menampilkan layar Tutup Bulan dan mengunci tombol sampai tagihan token diset
   expect(btn).toBeDisabled()
   await user.click(screen.getByRole('switch', { name: /Lanjutkan konversi/ }))
   expect(btn).toBeEnabled()
+})
+
+it('menampilkan laporan dengan tanda sementara dan tanpa NaN', async () => {
+  const cell = { period: '2026-12', jatah_tokens: 5, jatah_amount: '100000.00', used_tokens: 3, extra_tokens: 1, kembalian: '40000.00', tekor: '0.00', net: '40000.00', verdict: 'hemat', susulan_count: 1, susulan_amount: '20000.00' }
+  const report = {
+    basis: 'record',
+    available_periods: [{ period: '2026-12', status: 'open' }],
+    range: { from: '2026-12', to: '2026-12' },
+    periods: [{ period: '2026-12', status: 'open' }],
+    needs: [{ need_id: 1, name: 'Makan', color: null, cells: [cell] }],
+    totals: [{ period: '2026-12', kembalian: '40000.00', tekor: '0.00', net: '40000.00', verdict: 'hemat', susulan_count: 1, susulan_amount: '20000.00' }],
+    saldo: [{ period: '2026-12', sisa: '10000.00', loans_outstanding: '0.00', tabungan: [] }],
+  }
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : url.startsWith('/api/reports') ? json(report) : json([])),
+    ),
+  )
+  renderApp('/laporan')
+  expect((await screen.findAllByText('sementara')).length).toBeGreaterThan(0)
+  expect(screen.getByText('+1 tambahan')).toBeInTheDocument()
+  expect(document.body.textContent).not.toContain('NaN')
 })

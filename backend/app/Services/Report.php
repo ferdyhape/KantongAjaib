@@ -15,7 +15,7 @@ class Report
     private const ZERO = ['jatah_tokens' => 0, 'jatah_amount' => 0.0, 'used_tokens' => 0, 'extra_tokens' => 0,
         'kembalian' => 0.0, 'tekor' => 0.0, 'susulan_count' => 0, 'susulan_amount' => 0.0];
 
-    public static function build(User $user, ?string $from, ?string $to, string $basis): array
+    public static function build(User $user, ?string $from, ?string $to, string $basis, int $last = 6): array
     {
         $current = PeriodService::keyFor($user);
         $closed = DB::table('period_closings')->where('user_id', $user->id)->pluck('period')->all();
@@ -26,7 +26,7 @@ class Report
 
         $available = array_map(fn ($p) => ['period' => $p, 'status' => in_array($p, $closed, true) ? 'closed' : 'open'], $keys);
         $to = $to ?: end($keys);
-        $from = $from ?: $keys[max(0, count($keys) - 6)];
+        $from = $from ?: $keys[max(0, count($keys) - $last)];
         if ($from > $to) {
             [$from, $to] = [$to, $from];
         }

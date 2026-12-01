@@ -4,6 +4,14 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-02 - Agen - Fase 8 (Laporan)
+
+- Backend laporan A (tren), C (selisih), D (saldo) hanya baca; rentang cepat 3/6/12 (parameter last) dan bebas (from/to); periode berjalan ditandai sementara; mode tanggal kejadian hanya mengubah tampilan.
+- Frontend: LaporanPage dengan grafik Chart.js (warna dibaca dari token CSS) dan tabel; tautan Laporan di Beranda.
+- Belum: seeder dengan banyak periode tertutup (butuh simulasi lintas bulan), jadi kotaknya di roadmap dibiarkan kosong.
+- Asumsi untuk dikonfirmasi pemilik: pinjaman = saldo tabungan negatif (tidak dilacak terpisah); tekor = semua log tutup kekurangan.
+- Pest 40/40, Vitest 12/12, tsc, lint, build lulus.
+
 ## 2026-12-02 - Agen - Fase 7 (Tutup Bulan dan riwayat)
 
 - Backend: tabel period_closings, PeriodClosing (pratinjau, tutup atomik, potret JSON), PeriodClosingController (pratinjau, tutup, riwayat, detail, CSV), kunci pembatalan transaksi di periode tertutup (38 tes Pest lulus).

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
@@ -10,7 +11,10 @@ import Shell from './Shell'
 import TabunganPage from './TabunganPage'
 import TagihanPage from './TagihanPage'
 import TutupBulanPage from './TutupBulanPage'
+
 import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
+
+const LaporanPage = lazy(() => import('./LaporanPage'))
 
 export default function App() {
   const { data: user, isPending, error } = useQuery({
@@ -44,6 +48,7 @@ export default function App() {
         <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
+        <Route path="/laporan" element={<Suspense fallback={<p className="hint">Memuat...</p>}><LaporanPage /></Suspense>} />
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
