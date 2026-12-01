@@ -60,6 +60,7 @@ const paths: Record<string, ReactNode> = {
   copy: <path d="M8 8h12v12H8zM16 8V4H4v12h4" />,
   doc: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" />,
   alert: <path d="M12 3L2 20h20zM12 10v5M12 18h.01" />,
+  loan: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM15 9l-6 6M9 10v5h5" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
 }
 

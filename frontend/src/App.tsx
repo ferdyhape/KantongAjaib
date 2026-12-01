@@ -17,6 +17,9 @@ import TutupBulanPage from './TutupBulanPage'
 
 import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
 
+import KebutuhanDetailPage from './KebutuhanDetailPage'
+import PocketDetailPage from './PocketDetailPage'
+import TransactionDetailPage from './TransactionDetailPage'
 const LaporanPage = lazy(() => import('./LaporanPage'))
 
 import Icon from './Icon'
@@ -80,6 +83,9 @@ export default function App() {
         <Route path="/kantong/:kind" element={<KantongPage />} />
         <Route path="/jatah" element={<JatahPage />} />
         <Route path="/tabungan" element={<TabunganPage />} />
+        <Route path="/tabungan/:id" element={<PocketDetailPage />} />
+        <Route path="/riwayat/:id" element={<TransactionDetailPage />} />
+        <Route path="/kebutuhan/:id" element={<KebutuhanDetailPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
         <Route path="/laporan" element={<Suspense fallback={<LaporanSkeleton />}><LaporanPage /></Suspense>} />

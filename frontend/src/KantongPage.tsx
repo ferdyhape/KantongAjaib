@@ -23,6 +23,7 @@ export default function KantongPage() {
   if (!(kind in groups)) return <Navigate to="/" replace />
   const group = groups[kind as Kind]
   const direct = new Set((needs.data ?? []).filter((n) => n.pay_method === 'langsung').map((n) => n.name))
+  const needId = new Map((needs.data ?? []).map((n) => [n.name, n.id]))
   const list = (pockets.data ?? []).filter((p) => p.kind === kind && !p.archived && !direct.has(p.name))
   const total = list.reduce((s, p) => s + Number(p.balance), 0)
   const q = search.trim().toLowerCase()
@@ -33,9 +34,9 @@ export default function KantongPage() {
   const row = (p: Pocket, i: number) => (
     <li key={p.id} className="row" style={tone(palet[i % palet.length])}>
       <span className="tile-ic"><Icon name={group.icon} /></span>
-      <span className="row-main">
+      <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
-      </span>
+      </Link>
       <b className="row-amt">{rp(Number(p.balance))}</b>
     </li>
   )
@@ -61,7 +62,7 @@ export default function KantongPage() {
 
       {kind === 'token' && (
         <section aria-labelledby="h-daftar" className="hari">
-          <div className="sec-head"><h2 id="h-daftar">{list.length} kebutuhan</h2></div>
+          <div className="sec-head"><h2 id="h-daftar">{loading ? 'Kebutuhan' : `${list.length} kebutuhan`}</h2></div>
           {loading ? (
             <KantongListSkeleton />
           ) : filtered.length === 0 ? (

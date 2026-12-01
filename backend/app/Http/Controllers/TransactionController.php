@@ -27,8 +27,10 @@ class TransactionController extends Controller
                 'type' => ['nullable', 'in:token,masuk,keluar,pindah'],
                 'month' => ['nullable', 'date_format:Y-m'],
                 'q' => ['nullable', 'string', 'max:100'],
+                'need_id' => ['nullable', 'integer'],
             ]);
-            $query->when($filters['type'] ?? null, fn ($q, $v) => $q->where('type', $v))
+            $query->when($filters['need_id'] ?? null, fn ($q, $v) => $q->where('need_id', $v))
+                ->when($filters['type'] ?? null, fn ($q, $v) => $q->where('type', $v))
                 ->when($filters['month'] ?? null, fn ($q, $v) => $q->where('occurred_on', 'like', $v.'-%'))
                 ->when($filters['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('title', 'like', "%{$v}%")->orWhere('note', 'like', "%{$v}%")));
 
@@ -38,6 +40,11 @@ class TransactionController extends Controller
         $rows = $query->limit(30)->get();
 
         return response()->json($rows);
+    }
+
+    public function show(Request $request, int $id): JsonResponse
+    {
+        return response()->json($request->user()->transactions()->findOrFail($id));
     }
 
     /** Teks Other yang pernah dipakai, agar penulisan seragam (#84). */

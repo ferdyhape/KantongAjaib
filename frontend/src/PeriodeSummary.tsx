@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import Icon from './Icon'
+import { groups } from './kantongGroups'
 import { Chip } from './ui'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
@@ -53,7 +55,7 @@ export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
             {s.spending_by_category.map((c, n) => (
               <li key={c.category} className="row" style={tone(palet[n % palet.length])}>
                 <span className="tile-ic"><Icon name="tag" /></span>
-                <span className="row-main"><strong>{c.category}</strong></span>
+                <Link to={`/riwayat?q=${encodeURIComponent(c.category)}&month=${s.period}`} className="row-main row-link"><strong>{c.category}</strong></Link>
                 <b className="row-amt">{rp(c.total)}</b>
               </li>
             ))}
@@ -67,10 +69,10 @@ export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
           {s.pockets.map((p, n) => (
             <li key={`${p.kind}-${p.pocket}`} className="row" style={tone(palet[n % palet.length])}>
               <span className="tile-ic"><Icon name="wallet" /></span>
-              <span className="row-main">
+              <Link to={p.kind in groups ? `/kantong/${p.kind}` : '/tabungan'} className="row-main row-link">
                 <strong>{p.pocket}</strong>
                 <small>Awal {rp(p.opening)}</small>
-              </span>
+              </Link>
               <b className="row-amt">{rp(p.closing)}</b>
             </li>
           ))}

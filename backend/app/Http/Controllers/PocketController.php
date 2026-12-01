@@ -13,6 +13,18 @@ use Illuminate\Validation\ValidationException;
 
 class PocketController extends Controller
 {
+    /** Mutasi satu kantong, terbaru dulu (#125). */
+    public function logs(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $pocket = $user->pockets()->findOrFail($id);
+        $rows = $user->pocketLogs()->where(fn ($q) => $q->where('from_pocket_id', $pocket->id)->orWhere('to_pocket_id', $pocket->id))
+            ->orderByDesc('id')->limit(50)->get(['id', 'event', 'from_pocket_id', 'to_pocket_id', 'amount', 'reason', 'occurred_at', 'transaction_id', 'reverses_id'])
+            ->map(fn ($l) => [...$l->toArray(), 'direction' => $l->to_pocket_id === $pocket->id ? 'in' : 'out']);
+
+        return response()->json($rows);
+    }
+
     /** Saldo selalu dihitung dari log (#8, #52): masuk ke kantong dikurangi keluar dari kantong. */
     public function index(Request $request): JsonResponse
     {

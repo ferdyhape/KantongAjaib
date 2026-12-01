@@ -1549,7 +1549,7 @@ button.trx {
 .spinner { display: block; width: var(--icon-glyph); height: var(--icon-glyph); border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
 .page-in { animation: fade 0.22s ease-out; }
 .swap-in { animation: fade 0.2s ease-out; }
-.stagger > * { animation: rise-s 0.3s ease-out backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+.stagger > * { animation: rise-s 0.3s ease-out backwards; animation-delay: calc(min(var(--i, 0), 6) * 40ms); }
 @keyframes rise-s { from { transform: translateY(8px); opacity: 0; } }
 .link-row, .tile, .trx, .act, .shortcuts a, .round, .btn { transition: transform 0.12s ease, background 0.15s, opacity 0.15s; }
 .link-row:active, .tile:active, .trx:active, .act:active, .shortcuts a:active, .round:active, .btn:active { transform: scale(0.97); }
@@ -1796,3 +1796,37 @@ a.link-row { color: inherit; text-decoration: none; }
 .row-meta { flex-wrap: wrap; white-space: normal; row-gap: var(--sp-1); }
 .row-main > small.row-meta { overflow: visible; white-space: normal; display: flex; align-items: center; gap: var(--sp-2); }
 body:has(.float-add) .shell-main { padding-bottom: calc(var(--sp-7) * 2); }
+.balance:has(.acts) { padding-bottom: var(--sp-4); gap: var(--sp-3); }
+.balance .act { line-height: var(--lh-tight); }
+.balance .act { font-size: var(--fs-s); font-weight: var(--fw-medium); }
+.balance .act { font-weight: var(--fw-regular); opacity: 0.85; }
+
+.row-link { color: inherit; text-decoration: none; min-width: 0; }
+.row-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+table th[scope=row] a { color: inherit; text-decoration: none; }
+table th[scope=row] a:hover { text-decoration: underline; }
+a.trx { color: inherit; text-decoration: none; }
+a.btn { text-decoration: none; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+/* Tombol sekunder di atas latar halaman harus tampak sebagai tombol */
+.hari .btn.soft, .pager .btn.soft, a.btn.soft { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); gap: var(--sp-2); }
+.btn.soft svg { width: var(--icon-glyph); height: var(--icon-glyph); }
+button.btn.soft { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
+button.btn.soft:disabled { opacity: .5; box-shadow: none; }
+/* Baris beranimasi (transform/opacity) membentuk lapisan sendiri; nav harus di atasnya */
+.nav { z-index: 7; }
+/* Jumlah di bawah judul pada baris beraksi, supaya baris tidak sesak */
+.row-main .row-amt { display: block; margin: 0; padding: 0; }
+/* Skeleton rincian: dua kolom sama lebar, nilai rata kanan */
+.skel-page .detail { grid-template-columns: 1fr 1fr; }
+.skel-page .detail dd .skel-bar { margin-left: auto; }
+.skel-page > .skel-auth-btn { background: var(--surface); }
+.trx .ic.skel-ic { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.row-sum { display: flex; align-items: baseline; gap: var(--sp-2); }
+.row-sum small { color: var(--ink-2); }
+.row-tag { display: block; margin-top: var(--sp-1); }
+.row-tag .chip { margin-left: 0; }
+.skel-card { display: grid; gap: var(--sp-3); }
+.balance .chip { margin-left: 0; }
+.row-flag { display: inline-flex; vertical-align: middle; margin-left: var(--sp-2); color: var(--accent-text); }
+.row-flag svg { width: 1.15em; height: 1.15em; }

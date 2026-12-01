@@ -183,6 +183,7 @@ export type Txn = {
   occurred_on: string
   backdated: boolean
   reversed_at: string | null
+  need_id: number | null
 }
 export type SourceRow = { pocket_id: number; amount: string }
 export type PlanRow = { pocket_id: number; name: string; kind: Pocket['kind']; amount: string; available: string }
@@ -216,14 +217,18 @@ export type Loans = { loans: { pocket_id: number; name: string; owed: string }[]
 
 export const fetchTransactions = () => request<Txn[]>('GET', '/api/transactions')
 export type TxnPage = { data: Txn[]; current_page: number; last_page: number }
-export type TxnFilter = { type?: Txn['type']; month?: string; q?: string }
+export type TxnFilter = { type?: Txn['type']; month?: string; q?: string; need_id?: number }
 export const fetchTransactionsPage = (page: number, f: TxnFilter = {}) => {
   const p = new URLSearchParams({ page: String(page) })
   if (f.type) p.set('type', f.type)
   if (f.month) p.set('month', f.month)
   if (f.q) p.set('q', f.q)
+  if (f.need_id) p.set('need_id', String(f.need_id))
   return request<TxnPage>('GET', `/api/transactions?${p}`)
 }
+export const fetchTransaction = (id: number) => request<Txn>('GET', `/api/transactions/${id}`)
+export type PocketLogRow = { id: number; event: string; amount: string; reason: string; occurred_at: string; direction: 'in' | 'out'; transaction_id: number | null; reverses_id: number | null }
+export const fetchPocketLogs = (id: number) => request<PocketLogRow[]>('GET', `/api/pockets/${id}/logs`)
 export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
 export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
 export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)

@@ -35,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/needs/{id}/archive', [NeedController::class, 'archive']);
     Route::post('/needs/{id}/restore', [NeedController::class, 'restore']);
     Route::get('/pockets', [PocketController::class, 'index']);
+    Route::get('/pockets/{id}/logs', [PocketController::class, 'logs']);
     Route::post('/pockets', [PocketController::class, 'store']);
     Route::put('/pockets/{id}', [PocketController::class, 'update']);
     Route::post('/pockets/{id}/archive', [PocketController::class, 'archive']);
@@ -50,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/allotments/{id}/approve', [AllotmentController::class, 'approve']);
     Route::post('/allotments/{id}/template', [AllotmentController::class, 'saveTemplate']);
     Route::get('/transactions', [TransactionController::class, 'index']);
+    Route::get('/transactions/{id}', [TransactionController::class, 'show'])->whereNumber('id');
     Route::get('/transactions/notes', [TransactionController::class, 'notes']);
     Route::post('/transactions/preview', [TransactionController::class, 'preview']);
     Route::post('/transactions', [TransactionController::class, 'store']);

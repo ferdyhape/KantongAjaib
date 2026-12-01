@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import Icon from './Icon'
 
 /* Kerangka pemuatan: memakai kelas layout asli tiap halaman supaya bentuknya sama persis dengan konten. */
@@ -39,18 +39,18 @@ export function SkHead() {
   return <div className="sec-head"><Bar w={40} /></div>
 }
 
-type RowOpts = { n?: number; icon?: boolean; sub?: boolean; amount?: boolean; acts?: number; btn?: boolean; link?: boolean }
+type RowOpts = { n?: number; icon?: boolean; sub?: boolean; amount?: boolean; acts?: number; btn?: boolean; link?: boolean; stack?: boolean }
 
 /** Daftar baris (.rows). `link` meniru baris tautan Beranda; `acts` meniru tombol bulat kecil di ujung. */
-export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 0, btn = false, link = false }: RowOpts) {
+export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 0, btn = false, link = false, stack = false }: RowOpts) {
   return (
     <ul className="rows" aria-hidden="true">
       {Array.from({ length: n }, (_, i) => {
         const inner = (
           <>
             {icon && <span className={`tile-ic skel-ic${link ? ' sm' : ''}`} />}
-            <span className="row-main skel-txt"><Bar w={60} />{sub && <Bar w={40} thin />}</span>
-            {amount && <Bar w={20} />}
+            <span className="row-main skel-txt"><Bar w={60} />{stack && <Bar w={30} />}{sub && <Bar w={40} thin />}</span>
+            {amount && !stack && <Bar w={20} />}
             {btn && <span className="skel-btn" />}
             {Array.from({ length: acts }, (_, k) => <span key={k} className="round small skel-ic" />)}
             {link && <Icon name="chev" />}
@@ -68,6 +68,40 @@ export function SkSection(props: RowOpts) {
     <section className="hari" aria-hidden="true">
       <SkHead />
       <SkRows {...props} />
+    </section>
+  )
+}
+
+/** Daftar transaksi (.trx) dengan kepala hari, seperti TxnList. */
+export function SkTrx({ days = [3, 4, 3] }: { days?: number[] }) {
+  return (
+    <div aria-hidden="true">
+      {days.map((n, d) => (
+        <div key={d}>
+          <h3 className="day-head"><Bar w={30} thin /></h3>
+          {Array.from({ length: n }, (_, i) => (
+            <div key={i} className="trx">
+              <span className="ic skel-ic" />
+              <span className="ket"><Bar w={60} /></span>
+              <Bar w={20} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Daftar rincian (.detail): label di kiri, nilai di kanan. */
+export function SkDetail({ n = 3 }: { n?: number }) {
+  return (
+    <section className="hari" aria-hidden="true">
+      <SkHead />
+      <dl className="detail">
+        {Array.from({ length: n }, (_, i) => (
+          <Fragment key={i}><dt><Bar w={60} thin /></dt><dd><Bar w={40} thin /></dd></Fragment>
+        ))}
+      </dl>
     </section>
   )
 }
@@ -105,8 +139,8 @@ export function TabunganSkeleton() {
   return (
     <Root>
       <SkHero acts={1} />
-      <SkSection n={1} acts={2} />
-      <SkSection n={10} acts={1} />
+      <SkSection n={1} stack acts={2} />
+      <SkSection n={8} stack acts={1} />
     </Root>
   )
 }
@@ -142,7 +176,7 @@ export function TutupBulanSkeleton() {
 export function LaporanSkeleton() {
   return (
     <Root label="Memuat laporan">
-      <SkBlock h="chart" />
+      <div className="card skel-card" aria-hidden="true"><Bar w={30} thin /><span className="skeleton skel-field" /></div>
       <SkSection n={10} />
     </Root>
   )
@@ -164,7 +198,36 @@ export function KebutuhanSkeleton() {
 }
 
 export function PeriodeListSkeleton() {
-  return <Root><SkSection n={12} /></Root>
+  return <Root><SkRows n={12} /></Root>
+}
+
+export function KebutuhanDetailSkeleton() {
+  return (
+    <Root>
+      <SkHero acts={2} foot />
+      <SkDetail n={3} />
+      <section className="hari" aria-hidden="true"><SkHead /><SkTrx days={[4, 3]} /></section>
+    </Root>
+  )
+}
+
+export function PocketDetailSkeleton() {
+  return (
+    <Root>
+      <SkHero acts={2} foot />
+      <SkSection n={6} />
+    </Root>
+  )
+}
+
+export function TransactionDetailSkeleton() {
+  return (
+    <Root>
+      <SkHero foot />
+      <SkDetail n={4} />
+      <span className="skeleton skel-auth-btn" aria-hidden="true" />
+    </Root>
+  )
 }
 
 export function PeriodeDetailSkeleton() {
@@ -178,7 +241,7 @@ export function PeriodeDetailSkeleton() {
 }
 
 export function TxnListSkeleton() {
-  return <Root><SkRows n={14} /></Root>
+  return <Root><SkTrx /></Root>
 }
 
 /** Halaman masuk: merek di tengah, lalu kartu form (judul, dua kolom, tombol). */

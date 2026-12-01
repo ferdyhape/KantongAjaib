@@ -34,6 +34,20 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #124 — Antarmuka saling terhubung: tautan dan halaman detail
+
+- **Keputusan:** baris yang punya tujuan nyata menjadi tautan. Baru: `/tabungan/:id` (target, progres, mutasi, Ubah/Pindah) dan `/riwayat/:id` (rincian transaksi, batalkan). Riwayat memakai filter dari URL (`q`, `type`, `month`, `need_id`).
+- **Backend:** `GET /transactions/{id}`, `GET /pockets/{id}/logs`, filter `need_id` pada daftar transaksi.
+- **Juga:** `/kebutuhan/:id` (saldo, rincian, tagihan, transaksi terakhir) ditautkan dari Kantong Token, Tagihan dan Laporan. Tagihan tidak punya halaman sendiri; detailnya ada di sini.
+- **Juga:** jarak bawah kartu saldo ber-aksi dan teks aksi dibuat lebih ringan.
+
+- Tombol sekunder (.btn.soft pada tautan) kini berlatar putih, bayangan, teks aksen, dan chevron; paginasi Riwayat otomatis scroll ke atas.
+
+- Baris Tabungan: jumlah dipindah ke bawah judul (tidak sesak di 360px). Skeleton disesuaikan: Tabungan, Riwayat (kepala hari + baris trx), serta skeleton khusus untuk detail kebutuhan, pecahan, dan transaksi. Stagger dibatasi 6 langkah; `.nav` diberi z-index.
+
+- Addendum #124: baris Tabungan v2 (nominal+persen di bawah judul, chip Pinjaman bawaan di baris sendiri); kartu utama detail pecahan tanpa progress bar; skeleton ganda di Riwayat Periode dan Laporan dibenahi.
+
+---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 
 - **Keputusan:** teks kiri baris dipotong (subjudul ellipsis, judul boleh 2 baris), angka kanan tidak menyusut, chip meta boleh membungkus; label baris periode diringkas jadi Keluar; ruang bawah untuk FAB.

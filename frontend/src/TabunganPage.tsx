@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ApiError,
   createSaving,
@@ -150,7 +151,7 @@ function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () 
   )
 }
 
-function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => void }) {
+export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => void }) {
   const [name, setName] = useState(saving?.name ?? '')
   const [target, setTarget] = useState(saving?.target ? String(Number(saving.target)) : '')
   const [isDefault, setIsDefault] = useState(saving?.is_default_loan ?? false)
@@ -214,26 +215,18 @@ export default function TabunganPage() {
     return (
       <li key={p.id} className={p.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
         <span className="tile-ic"><Icon name="bag" /></span>
-        <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'saving', saving: p })} aria-label={`Ubah ${p.name}`}>
-          <strong className="row-title">{p.name}</strong>
-          {target > 0 ? (
-            <>
-              <small className="row-meta">
-                {Math.round(pct)}%
-                {p.is_default_loan && <Chip tone="accent">Pinjaman bawaan</Chip>}
-              </small>
-              <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-                <i style={{ width: `${pct}%` }} />
-              </span>
-            </>
-          ) : (
-            <small className="row-meta">
-              Tanpa target
-              {p.is_default_loan && <Chip tone="accent">Pinjaman bawaan</Chip>}
-            </small>
+        <Link to={`/tabungan/${p.id}`} className="row-main row-link" aria-label={`Buka ${p.name}`}>
+          <strong className="row-title">{p.name}{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
+          <span className="row-sum">
+            <b className="row-amt">{rp(p.balance)}</b>
+            <small>{target > 0 ? `${Math.round(pct)}%` : 'Tanpa target'}</small>
+          </span>
+          {target > 0 && (
+            <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+              <i style={{ width: `${pct}%` }} />
+            </span>
           )}
-        </button>
-        <b className="row-amt">{rp(p.balance)}</b>
+</Link>
         {!p.archived && (
           <button type="button" className="round small" aria-label={`Pindah dari ${p.name}`} title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: p.id })}>
             <Icon name="swap" />
@@ -265,11 +258,11 @@ export default function TabunganPage() {
           <ul className="rows">
             <li className="row" style={tone('var(--good)')}>
               <span className="tile-ic"><Icon name="coin" /></span>
-              <span className="row-main">
+              <Link to="/kantong/sisa" className="row-main row-link">
                 <strong>{sisa.name}</strong>
+                <b className="row-amt">{rp(sisa.balance)}</b>
                 <small>Hasil hemat terkumpul</small>
-              </span>
-              <b className="row-amt">{rp(sisa.balance)}</b>
+              </Link>
               <button type="button" className="round small" aria-label="Tarik dari Kantong Sisa" title="Tarik" onClick={() => setDialog({ kind: 'withdraw' })}>
                 <Icon name="up" />
               </button>
@@ -304,9 +297,9 @@ export default function TabunganPage() {
                 <span className="tile-ic"><Icon name="alert" /></span>
                 <span className="row-main">
                   <strong className="row-title">{l.name}</strong>
+                  <b className="row-amt">{rp(l.owed)}</b>
                   <small>Perlu dikembalikan</small>
                 </span>
-                <b className="row-amt">{rp(l.owed)}</b>
                 <button type="button" className="round small" aria-label={`Kembalikan pinjaman ${l.name}`} title="Kembalikan" onClick={() => setDialog({ kind: 'repay', loan: l })}>
                   <Icon name="restore" />
                 </button>

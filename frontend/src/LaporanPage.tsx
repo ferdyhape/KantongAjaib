@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, LineElement, PointElement, Tooltip,
@@ -79,7 +80,7 @@ function Trend({ r }: { r: Report }) {
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
-                  <th scope="row">{n.name}</th>
+                  <th scope="row">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b>{c.used_tokens}</b>{n.need_id !== null && <span> / {c.jatah_tokens}</span>}
@@ -122,7 +123,7 @@ function Selisih({ r }: { r: Report }) {
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
-                  <th scope="row">{n.name}</th>
+                  <th scope="row">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b className={tone(c.net)}>{rp(c.net)}</b>

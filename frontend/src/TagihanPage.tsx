@@ -95,12 +95,12 @@ export default function TagihanPage() {
             {[...data.bills].sort((a, b) => Number(a.paid) - Number(b.paid) || a.days_left - b.days_left).map((b, n) => (
               <li key={b.need_id} className="row" style={tone(palet[n % palet.length])}>
                 <span className="tile-ic"><Icon name="calendar" /></span>
-                <span className="row-main">
+                <Link to={`/kebutuhan/${b.need_id}`} className="row-main row-link">
                   <strong>
                     {b.name} <Chip tone={b.paid ? 'accent' : b.days_left < 0 ? 'bad' : 'warn'}>{b.paid ? 'Dibayar' : b.days_left < 0 ? 'Terlambat' : 'Belum'}</Chip>
                   </strong>
                   <small>{dueNote(b)}</small>
-                </span>
+                </Link>
                 <span className="row-acts">
                   {!b.paid && <button type="button" className="btn small" onClick={() => setPaying(b)}>Bayar</button>}
                   {!b.paid && (
