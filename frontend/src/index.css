@@ -110,7 +110,7 @@ a {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(100%, 560px);
+  width: min(100%, var(--w-page));
   height: var(--nav-h);
   display: grid;
   grid-template-columns: 1fr 72px 1fr;
@@ -920,7 +920,7 @@ a {
 }
 
 .sheet {
-  width: min(100%, 560px);
+  width: min(100%, var(--w-page));
   max-height: 92dvh;
   overflow-y: auto;
   padding: var(--sp-5) var(--sp-4) var(--sp-6);
@@ -1166,7 +1166,7 @@ b {
   bottom: calc(var(--nav-h) + var(--sp-4));
   left: 50%;
   transform: translateX(-50%);
-  width: min(100%, 560px);
+  width: min(100%, var(--w-page));
   display: flex;
   justify-content: flex-end;
   padding: 0 var(--sp-4);
@@ -1578,7 +1578,7 @@ button.trx {
 @keyframes spin { to { transform: rotate(360deg); } }
 .skeleton { background: var(--surface-2); border-radius: var(--r-ctl); animation: shimmer 1.2s ease-in-out infinite; }
 .skel-row { height: 56px; margin-bottom: var(--sp-2); }
-.skel-tile { height: 84px; }
+
 .skel-chart { height: 220px; margin-bottom: var(--sp-4); border-radius: var(--r-card); }
 .spinner { display: block; width: var(--icon-glyph); height: var(--icon-glyph); border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
 .page-in { animation: fade 0.22s ease-out; }
@@ -1619,7 +1619,7 @@ button.trx {
 
 .balance .acts { justify-content: flex-end; }
 .filters { display: grid; gap: var(--sp-3); }
-.balance .skeleton { background: rgb(255 255 255 / 0.25); }
+.balance .skeleton { background: var(--glass-on-accent); }
 .skel-amt { display: block; width: 60%; height: var(--fs-xxl); }
 .filters { grid-template-columns: 1fr 1fr; }
 .filters .seg-group { grid-column: 1 / -1; order: -1; }
@@ -1666,3 +1666,7 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 .skel-field { height: var(--touch); border-radius: var(--r-ctl); }
 .skel-card { height: var(--size-xxl); border-radius: var(--r-card); }
 .skel-page .round.skel-ic { width: var(--touch); height: var(--touch); border-radius: 50%; }
+/* Chip sebaris: rata tengah dengan teks, jarak seragam, kontras di atas kartu aksen */
+.chip { display: inline-flex; align-items: center; vertical-align: middle; margin-left: var(--sp-2); padding: var(--sp-1) var(--sp-2); font-size: var(--type-label); line-height: var(--lh-tight); white-space: nowrap; }
+.row-meta .chip, .group-title .chip { margin-left: 0; }
+.balance .chip { background: var(--glass-on-accent); color: var(--accent-ink); }
