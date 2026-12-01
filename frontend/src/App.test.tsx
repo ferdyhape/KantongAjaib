@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from './App'
@@ -16,14 +17,50 @@ function renderApp() {
   )
 }
 
-it('menampilkan status server dari /api/health', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: 'ok' }) }))
+const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
+
+const settings = {
+  period_start_day: 1,
+  notification_email: null,
+  kantong_sisa_threshold: null,
+  timezone: null,
+  default_send_hour: null,
+  salary_day: null,
+  salary_estimate: null,
+}
+
+it('menampilkan halaman masuk bila belum login', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ message: 'Unauthenticated.' }, 401)))
   renderApp()
-  expect(await screen.findByText('Server: ok')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Masuk' })).toBeInTheDocument()
 })
 
-it('menampilkan pesan bila server gagal', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }))
+it('menampilkan pengaturan bila sudah login', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : json(settings)),
+    ),
+  )
   renderApp()
-  expect(await screen.findByRole('alert')).toHaveTextContent('Server menjawab 500')
+  expect(await screen.findByLabelText(/Tanggal mulai periode/)).toHaveValue(1)
+})
+
+it('menampilkan kesalahan dari server saat login gagal', async () => {
+  const user = userEvent.setup()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(
+        url === '/api/login'
+          ? json({ message: 'x', errors: { email: ['Email atau kata sandi salah.'] } }, 422)
+          : json({}, url === '/api/me' ? 401 : 200),
+      ),
+    ),
+  )
+  renderApp()
+  await user.type(await screen.findByLabelText('Email'), 'a@b.test')
+  await user.type(screen.getByLabelText('Kata sandi'), 'salah')
+  await user.click(screen.getByRole('button', { name: 'Masuk' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Email atau kata sandi salah.')
 })

@@ -22,7 +22,7 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 | Fase | Modul | Status | Catatan |
 | --- | --- | --- | --- |
 | 0 Setup | — | 🟡 Sedang dikerjakan | Dikonfirmasi #94; scaffold backend dan frontend selesai; tersisa cadangan otomatis dan uji pemulihan, serta remote/branch |
-| 1 (Rilis 1) | 10 Akun dan pengaturan | ⬜ Belum dimulai | Urutan fase belum dikonfirmasi |
+| 1 (Rilis 1) | 10 Akun dan pengaturan | 🟡 Sedang dikerjakan | Dimulai atas permintaan pemilik 2026-12-01; urutan fase belum dikonfirmasi |
 | 2 (Rilis 1) | 01 Data master, 02 Kantong dan log | ⬜ Belum dimulai | |
 | 3 (Rilis 1) | 06 Kantong Sisa dan Tabungan | ⬜ Belum dimulai | |
 | 4 (Rilis 1) | 03 Jatah token bulanan | ⬜ Belum dimulai | |

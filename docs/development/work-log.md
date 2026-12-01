@@ -4,6 +4,15 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 — Agen — Fase 1 (Akun dan pengaturan)
+
+**Selesai:**
+- Fase 0 digabung ke develop; cabang feature/fase-1-akun-pengaturan.
+- Backend: tabel user_settings, API login/logout/me/settings, perintah akun:buat dan akun:atur-ulang-sandi; 6 tes Pest lulus.
+- Frontend: layar masuk dan pengaturan, CSRF cookie Sanctum, proxy /sanctum; 3 tes Vitest, build dan lint bersih.
+
+**Belum:** tombol unduh cadangan, uji manual di browser. Catatan: sesi cookie hanya aktif dari host di SANCTUM_STATEFUL_DOMAINS (bawaan localhost:5173; port lain perlu ditambahkan di .env).
+
 ## Cara Mengisi
 
 ```markdown
