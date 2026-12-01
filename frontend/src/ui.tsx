@@ -140,3 +140,26 @@ export function Group({ title, icon, note, list, children }: { title: string; ic
 export function Chip({ tone = 'neutral', children }: { tone?: 'neutral' | 'accent' | 'warn' | 'bad'; children: ReactNode }) {
   return <span className={`chip chip-${tone}`}>{children}</span>
 }
+
+/** Kerangka pemuatan yang meniru bentuk halaman: kartu hero (opsional) lalu daftar baris. */
+export function PageSkeleton({ hero = true, rows = 4, label = 'Memuat' }: { hero?: boolean; rows?: number; label?: string }) {
+  return (
+    <div className="skel-page" aria-busy="true" aria-label={label} role="status">
+      {hero && (
+        <div className="skel-hero">
+          <span className="skel-bar w40" />
+          <span className="skel-bar w70 tall" />
+        </div>
+      )}
+      <div className="skel-list">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="skel-line">
+            <span className="skel-ic" />
+            <span className="skel-txt"><span className="skel-bar w60" /><span className="skel-bar w40 thin" /></span>
+            <span className="skel-bar w20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

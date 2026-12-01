@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
-import { Chip, Sheet, TextField } from './ui'
+import { Chip, PageSkeleton, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 
@@ -63,7 +63,7 @@ export default function TagihanPage() {
     return (
       <>
         <h1 className="sr-only">Tagihan</h1>
-        {query.isError ? <p className="hint">Gagal memuat tagihan.</p> : <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>}
+        {query.isError ? <p className="hint">Gagal memuat tagihan.</p> : <PageSkeleton />}
       </>
     )
   }

@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
 import PeriodeSummary from './PeriodeSummary'
-import { Switch, TextField } from './ui'
+import { PageSkeleton, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -29,7 +29,7 @@ export default function TutupBulanPage() {
     return (
       <>
         <h1 className="sr-only">Tutup Bulan</h1>
-        {query.isError ? <p className="hint">Gagal memuat.</p> : <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>}
+        {query.isError ? <p className="hint">Gagal memuat.</p> : <PageSkeleton />}
       </>
     )
   }

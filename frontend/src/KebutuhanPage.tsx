@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from './api'
 import Icon from './Icon'
-import { Chip, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, PageSkeleton, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 
@@ -140,7 +140,7 @@ export default function KebutuhanPage() {
     </li>
   )
 
-  if (needs.isPending) return <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-row" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+  if (needs.isPending) return <PageSkeleton hero={false} rows={5} />
 
   return (
     <>

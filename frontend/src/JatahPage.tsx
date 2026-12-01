@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
-import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
+import { Chip, PageSkeleton, Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 
@@ -225,7 +225,7 @@ export default function JatahPage() {
     return (
       <>
         <h1 className="sr-only">Jatah</h1>
-        {query.isError ? <p className="hint">Gagal memuat jatah.</p> : <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>}
+        {query.isError ? <p className="hint">Gagal memuat jatah.</p> : <PageSkeleton />}
       </>
     )
   }

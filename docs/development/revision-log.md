@@ -42,6 +42,7 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - Keputusan: tambah token --r-xs/sm/md/lg/sheet/pill, --size-xs/s/m/l/xl/xxl, --w-narrow/--w-page; ganti nilai mentah ke token terdekat (selisih visual maksimum 2px); perbaiki dua token tak terdefinisi. Hanya CSS dan satu penyesuaian TSX bila ditemukan.
 - Nilai 1px (garis) dan dimensi khusus (tinggi grafik 220px, skeleton) tidak ditokenkan.
 - Konsistensi navigasi: tombol kembali kini satu mekanisme di Shell untuk semua halaman detail (kantong, tagihan, tutup bulan, laporan, riwayat, riwayat periode, detail periode); sebelumnya hanya halaman Kantong yang punya. Kebutuhan juga memakai tombol kembali ke Pengaturan (breadcrumb dihapus). Tab utama (Beranda, Jatah, Tabungan, Pengaturan) tidak punya tombol kembali.
+- Skeleton diganti komponen PageSkeleton yang meniru bentuk halaman (kartu hero + baris berikon) dengan kontras jelas dan efek sapuan; sebelumnya blok abu hampir tak terlihat. Dipakai di semua halaman.
 - Alat uji loading (hanya dev): parameter URL ?loading=2000 menahan semua GET selama 2 detik, ?loading=hold menahan tanpa batas, ?loading=off mematikan; tersimpan di sessionStorage. /api/me dikecualikan agar login tidak tertahan. Tidak aktif di build produksi.
 - Umpan balik muat: hanya skeleton (bilah progres global sempat dicoba lalu dibuang atas keputusan pemilik karena terasa kuno), untuk Tabungan, Kebutuhan, dan Riwayat periode yang sebelumnya kosong saat memuat (Riwayat periode bahkan sempat menampilkan state kosong palsu).
 

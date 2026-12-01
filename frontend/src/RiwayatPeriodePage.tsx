@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
+import { PageSkeleton } from './ui'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
 import PeriodeSummary from './PeriodeSummary'
@@ -16,7 +17,7 @@ export function RiwayatPeriodePage() {
       <section aria-labelledby="h-periode" className="hari">
         <div className="sec-head"><h2 id="h-periode">Periode yang sudah ditutup</h2></div>
         {isPending ? (
-          <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-row" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+          <PageSkeleton hero={false} rows={4} />
         ) : rows.length === 0 ? (
           <div className="empty">
             <span className="tile-ic big"><Icon name="clock" /></span>
@@ -49,7 +50,7 @@ export function RiwayatPeriodeDetail() {
     return (
       <>
         <h1 className="sr-only">Detail periode</h1>
-        <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+        <PageSkeleton rows={3} />
       </>
     )
   }

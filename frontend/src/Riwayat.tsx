@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchTransactions, reverseTransaction, type Txn } from './api'
 import Icon, { type IconName } from './Icon'
-import { Chip, Sheet } from './ui'
+import { Chip, PageSkeleton, Sheet } from './ui'
 import { rp } from './money'
 import { tone } from './theme'
 
@@ -89,11 +89,7 @@ export function Empty() {
 }
 
 export function SkeletonRows({ n = 3 }: { n?: number }) {
-  return (
-    <div aria-busy="true" aria-label="Memuat">
-      {Array.from({ length: n }, (_, i) => <div key={i} className="skeleton skel-row" />)}
-    </div>
-  )
+  return <PageSkeleton hero={false} rows={n} />
 }
 
 export default function Riwayat() {

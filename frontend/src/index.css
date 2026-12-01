@@ -1634,3 +1634,19 @@ button.trx {
 .skel-rows { height: calc(var(--touch) * 5 + var(--sp-5)); border-radius: var(--r-card); }
 .balance .hint { margin: var(--sp-2) 0 0; }
 .balance .hint { color: inherit; opacity: 0.8; }
+
+/* Kerangka pemuatan: meniru bentuk halaman, kontras cukup terlihat di atas latar. */
+.skel-page { display: grid; gap: var(--sp-5); align-content: start; }
+.skel-hero { display: grid; gap: var(--sp-3); padding: var(--sp-5); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); min-height: calc(var(--size-xxl) * 2.4); align-content: center; }
+.skel-list { display: grid; gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-card); background: var(--surface); }
+.skel-line { display: flex; align-items: center; gap: var(--sp-3); }
+.skel-txt { display: grid; gap: var(--sp-2); flex: 1; }
+.skel-ic { width: var(--icon-tile); height: var(--icon-tile); flex: none; border-radius: var(--r-ctl); }
+.skel-bar { display: block; height: var(--fs-m); border-radius: var(--r-pill); }
+.skel-bar.thin { height: var(--fs-xs); }
+.skel-bar.tall { height: var(--fs-xxl); }
+.skel-bar.w20 { width: 20%; } .skel-bar.w40 { width: 40%; } .skel-bar.w60 { width: 60%; } .skel-bar.w70 { width: 70%; }
+.skel-ic, .skel-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 8%, transparent) 25%, color-mix(in srgb, var(--ink) 15%, transparent) 50%, color-mix(in srgb, var(--ink) 8%, transparent) 75%); background-size: 200% 100%; animation: sweep 1.4s linear infinite; }
+.skel-hero .skel-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent) 25%, color-mix(in srgb, var(--accent) 30%, transparent) 50%, color-mix(in srgb, var(--accent) 16%, transparent) 75%); background-size: 200% 100%; }
+@keyframes sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel-ic, .skel-bar { animation: none; } }

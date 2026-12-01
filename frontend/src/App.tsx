@@ -10,6 +10,7 @@ import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
+import { PageSkeleton } from './ui'
 import TabunganPage from './TabunganPage'
 import TagihanPage from './TagihanPage'
 import TutupBulanPage from './TutupBulanPage'
@@ -51,7 +52,7 @@ export default function App() {
         <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
-        <Route path="/laporan" element={<Suspense fallback={<div className="skeleton skel-chart" aria-busy="true" />}><LaporanPage /></Suspense>} />
+        <Route path="/laporan" element={<Suspense fallback={<PageSkeleton rows={2} />}><LaporanPage /></Suspense>} />
         <Route path="/riwayat" element={<RiwayatPage />} />
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />

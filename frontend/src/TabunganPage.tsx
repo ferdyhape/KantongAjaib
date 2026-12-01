@@ -16,7 +16,7 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
-import { Chip, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, PageSkeleton, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 
@@ -242,7 +242,7 @@ export default function TabunganPage() {
     )
   }
 
-  if (pockets.isPending) return <div aria-busy="true" aria-label="Memuat"><div className="skeleton skel-chart" /><div className="skeleton skel-row" /><div className="skeleton skel-row" /></div>
+  if (pockets.isPending) return <PageSkeleton />
 
   return (
     <>
