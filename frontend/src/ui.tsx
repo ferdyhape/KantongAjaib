@@ -169,3 +169,27 @@ export function Amt({ v, tap = false }: { v: string | number | null | undefined;
 export function Chip({ tone = 'neutral', children }: { tone?: 'neutral' | 'accent' | 'warn' | 'bad'; children: ReactNode }) {
   return <span className={`chip chip-${tone}`}>{children}</span>
 }
+
+/** Keadaan kosong seragam: ikon, judul, penjelasan, dan satu aksi bila ada. `compact` untuk di dalam bagian kecil. */
+export function EmptyState({ icon, title, hint, compact = false, children }: { icon: IconName; title: string; hint?: ReactNode; compact?: boolean; children?: ReactNode }) {
+  return (
+    <div className={compact ? 'empty compact' : 'empty'}>
+      <span className="tile-ic big"><Icon name={icon} /></span>
+      <strong>{title}</strong>
+      {hint && <p className="hint">{hint}</p>}
+      {children}
+    </div>
+  )
+}
+
+/** Keadaan gagal memuat dengan tombol coba lagi. */
+export function ErrorState({ onRetry, retrying = false, title = 'Gagal memuat', hint = 'Periksa koneksi, lalu coba lagi.' }: { onRetry: () => void; retrying?: boolean; title?: string; hint?: string }) {
+  return (
+    <div className="empty error-state" role="alert">
+      <span className="tile-ic big bad"><Icon name="alert" /></span>
+      <strong>{title}</strong>
+      <p className="hint">{hint}</p>
+      <button type="button" className="btn" disabled={retrying} onClick={onRetry}>{retrying ? 'Memuat...' : 'Coba lagi'}</button>
+    </div>
+  )
+}

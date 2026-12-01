@@ -49,6 +49,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Addendum #124: scan token seluruh halaman (hex hanya di tokens.css; literal tersisa hanya struktural). Keputusan UI/UX dikodifikasi di 04-design-system.md bagian 7 dan ditunjuk dari AGENTS.md; penanda Pinjaman bawaan di daftar Tabungan kini ikon.
 
+## #125 Peningkatan UI/UX (empty/error state, pull-to-refresh, filter aktif, aksi detail, a11y)
+
+- `EmptyState` dan `ErrorState` (ui.tsx) dipakai di semua halaman; error selalu punya tombol *Coba lagi*.
+- Pull-to-refresh (`PullToRefresh`) di Beranda dan Riwayat.
+- Riwayat: chip filter aktif yang bisa dihapus + Reset; filter tersimpan di URL; empty state khusus bila filter tak cocok.
+- Detail transaksi: aksi *Bagikan* (Web Share, fallback salin). *Edit* sengaja tidak ada karena log append-only; koreksi lewat *Batalkan*.
+- A11y: area sentuh tombol bulat >= 44px (`::after`), `:focus-visible` global.
+- Validasi/keyboard numerik form Rupiah sudah ada sebelumnya.
+
 ---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 

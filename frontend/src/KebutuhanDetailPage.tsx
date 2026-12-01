@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { fetchBills, fetchNeeds, fetchPockets, fetchTransactionsPage } from './api'
 import Icon from './Icon'
-import { Chip } from './ui'
+import { Chip, EmptyState, ErrorState } from './ui'
 import { TxnList } from './Riwayat'
 import { rp } from './money'
 import { KebutuhanDetailSkeleton } from './Skeletons'
@@ -17,8 +17,15 @@ export default function KebutuhanDetailPage() {
   const txns = useQuery({ queryKey: ['transactions', 'page', 1, { need_id: id }], queryFn: () => fetchTransactionsPage(1, { need_id: id }) })
 
   if (needs.isPending) return <KebutuhanDetailSkeleton />
+  if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   const need = needs.data?.find((n) => n.id === id)
-  if (!need) return <p className="hint">Kebutuhan tidak ditemukan. <Link to="/pengaturan/kebutuhan">Kelola kebutuhan</Link></p>
+  if (!need) {
+    return (
+      <EmptyState icon="tag" title="Kebutuhan tidak ditemukan" hint="Kebutuhan ini mungkin sudah dihapus atau tautannya keliru.">
+        <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+      </EmptyState>
+    )
+  }
 
   const pocket = pockets.data?.find((p) => p.kind === 'token' && p.name === need.name && !p.archived)
   const bill = bills.data?.bills.find((b) => b.need_id === id)
@@ -30,7 +37,7 @@ export default function KebutuhanDetailPage() {
         <div>
           <p className="lbl">{need.name}</p>
           <h1 className="amt">{rp(pocket ? pocket.balance : need.token_value)}</h1>
-          <p className="hint">{pocket ? `Saldo kantong · 1 token = ${rp(need.token_value)}` : `1 token = ${rp(need.token_value)}`}</p>
+          <p className="hint">{pocket ? `Saldo kantong Â· 1 token = ${rp(need.token_value)}` : `1 token = ${rp(need.token_value)}`}</p>
         </div>
         <div className="acts">
           <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>
@@ -58,7 +65,13 @@ export default function KebutuhanDetailPage() {
 
       <section aria-labelledby="h-trx" className="hari">
         <div className="sec-head"><h2 id="h-trx">Transaksi terakhir</h2></div>
-        {txns.isPending ? null : items.length === 0 ? <p className="hint">Belum ada transaksi.</p> : <TxnList items={items.slice(0, 8)} />}
+        {txns.isPending ? null : txns.isError ? (
+          <ErrorState onRetry={() => txns.refetch()} retrying={txns.isFetching} title="Transaksi gagal dimuat" />
+        ) : items.length === 0 ? (
+          <EmptyState compact icon="clock" title="Belum ada transaksi" hint="Transaksi untuk kebutuhan ini akan muncul di sini." />
+        ) : (
+          <TxnList items={items.slice(0, 8)} />
+        )}
         {items.length > 0 && <Link to={`/riwayat?need_id=${id}`} className="btn wide soft">Lihat semua<Icon name="chev" /></Link>}
       </section>
     </>

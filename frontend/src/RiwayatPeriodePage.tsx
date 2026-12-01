@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { PeriodeDetailSkeleton, PeriodeListSkeleton } from './Skeletons'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
-import { Amt } from './ui'
+import { Amt, EmptyState } from './ui'
 import PeriodeSummary from './PeriodeSummary'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
@@ -20,10 +20,7 @@ export function RiwayatPeriodePage() {
         {isPending ? (
           <PeriodeListSkeleton />
         ) : rows.length === 0 ? (
-          <div className="empty">
-            <span className="tile-ic big"><Icon name="clock" /></span>
-            <strong>Belum ada periode yang ditutup</strong>
-          </div>
+          <EmptyState icon="clock" title="Belum ada periode yang ditutup" hint="Periode muncul di sini setelah kamu menutup bulan." />
         ) : (
           <ul className="rows">
             {rows.map((r, n) => (

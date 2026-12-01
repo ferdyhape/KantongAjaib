@@ -7,7 +7,7 @@ import { KantongListSkeleton } from './Skeletons'
 import { groups } from './kantongGroups'
 import { rp } from './money'
 import { palet, tone } from './theme'
-import { TextField } from './ui'
+import { EmptyState, ErrorState, TextField } from './ui'
 
 const PAGE = 20
 
@@ -46,7 +46,7 @@ export default function KantongPage() {
       <section className="balance" aria-label={group.title}>
         <div>
           <p className="lbl">{group.title}</p>
-          {loading ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{rp(total)}</p>}
+          {loading ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pockets.isError ? 'â€”' : rp(total)}</p>}
           <p className="hint">{group.note}</p>
         </div>
         <div className="acts">
@@ -65,8 +65,16 @@ export default function KantongPage() {
           <div className="sec-head"><h2 id="h-daftar">{loading ? 'Kebutuhan' : `${list.length} kebutuhan`}</h2></div>
           {loading ? (
             <KantongListSkeleton />
+          ) : pockets.isError ? (
+            <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
           ) : filtered.length === 0 ? (
-            <p className="hint">{q ? 'Tidak ada kebutuhan yang cocok.' : 'Belum ada kebutuhan berkantong token.'}</p>
+            <EmptyState compact icon={group.icon} title={q ? 'Tidak ada yang cocok' : 'Belum ada kebutuhan berkantong token'} hint={q ? 'Coba kata kunci lain.' : undefined}>
+              {q ? (
+                <button type="button" className="btn soft" onClick={() => setSearch('')}>Hapus pencarian</button>
+              ) : (
+                <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+              )}
+            </EmptyState>
           ) : (
             <ul className="rows stagger">{visible.map(row)}</ul>
           )}

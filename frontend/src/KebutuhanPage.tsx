@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from './api'
 import Icon from './Icon'
-import { Chip, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { KebutuhanSkeleton } from './Skeletons'
@@ -142,7 +142,7 @@ export default function KebutuhanPage() {
   )
 
   if (needs.isPending) return <KebutuhanSkeleton />
-
+  if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   return (
     <>
       <div className="float-add">
@@ -152,12 +152,9 @@ export default function KebutuhanPage() {
       </div>
 
       {needs.data?.length === 0 && (
-        <div className="empty">
-          <span className="tile-ic big"><Icon name="tag" /></span>
-          <strong>Belum ada kebutuhan</strong>
-          <p className="hint">Tiap kebutuhan punya kantong token sendiri.</p>
+        <EmptyState icon="tag" title="Belum ada kebutuhan" hint="Tiap kebutuhan punya kantong token sendiri.">
           <button type="button" className="btn" onClick={() => setOpen(true)}>Buat kebutuhan pertama</button>
-        </div>
+        </EmptyState>
       )}
 
       {active.length > 0 && <ul className="rows">{active.map(row)}</ul>}

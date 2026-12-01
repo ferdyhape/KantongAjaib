@@ -1,29 +1,47 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { fetchTransactionsPage, type Txn } from './api'
+import { fetchNeeds, fetchTransactionsPage, type Txn } from './api'
+import Icon from './Icon'
+import { PullToRefresh } from './PullToRefresh'
 import { Empty, SkeletonRows, TxnList } from './Riwayat'
-import { Segmented, TextField } from './ui'
+import { EmptyState, ErrorState, Segmented, TextField } from './ui'
 
 type Jenis = 'semua' | Txn['type']
 
+const jenisLabel: Record<Txn['type'], string> = { token: 'Token', keluar: 'Keluar', masuk: 'Masuk', pindah: 'Pindah' }
+const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+
 export default function RiwayatPage() {
   const [page, setPage] = useState(1)
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const initType = params.get('type') as Jenis | null
   const [jenis, setJenis] = useState<Jenis>(initType ?? 'semua')
   const [month, setMonth] = useState(params.get('month') ?? '')
   const [search, setSearch] = useState(params.get('q') ?? '')
   const [q, setQ] = useState((params.get('q') ?? '').trim())
+  const needId = Number(params.get('need_id')) || undefined
+  const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds, enabled: needId !== undefined })
 
   useEffect(() => {
     const t = setTimeout(() => { setQ(search.trim()); setPage(1) }, 350)
     return () => clearTimeout(t)
   }, [search])
 
-  const needId = Number(params.get('need_id')) || undefined
+  // Filter tersimpan di URL agar bisa ditautkan dan bertahan saat dimuat ulang.
+  useEffect(() => {
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      const set = (k: string, v: string) => (v ? next.set(k, v) : next.delete(k))
+      set('type', jenis === 'semua' ? '' : jenis)
+      set('month', month)
+      set('q', q)
+      return next
+    }, { replace: true })
+  }, [jenis, month, q, setParams])
+
   const filter = { type: jenis === 'semua' ? undefined : jenis, month: month || undefined, q: q || undefined, need_id: needId }
-  const { data, isPending, isFetching } = useQuery({
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ['transactions', 'page', page, filter],
     queryFn: () => fetchTransactionsPage(page, filter),
     placeholderData: (prev) => prev,
@@ -32,8 +50,21 @@ export default function RiwayatPage() {
   const last = data?.last_page ?? 1
   const go = (p: number) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }
 
+  const needName = needs.data?.find((n) => n.id === needId)?.name ?? 'Kebutuhan'
+  const active = [
+    q && { key: 'q', label: `"${q}"`, clear: () => { setSearch(''); setQ(''); setPage(1) } },
+    jenis !== 'semua' && { key: 'type', label: jenisLabel[jenis], clear: () => { setJenis('semua'); setPage(1) } },
+    month && { key: 'month', label: monthLabel(month), clear: () => { setMonth(''); setPage(1) } },
+    needId !== undefined && { key: 'need', label: needName, clear: () => { setParams((prev) => { const n = new URLSearchParams(prev); n.delete('need_id'); return n }, { replace: true }); setPage(1) } },
+  ].filter(Boolean) as { key: string; label: string; clear: () => void }[]
+  const reset = () => {
+    setSearch(''); setQ(''); setJenis('semua'); setMonth(''); setPage(1)
+    setParams((prev) => { const n = new URLSearchParams(prev); n.delete('need_id'); return n }, { replace: true })
+  }
+
   return (
     <>
+      <PullToRefresh onRefresh={() => refetch()} />
       <h1 className="sr-only">Semua riwayat</h1>
       <section className="filters" aria-label="Saring riwayat">
         <TextField label="Cari judul atau catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -45,8 +76,32 @@ export default function RiwayatPage() {
         />
         <TextField label="Bulan kejadian" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setPage(1) }} />
       </section>
+      {active.length > 0 && (
+        <div className="active-filters" role="group" aria-label="Filter aktif">
+          {active.map((a) => (
+            <button key={a.key} type="button" className="chip-btn removable" onClick={a.clear} aria-label={`Hapus filter ${a.label}`}>
+              {a.label}<Icon name="close" />
+            </button>
+          ))}
+          <button type="button" className="chip-btn reset" onClick={reset}>Reset</button>
+        </div>
+      )}
       <section aria-label="Daftar transaksi" className="hari" data-busy={isFetching ? '' : undefined}>
-        {isPending ? <SkeletonRows /> : items.length === 0 ? <Empty /> : <TxnList key={`${page}-${jenis}-${month}-${q}-${needId}`} items={items} />}
+        {isPending ? (
+          <SkeletonRows />
+        ) : isError ? (
+          <ErrorState onRetry={() => refetch()} retrying={isFetching} />
+        ) : items.length === 0 ? (
+          active.length > 0 ? (
+            <EmptyState icon="clock" title="Tidak ada transaksi yang cocok" hint="Ubah atau hapus filter untuk melihat lebih banyak.">
+              <button type="button" className="btn soft" onClick={reset}>Reset filter</button>
+            </EmptyState>
+          ) : (
+            <Empty />
+          )
+        ) : (
+          <TxnList key={`${page}-${jenis}-${month}-${q}-${needId}`} items={items} />
+        )}
       </section>
       {last > 1 && (
         <nav className="pager" aria-label="Halaman riwayat">

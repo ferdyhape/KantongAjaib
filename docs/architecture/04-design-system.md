@@ -121,3 +121,6 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
 - `npx tsc -b` bersih dan `npx vitest run` lulus.
 - Laporkan hanya yang benar-benar terlihat atau teruji.
+- Keadaan kosong memakai `EmptyState` (ikon, kalimat, aksi); gagal memuat memakai `ErrorState` dengan *Coba lagi*; jangan hanya teks `hint`.
+- Riwayat: filter aktif tampil sebagai chip yang bisa dihapus + Reset. Beranda dan Riwayat mendukung pull-to-refresh.
+- Tombol bulat punya area sentuh minimal 44px; fokus keyboard selalu terlihat.

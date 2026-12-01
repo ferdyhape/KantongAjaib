@@ -6,10 +6,9 @@ import {
 import { useState } from 'react'
 import { Bar, Line } from 'react-chartjs-2'
 import { fetchReport, type Report, type ReportCell } from './api'
-import Icon from './Icon'
 import { periodLabel, rp } from './money'
 import { palet } from './theme'
-import { Amt, Chip, Segmented, SelectField, Switch } from './ui'
+import { Amt, Chip, EmptyState, Segmented, SelectField, Switch } from './ui'
 import { LaporanSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
@@ -255,10 +254,7 @@ export default function LaporanPage() {
 
       {!ok && <LaporanSkeleton />}
       {ok && data.needs.length === 0 && (
-        <div className="empty">
-          <span className="tile-ic big"><Icon name="chart" /></span>
-          <strong>Belum ada data untuk dilaporkan</strong>
-        </div>
+        <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
       )}
       {ok && data.needs.length > 0 && (
         <>

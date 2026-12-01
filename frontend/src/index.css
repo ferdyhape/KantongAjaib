@@ -1830,3 +1830,22 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .balance .chip { margin-left: 0; }
 .row-flag { display: inline-flex; vertical-align: middle; margin-left: var(--sp-2); color: var(--accent-text); }
 .row-flag svg { width: 1.15em; height: 1.15em; }
+
+/* #125 Empty/error state, filter aktif, area sentuh */
+.empty.compact { padding: var(--sp-5) var(--sp-4); }
+.error-state .tile-ic { background: var(--tint-warm); color: var(--bad); }
+.active-filters { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.chip-btn.removable { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch); }
+.chip-btn.removable svg { width: var(--icon-glyph); height: var(--icon-glyph); }
+.chip-btn.reset { background: transparent; color: var(--accent); min-height: var(--touch); }
+.round, .round.small { position: relative; }
+.round::after, .round.small::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ptr { display: grid; place-items: center; height: 0; overflow: hidden; color: var(--ink-2); font-size: var(--fs-s); transition: height var(--dur-2, 160ms) ease; }
+.ptr[data-on] { height: var(--sp-7); }
+@media (prefers-reduced-motion: reduce) { .ptr { transition: none; } }
+
+.detail-actions { display: grid; gap: var(--sp-3); }
+
+.chip-btn.removable svg { width: var(--icon-glyph); height: var(--icon-glyph); stroke-width: 2.4; color: var(--ink-2); flex: none; }
+.chip-btn.removable { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-s); }

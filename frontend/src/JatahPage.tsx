@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
-import { Amt, Chip, Segmented, SelectField, Sheet, TextField } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { JatahSkeleton } from './Skeletons'
@@ -226,7 +226,7 @@ export default function JatahPage() {
     return (
       <>
         <h1 className="sr-only">Jatah</h1>
-        {query.isError ? <p className="hint">Gagal memuat jatah.</p> : <JatahSkeleton />}
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <JatahSkeleton />}
       </>
     )
   }
@@ -258,12 +258,9 @@ export default function JatahPage() {
           <section aria-labelledby="h-butir" className="hari">
             <div className="sec-head"><h2 id="h-butir">Butir jatah</h2></div>
             {a.items.length === 0 ? (
-              <div className="empty">
-                <span className="tile-ic big"><Icon name="wallet" /></span>
-                <strong>Belum ada butir</strong>
-                <p className="hint">Tambahkan kebutuhan atau tabungan yang akan dibagi bulan ini.</p>
+              <EmptyState icon="wallet" title="Belum ada butir" hint="Tambahkan kebutuhan atau tabungan yang akan dibagi bulan ini.">
                 <button type="button" className="btn" onClick={() => setDialog({ kind: 'add' })}>Tambah butir</button>
-              </div>
+              </EmptyState>
             ) : (
               <ul className="rows">
                 {a.items.map((i, n) => (

@@ -17,7 +17,7 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
-import { Chip, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, EmptyState, ErrorState, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TabunganSkeleton } from './Skeletons'
@@ -237,7 +237,9 @@ export default function TabunganPage() {
   }
 
   if (pockets.isPending || loans.isPending) return <TabunganSkeleton />
-
+  if (pockets.isError || loans.isError) {
+    return <ErrorState onRetry={() => { pockets.refetch(); loans.refetch() }} retrying={pockets.isFetching || loans.isFetching} />
+  }
   return (
     <>
       <section className="balance" aria-label="Total tabungan">
@@ -277,12 +279,9 @@ export default function TabunganPage() {
       <section aria-labelledby="h-tabungan" className="hari">
         <div className="sec-head"><h2 id="h-tabungan">Pecahan tabungan</h2></div>
         {savings.length === 0 ? (
-          <div className="empty">
-            <span className="tile-ic big"><Icon name="bag" /></span>
-            <strong>Belum ada pecahan tabungan</strong>
-            <p className="hint">Pisahkan uang untuk tujuan tertentu, mis. dana darurat.</p>
+          <EmptyState icon="bag" title="Belum ada pecahan tabungan" hint="Pisahkan uang untuk tujuan tertentu, mis. dana darurat.">
             <button type="button" className="btn" onClick={() => setDialog({ kind: 'saving' })}>Buat pecahan</button>
-          </div>
+          </EmptyState>
         ) : (
           <ul className="rows">{savings.map(row)}</ul>
         )}

@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { fetchNeeds, fetchTransaction, reverseTransaction } from './api'
-import { Chip } from './ui'
+import { ApiError, fetchNeeds, fetchTransaction, reverseTransaction } from './api'
+import Icon from './Icon'
+import { useToast } from './Toast'
+import { Chip, EmptyState, ErrorState } from './ui'
 import { rp } from './money'
 import { TransactionDetailSkeleton } from './Skeletons'
 
@@ -11,6 +13,7 @@ const dateLabel = (d: string) =>
 export default function TransactionDetailPage() {
   const id = Number(useParams().id)
   const qc = useQueryClient()
+  const toast = useToast()
   const tx = useQuery({ queryKey: ['transactions', 'one', id], queryFn: () => fetchTransaction(id) })
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cancel = useMutation({
@@ -20,10 +23,26 @@ export default function TransactionDetailPage() {
     },
   })
 
-  if (tx.isError) return <p className="hint">Transaksi tidak ditemukan.</p>
+  if (tx.isError) {
+    const missing = tx.error instanceof ApiError && tx.error.status === 404
+    return missing ? (
+      <EmptyState icon="clock" title="Transaksi tidak ditemukan" hint="Transaksi ini mungkin sudah tidak ada atau tautannya keliru.">
+        <Link to="/riwayat" className="btn soft">Kembali ke Riwayat<Icon name="chev" /></Link>
+      </EmptyState>
+    ) : (
+      <ErrorState onRetry={() => tx.refetch()} retrying={tx.isFetching} />
+    )
+  }
   if (!tx.data) return <TransactionDetailSkeleton />
   const t = tx.data
   const need = needs.data?.find((n) => n.id === t.need_id)
+  const share = async () => {
+    const text = `${t.title} · ${rp(t.type === 'token' ? t.paid : t.amount)} · ${dateLabel(t.occurred_on)}${need ? ` · ${need.name}` : ''}`
+    try {
+      if (navigator.share) await navigator.share({ title: t.title, text })
+      else { await navigator.clipboard.writeText(text); toast({ text: 'Ringkasan disalin' }) }
+    } catch { /* dibatalkan pengguna */ }
+  }
 
   return (
     <>
@@ -46,13 +65,18 @@ export default function TransactionDetailPage() {
         </dl>
       </section>
       {cancel.error && <p className="error" role="alert">{cancel.error.message}</p>}
-      {t.reversed_at ? (
-        <p className="hint">Transaksi ini sudah dibatalkan.</p>
-      ) : (
-        <button className="btn wide soft" type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
-          Batalkan transaksi
+      <div className="detail-actions">
+        <button className="btn wide soft" type="button" onClick={share}>
+          <Icon name="up" />Bagikan
         </button>
-      )}
+        {t.reversed_at ? (
+          <p className="hint">Transaksi ini sudah dibatalkan.</p>
+        ) : (
+          <button className="btn wide soft" type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+            Batalkan transaksi
+          </button>
+        )}
+      </div>
     </>
   )
 }

@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
 import PeriodeSummary from './PeriodeSummary'
-import { Amt, Switch, TextField } from './ui'
+import { Amt, EmptyState, ErrorState, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
 import { TutupBulanSkeleton } from './Skeletons'
 
@@ -30,7 +30,7 @@ export default function TutupBulanPage() {
     return (
       <>
         <h1 className="sr-only">Tutup Bulan</h1>
-        {query.isError ? <p className="hint">Gagal memuat.</p> : <TutupBulanSkeleton />}
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TutupBulanSkeleton />}
       </>
     )
   }
@@ -38,11 +38,9 @@ export default function TutupBulanPage() {
     return (
       <>
         <h1 className="sr-only">Tutup Bulan</h1>
-        <div className="empty">
-          <span className="tile-ic big"><Icon name="lock" /></span>
-          <strong>Tidak ada periode yang perlu ditutup</strong>
-          <p className="hint"><Link to="/riwayat-periode">Lihat riwayat periode</Link></p>
-        </div>
+        <EmptyState icon="lock" title="Tidak ada periode yang perlu ditutup">
+          <Link to="/riwayat-periode" className="btn soft">Lihat riwayat periode<Icon name="chev" /></Link>
+        </EmptyState>
       </>
     )
   }

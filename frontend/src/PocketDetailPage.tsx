@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { fetchPocketLogs, fetchPockets } from './api'
 import Icon from './Icon'
-import { Chip, Sheet } from './ui'
+import { Chip, EmptyState, ErrorState, Sheet } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { PocketDetailSkeleton } from './Skeletons'
@@ -18,8 +18,15 @@ export default function PocketDetailPage() {
   const [dialog, setDialog] = useState<'edit' | 'transfer' | null>(null)
 
   if (pockets.isPending) return <PocketDetailSkeleton />
+  if (pockets.isError) return <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
   const p = pockets.data?.find((x) => x.id === id && x.kind === 'tabungan')
-  if (!p) return <p className="hint">Pecahan tidak ditemukan. <Link to="/tabungan">Kembali ke Tabungan</Link></p>
+  if (!p) {
+    return (
+      <EmptyState icon="bag" title="Pecahan tidak ditemukan" hint="Pecahan ini mungkin sudah diarsipkan atau tautannya keliru.">
+        <Link to="/tabungan" className="btn soft">Kembali ke Tabungan<Icon name="chev" /></Link>
+      </EmptyState>
+    )
+  }
 
   const target = p.target ? Number(p.target) : 0
   const pct = target > 0 ? Math.min(100, Math.max(0, (Number(p.balance) / target) * 100)) : 0
@@ -44,8 +51,10 @@ export default function PocketDetailPage() {
 
       <section aria-labelledby="h-mutasi" className="hari">
         <div className="sec-head"><h2 id="h-mutasi">Mutasi terakhir</h2></div>
-        {logs.isPending ? null : (logs.data ?? []).length === 0 ? (
-          <p className="hint">Belum ada mutasi.</p>
+        {logs.isPending ? null : logs.isError ? (
+          <ErrorState onRetry={() => logs.refetch()} retrying={logs.isFetching} title="Mutasi gagal dimuat" />
+        ) : (logs.data ?? []).length === 0 ? (
+          <EmptyState compact icon="clock" title="Belum ada mutasi" hint="Setiap dana masuk dan keluar pecahan ini tercatat di sini." />
         ) : (
           <ul className="rows">
             {logs.data!.map((l, n) => {

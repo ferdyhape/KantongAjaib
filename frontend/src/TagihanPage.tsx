@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
-import { Amt, Chip, Sheet, TextField } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TagihanSkeleton } from './Skeletons'
@@ -64,7 +64,7 @@ export default function TagihanPage() {
     return (
       <>
         <h1 className="sr-only">Tagihan</h1>
-        {query.isError ? <p className="hint">Gagal memuat tagihan.</p> : <TagihanSkeleton />}
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TagihanSkeleton />}
       </>
     )
   }
@@ -85,11 +85,9 @@ export default function TagihanPage() {
       <section aria-labelledby="h-tagihan" className="hari">
         <div className="sec-head"><h2 id="h-tagihan">Biaya tetap</h2></div>
         {data.bills.length === 0 ? (
-          <div className="empty">
-            <span className="tile-ic big"><Icon name="calendar" /></span>
-            <strong>Belum ada biaya tetap</strong>
-            <p className="hint">Tambahkan kebutuhan berjenis Tetap di <Link to="/pengaturan/kebutuhan">Kelola kebutuhan</Link>.</p>
-          </div>
+          <EmptyState icon="calendar" title="Belum ada biaya tetap" hint="Tambahkan kebutuhan berjenis Tetap agar tagihannya muncul di sini.">
+            <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+          </EmptyState>
         ) : (
           <ul className="rows">
             {[...data.bills].sort((a, b) => Number(a.paid) - Number(b.paid) || a.days_left - b.days_left).map((b, n) => (

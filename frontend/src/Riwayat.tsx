@@ -5,7 +5,7 @@ import type { ShellContext } from './Shell'
 import { fetchTransactions, type Txn } from './api'
 import Icon, { type IconName } from './Icon'
 import { TxnListSkeleton } from './Skeletons'
-import { Chip } from './ui'
+import { Chip, EmptyState } from './ui'
 import { rp } from './money'
 import { tone } from './theme'
 
@@ -51,12 +51,9 @@ export function TxnList({ items }: { items: Txn[] }) {
 export function Empty() {
   const { openCatat } = useOutletContext<ShellContext>()
   return (
-    <div className="empty">
-      <span className="tile-ic big"><Icon name="clock" /></span>
-      <strong>Belum ada transaksi</strong>
-      <p className="hint">Catat pemasukan atau pengeluaran pertamamu.</p>
+    <EmptyState icon="clock" title="Belum ada transaksi" hint="Catat pemasukan atau pengeluaran pertamamu.">
       <button type="button" className="btn" onClick={openCatat}>Catat transaksi</button>
-    </div>
+    </EmptyState>
   )
 }
 

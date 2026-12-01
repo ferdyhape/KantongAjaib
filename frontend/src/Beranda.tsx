@@ -1,8 +1,10 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { PullToRefresh } from './PullToRefresh'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
-import { Amt } from './ui'
+import { Amt, ErrorState } from './ui'
 import { BerandaKantongSkeleton, SkRows } from './Skeletons'
 import { rp as fmt } from './money'
 import { groups } from './kantongGroups'
@@ -23,6 +25,11 @@ export default function Beranda() {
   const closing = closingQ.data
   const isPending = pocketsQ.isPending || needsQ.isPending || billsQ.isPending || closingQ.isPending
   const { openCatat } = useOutletContext<ShellContext>()
+  const qc = useQueryClient()
+  const refresh = useCallback(
+    () => Promise.all(['pockets', 'needs', 'bills', 'closing-preview', 'transactions'].map((k) => qc.refetchQueries({ queryKey: [k] }))),
+    [qc],
+  )
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
   const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
   const live = pockets.filter((p) => !p.archived)
@@ -39,11 +46,12 @@ export default function Beranda() {
   ].filter((g) => g.show)
   return (
     <>
+      <PullToRefresh onRefresh={refresh} />
       <h1 className="sr-only">Beranda</h1>
       <section className="balance" aria-label="Sisa seluruh kantong">
         <div>
           <p className="lbl">Sisa seluruh kantong</p>
-          {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{rp(total)}</p>}
+          {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pocketsQ.isError ? '—' : rp(total)}</p>}
         </div>
         <div className="acts">
           <button type="button" className="act" onClick={openCatat}><i><Icon name="pencil" /></i>Catat</button>
@@ -100,6 +108,8 @@ export default function Beranda() {
         </div>
         {isPending ? (
           <BerandaKantongSkeleton />
+        ) : pocketsQ.isError ? (
+          <ErrorState onRetry={() => pocketsQ.refetch()} retrying={pocketsQ.isFetching} title="Kantong gagal dimuat" />
         ) : (
           <ul className="rows stagger">
             {kantong.map((g, n) => (
