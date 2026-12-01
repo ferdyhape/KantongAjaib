@@ -4,6 +4,13 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 - Agen - Fase 4 (Jatah token bulanan)
+
+- Backend: migrasi jatah, periode, API draf/setujui/template/ubah tengah periode (22 tes Pest lulus).
+- Frontend: halaman Jatah (/jatah) dibuka dari Beranda; mulai dari nol/salin/template, ubah butir, setujui (6 tes Vitest lulus).
+- Dialog pinjaman menyusul di Fase 5; kunci periode aktif tetapi closed_at baru diisi di Fase 8.
+- Menunggu uji manual dan konfirmasi pemilik.
+
 ## 2026-12-01 - Agen - Fase 3 (Kantong Sisa dan Tabungan)
 
 - Backend: migrasi target dan pinjaman bawaan, API pecahan, Pindah, dan tarik Kantong Sisa (17 tes Pest lulus).

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
+import JatahPage from './JatahPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
 import SettingsPage from './SettingsPage'
@@ -36,6 +37,7 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Beranda />} />
+        <Route path="/jatah" element={<JatahPage />} />
         <Route path="/tabungan" element={<TabunganPage />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />

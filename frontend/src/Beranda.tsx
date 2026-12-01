@@ -40,6 +40,15 @@ export default function Beranda() {
         </div>
       </section>
 
+      <Link to="/jatah" className="link-row">
+        <span className="tile-ic sm"><Icon name="wallet" /></span>
+        <span className="row-main">
+          <strong>Jatah token bulanan</strong>
+          <small>Bagi gaji ke kantong tiap kebutuhan</small>
+        </span>
+        <Icon name="chev" />
+      </Link>
+
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">
           <h2 id="h-kantong">Kantong</h2>

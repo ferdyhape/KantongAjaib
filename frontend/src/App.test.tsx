@@ -94,6 +94,28 @@ it('membuat pecahan tabungan dari halaman Tabungan', async () => {
   expect(screen.getByText(/dari Rp 1\.000\.000/)).toBeInTheDocument()
 })
 
+it('membuat jatah dari nol dan menampilkan draf', async () => {
+  const user = userEvent.setup()
+  const base = { period: '2026-12', can_copy: false, previous_period: null, has_template: false, blocked_by: null, utama_balance: '500000.00' }
+  let state: unknown = { ...base, allotment: null }
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/allotments' && init?.method === 'POST') {
+        state = { ...base, allotment: { id: 1, period: '2026-12', status: 'draft', source: 'nol', items: [], total: '0.00' } }
+        return Promise.resolve(json(state, 201))
+      }
+      if (url === '/api/allotments/current') return Promise.resolve(json(state))
+      return Promise.resolve(json([]))
+    }),
+  )
+  renderApp('/jatah')
+  await user.click(await screen.findByRole('button', { name: /Mulai dari nol/ }))
+  expect(await screen.findByText('Draf')).toBeInTheDocument()
+  expect(screen.getByText('Belum ada butir')).toBeInTheDocument()
+})
+
 it('menambah kebutuhan dari halaman Kebutuhan', async () => {
   const user = userEvent.setup()
   const needs: unknown[] = []

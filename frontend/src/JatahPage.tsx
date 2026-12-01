@@ -1,0 +1,309 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type CSSProperties, type FormEvent } from 'react'
+import {
+  addAllotmentItem,
+  approveAllotment,
+  ApiError,
+  createAllotment,
+  discardAllotment,
+  fetchAllotment,
+  fetchNeeds,
+  fetchPockets,
+  removeAllotmentItem,
+  saveAllotmentTemplate,
+  updateAllotmentItem,
+  type Allotment,
+  type AllotmentItem,
+  type AllotmentState,
+} from './api'
+import Icon from './Icon'
+import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
+
+const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
+const palet = ['#4b4fd8', '#12805c', '#b7791f', '#7a3fd0', '#0f8b9c', '#c23a3a']
+const tone = (c: string): CSSProperties =>
+  ({ '--tone': c, '--tint': `color-mix(in srgb, ${c} 16%, transparent)` }) as CSSProperties
+
+const periodLabel = (key: string) => {
+  const [y, m] = key.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+}
+
+function messageOf(error: unknown) {
+  if (!(error instanceof ApiError)) return error instanceof Error ? error.message : null
+  const first = Object.values(error.errors ?? {})[0]
+  return first?.[0] ?? error.message
+}
+
+/** Semua perubahan jatah mengembalikan keadaan terbaru; simpan ke cache dan segarkan saldo kantong. */
+function useAllotmentMutation<V>(fn: (v: V) => Promise<AllotmentState>, onDone?: () => void) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (state) => {
+      qc.setQueryData(['allotment'], state)
+      qc.invalidateQueries({ queryKey: ['pockets'] })
+      onDone?.()
+    },
+  })
+}
+
+function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () => void }) {
+  const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
+  const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const [kind, setKind] = useState<'token' | 'tabungan'>('token')
+  const [pick, setPick] = useState('')
+  const [tokens, setTokens] = useState('')
+  const [amount, setAmount] = useState('')
+
+  const usedNeeds = new Set(allotment.items.map((i) => i.need_id))
+  const usedPockets = new Set(allotment.items.map((i) => i.pocket_id))
+  const needOptions = (needs.data ?? []).filter((n) => !n.archived && !usedNeeds.has(n.id))
+  const pocketOptions = (pockets.data ?? []).filter((p) => p.kind === 'tabungan' && !p.archived && !usedPockets.has(p.id))
+  const options = kind === 'token' ? needOptions : pocketOptions
+  const chosen = options.some((o) => String(o.id) === pick) ? pick : String(options[0]?.id ?? '')
+
+  const add = useAllotmentMutation(
+    () =>
+      addAllotmentItem(
+        allotment.id,
+        kind === 'token' ? { need_id: Number(chosen), tokens: Number(tokens) } : { pocket_id: Number(chosen), amount },
+      ),
+    onDone,
+  )
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    add.mutate(undefined)
+  }
+
+  return (
+    <form className="sheet-form" onSubmit={submit}>
+      <Segmented
+        label="Jenis butir"
+        value={kind}
+        options={[
+          { id: 'token', label: 'Kebutuhan' },
+          { id: 'tabungan', label: 'Tabungan' },
+        ]}
+        onChange={setKind}
+      />
+      {options.length === 0 ? (
+        <p className="hint">{kind === 'token' ? 'Semua kebutuhan aktif sudah ada di jatah.' : 'Belum ada pecahan tabungan yang bisa ditambahkan.'}</p>
+      ) : (
+        <SelectField label={kind === 'token' ? 'Kebutuhan' : 'Pecahan'} value={chosen} onChange={(e) => setPick(e.target.value)}>
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>{o.name}</option>
+          ))}
+        </SelectField>
+      )}
+      {kind === 'token' ? (
+        <TextField label="Jumlah token" inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))} required />
+      ) : (
+        <TextField label="Nominal" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+      )}
+      {add.error && <p className="error" role="alert">{messageOf(add.error)}</p>}
+      <button className="btn wide" type="submit" disabled={add.isPending || options.length === 0}>Tambah</button>
+    </form>
+  )
+}
+
+function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item: AllotmentItem; onDone: () => void }) {
+  const isToken = item.kind === 'token'
+  const approved = allotment.status === 'approved'
+  const [tokens, setTokens] = useState(String(item.tokens ?? ''))
+  const [amount, setAmount] = useState(String(Number(item.amount)))
+
+  const save = useAllotmentMutation(
+    () => updateAllotmentItem(allotment.id, item.id, isToken ? { tokens: Number(tokens) } : { amount }),
+    onDone,
+  )
+  const remove = useAllotmentMutation(() => removeAllotmentItem(allotment.id, item.id), onDone)
+  const canRemove = !approved || (isToken && (item.reducible ?? 0) >= (item.tokens ?? 0))
+  const error = messageOf(save.error) ?? messageOf(remove.error)
+
+  return (
+    <form
+      className="sheet-form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        save.mutate(undefined)
+      }}
+    >
+      {isToken ? (
+        <>
+          <TextField
+            label={`Jumlah token ${item.name}`}
+            inputMode="numeric"
+            value={tokens}
+            onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))}
+            required
+            hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` · bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
+          />
+        </>
+      ) : (
+        <TextField
+          label={`Nominal ${item.name}`}
+          prefix="Rp"
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          required
+          hint={approved ? 'Hanya bisa ditambah.' : undefined}
+        />
+      )}
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="btn wide" type="submit" disabled={save.isPending}>Simpan</button>
+      {canRemove ? (
+        <button className="btn wide soft" type="button" disabled={remove.isPending} onClick={() => remove.mutate(undefined)}>
+          {approved ? 'Kembalikan semua ke Dompet Utama' : 'Buang dari jatah'}
+        </button>
+      ) : (
+        <p className="hint">{isToken ? 'Sebagian token sudah terpakai, jadi butir ini tidak bisa dibuang.' : 'Baris tabungan yang disetujui tidak bisa dibuang.'}</p>
+      )}
+    </form>
+  )
+}
+
+function StartCard({ state }: { state: AllotmentState }) {
+  const start = useAllotmentMutation(createAllotment)
+  const options = [
+    ...(state.can_copy ? [{ id: 'salin' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'swap' as const }] : []),
+    ...(state.has_template ? [{ id: 'template' as const, title: 'Pakai template', note: 'Susunan standar yang tersimpan', icon: 'bag' as const }] : []),
+    { id: 'nol' as const, title: 'Mulai dari nol', note: 'Tambah butir satu per satu', icon: 'plus' as const },
+  ]
+
+  return (
+    <section aria-labelledby="h-mulai" className="hari">
+      <div className="sec-head"><h2 id="h-mulai">Buat jatah {periodLabel(state.period)}</h2></div>
+      <ul className="rows">
+        {options.map((o, i) => (
+          <li key={o.id} className="row" style={tone(palet[i % palet.length])}>
+            <span className="tile-ic"><Icon name={o.icon} /></span>
+            <button type="button" className="row-main row-btn" disabled={start.isPending} onClick={() => start.mutate(o.id)}>
+              <strong>{o.title}</strong>
+              <small>{o.note}</small>
+            </button>
+            <Icon name="chev" />
+          </li>
+        ))}
+      </ul>
+      {start.error && <p className="error" role="alert">{messageOf(start.error)}</p>}
+    </section>
+  )
+}
+
+export default function JatahPage() {
+  const query = useQuery({ queryKey: ['allotment'], queryFn: fetchAllotment })
+  const [dialog, setDialog] = useState<{ kind: 'add' } | { kind: 'edit'; id: number } | null>(null)
+  const close = () => setDialog(null)
+
+  const approve = useAllotmentMutation((id: number) => approveAllotment(id))
+  const discard = useAllotmentMutation((id: number) => discardAllotment(id))
+  const template = useAllotmentMutation((id: number) => saveAllotmentTemplate(id))
+  const [note, setNote] = useState<string | null>(null)
+
+  const state = query.data
+  if (!state) {
+    return (
+      <>
+        <h1 className="sr-only">Jatah</h1>
+        <p className="hint">{query.isError ? 'Gagal memuat jatah.' : 'Memuat...'}</p>
+      </>
+    )
+  }
+
+  const a = state.allotment
+  const draft = a?.status === 'draft'
+  const error = messageOf(approve.error) ?? messageOf(discard.error) ?? messageOf(template.error)
+  const editing = a && dialog?.kind === 'edit' ? a.items.find((i) => i.id === dialog.id) : undefined
+
+  return (
+    <>
+      <h1 className="sr-only">Jatah</h1>
+      <section className="balance" aria-label="Ringkasan jatah">
+        <div>
+          <p className="lbl">Jatah {periodLabel(state.period)} {a && <Chip tone={draft ? 'warn' : 'accent'}>{draft ? 'Draf' : 'Disetujui'}</Chip>}</p>
+          <p className="amt">{rp(a?.total ?? 0)}</p>
+        </div>
+        <p className="lbl">Saldo Dompet Utama {rp(state.utama_balance)}</p>
+      </section>
+
+      {state.blocked_by && draft && (
+        <p className="hint" role="status">Tutup bulan {periodLabel(state.blocked_by)} dulu sebelum jatah ini bisa disetujui.</p>
+      )}
+
+      {!a ? (
+        <StartCard state={state} />
+      ) : (
+        <>
+          <section aria-labelledby="h-butir" className="hari">
+            <div className="sec-head"><h2 id="h-butir">Butir jatah</h2></div>
+            {a.items.length === 0 ? (
+              <div className="empty">
+                <span className="tile-ic big"><Icon name="wallet" /></span>
+                <strong>Belum ada butir</strong>
+                <p className="hint">Ketuk tombol + untuk menambah kebutuhan atau tabungan.</p>
+              </div>
+            ) : (
+              <ul className="rows">
+                {a.items.map((i, n) => (
+                  <li key={i.id} className="row" style={tone(palet[n % palet.length])}>
+                    <span className="tile-ic"><Icon name={i.kind === 'token' ? 'wallet' : 'bag'} /></span>
+                    <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'edit', id: i.id })} aria-label={`Ubah ${i.name}`}>
+                      <strong>{i.name} {i.inactive && <Chip tone="bad">Nonaktif</Chip>}</strong>
+                      <small>
+                        {i.kind === 'token' ? `${i.tokens} token × ${rp(i.token_value ?? 0)}` : 'Tabungan'}
+                      </small>
+                    </button>
+                    <b className="row-amt">{rp(i.amount)}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <div className="stack-actions">
+            {error && <p className="error" role="alert">{error}</p>}
+            {note && <p className="hint" role="status">{note}</p>}
+            {draft && (
+              <button type="button" className="btn wide" disabled={approve.isPending || a.items.length === 0} onClick={() => approve.mutate(a.id)}>
+                Setujui jatah
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn wide soft"
+              disabled={template.isPending || a.items.length === 0}
+              onClick={() => template.mutate(a.id, { onSuccess: () => setNote('Template tersimpan.') })}
+            >
+              Simpan sebagai template
+            </button>
+            {draft && (
+              <button type="button" className="btn wide soft" disabled={discard.isPending} onClick={() => discard.mutate(a.id, { onSuccess: () => setNote(null) })}>
+                Buang draf
+              </button>
+            )}
+          </div>
+
+          <div className="float-add">
+            <button type="button" className="round add" onClick={() => setDialog({ kind: 'add' })} aria-label="Tambah butir" title="Tambah butir">
+              <Icon name="plus" />
+            </button>
+          </div>
+        </>
+      )}
+
+      {a && dialog?.kind === 'add' && (
+        <Sheet title="Tambah butir jatah" onClose={close}>
+          <AddItemForm allotment={a} onDone={close} />
+        </Sheet>
+      )}
+      {a && editing && (
+        <Sheet title={editing.name} onClose={close}>
+          <EditItemForm allotment={a} item={editing} onDone={close} />
+        </Sheet>
+      )}
+    </>
+  )
+}

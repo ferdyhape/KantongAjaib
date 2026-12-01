@@ -27,6 +27,8 @@ Titik masuk: `backend/routes/api.php` (API: akun, pengaturan, cadangan, kategori
 - **`backend/`:** aturan bisnis, transaksi atomik, log append-only, penjadwal, email SMTP, API.
 - **`frontend/`:** layar dan interaksi; tanpa aturan bisnis.
 
+- Jatah: `AllotmentController` + `PeriodService` + `Ledger` (backend); `JatahPage.tsx` (frontend).
+
 <!-- FILL: rincian area di dalam masing-masing setelah ada kode. -->
 
 ## Uji

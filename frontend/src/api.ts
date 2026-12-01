@@ -101,3 +101,45 @@ export const transfer = (t: { from_pocket_id: number; to_pocket_id: number; amou
   request<unknown>('POST', '/api/transfers', t)
 export const withdrawSisa = (id: number, w: { category_id: number; amount: string; note?: string }) =>
   request<unknown>('POST', `/api/pockets/${id}/withdraw`, w)
+
+export type AllotmentItem = {
+  id: number
+  kind: 'token' | 'tabungan'
+  need_id: number | null
+  pocket_id: number | null
+  name: string
+  category_name: string | null
+  token_value: string | null
+  tokens: number | null
+  amount: string
+  inactive: boolean
+  reducible?: number
+}
+export type Allotment = {
+  id: number
+  period: string
+  status: 'draft' | 'approved'
+  source: 'nol' | 'salin' | 'template'
+  items: AllotmentItem[]
+  total: string
+}
+export type AllotmentState = {
+  period: string
+  allotment: Allotment | null
+  can_copy: boolean
+  previous_period: string | null
+  has_template: boolean
+  blocked_by: string | null
+  utama_balance: string
+}
+export type AllotmentRow = { need_id: number; tokens: number } | { pocket_id: number; amount: string }
+
+export const fetchAllotment = () => request<AllotmentState>('GET', '/api/allotments/current')
+export const createAllotment = (source: Allotment['source']) => request<AllotmentState>('POST', '/api/allotments', { source })
+export const discardAllotment = (id: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}`)
+export const addAllotmentItem = (id: number, row: AllotmentRow) => request<AllotmentState>('POST', `/api/allotments/${id}/items`, row)
+export const updateAllotmentItem = (id: number, item: number, v: { tokens: number } | { amount: string }) =>
+  request<AllotmentState>('PUT', `/api/allotments/${id}/items/${item}`, v)
+export const removeAllotmentItem = (id: number, item: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}/items/${item}`)
+export const approveAllotment = (id: number) => request<AllotmentState>('POST', `/api/allotments/${id}/approve`)
+export const saveAllotmentTemplate = (id: number) => request<AllotmentState>('POST', `/api/allotments/${id}/template`)

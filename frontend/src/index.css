@@ -1399,3 +1399,10 @@ button.act {
   color: inherit;
   cursor: pointer;
 }
+
+/* Fase 4: aksi bertumpuk di halaman Jatah */
+.stack-actions {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-4) 0 88px;
+}
