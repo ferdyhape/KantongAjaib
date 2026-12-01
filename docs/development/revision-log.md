@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 - Seeder data uji
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "sambil buatkan seeder deh agar bisa di test".
+**Keputusan:** Keputusan #106. DemoSeeder (hanya non-produksi, dijalankan manual dengan db:seed --class=DemoSeeder, tidak masuk DatabaseSeeder) membuat akun demo@kantongajaib.test / password, saldo awal, 3 kebutuhan, 2 tabungan (Dana Darurat sebagai pecahan pinjaman bawaan), jatah bulan ini yang disetujui, dan 5 transaksi contoh (pas, kembalian, tekor, masuk, keluar). Semua lewat endpoint API agar aturan bisnis sama; akun terpisah dari akun pemilik sungguhan (assumed, confirm).
+**Dokumen yang diperbarui:** codebase-map.md.
+**Dampak kode:** DemoSeeder.
+
+---
 ## 2026-12-01 - Lingkup Fase 5: Transaksi dan penutup kekurangan
 
 **Jenis:** perubahan lingkup
