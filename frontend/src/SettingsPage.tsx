@@ -103,8 +103,14 @@ function SettingsForm({ initial }: { initial: Settings }) {
     if (editing) mutation.mutate({ ...current, [editing.name]: draft })
   }
 
+  const unset = groups.flatMap((g) => g.fields).filter((f) => current[f.name] === '').length
   return (
     <>
+      {unset > 0 && (
+        <p className="hint onboard" role="note">
+          <Icon name="alert" /> Lengkapi {unset} pengaturan di bawah supaya jatah dan pengingat berjalan tepat.
+        </p>
+      )}
       {groups.map((g) => (
         <Group key={g.title} title={g.title} list>
           {g.fields.map((f) => (
