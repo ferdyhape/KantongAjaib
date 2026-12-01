@@ -34,11 +34,6 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
-## #122 · 2026-12-02 · Baris dengan tombol aksi dua baris
-
-- **Keputusan:** baris Tabungan/Kantong Sisa yang punya tombol aksi menaruh angka di bawah judul, tombol di kanan, agar teks tidak terpotong.
-
----
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 
 - **Keputusan:** teks kiri baris dipotong (subjudul ellipsis, judul boleh 2 baris), angka kanan tidak menyusut, chip meta boleh membungkus; label baris periode diringkas jadi Keluar; ruang bawah untuk FAB.
