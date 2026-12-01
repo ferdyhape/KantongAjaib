@@ -30,19 +30,14 @@
 | R24 (O2, bagian bentuk) | Laporan | Bagaimana laporan ditampilkan? | Pemilik, 2026-12-01: tabel dan grafik; pustaka grafik dependensi baru yang belum dipilih; lihat #87 |
 | R25 (O1) | Tutup Bulan dan riwayat | Untuk catatan susulan, laporan acuan menurut tanggal kejadian atau periode pencatatan? | Pemilik, 2026-12-01: angka dasar menurut periode pencatatan (cocok dengan potret), sel susulan ditandai, dan tombol "tampilkan menurut tanggal kejadian"; lihat #88 |
 | R26 (O2, bagian rilis) | Laporan | Modul 11 dibangun di rilis mana? | Pemilik, 2026-12-01: Rilis 3, dan notifikasi (modul 09) bergeser ke Rilis 4; lihat #89 |
+| R27 (O22) | Keandalan | Detail cadangan? | Pemilik, 2026-12-01: simpan 30 hari saja; salinan luar VPS ke Google Drive atau Dropbox; unduhan manual dalam dua format (.sql.gz dan ZIP CSV); email bila cadangan otomatis gagal; lihat #90 |
+| R28 (O2) | Laporan | Pustaka grafik? | Pemilik, 2026-12-01: Chart.js dengan react-chartjs-2; lihat #91 |
 ## Masih Terbuka
 
 Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
 
-| # | Modul | Pertanyaan | Mengapa penting |
-| --- | --- | --- | --- |
-| O2 | Laporan | Pustaka grafik apa yang dipakai untuk laporan (dependensi baru, perlu konfirmasi pemilik)? Diputuskan di awal fase laporan (Rilis 3). (Isi, bentuk, dan rilis sudah terjawab, lihat R23, R24, R26.) | Dependensi baru front-end |
-| O22 | Keandalan | Detail cadangan: berapa lama salinan disimpan, di mana salinan di luar VPS, format unduhan manual, dan perlukah pemberitahuan bila cadangan otomatis gagal? Ditemukan saat menyusun [modul 10](10-akun-dan-pengaturan.md) | Cadangan yang tidak bisa dipulihkan atau gagal tanpa diketahui sama saja tidak ada cadangan |
+_(tidak ada)_
 
 ## Asumsi (belum dikonfirmasi)
 
-- Rumusan "Pernyataan Masalah" di [00-overview.md](00-overview.md) `(assumed, confirm)`.
-- Alur review: digabung sendiri tanpa pull request `(assumed, confirm)`, lihat [git-workflow.md](../development/git-workflow.md).
-- Tanggal mulai periode dibatasi 1–28, dan perubahannya berlaku mulai periode berikutnya `(assumed, confirm)`, lihat Keputusan #71 di [spesifikasi](../spec/specification.md).
-- Nominal uang disimpan sebagai bilangan bulat rupiah `(assumed, confirm)`, lihat [data model](../architecture/02-data-model.md).
-- Tekor per transaksi dan token tambahan tetap memakai urutan penutup otomatis tanpa dialog `(assumed, confirm)`, kecuali langkah Kantong Tabungan yang selalu memakai dialog (Keputusan #72); lihat Keputusan #68 di [spesifikasi](../spec/specification.md).
+_(semua asumsi pada daftar ini sudah dikonfirmasi, lihat #91, #92, #93)_

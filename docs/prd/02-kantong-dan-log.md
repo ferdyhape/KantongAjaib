@@ -65,7 +65,7 @@ Sebagai pemilik uang, saya ingin mengekspor log ke spreadsheet, agar bisa belaja
 
 - **Integritas riwayat:** tidak ada operasi yang mengubah atau menghapus entri log (#52). Dijaga di server dan di database, bukan hanya di tampilan.
 - **Atomik:** setiap perpindahan dalam satu transaksi.
-- **Keandalan:** riwayat dicadangkan otomatis harian di server (di VPS dan di luar VPS) dan bisa diunduh manual dari app; pemulihan wajib diuji sebelum data nyata dipakai (resolved 2026-12-01, #82). Detail cadangan: O22. Ekspor riwayat: lihat US6 (#83).
+- **Keandalan:** riwayat dicadangkan otomatis harian di server (di VPS dan di luar VPS) dan bisa diunduh manual dari app; pemulihan wajib diuji sebelum data nyata dipakai (resolved 2026-12-01, #82). Detail cadangan: #90. Ekspor riwayat: lihat US6 (#83).
 
 ## 5. Dependensi
 
@@ -76,9 +76,9 @@ Sebagai pemilik uang, saya ingin mengekspor log ke spreadsheet, agar bisa belaja
 
 - Tidak ada pertanyaan terbuka tentang laporan acuan catatan susulan (O1 terjawab, Keputusan #88).
 - Ekspor riwayat sudah diputuskan (O5 terjawab, Keputusan #83); lihat US6.
-- **O22:** detail cadangan (lama simpan, tempat salinan di luar VPS, format unduhan, pemberitahuan bila gagal).
+- **O22:** terjawab (#90).
 - Cara koreksi yang ramah pengguna (mis. tombol "batalkan" yang membuat entri pembalik) belum dibahas `(assumed, confirm)`.
 
 ## Asumsi dan celah
 
-- Nominal disimpan sebagai bilangan bulat rupiah `(assumed, confirm)`.
+- Nominal disimpan dengan dua digit desimal (#91).

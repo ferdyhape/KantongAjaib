@@ -7,7 +7,7 @@
 
 ## 1. Ringkasan
 
-**Pernyataan Masalah:** Pemilik ingin mengendalikan pengeluaran bulanan dari satu gaji dan belajar dari riwayat pengelolaannya, tetapi belum punya cara pencatatan yang membatasi pengeluaran per kebutuhan dan menyimpan jejak lengkap setiap perpindahan uang `(assumed, confirm: rumusan ini kusimpulkan dari diskusi, belum diucapkan pemilik sebagai pernyataan masalah)`.
+**Pernyataan Masalah:** Pemilik ingin mengendalikan pengeluaran bulanan dari satu gaji dan belajar dari riwayat pengelolaannya, tetapi belum punya cara pencatatan yang membatasi pengeluaran per kebutuhan dan menyimpan jejak lengkap setiap perpindahan uang (dikonfirmasi pemilik, #93).
 
 **Solusi yang Diusulkan:** App web (SPA + PWA) yang membagi gaji menjadi token bernilai tetap per kebutuhan, mencatat selisih sebagai kembalian atau tekor, memindahkan uang antar kantong dengan log yang tidak bisa diubah, dan menutup tiap bulan dengan ringkasan yang tersimpan. Lihat [Spesifikasi](../spec/specification.md) bagian 1.
 
@@ -32,9 +32,9 @@ Satu jenis pengguna: pemilik uang itu sendiri (Keputusan #51). Satu akun pada ta
 - Kerja offline penuh; tahap awal online-first (Keputusan #58).
 - Multiuser aktif; hanya disiapkan di desain data (Keputusan #51).
 
-**Laporan:** modul 11 dibangun di Rilis 3 dengan isi versi pertama tren per kebutuhan, pola selisih, dan perkembangan saldo (Keputusan #86, #89); pustaka grafik belum dipilih (O2).
+**Laporan:** modul 11 dibangun di Rilis 3 dengan isi versi pertama tren per kebutuhan, pola selisih, dan perkembangan saldo (Keputusan #86, #89); pustaka grafik Chart.js dengan react-chartjs-2 (#91).
 
-**Belum diputuskan:** pustaka grafik untuk laporan (O2) dan detail cadangan (O22). Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+**Belum diputuskan:** tidak ada pertanyaan terbuka. Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
 
 ## 5. Asumsi Lingkungan
 

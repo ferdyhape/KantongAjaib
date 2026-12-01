@@ -1,6 +1,6 @@
 # ADR-001: Keputusan Teknologi — Kantong Ajaib
 
-**Status:** Sebagian diputuskan (tertunda: versi dan pustaka, hosting detail, detail cadangan (O22), alat uji)  ·  **Tanggal:** 2026-12-01  ·  **Diputuskan oleh:** pemilik
+**Status:** Sebagian diputuskan (tertunda: versi dan pustaka, hosting detail, alat uji)  ·  **Tanggal:** 2026-12-01  ·  **Diputuskan oleh:** pemilik
 
 ## Konteks
 
@@ -47,7 +47,7 @@ Pustaka grafik untuk laporan (modul 11, Keputusan #87): dependensi baru, belum d
 - Dua rantai alat kerja (PHP/Composer dan JavaScript/npm). Alur build dan uji harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.
 - Kontrak API antara SPA dan server harus dijaga; validasi input di dua tempat (SPA untuk kenyamanan, server untuk keamanan).
 - Penjadwal perlu dijalankan sebagai layanan di server dan hidup lagi otomatis bila mati.
-- **Cadangan** (Keputusan #82): cadangan otomatis harian di server (di VPS dan di luar VPS) plus tombol unduh cadangan manual di app; pemulihan wajib diuji sebelum data nyata dipakai. Detail (lama simpan, tempat salinan di luar VPS, format, pemberitahuan gagal): <!-- FILL: lihat O22 di pertanyaan terbuka. -->
+- **Cadangan** (Keputusan #82): cadangan otomatis harian di server (di VPS dan di luar VPS) plus tombol unduh cadangan manual di app; pemulihan wajib diuji sebelum data nyata dipakai. Detail (Keputusan #90): simpan 30 hari; salinan di luar VPS ke Google Drive atau Dropbox (dipilih di Fase 0); unduhan manual berformat .sql.gz dan ZIP CSV per tabel; email ke pemilik bila cadangan otomatis gagal.
 - **Ekspor** (Keputusan #83): log ke CSV, ringkasan periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`). Pustaka pembuat PDF adalah dependensi baru yang belum dipilih dan perlu konfirmasi pemilik: <!-- FILL: pustaka PDF belum dipilih. -->
 - Alat uji (backend dan front-end) dan perintah menjalankannya: <!-- FILL: belum diputuskan. -->
 - Kredensial SMTP dan rahasia lain disimpan di konfigurasi server (environment), tidak di repo dan tidak di database (Keputusan #24).

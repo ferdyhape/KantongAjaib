@@ -56,7 +56,7 @@ Sebagai pemilik uang, saya ingin mengunduh seluruh data kapan pun, agar riwayat 
 - [ ] Ada tombol "Unduh cadangan" di pengaturan yang memberi seluruh data pemilik (resolved 2026-12-01, #82).
 - [ ] Cadangan otomatis harian di server (di VPS dan di luar VPS) adalah bagian setup server, bukan fitur layar (#82).
 - [ ] Pemulihan dari cadangan diuji sebelum app dipakai untuk data nyata (#82).
-- [ ] Format unduhan, lama simpan, tempat salinan di luar VPS, dan pemberitahuan bila cadangan gagal: lihat O22.
+- [ ] Cadangan (Keputusan #90): simpan 30 hari; salinan di luar VPS ke Google Drive atau Dropbox; unduhan manual berformat .sql.gz dan ZIP CSV per tabel; email ke pemilik bila cadangan otomatis gagal.
 
 **US7 — Menyimpan tanggal gajian dan perkiraan nominal**
 Sebagai pemilik uang, saya ingin app mengingatkan saya mencatat gaji, agar riwayat pemasukan lengkap tanpa pencatatan otomatis.
