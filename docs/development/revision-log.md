@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 - Pengaturan tampilan dihapus sementara (UI statis)
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "hapus mengenai appearance nya saja agar kita mencapai kemiripan yang sesuai dulu, jadi static dulu".
+**Keputusan:** Keputusan #101. Fitur pengaturan tampilan (#97: tema, font, ukuran, kepadatan, sudut, aksen, gerak) dihapus dulu. UI statis: tema terang, font Poppins, satu set token. Skala token disesuaikan ke referensi (teks lebih kecil, jarak rapat, radius 16/12, tombol solid). Pilihan tampilan dapat dikembalikan setelah kemiripan dengan referensi tercapai (assumed, confirm).
+**Dokumen yang diperbarui:** docs/architecture/04-design-system.md, work-log.md.
+**Dampak kode:** hapus appearance.ts dan theme.ts, kartu Tampilan di SettingsPage, tombol tema di Shell, blok data-* di tokens.css, font tambahan, satu tes Vitest.
+
+---
 ## 2026-12-01 - Form dan pengaturan dirombak mengikuti referensi
 
 **Jenis:** keputusan

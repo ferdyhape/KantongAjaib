@@ -89,3 +89,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Daftar modul PRD, versi teknologi, alat uji, dan strategi cadangan belum dikonfirmasi.
 
 - Form, Kebutuhan, dan Pengaturan dirombak mengikuti referensi (Keputusan #100): komponen `ui.tsx` (TextField, Segmented, Switch, Sheet, Group), halaman Kebutuhan berbentuk daftar baris dengan lembar tambah.
+
+- Pengaturan tampilan dihapus sementara (Keputusan #101): UI statis terang + Poppins; token diskalakan ke referensi (teks kecil, jarak rapat, radius 16/12, tombol solid).

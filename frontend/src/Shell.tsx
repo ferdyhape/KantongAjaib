@@ -2,13 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { NavLink, Outlet } from 'react-router-dom'
 import { logout } from './api'
 import Icon from './Icon'
-import { useTheme } from './theme'
-
-const themeLabel = { auto: 'Tema: otomatis', light: 'Tema: terang', dark: 'Tema: gelap' }
 
 export default function Shell() {
   const queryClient = useQueryClient()
-  const { theme, next } = useTheme()
   const out = useMutation({
     mutationFn: logout,
     onSuccess: () => queryClient.setQueryData(['me'], null),
@@ -22,9 +18,6 @@ export default function Shell() {
           <span className="brand-name">Kantong Ajaib</span>
         </div>
         <div className="topbar-actions">
-          <button type="button" className="round" onClick={next} aria-label={themeLabel[theme]} title={themeLabel[theme]}>
-            <Icon name="moon" />
-          </button>
           <button type="button" className="round" onClick={() => out.mutate()} aria-label="Keluar" title="Keluar">
             <Icon name="out" />
           </button>

@@ -77,3 +77,5 @@ Disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasa
 | data-radius | tajam, **normal**, bulat | `--r-card`, `--r-ctl` |
 | data-accent | **indigo**, biru, ungu, hijau, teal, merah-muda | `--hue`/`--chroma` menurunkan `--accent`, `--grad` |
 | data-motion | **normal**, kurang | mematikan transisi dan animasi |
+
+> **Catatan (#101):** pilihan tampilan (#97) dihapus sementara; UI statis (terang, Poppins) sampai kemiripan dengan referensi tercapai.
