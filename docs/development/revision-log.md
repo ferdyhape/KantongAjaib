@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Lingkup Fase 8: Laporan lintas periode
+
+- **Jenis:** Keputusan (jawaban pemilik atas tiga asumsi PRD 11)
+- **Keputusan (#110):** (1) Rentang periode: pilihan cepat 3, 6, 12 periode terakhir (bawaan 6) DAN pilihan bebas periode awal dan akhir. (2) Periode yang sedang berjalan ikut ditampilkan dan ditandai sementara. (3) Tombol tampilkan menurut tanggal kejadian ikut versi pertama (US4): hanya mengubah tampilan, potret ringkasan dan data tidak berubah; tanpa tombol, angka memakai periode pencatatan dan sel yang memuat catatan susulan ditandai dengan jumlah dan nominalnya. (4) Pustaka grafik mengikuti #91 (Chart.js + react-chartjs-2). (5) Laporan A (tren per kebutuhan), C (pola selisih), D (perkembangan saldo), tabel dan grafik; B dan E ditunda (#83).
+- **Dokumen yang diperbarui:** revision-log, roadmap (Fase 8), PRD 11 (asumsi menjadi resolved).
+- **Dampak kode:** ReportController dan service laporan (hanya baca), SPA layar Laporan, dependensi chart.js dan react-chartjs-2, tes Pest dan Vitest.
+
+---
+
 ## 2026-12-02 - Lingkup Fase 7: Tutup Bulan dan riwayat
 
 - **Jenis:** Perubahan lingkup (permintaan pemilik: "Penuh sesuai PRD")

@@ -86,8 +86,11 @@ Harus selesai sebelum periode pertama berakhir (Keputusan #34).
 Laporan butuh beberapa periode ditutup agar tren terlihat; dibangun sesudah Rilis 2 supaya potret ringkasan tersedia.
 
 ### Fase 8 — Laporan lintas periode
-**PRD modul:** 11. **Dependensi:** Fase 7 (potret ringkasan), 2 sampai 6. Keputusan pustaka grafik (dependensi baru) diambil di awal fase ini (O2). **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 11. **Dependensi:** Fase 7 (potret ringkasan), 2 sampai 6. Keputusan pustaka grafik (dependensi baru) diambil di awal fase ini (O2). **Definisi Selesai (#110):**
+- [ ] Backend: laporan A (tren per kebutuhan), C (selisih), D (saldo) dari log dan potret, rentang periode, tanda susulan, mode tanggal kejadian, periode berjalan sementara; tidak mengubah data
+- [ ] SPA: layar Laporan (tabel dan grafik Chart.js, pilihan cepat dan bebas, responsif HP)
+- [ ] Seeder demo punya cukup periode tertutup untuk melihat tren
+- [ ] Tes Pest dan Vitest lulus
 
 ## Rilis 4 — Notifikasi `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
 
