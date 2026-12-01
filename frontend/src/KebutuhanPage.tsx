@@ -88,7 +88,9 @@ function NeedForm({ onDone }: { onDone: () => void }) {
               { id: 'langsung', label: 'Langsung' },
             ]}
           />
-          <TextField label="Tanggal jatuh tempo" type="number" min={1} max={31} value={dueDay} onChange={(e) => setDueDay(e.target.value)} required />
+          <SelectField label="Tanggal jatuh tempo" sheet value={dueDay} onChange={(e) => setDueDay(e.target.value)} required>
+            {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Tanggal {i + 1}</option>)}
+          </SelectField>
           {payMethod === 'langsung' && (
             <TextField label="Perkiraan nominal (opsional)" prefix="Rp" inputMode="decimal" value={estimate} onChange={(e) => setEstimate(e.target.value)} error={errors.estimate?.[0]} hint="Dipakai untuk dana tagihan." />
           )}

@@ -1811,7 +1811,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; box-
 /* Tombol sekunder di atas latar halaman harus tampak sebagai tombol */
 .hari .btn.soft, .pager .btn.soft, a.btn.soft { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); gap: var(--sp-2); }
 .btn.soft svg { width: var(--icon-glyph); height: var(--icon-glyph); }
-button.btn.soft { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
+button.btn.soft { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
 button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 /* Baris beranimasi (transform/opacity) membentuk lapisan sendiri; nav harus di atasnya */
 .nav { z-index: 7; }
@@ -1849,3 +1849,49 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 
 .chip-btn.removable svg { width: var(--icon-glyph); height: var(--icon-glyph); stroke-width: 2.4; color: var(--ink-2); flex: none; }
 .chip-btn.removable { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-s); }
+
+/* Isian teks: label mengambang. Di tengah saat kosong, naik dan mengecil saat fokus atau terisi. */
+.fld { position: relative; gap: 0; min-height: 62px; padding: 28px var(--sp-4) 8px; border-width: 1.5px; justify-content: center; }
+.fld:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.fld[data-invalid]:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 16%, transparent); }
+.fld-label {
+  position: absolute; left: var(--sp-4); right: var(--sp-4); top: 50%; transform: translateY(-50%);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none;
+  font-size: var(--fs-m); font-weight: var(--fw-regular); color: var(--ink-2);
+  transition: top 0.16s ease, transform 0.16s ease, font-size 0.16s ease, color 0.16s ease;
+}
+.fld:focus-within .fld-label,
+.fld:has(input:not(:placeholder-shown), select, .fld-pick, input[type='date'], input[type='month'], input[type='time'], .fld-prefix) .fld-label {
+  top: 7px; transform: none; font-size: var(--fs-xs); font-weight: var(--fw-medium);
+}
+.fld:focus-within .fld-label { color: var(--accent-text); }
+.fld input, .fld select, .fld-pick { min-height: 24px; font-size: var(--fs-m); font-weight: var(--fw-regular); }
+.fld input::placeholder { color: transparent; }
+.fld:focus-within input::placeholder { color: var(--ink-3, var(--ink-2)); }
+.fld input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+.fld input[type='number']::-webkit-inner-spin-button, .fld input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.fld input::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+.fld select { margin-left: -4px; cursor: pointer; }
+
+/* Pemilih (select panjang), hapus isi, error ber-ikon, nonaktif */
+.fld-pick { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--font); text-align: left; cursor: pointer; }
+.fld-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fld-pick svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); color: var(--ink-2); transform: rotate(90deg); }
+.fld-clear { flex: none; display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.fld-clear svg { width: var(--icon-glyph); height: var(--icon-glyph); }
+.fld input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.error.with-icon { display: flex; align-items: flex-start; gap: var(--sp-1); }
+.error.with-icon svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); margin-top: 1px; }
+.fld:has(input:disabled, select:disabled, .fld-pick:disabled) { opacity: .55; cursor: not-allowed; }
+.fld:has(input:read-only:not([type='date'])) { background: transparent; border-color: var(--line); }
+.picker-back { z-index: 70; }
+.picker { max-height: 80vh; display: flex; flex-direction: column; }
+.picker-search { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-4); min-height: 46px; margin-bottom: var(--sp-2); border-radius: var(--r-ctl); background: var(--surface-2); color: var(--ink-2); }
+.picker-search svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); }
+.picker-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: var(--fw-regular) var(--fs-m) var(--font); }
+.picker-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+.picker-list button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--touch-min); padding: var(--sp-2) var(--sp-2); border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--ink); font: var(--fw-regular) var(--fs-m) var(--font); text-align: left; cursor: pointer; }
+.picker-list button:active { background: var(--surface-2); }
+.picker-list [aria-selected='true'] button { color: var(--accent-text); font-weight: var(--fw-semibold); }
+.picker-list svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); }
+.picker-empty { padding: var(--sp-5) var(--sp-2); color: var(--ink-2); font-size: var(--fs-s); text-align: center; }

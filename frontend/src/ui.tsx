@@ -1,4 +1,5 @@
-import { useEffect, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { Children, isValidElement, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { createPortal } from 'react-dom'
 import Icon, { type IconName } from './Icon'
 import { rp, rpShort } from './money'
 
@@ -22,7 +23,7 @@ function FieldShell({ label, hint, error, prefix, children }: FieldProps) {
         </span>
       </label>
       {hint && !error && <p className="hint">{hint}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error with-icon" role="alert"><Icon name="alert" />{error}</p>}
     </div>
   )
 }
@@ -43,6 +44,7 @@ export function TextField({ label, hint, error, prefix, ...rest }: Omit<FieldPro
           <input
             {...others}
             inputMode="numeric"
+            placeholder={others.placeholder ?? ' '}
             value={groupRibu(raw)}
             onChange={(e) => {
               const short = e.target.value.trim().match(/^(\d+)\s*(k|rb|jt)$/i)
@@ -65,18 +67,110 @@ export function TextField({ label, hint, error, prefix, ...rest }: Omit<FieldPro
       </>
     )
   }
+  const clearable = rest.type === 'search' && !rest.readOnly && !rest.disabled && String(rest.value ?? '') !== ''
   return (
     <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
-      <input {...rest} aria-invalid={error ? true : undefined} />
+      <input {...rest} placeholder={rest.placeholder ?? ' '} aria-invalid={error ? true : undefined} />
+      {clearable && (
+        <button
+          type="button"
+          className="fld-clear"
+          aria-label="Hapus isi"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => rest.onChange?.({ target: { value: '' }, currentTarget: { value: '' } } as unknown as ChangeEvent<HTMLInputElement>)}
+        >
+          <Icon name="close" />
+        </button>
+      )}
     </FieldShell>
   )
 }
 
-export function SelectField({ label, hint, error, children, ...rest }: Omit<FieldProps, 'prefix'> & SelectHTMLAttributes<HTMLSelectElement>) {
+const optionText = (n: ReactNode): string => Children.toArray(n).map((c) => (isValidElement(c) ? optionText((c.props as { children?: ReactNode }).children) : String(c))).join('')
+
+type Opt = { value: string; label: string }
+
+function readOptions(children: ReactNode): Opt[] {
+  const out: Opt[] = []
+  Children.toArray(children).forEach((c) => {
+    if (isValidElement(c) && c.type === 'option') {
+      const p = c.props as { value?: string | number; children?: ReactNode }
+      out.push({ value: String(p.value ?? optionText(p.children)), label: optionText(p.children) })
+    }
+  })
+  return out
+}
+
+/** Daftar pilihan dalam lembar bawah. Kolom cari muncul bila opsinya banyak. */
+function PickerSheet({ title, options, value, search, onPick, onClose }: { title: string; options: Opt[]; value: string; search: boolean; onPick: (v: string) => void; onClose: () => void }) {
+  const [q, setQ] = useState('')
+  const listRef = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    // Capture di window agar Escape hanya menutup lembar ini, bukan lembar di bawahnya.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' })
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+
+  const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
+  return createPortal(
+    <div className="sheet-back picker-back" onClick={onClose}>
+      <div className="sheet picker" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <h2>{title}</h2>
+          <button type="button" className="round small" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
+        </div>
+        {search && (
+          <div className="picker-search">
+            <Icon name="search" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label={`Cari ${title}`} autoFocus />
+          </div>
+        )}
+        <ul className="picker-list" role="listbox" aria-label={title} ref={listRef}>
+          {shown.map((o) => (
+            <li key={o.value} role="option" aria-selected={o.value === value}>
+              <button type="button" onClick={() => { onPick(o.value); onClose() }}>
+                <span>{o.label}</span>
+                {o.value === value && <Icon name="check" />}
+              </button>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="picker-empty">Tidak ada yang cocok.</li>}
+        </ul>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+export function SelectField({ label, hint, error, children, sheet, ...rest }: Omit<FieldProps, 'prefix'> & SelectHTMLAttributes<HTMLSelectElement> & { sheet?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const options = readOptions(children)
+  const usePicker = sheet || options.length > 7
+  if (!usePicker) {
+    return (
+      <FieldShell label={label} hint={hint} error={error}>
+        <select {...rest}>{children}</select>
+      </FieldShell>
+    )
+  }
+  const current = options.find((o) => o.value === String(rest.value ?? ''))
+  const pick = (v: string) => rest.onChange?.({ target: { value: v }, currentTarget: { value: v } } as unknown as ChangeEvent<HTMLSelectElement>)
   return (
-    <FieldShell label={label} hint={hint} error={error}>
-      <select {...rest}>{children}</select>
-    </FieldShell>
+    <>
+      <FieldShell label={label} hint={hint} error={error}>
+        <button type="button" className="fld-pick" aria-haspopup="dialog" aria-invalid={error ? true : undefined} disabled={rest.disabled} onClick={() => setOpen(true)}>
+          <span>{current?.label ?? ''}</span>
+          <Icon name="chev" />
+        </button>
+      </FieldShell>
+      {open && <PickerSheet title={label} options={options} value={String(rest.value ?? '')} search={options.length > 7 && !sheet} onPick={pick} onClose={() => setOpen(false)} />}
+    </>
   )
 }
 

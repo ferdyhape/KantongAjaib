@@ -14,6 +14,9 @@ const paths: Record<string, ReactNode> = {
   moon: <path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z" />,
   out: <path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />,
   up: <path d="M12 19V5M5 12l7-7 7 7" />,
+  search: <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  share: <path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6" />,
   swap: <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />,
   clock: (
     <>

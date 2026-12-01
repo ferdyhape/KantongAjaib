@@ -117,6 +117,12 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Tunda animasi bertahap (`.stagger`) dibatasi maksimum 6 langkah agar baris bawah tidak tampak transparan. Elemen beranimasi tidak boleh menimpa navbar (`.nav` z-index 7, `.topbar` 6, FAB 5).
 - Semua animasi mati di bawah `prefers-reduced-motion`.
 
+### Isian (#126)
+- Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
+- Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: ikon + pesan di bawah field; nonaktif: redup.
+- Select dengan lebih dari 7 opsi dibuka sebagai lembar pilihan berkolom cari (SelectField/PickerSheet); daftar pendek tetap select bawaan. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
+- Kolom cari (	ype=search) punya tombol hapus isi.
+
 ### Cara memeriksa (wajib sebelum menyatakan selesai)
 - Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
 - `npx tsc -b` bersih dan `npx vitest run` lulus.
@@ -133,6 +139,12 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 ### Aksesibilitas (#125)
 - Tombol bulat (`.round`) punya area sentuh minimal `--touch-min` (44px) lewat `::after`; `:focus-visible` global memakai `--accent`.
 - Tombol hanya ikon wajib `aria-label`.
+
+### Isian (#126)
+- Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
+- Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: ikon + pesan di bawah field; nonaktif: redup.
+- Select dengan lebih dari 7 opsi dibuka sebagai lembar pilihan berkolom cari (SelectField/PickerSheet); daftar pendek tetap select bawaan. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
+- Kolom cari (	ype=search) punya tombol hapus isi.
 
 ### Cara memeriksa
 - Lihat bagian *Cara memeriksa* di atas; berlaku untuk semua perubahan di atas.

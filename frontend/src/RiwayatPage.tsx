@@ -65,7 +65,7 @@ export default function RiwayatPage() {
     <>
       <h1 className="sr-only">Semua riwayat</h1>
       <section className="filters" aria-label="Saring riwayat">
-        <TextField label="Cari judul atau catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <TextField label="Cari catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         <Segmented
           label="Jenis"
           value={jenis}

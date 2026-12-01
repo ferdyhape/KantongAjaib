@@ -60,6 +60,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - Skeleton ganda dihapus (kerangka umum saat start, lazy Laporan, bagian detail yang terisi menyusul); satu skeleton per halaman.
 - Scroll ke atas saat pindah halaman; pull-to-refresh dipusatkan di Shell. Token baru `--touch-min` (44px).
 
+- Isian (#126): label mengambang (di tengah saat kosong, naik dan mengecil saat fokus atau terisi); nilai 14px reguler (bukan tebal/besar); cincin fokus lembut; error ber-ikon; nonaktif redup. Select dengan >7 opsi (atau sheet) menjadi lembar pilihan dengan kolom cari (PickerSheet); tanggal jatuh tempo memakai lembar pilihan; kolom cari punya tombol hapus; ikon Bagikan diperbaiki (tombol flex).
+
 ---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 
