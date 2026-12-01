@@ -42,6 +42,21 @@ it('menolak tanggal mulai di luar 1-28 dan zona waktu tidak valid', function () 
         ->assertJsonValidationErrors('timezone');
 });
 
+it('cadangan butuh login dan CSV tidak memuat kata sandi', function () {
+    $this->getJson('/api/backup/csv')->assertUnauthorized();
+    $this->getJson('/api/backup/sql')->assertUnauthorized();
+
+    $file = $this->actingAs($this->user)->get('/api/backup/csv')->assertOk()->streamedContent();
+    $tmp = tempnam(sys_get_temp_dir(), 't');
+    file_put_contents($tmp, $file);
+    $zip = new ZipArchive;
+    $zip->open($tmp);
+    expect($zip->getFromName('users.csv'))->toContain('a@b.test')->not->toContain('password');
+    expect($zip->locateName('sessions.csv'))->toBeFalse();
+    $zip->close();
+    unlink($tmp);
+});
+
 it('perintah akun:buat hanya untuk akun pertama', function () {
     User::query()->delete();
     $this->artisan('akun:buat', ['email' => 'p@q.test'])

@@ -85,6 +85,12 @@ function SettingsForm({ initial }: { initial: Settings }) {
         Simpan
       </button>
       {mutation.isSuccess && <p>Tersimpan.</p>}
+      <h2>Cadangan</h2>
+      <p>
+        <a href="/api/backup/sql" download>Unduh cadangan (.sql.gz)</a>
+        {' | '}
+        <a href="/api/backup/csv" download>Unduh cadangan (ZIP CSV)</a>
+      </p>
     </form>
   )
 }

@@ -36,7 +36,7 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 - [x] API login/logout/me (Sanctum cookie) dan pengaturan, dengan tes Pest
 - [x] Perintah akun:buat dan akun:atur-ulang-sandi (#76)
 - [x] Layar masuk dan pengaturan di SPA, dengan tes Vitest
-- [ ] Tombol unduh cadangan (.sql.gz dan ZIP CSV, #90)
+- [x] Tombol unduh cadangan (.sql.gz dan ZIP CSV, #90)
 - [ ] Uji manual end-to-end di browser dan konfirmasi pemilik
 
 ### Fase 2 — Data master dan kantong
