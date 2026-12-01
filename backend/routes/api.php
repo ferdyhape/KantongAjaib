@@ -4,10 +4,12 @@ use App\Http\Controllers\AllotmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\LoanController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\NeedController;
 use App\Http\Controllers\PocketController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +47,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/allotments/{id}/items/{itemId}', [AllotmentController::class, 'destroyItem']);
     Route::post('/allotments/{id}/approve', [AllotmentController::class, 'approve']);
     Route::post('/allotments/{id}/template', [AllotmentController::class, 'saveTemplate']);
+    Route::get('/transactions', [TransactionController::class, 'index']);
+    Route::get('/transactions/notes', [TransactionController::class, 'notes']);
+    Route::post('/transactions/preview', [TransactionController::class, 'preview']);
+    Route::post('/transactions', [TransactionController::class, 'store']);
+    Route::post('/transactions/{id}/reverse', [TransactionController::class, 'reverse']);
+    Route::get('/loans', [LoanController::class, 'index']);
+    Route::post('/loans/repay', [LoanController::class, 'repay']);
     Route::get('/log', [LogController::class, 'index']);
     Route::get('/backup/sql', [BackupController::class, 'sql']);
     Route::get('/backup/csv', [BackupController::class, 'csv']);

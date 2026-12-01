@@ -1,0 +1,371 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Services\Ledger;
+use App\Services\PocketBalance;
+use App\Services\ShortfallPlanner;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/** Pencatatan transaksi (modul 04) dan penutup kekurangan (modul 05). */
+class TransactionController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $rows = $request->user()->transactions()->orderByDesc('id')->limit(30)->get();
+
+        return response()->json($rows);
+    }
+
+    /** Teks Other yang pernah dipakai, agar penulisan seragam (#84). */
+    public function notes(Request $request): JsonResponse
+    {
+        $notes = $request->user()->transactions()->whereNotNull('note')->whereNull('need_id')
+            ->orderByDesc('id')->pluck('note')->unique()->take(20)->values();
+
+        return response()->json($notes);
+    }
+
+    public function preview(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $calc = $this->calculate($user, $this->validated($request));
+
+        return response()->json($this->summary($user, $calc));
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $data = $this->validated($request);
+
+        $tx = DB::transaction(function () use ($user, $data) {
+            $calc = $this->calculate($user, $data);
+            $sources = $this->checkedSources($user, $calc, $data['sources'] ?? []);
+
+            return $this->persist($user, $calc, $sources);
+        });
+
+        return response()->json($tx, 201);
+    }
+
+    /** Koreksi lewat entri pembalik; log asli tidak diubah (#52). */
+    public function reverse(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+
+        $tx = DB::transaction(function () use ($user, $id) {
+            $tx = $user->transactions()->lockForUpdate()->findOrFail($id);
+            if ($tx->reversed_at !== null) {
+                throw ValidationException::withMessages(['transaction' => 'Transaksi ini sudah dibatalkan.']);
+            }
+
+            $logs = $user->pocketLogs()->where('transaction_id', $tx->id)->whereNull('reverses_id')->orderBy('id')->get();
+            $delta = [];
+            foreach ($logs as $log) {
+                if ($log->to_pocket_id) {
+                    $delta[$log->to_pocket_id] = ($delta[$log->to_pocket_id] ?? 0) - (float) $log->amount;
+                }
+                if ($log->from_pocket_id) {
+                    $delta[$log->from_pocket_id] = ($delta[$log->from_pocket_id] ?? 0) + (float) $log->amount;
+                }
+            }
+            foreach ($delta as $pocketId => $change) {
+                $pocket = $user->pockets()->find($pocketId);
+                if ($change < 0 && $pocket && PocketBalance::of($user->id, $pocketId) + $change < -0.005) {
+                    throw ValidationException::withMessages(['transaction' => 'Saldo '.$pocket->name.' tidak cukup untuk membatalkan transaksi ini.']);
+                }
+            }
+
+            foreach ($logs as $log) {
+                Ledger::record($user->id, [
+                    'event' => 'pembalik',
+                    'from_pocket_id' => $log->to_pocket_id,
+                    'to_pocket_id' => $log->from_pocket_id,
+                    'amount' => $log->amount,
+                    'reason' => 'Batal: '.$log->reason,
+                    'reference' => $log->reference,
+                    'need_id' => $log->need_id,
+                    'reverses_id' => $log->id,
+                    'transaction_id' => $tx->id,
+                    'flags' => ['pembalik' => true],
+                ]);
+            }
+            $tx->reversed_at = now();
+            $tx->save();
+
+            return $tx;
+        });
+
+        return response()->json($tx);
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'type' => ['required', 'in:token,masuk,keluar,pindah'],
+            'need_id' => ['required_if:type,token', 'nullable', 'integer'],
+            'tokens' => ['required_if:type,token', 'nullable', 'integer', 'min:1', 'max:100000'],
+            'paid' => ['required_if:type,token', 'nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
+            'amount' => ['required_unless:type,token', 'nullable', 'numeric', 'gt:0', 'max:9999999999999.99'],
+            'category_id' => ['nullable', 'integer'],
+            'from_pocket_id' => ['required_if:type,pindah', 'nullable', 'integer'],
+            'to_pocket_id' => ['required_if:type,pindah', 'nullable', 'integer', 'different:from_pocket_id'],
+            'note' => ['nullable', 'string', 'max:200'],
+            'occurred_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'sources' => ['nullable', 'array', 'max:20'],
+            'sources.*.pocket_id' => ['required', 'integer', 'distinct'],
+            'sources.*.amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
+        ]);
+    }
+
+    /** Hitung seluruh angka transaksi di server (batasan keras 1); belum menulis apa pun. */
+    private function calculate(User $user, array $data): array
+    {
+        $type = $data['type'];
+        $note = trim((string) ($data['note'] ?? ''));
+        $calc = [
+            'type' => $type, 'note' => $note === '' ? null : $note, 'need' => null, 'category' => null,
+            'tokens' => null, 'used_tokens' => 0, 'extra_tokens' => 0, 'amount' => 0.0, 'paid' => 0.0,
+            'from_jatah' => 0.0, 'from_utama' => 0.0, 'change' => 0.0, 'shortfall' => 0.0,
+            'include_utama' => false, 'occurred_on' => $data['occurred_on'] ?? null, 'pocket' => null, 'from' => null, 'to' => null,
+        ];
+
+        if ($type === 'token') {
+            $need = $user->needs()->whereNull('archived_at')->find($data['need_id'])
+                ?? throw ValidationException::withMessages(['need_id' => 'Kebutuhan tidak ditemukan.']);
+            if ($need->is_tekor) {
+                throw ValidationException::withMessages(['need_id' => 'Kantong Tekor tidak dipakai langsung.']);
+            }
+            $pocket = $user->pockets()->where('need_id', $need->id)->first()
+                ?? throw ValidationException::withMessages(['need_id' => 'Kantong kebutuhan belum ada.']);
+
+            $value = (float) $need->token_value;
+            $remaining = (int) floor(max(0.0, PocketBalance::of($user->id, $pocket->id)) / $value + 1e-9);
+            $n = (int) $data['tokens'];
+            $used = min($n, $remaining);
+            $paid = round((float) $data['paid'], 2);
+            $fromJatah = round($used * $value, 2);
+
+            $calc = array_merge($calc, [
+                'need' => $need, 'pocket' => $pocket, 'tokens' => $n, 'used_tokens' => $used, 'extra_tokens' => $n - $used,
+                'amount' => round($n * $value, 2), 'paid' => $paid, 'from_jatah' => $fromJatah,
+                'change' => max(0.0, round($fromJatah - $paid, 2)),
+                'shortfall' => max(0.0, round($paid - $fromJatah, 2)),
+                'include_utama' => true,
+            ]);
+
+            return $calc;
+        }
+
+        $amount = round((float) $data['amount'], 2);
+        $calc['amount'] = $amount;
+        $calc['paid'] = $amount;
+        $calc['category'] = $this->category($user, $type, $data['category_id'] ?? null, $calc['note']);
+
+        if ($type === 'keluar') {
+            $utama = $user->pockets()->where('kind', 'utama')->firstOrFail();
+            $calc['pocket'] = $utama;
+            $calc['from_utama'] = min($amount, max(0.0, PocketBalance::of($user->id, $utama->id)));
+            $calc['shortfall'] = round($amount - $calc['from_utama'], 2);
+        } elseif ($type === 'masuk') {
+            $calc['pocket'] = $user->pockets()->where('kind', 'utama')->firstOrFail();
+        } else {
+            $from = $user->pockets()->whereNull('archived_at')->find($data['from_pocket_id'])
+                ?? throw ValidationException::withMessages(['from_pocket_id' => 'Kantong asal tidak ditemukan.']);
+            $to = $user->pockets()->whereNull('archived_at')->find($data['to_pocket_id'])
+                ?? throw ValidationException::withMessages(['to_pocket_id' => 'Kantong tujuan tidak ditemukan.']);
+            if (PocketBalance::of($user->id, $from->id) + 0.005 < $amount) {
+                throw ValidationException::withMessages(['amount' => 'Saldo '.$from->name.' tidak cukup.']);
+            }
+            $calc['from'] = $from;
+            $calc['to'] = $to;
+        }
+
+        return $calc;
+    }
+
+    private function category(User $user, string $type, ?int $id, ?string $note): Category
+    {
+        $category = $id === null
+            ? $user->categories()->where('system_key', 'other')->firstOrFail()
+            : $user->categories()->whereNull('archived_at')->find($id);
+        if (! $category) {
+            throw ValidationException::withMessages(['category_id' => 'Kategori tidak ditemukan.']);
+        }
+        if ($category->system_key === 'other') {
+            if ($note === null) {
+                throw ValidationException::withMessages(['note' => 'Teks Other wajib diisi.']);
+            }
+        } elseif ($category->kind !== $type) {
+            throw ValidationException::withMessages(['category_id' => 'Kategori tidak cocok dengan jenis transaksi.']);
+        }
+
+        return $category;
+    }
+
+    private function title(array $c): string
+    {
+        if ($c['type'] === 'token') {
+            return $c['tokens'].' token '.$c['need']->name;
+        }
+
+        return $c['note'] ?? $c['category']->name;
+    }
+
+    private function summary(User $user, array $c): array
+    {
+        $plan = $c['shortfall'] > 0
+            ? ShortfallPlanner::plan($user, $c['shortfall'], $c['include_utama'])
+            : ['plan' => [], 'uncovered' => 0.0, 'options' => []];
+        $fmt = fn (float $v) => number_format($v, 2, '.', '');
+
+        return [
+            'title' => $this->title($c),
+            'value' => $fmt($c['amount']),
+            'paid' => $fmt($c['paid']),
+            'used_tokens' => $c['used_tokens'],
+            'extra_tokens' => $c['extra_tokens'],
+            'change' => $fmt($c['change']),
+            'from_utama' => $fmt($c['from_utama']),
+            'shortfall' => $fmt($c['shortfall']),
+            'plan' => $plan['plan'],
+            'uncovered' => $fmt($plan['uncovered']),
+            'options' => $plan['options'],
+            'borrows' => collect($plan['plan'])->contains(fn ($r) => $r['kind'] === 'tabungan'),
+            'loan_total' => $fmt(collect($plan['plan'])->where('kind', 'tabungan')->sum(fn ($r) => (float) $r['amount'])),
+        ];
+    }
+
+    /** Sumber penutup dari pemilik wajib pas dengan kekurangan; tiap bagian ditandai saran atau pilihan sendiri (#92). */
+    private function checkedSources(User $user, array $c, array $given): array
+    {
+        $shortfall = $c['shortfall'];
+        if ($shortfall <= 0) {
+            return [];
+        }
+        if ($given === []) {
+            throw ValidationException::withMessages(['sources' => 'Kekurangan Rp '.number_format($shortfall, 0, ',', '.').' perlu ditutup dari kantong lain.']);
+        }
+
+        $allowed = $c['include_utama'] ? ['tekor', 'sisa', 'utama', 'tabungan'] : ['tekor', 'sisa', 'tabungan'];
+        $rows = [];
+        $sum = 0.0;
+        foreach ($given as $s) {
+            $pocket = $user->pockets()->whereNull('archived_at')->find($s['pocket_id']);
+            if (! $pocket || ! in_array($pocket->kind, $allowed, true)) {
+                throw ValidationException::withMessages(['sources' => 'Sumber penutup tidak diperbolehkan.']);
+            }
+            $amount = round((float) $s['amount'], 2);
+            $balance = PocketBalance::of($user->id, $pocket->id);
+            if ($pocket->kind !== 'tabungan' && $amount > $balance + 0.005) {
+                throw ValidationException::withMessages(['sources' => 'Saldo '.$pocket->name.' tidak cukup.']);
+            }
+            $rows[] = ['pocket' => $pocket, 'amount' => $amount, 'balance' => $balance];
+            $sum += $amount;
+        }
+        if (abs($sum - $shortfall) > 0.005) {
+            throw ValidationException::withMessages(['sources' => 'Total sumber harus pas Rp '.number_format($shortfall, 0, ',', '.').'.']);
+        }
+
+        $suggested = collect(ShortfallPlanner::plan($user, $shortfall, $c['include_utama'])['plan'])
+            ->mapWithKeys(fn ($r) => [$r['pocket_id'] => round((float) $r['amount'], 2)]);
+        $same = $suggested->count() === count($rows)
+            && collect($rows)->every(fn ($r) => abs(($suggested[$r['pocket']->id] ?? -1) - $r['amount']) < 0.005);
+        foreach ($rows as &$r) {
+            $r['saran'] = $same;
+        }
+
+        return $rows;
+    }
+
+    private function persist(User $user, array $c, array $sources): Transaction
+    {
+        $today = Carbon::today();
+        $on = Carbon::parse($c['occurred_on'] ?? $today->toDateString())->startOfDay();
+        $backdated = $on->lt($today);
+
+        $tx = new Transaction([
+            'type' => $c['type'],
+            'need_id' => $c['need']?->id,
+            'category_id' => $c['category']?->id,
+            'title' => $this->title($c),
+            'note' => $c['note'],
+            'tokens' => $c['tokens'],
+            'extra_tokens' => $c['extra_tokens'],
+            'amount' => $c['amount'],
+            'paid' => $c['paid'],
+            'change' => $c['change'],
+            'shortfall' => $c['shortfall'],
+            'occurred_on' => $on->toDateString(),
+            'backdated' => $backdated,
+            'period' => \App\Services\PeriodService::keyFor($user, now()),
+        ]);
+        $tx->user_id = $user->id;
+        $tx->save();
+
+        $base = ['transaction_id' => $tx->id, 'need_id' => $c['need']?->id];
+        $flags = $backdated ? ['susulan' => true, 'tanggal_asli' => $on->toDateString()] : [];
+        $log = fn (array $a, array $extra = []) => Ledger::record($user->id, $a + $base + ['flags' => ($flags + $extra) ?: null]);
+
+        switch ($c['type']) {
+            case 'token':
+                $paidFromJatah = min($c['from_jatah'], $c['paid']);
+                if ($paidFromJatah > 0) {
+                    $log(['event' => 'pakai_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromJatah,
+                        'reason' => 'Pakai '.$tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
+                }
+                if ($c['change'] > 0) {
+                    $sisa = $user->pockets()->where('kind', 'sisa')->firstOrFail();
+                    $log(['event' => 'kembalian', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $sisa->id, 'amount' => $c['change'],
+                        'reason' => 'Kembalian '.$tx->title, 'reference' => $c['need']->name]);
+                }
+                break;
+            case 'masuk':
+                $log(['event' => 'masuk', 'from_pocket_id' => null, 'to_pocket_id' => $c['pocket']->id, 'amount' => $c['amount'],
+                    'reason' => $this->reason($c), 'reference' => $c['category']->name]);
+                break;
+            case 'keluar':
+                if ($c['from_utama'] > 0) {
+                    $log(['event' => 'keluar', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_utama'],
+                        'reason' => $this->reason($c), 'reference' => $c['category']->name]);
+                }
+                break;
+            default:
+                $log(['event' => 'pindah', 'from_pocket_id' => $c['from']->id, 'to_pocket_id' => $c['to']->id, 'amount' => $c['amount'],
+                    'reason' => $this->reason($c), 'reference' => $c['category']->name]);
+        }
+
+        foreach ($sources as $s) {
+            $pocket = $s['pocket'];
+            $extra = ['saran' => $s['saran'] ? 'diterima' : 'dipilih_sendiri'];
+            if ($c['extra_tokens'] > 0) {
+                $extra += ['token_tambahan' => $c['extra_tokens'], 'bukan_dari_jatah' => true];
+            }
+            if ($pocket->kind === 'tabungan') {
+                $extra += ['pinjaman' => true, 'minus' => $s['balance'] - $s['amount'] < 0];
+            }
+            if ($pocket->kind === 'sisa') {
+                $extra += ['talangan' => true];
+            }
+            $log(['event' => 'tutup_kekurangan', 'from_pocket_id' => $pocket->id, 'to_pocket_id' => null, 'amount' => $s['amount'],
+                'reason' => 'Tutup kekurangan '.$tx->title.' dari '.$pocket->name, 'reference' => $c['need']?->name ?? $c['category']?->name], $extra);
+        }
+
+        return $tx;
+    }
+
+    private function reason(array $c): string
+    {
+        $label = $c['category']->system_key === 'other' ? 'Other' : $c['category']->name;
+
+        return $c['note'] && $c['category']->system_key === 'other' ? $label.': '.$c['note'] : ($c['note'] ? $label.': '.$c['note'] : $label);
+    }
+}

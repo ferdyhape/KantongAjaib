@@ -40,6 +40,11 @@ class User extends Authenticatable
         return $this->hasMany(Pocket::class);
     }
 
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
     public function pocketLogs(): HasMany
     {
         return $this->hasMany(PocketLog::class);
