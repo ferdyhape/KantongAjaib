@@ -17,18 +17,10 @@ export default function Shell() {
   return (
     <div className="shell">
       <header className="topbar">
-        {current ? (
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link to="/">Beranda</Link>
-            <Icon name="chev" />
-            <span aria-current="page">{current}</span>
-          </nav>
-        ) : (
-          <div className="brand">
-            <span className="mark" aria-hidden="true">K</span>
-            <span className="brand-name">Kantong Ajaib</span>
-          </div>
-        )}
+        <div className="brand">
+          <span className="mark" aria-hidden="true">K</span>
+          <span className="brand-name">Kantong Ajaib</span>
+        </div>
         <div className="topbar-actions">
           <button type="button" className="round" onClick={() => out.mutate()} aria-label="Keluar" title="Keluar">
             <Icon name="out" />
@@ -49,6 +41,13 @@ export default function Shell() {
         </NavLink>
       </nav>
       <main className="shell-main">
+        {current && (
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link to="/">Beranda</Link>
+            <Icon name="chev" />
+            <span aria-current="page">{current}</span>
+          </nav>
+        )}
         <Outlet />
       </main>
     </div>
