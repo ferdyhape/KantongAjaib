@@ -3,16 +3,22 @@ import { useState, type FormEvent } from 'react'
 import {
   ApiError,
   createTransaction,
+  fetchAllotment,
   fetchCategories,
   fetchNeeds,
+  fetchPockets,
   fetchTxnNotes,
   previewTransaction,
+  updateAllotmentItem,
+  type Bill,
   type NewTxn,
   type TxnPreview,
 } from './api'
+import { useReminderGate } from './ReminderGate'
+import { TransferForm } from './TabunganPage'
 import { Segmented, SelectField, Sheet, TextField } from './ui'
 
-type Kind = 'token' | 'masuk' | 'keluar'
+type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
 
 const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -28,13 +34,25 @@ function CloseShortfall({
   error,
   onBack,
   onSave,
+  onReduced,
 }: {
   preview: TxnPreview
   busy: boolean
   error?: string
   onBack: () => void
   onSave: (sources: { pocket_id: number; amount: string }[]) => void
+  onReduced: () => void
 }) {
+  const qc = useQueryClient()
+  const allotment = useQuery({ queryKey: ['allotment'], queryFn: fetchAllotment })
+  const reduce = useMutation({
+    mutationFn: (v: { allotment: number; item: number; tokens: number }) => updateAllotmentItem(v.allotment, v.item, { tokens: v.tokens }),
+    onSuccess: (state) => {
+      qc.setQueryData(['allotment'], state)
+      qc.invalidateQueries({ queryKey: ['pockets'] })
+      onReduced()
+    },
+  })
   const shortfall = Number(preview.shortfall)
   const [amounts, setAmounts] = useState<Record<number, string>>(() =>
     Object.fromEntries(preview.plan.map((r) => [r.pocket_id, String(Number(r.amount))])),
@@ -82,6 +100,25 @@ function CloseShortfall({
           Ini meminjam {rp(borrowed)} dari tabungan. Kembalikan nanti lewat halaman Tabungan.
         </p>
       )}
+      {borrowed > 0 && allotment.data?.allotment?.status === 'approved' && (
+        <div className="reduce-box">
+          <p className="hint">Atau kurangi jatah supaya tidak meminjam dari tabungan:</p>
+          {allotment.data.allotment.items
+            .filter((i) => i.kind === 'token' && (i.reducible ?? 0) > 0)
+            .map((i) => (
+              <button
+                key={i.id}
+                type="button"
+                className="btn soft"
+                disabled={reduce.isPending}
+                onClick={() => reduce.mutate({ allotment: allotment.data!.allotment!.id, item: i.id, tokens: (i.tokens ?? 0) - 1 })}
+              >
+                Kurangi 1 token {i.name} ({rp(i.token_value ?? 0)})
+              </button>
+            ))}
+        </div>
+      )}
+      {reduce.error && <p className="error" role="alert">{reduce.error.message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button className="btn wide" type="submit" disabled={busy || !exact}>Simpan transaksi</button>
       <button className="btn wide soft" type="button" onClick={onBack}>Ubah isian</button>
@@ -89,18 +126,20 @@ function CloseShortfall({
   )
 }
 
-export default function CatatSheet({ onClose }: { onClose: () => void }) {
+export default function CatatSheet({ onClose, bill }: { onClose: () => void; bill?: Bill }) {
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
   const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
+  const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const directBill = bill?.pay_method === 'langsung'
 
-  const [kind, setKind] = useState<Kind>('token')
-  const [needId, setNeedId] = useState('')
+  const [kind, setKind] = useState<Kind>(directBill ? 'keluar' : 'token')
+  const [needId, setNeedId] = useState(bill ? String(bill.need_id) : '')
   const [tokens, setTokens] = useState('1')
   const [paid, setPaid] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState('')
-  const [amount, setAmount] = useState('')
+  const [amount, setAmount] = useState(directBill && bill?.estimate ? String(Number(bill.estimate)) : '')
   const [note, setNote] = useState('')
   const [date, setDate] = useState('')
   const [preview, setPreview] = useState<{ body: NewTxn; data: TxnPreview } | null>(null)
@@ -113,26 +152,32 @@ export default function CatatSheet({ onClose }: { onClose: () => void }) {
   // Other (kind kosong) boleh dipakai di Masuk maupun Keluar; teksnya wajib.
   const catChoices = (cats.data ?? []).filter((c) => !c.archived && (c.kind === kind || c.kind === null))
   const chosenCat = catChoices.find((c) => String(c.id) === categoryId)
-  const isOther = kind !== 'token' && (!categoryId || chosenCat?.kind === null)
+  const isOther = !directBill && (kind === 'masuk' || kind === 'keluar') && (!categoryId || chosenCat?.kind === null)
 
   const done = () => {
-    for (const key of ['pockets', 'transactions', 'loans', 'txn-notes']) qc.invalidateQueries({ queryKey: [key] })
+    for (const key of ['pockets', 'transactions', 'loans', 'txn-notes', 'bills']) qc.invalidateQueries({ queryKey: [key] })
     onClose()
   }
 
   const body = (): NewTxn => {
     const common = { note: note.trim() || undefined, occurred_on: date || undefined }
     if (kind === 'token') return { type: 'token', need_id: need?.id, tokens: Number(tokens), paid: paidValue || '0', ...common }
-    return { type: kind, amount, category_id: categoryId ? Number(categoryId) : undefined, ...common }
+    if (directBill) return { type: 'keluar', need_id: bill?.need_id, amount, ...common }
+    return { type: kind === 'pindah' ? 'keluar' : kind, amount, category_id: categoryId ? Number(categoryId) : undefined, ...common }
   }
 
-  const save = useMutation({ mutationFn: createTransaction, onSuccess: done })
+  const save = useReminderGate((b: NewTxn, confirm) => createTransaction({ ...b, confirm_bill_reminder: confirm }), done)
   const check = useMutation({
     mutationFn: (b: NewTxn) => previewTransaction(b).then((data) => ({ body: b, data })),
     onSuccess: ({ body: b, data }) => {
       if (Number(data.shortfall) > 0) setPreview({ body: b, data })
       else save.mutate(b)
     },
+  })
+
+  const recheck = useMutation({
+    mutationFn: (b: NewTxn) => previewTransaction(b).then((data) => ({ body: b, data })),
+    onSuccess: setPreview,
   })
 
   const errors = { ...fieldErrors(check.error), ...fieldErrors(save.error) }
@@ -148,6 +193,7 @@ export default function CatatSheet({ onClose }: { onClose: () => void }) {
     return (
       <Sheet title="Tutup kekurangan" onClose={onClose}>
         <CloseShortfall
+          key={`${preview.data.shortfall}-${preview.data.plan.map((r) => r.amount).join()}-${preview.data.options.map((o) => o.available).join()}`}
           preview={preview.data}
           busy={busy}
           error={errors.sources?.[0] ?? (Object.keys(errors).length === 0 ? general : undefined)}
@@ -156,27 +202,45 @@ export default function CatatSheet({ onClose }: { onClose: () => void }) {
             save.reset()
           }}
           onSave={(sources) => save.mutate({ ...preview.body, sources })}
+          onReduced={() => recheck.mutate(preview.body)}
         />
+        {save.gate}
+      </Sheet>
+    )
+  }
+
+  const picker = bill ? null : (
+    <Segmented
+      label="Jenis"
+      value={kind}
+      options={[
+        { id: 'token', label: 'Token' },
+        { id: 'keluar', label: 'Keluar' },
+        { id: 'masuk', label: 'Masuk' },
+        { id: 'pindah', label: 'Pindah' },
+      ]}
+      onChange={(k) => {
+        setKind(k)
+        setCategoryId('')
+      }}
+    />
+  )
+
+  if (kind === 'pindah') {
+    return (
+      <Sheet title="Catat transaksi" onClose={onClose}>
+        <div className="sheet-form">
+          {picker}
+        </div>
+        <TransferForm pockets={pockets.data ?? []} onDone={done} />
       </Sheet>
     )
   }
 
   return (
-    <Sheet title="Catat transaksi" onClose={onClose}>
+    <Sheet title={bill ? `Bayar ${bill.name}` : 'Catat transaksi'} onClose={onClose}>
       <form className="sheet-form" onSubmit={submit}>
-        <Segmented
-          label="Jenis"
-          value={kind}
-          options={[
-            { id: 'token', label: 'Token' },
-            { id: 'keluar', label: 'Keluar' },
-            { id: 'masuk', label: 'Masuk' },
-          ]}
-          onChange={(k) => {
-            setKind(k)
-            setCategoryId('')
-          }}
-        />
+        {picker}
 
         {kind === 'token' ? (
           <>
@@ -189,6 +253,8 @@ export default function CatatSheet({ onClose }: { onClose: () => void }) {
             <TextField label="Jumlah token" type="number" min={1} inputMode="numeric" value={tokens} onChange={(e) => { setTokens(e.target.value); setPaid(null) }} required error={errors.tokens?.[0]} />
             <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />
           </>
+        ) : directBill ? (
+          <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill?.estimate ? `Perkiraan ${rp(bill.estimate)}` : undefined} />
         ) : (
           <>
             <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} error={errors.category_id?.[0]}>
@@ -224,6 +290,7 @@ export default function CatatSheet({ onClose }: { onClose: () => void }) {
 
         {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
         <button className="btn wide" type="submit" disabled={busy || (kind === 'token' && !need)}>Simpan</button>
+        {save.gate}
       </form>
     </Sheet>
   )

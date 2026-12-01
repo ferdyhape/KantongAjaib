@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import {
   addAllotmentItem,
@@ -19,6 +19,7 @@ import {
 } from './api'
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
+import { useReminderGate } from './ReminderGate'
 import { Chip, Segmented, SelectField, Sheet, TextField } from './ui'
 
 const rp = (v: string | number) => `Rp ${Number(v).toLocaleString('id-ID')}`
@@ -38,15 +39,12 @@ function messageOf(error: unknown) {
 }
 
 /** Semua perubahan jatah mengembalikan keadaan terbaru; simpan ke cache dan segarkan saldo kantong. */
-function useAllotmentMutation<V>(fn: (v: V) => Promise<AllotmentState>, onDone?: () => void) {
+function useAllotmentMutation<V>(fn: (v: V, confirm: boolean) => Promise<AllotmentState>, onDone?: () => void) {
   const qc = useQueryClient()
-  return useMutation({
-    mutationFn: fn,
-    onSuccess: (state) => {
-      qc.setQueryData(['allotment'], state)
-      qc.invalidateQueries({ queryKey: ['pockets'] })
-      onDone?.()
-    },
+  return useReminderGate(fn, (state) => {
+    qc.setQueryData(['allotment'], state)
+    qc.invalidateQueries({ queryKey: ['pockets'] })
+    onDone?.()
   })
 }
 
@@ -66,11 +64,11 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
   const chosen = options.some((o) => String(o.id) === pick) ? pick : String(options[0]?.id ?? '')
 
   const add = useAllotmentMutation(
-    () =>
-      addAllotmentItem(
-        allotment.id,
-        kind === 'token' ? { need_id: Number(chosen), tokens: Number(tokens) } : { pocket_id: Number(chosen), amount },
-      ),
+    (_: void, confirm) =>
+      addAllotmentItem(allotment.id, {
+        ...(kind === 'token' ? { need_id: Number(chosen), tokens: Number(tokens) } : { pocket_id: Number(chosen), amount }),
+        confirm_bill_reminder: confirm,
+      }),
     onDone,
   )
 
@@ -105,6 +103,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
         <TextField label="Nominal" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       )}
       {add.error && <p className="error" role="alert">{messageOf(add.error)}</p>}
+      {add.gate}
       <button className="btn wide" type="submit" disabled={add.isPending || options.length === 0}>Tambah</button>
     </form>
   )
@@ -117,7 +116,8 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
   const [amount, setAmount] = useState(String(Number(item.amount)))
 
   const save = useAllotmentMutation(
-    () => updateAllotmentItem(allotment.id, item.id, isToken ? { tokens: Number(tokens) } : { amount }),
+    (_: void, confirm) =>
+      updateAllotmentItem(allotment.id, item.id, { ...(isToken ? { tokens: Number(tokens) } : { amount }), confirm_bill_reminder: confirm }),
     onDone,
   )
   const remove = useAllotmentMutation(() => removeAllotmentItem(allotment.id, item.id), onDone)
@@ -163,6 +163,7 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
       ) : (
         <p className="hint">{isToken ? 'Sebagian token sudah terpakai, jadi butir ini tidak bisa dibuang.' : 'Baris tabungan yang disetujui tidak bisa dibuang.'}</p>
       )}
+      {save.gate}
     </form>
   )
 }
@@ -211,7 +212,7 @@ export default function JatahPage() {
   const [dialog, setDialog] = useState<{ kind: 'add' } | { kind: 'edit'; id: number } | null>(null)
   const close = () => setDialog(null)
 
-  const approve = useAllotmentMutation((id: number) => approveAllotment(id))
+  const approve = useAllotmentMutation((id: number, confirm) => approveAllotment(id, { confirm_bill_reminder: confirm }))
   const discard = useAllotmentMutation((id: number) => discardAllotment(id))
   const template = useAllotmentMutation((id: number) => saveAllotmentTemplate(id))
   const [note, setNote] = useState<string | null>(null)
@@ -317,6 +318,7 @@ export default function JatahPage() {
           <EditItemForm allotment={a} item={editing} onDone={close} />
         </Sheet>
       )}
+      {approve.gate}
     </>
   )
 }

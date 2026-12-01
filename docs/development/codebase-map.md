@@ -34,6 +34,7 @@ Titik masuk: `backend/routes/api.php` (API: akun, pengaturan, cadangan, kategori
 ## Uji
 
 - Transaksi: `TransactionController` + `ShortfallPlanner` + `LoanController` (backend).
+- Fase 6: backend Services/BillFund.php, BillController.php, penjaga reminder dipanggil di TransactionController, TransferController, AllotmentController; frontend TagihanPage.tsx dan ReminderGate.tsx (hook useReminderGate untuk semua aksi yang bisa memicu 409 reminder).
 - Fase 5 frontend: `CatatSheet.tsx` (sheet Catat dan langkah Tutup kekurangan, dibuka dari FAB di `Shell.tsx`), `Riwayat.tsx` (daftar dan pembatalan di Beranda), bagian Pinjaman dan `RepayForm` di `TabunganPage.tsx`.
 - Data uji: `cd backend; php artisan db:seed --class=DemoSeeder` membuat akun `demo@kantongajaib.test` / `password` beserta jatah dan transaksi contoh (hanya non-produksi).
 - Backend: Pest di `backend/tests` (`cd backend; php artisan test`); uji memakai SQLite memori, bukan MySQL.

@@ -23,7 +23,7 @@ function Detail({ tx, onClose }: { tx: Txn; onClose: () => void }) {
   const cancel = useMutation({
     mutationFn: () => reverseTransaction(tx.id),
     onSuccess: () => {
-      for (const key of ['pockets', 'transactions', 'loans']) qc.invalidateQueries({ queryKey: [key] })
+      for (const key of ['pockets', 'transactions', 'loans', 'bills']) qc.invalidateQueries({ queryKey: [key] })
       onClose()
     },
   })

@@ -35,6 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 - Lingkup Fase 6: Biaya tetap
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "oke, lanjut, pastikan masih sesuai dengan acuan dokumen". Atas pertanyaan lingkup, pemilik memilih: cakupan "Daftar tagihan + dana tagihan + reminder semua tindakan"; status dibayar "Setuju usulan PRD"; tagihan tanpa perkiraan "Setuju, tidak dihitung"; dan dua butir Fase 5 yang tertunda dikerjakan lebih dulu.
+**Keputusan:** Keputusan #107. (1) Status "sudah dibayar" = ada transaksi aktif (tidak dibatalkan) untuk kebutuhan itu di periode berjalan: Keluar untuk cara bayar langsung, pakai token untuk cara bayar token; membatalkan transaksi mengembalikan status belum dibayar. (2) Pembayaran langsung memakai transaksi Keluar dengan need_id biaya tetap (kategori diambil dari kebutuhan, nominal bebas); kekurangannya memakai dialog penutup tanpa Dompet Utama sebagai sumber. (3) Jatuh tempo = tanggal kalender di dalam periode; tanggal 29-31 jatuh di hari terakhir bulan pendek; boleh diubah untuk periode berjalan saja lewat tabel bill_due_overrides. (4) Dana tagihan = jumlah perkiraan biaya tetap langsung yang belum dibayar; tanpa perkiraan tidak dihitung; uang tidak ditahan. (5) Reminder dihitung di server (BillFund::guard) dan dijalankan sebelum Pindah dari Dompet Utama, persetujuan dan penambahan jatah, Keluar (Other), serta tekor atau token tambahan yang mengambil dari Dompet Utama; pembayaran tagihan itu sendiri tidak memicu reminder. Server menjawab 409 berisi tagihan, dana tagihan, dan saldo sesudah tindakan; tindakan diulang dengan confirm_bill_reminder=true dan log ditandai reminder_tagihan. Reminder per tagihan sekali per hari (bill_reminders); tindakan berikutnya hari itu jalan tanpa dialog tetap dengan penanda. (6) Layar Tagihan baru di /tagihan, dibuka dari kartu di Beranda. (7) Dua butir Fase 5: tombol "kurangi jatah" di dialog pinjaman, dan Pindah di sheet Catat.
+**Dokumen yang diperbarui:** roadmap.md (Fase 6). PRD 07 tidak berubah.
+**Dampak kode:** migrasi bill_due_overrides dan bill_reminders; BillFund, BillController; penjaga reminder di TransactionController, TransferController, AllotmentController; SPA layar Tagihan, dialog reminder, kolom perkiraan di form kebutuhan; tes Pest dan Vitest.
+
+---
 ## 2026-12-01 - Seeder data uji
 
 **Jenis:** perubahan lingkup

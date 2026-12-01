@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\BillFund;
 use App\Services\Ledger;
 use App\Services\PocketBalance;
 use App\Services\ShortfallPlanner;
@@ -46,9 +47,10 @@ class TransactionController extends Controller
         $user = $request->user();
         $data = $this->validated($request);
 
-        $tx = DB::transaction(function () use ($user, $data) {
+        $tx = DB::transaction(function () use ($user, $request, $data) {
             $calc = $this->calculate($user, $data);
             $sources = $this->checkedSources($user, $calc, $data['sources'] ?? []);
+            $calc['bill_flags'] = BillFund::guard($user, $request, $this->utamaReduction($calc, $sources));
 
             return $this->persist($user, $calc, $sources);
         });
@@ -168,9 +170,18 @@ class TransactionController extends Controller
         $amount = round((float) $data['amount'], 2);
         $calc['amount'] = $amount;
         $calc['paid'] = $amount;
-        $calc['category'] = $this->category($user, $type, $data['category_id'] ?? null, $calc['note']);
+        $bill = $type === 'keluar' && ! empty($data['need_id']);
+        if (! $bill) {
+            $calc['category'] = $this->category($user, $type, $data['category_id'] ?? null, $calc['note']);
+        }
 
         if ($type === 'keluar') {
+            if (! empty($data['need_id'])) {
+                $need = $user->needs()->where('type', 'tetap')->where('pay_method', 'langsung')->whereNull('archived_at')->find($data['need_id'])
+                    ?? throw ValidationException::withMessages(['need_id' => 'Biaya tetap tidak ditemukan.']);
+                $calc['need'] = $need;
+                $calc['category'] = $user->categories()->find($need->category_id);
+            }
             $utama = $user->pockets()->where('kind', 'utama')->firstOrFail();
             $calc['pocket'] = $utama;
             $calc['from_utama'] = min($amount, max(0.0, PocketBalance::of($user->id, $utama->id)));
@@ -213,6 +224,9 @@ class TransactionController extends Controller
 
     private function title(array $c): string
     {
+        if ($c['type'] === 'keluar' && $c['need']) {
+            return $c['need']->name;
+        }
         if ($c['type'] === 'token') {
             return $c['tokens'].' token '.$c['need']->name;
         }
@@ -313,6 +327,7 @@ class TransactionController extends Controller
 
         $base = ['transaction_id' => $tx->id, 'need_id' => $c['need']?->id];
         $flags = $backdated ? ['susulan' => true, 'tanggal_asli' => $on->toDateString()] : [];
+        $flags += $c['bill_flags'] ?? [];
         $log = fn (array $a, array $extra = []) => Ledger::record($user->id, $a + $base + ['flags' => ($flags + $extra) ?: null]);
 
         switch ($c['type']) {
@@ -362,8 +377,23 @@ class TransactionController extends Controller
         return $tx;
     }
 
+    /** Uang yang akan keluar dari Dompet Utama; pembayaran tagihan itu sendiri tidak memicu reminder. */
+    private function utamaReduction(array $c, array $sources): float
+    {
+        $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'utama')->sum('amount');
+        return match ($c['type']) {
+            'token' => (float) $fromSources,
+            'keluar' => $c['need'] ? 0.0 : (float) $c['from_utama'],
+            'pindah' => $c['from']->kind === 'utama' ? (float) $c['amount'] : 0.0,
+            default => 0.0,
+        };
+    }
+
     private function reason(array $c): string
     {
+        if ($c['type'] === 'keluar' && $c['need']) {
+            return 'Tagihan '.$c['need']->name.($c['note'] ? ': '.$c['note'] : '');
+        }
         $label = $c['category']->system_key === 'other' ? 'Other' : $c['category']->name;
 
         return $c['note'] && $c['category']->system_key === 'other' ? $label.': '.$c['note'] : ($c['note'] ? $label.': '.$c['note'] : $label);

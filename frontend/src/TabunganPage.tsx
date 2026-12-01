@@ -14,6 +14,7 @@ import {
   type Loans,
   type Pocket,
 } from './api'
+import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
 import { Chip, SelectField, Sheet, Switch, TextField } from './ui'
 
@@ -44,7 +45,7 @@ function fieldErrors(error: unknown) {
   return error instanceof ApiError ? error.errors : {}
 }
 
-function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: Pocket[]; from?: number; onDone: () => void }) {
+export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: Pocket[]; from?: number; onDone: () => void }) {
   const sources = pockets.filter((p) => !p.archived && ['utama', 'sisa', 'tabungan'].includes(p.kind))
   const [fromId, setFromId] = useState(String(initialFrom ?? sources[0]?.id ?? ''))
   const [toPref, setToPref] = useState('')
@@ -55,7 +56,7 @@ function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: Pocket[
   const targets = destinations(from, pockets)
   const toId = targets.some((p) => String(p.id) === toPref) ? toPref : String(targets[0]?.id ?? '')
 
-  const move = useMutation({ mutationFn: transfer, onSuccess: useRefresh(onDone) })
+  const move = useReminderGate((v: Parameters<typeof transfer>[0], confirm) => transfer({ ...v, confirm_bill_reminder: confirm }), useRefresh(onDone))
   const errors = fieldErrors(move.error)
 
   const submit = (e: FormEvent) => {
@@ -80,6 +81,7 @@ function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: Pocket[
       <TextField label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       {move.error && !Object.keys(errors).length && <p className="error" role="alert">{move.error.message}</p>}
       <button className="btn wide" type="submit" disabled={move.isPending || !toId}>Pindahkan</button>
+      {move.gate}
     </form>
   )
 }

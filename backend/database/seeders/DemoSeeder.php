@@ -56,6 +56,15 @@ class DemoSeeder extends Seeder
             ])['id'];
         }
 
+        // Biaya tetap: sewa dibayar langsung dengan perkiraan, internet lewat token.
+        $this->api('POST', '/api/needs', [
+            'name' => 'Sewa kos', 'category_id' => $categories['Sewa'], 'token_value' => '1', 'type' => 'tetap',
+            'pay_method' => 'langsung', 'due_day' => 5, 'estimate' => '1500000',
+        ]);
+        $needs['Internet'] = $this->api('POST', '/api/needs', [
+            'name' => 'Internet', 'category_id' => $categories['Tagihan'], 'token_value' => '300000', 'type' => 'tetap',
+            'pay_method' => 'token', 'due_day' => 20,
+        ])['id'];
         $darurat = $this->api('POST', '/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])['id'];
         $liburan = $this->api('POST', '/api/pockets', ['name' => 'Liburan', 'target' => '3000000'])['id'];
         foreach ([[$darurat, '1500000'], [$liburan, '400000']] as [$id, $amount]) {
@@ -66,7 +75,7 @@ class DemoSeeder extends Seeder
         }
 
         $allotment = $this->api('POST', '/api/allotments', ['source' => 'nol'])['allotment']['id'];
-        foreach ([['Makan harian', 20], ['Transport', 10], ['Kopi', 4]] as [$name, $tokens]) {
+        foreach ([['Makan harian', 20], ['Transport', 10], ['Kopi', 4], ['Internet', 1]] as [$name, $tokens]) {
             $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $needs[$name], 'tokens' => $tokens]);
         }
         $this->api('POST', "/api/allotments/{$allotment}/approve");

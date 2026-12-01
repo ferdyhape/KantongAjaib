@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { fetchPockets } from './api'
+import { fetchBills, fetchPockets } from './api'
 import Icon from './Icon'
 import Riwayat from './Riwayat'
 import type { ShellContext } from './Shell'
@@ -17,6 +17,7 @@ const tone = (c: string): CSSProperties =>
 
 export default function Beranda() {
   const { data: pockets = [] } = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const { data: bills } = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const { openCatat } = useOutletContext<ShellContext>()
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
 
@@ -43,6 +44,20 @@ export default function Beranda() {
         </span>
         <Icon name="chev" />
       </Link>
+
+      {bills?.bills?.length ? (
+        <Link to="/tagihan" className="link-row">
+          <span className="tile-ic sm"><Icon name="calendar" /></span>
+          <span className="row-main">
+            <strong>Tagihan bulan ini</strong>
+            <small>
+              {bills.bills.filter((b) => !b.paid).length} belum dibayar
+              {Number(bills.fund.total) > 0 && ` · dana ${rp(Number(bills.fund.total))}`}
+            </small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      ) : null}
 
       <section aria-labelledby="h-kantong" className="hari">
         <div className="sec-head">

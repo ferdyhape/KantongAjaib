@@ -190,3 +190,55 @@ it('menampilkan riwayat nyata di Beranda', async () => {
   expect(await screen.findByText('Bonus')).toBeInTheDocument()
   expect(screen.getByText('+Rp 250.000')).toBeInTheDocument()
 })
+const bill = {
+  need_id: 5, name: 'Sewa kos', pay_method: 'langsung', due_day: 5, due_on: '2026-12-05', overridden: false,
+  estimate: '1200000.00', token_value: '0.00', paid: false, paid_on: null, paid_amount: null, days_left: 4,
+}
+
+it('menampilkan daftar tagihan dan dana tagihan', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/bills') return Promise.resolve(json({ period: '2026-12', bills: [bill], fund: { total: '1200000.00', bills: [bill] } }))
+      return Promise.resolve(json([]))
+    }),
+  )
+  renderApp('/tagihan')
+  expect(await screen.findByText('Sewa kos')).toBeInTheDocument()
+  expect(screen.getByText('Rp 1.200.000')).toBeInTheDocument()
+  expect(screen.getByText('1 dari 1 belum dibayar')).toBeInTheDocument()
+})
+
+it('menahan tindakan dengan reminder tagihan lalu mengulang dengan konfirmasi', async () => {
+  const user = userEvent.setup()
+  const bodies: Record<string, unknown>[] = []
+  const reminder = { fund: '1200000.00', balance: '1500000.00', after: '900000.00', bills: [{ need_id: 5, name: 'Sewa kos', estimate: '1200000.00', due_on: '2026-12-05' }] }
+  const pockets = [
+    { id: 1, kind: 'utama', name: 'Dompet Utama', balance: '1500000.00', archived: false, target: null, is_default_loan: false },
+    { id: 2, kind: 'tabungan', name: 'Dana darurat', balance: '0.00', archived: false, target: null, is_default_loan: false },
+  ]
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url === '/api/pockets') return Promise.resolve(json(pockets))
+      if (url === '/api/loans') return Promise.resolve(json({ loans: [], total_owed: '0.00' }))
+      if (url === '/api/transfers') {
+        const body = JSON.parse(String(init?.body))
+        bodies.push(body)
+        return Promise.resolve(body.confirm_bill_reminder ? json({ id: 1 }, 201) : json({ message: 'Konfirmasi dulu.', reminder }, 409))
+      }
+      return Promise.resolve(json([]))
+    }),
+  )
+  renderApp('/tabungan')
+  await user.click(await screen.findByRole('button', { name: 'Pindah' }))
+  await user.type(await screen.findByLabelText(/Jumlah/), '600000')
+  await user.click(screen.getByRole('button', { name: 'Pindahkan' }))
+  expect(await screen.findByText('Ingat tagihanmu')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Lanjutkan' }))
+  await vi.waitFor(() => expect(bodies).toHaveLength(2))
+  expect(bodies[0].confirm_bill_reminder).toBe(false)
+  expect(bodies[1].confirm_bill_reminder).toBe(true)
+})

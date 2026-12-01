@@ -8,6 +8,7 @@ use App\Models\Need;
 use App\Models\Pocket;
 use App\Models\User;
 use App\Services\AkunDefaults;
+use App\Services\BillFund;
 use App\Services\Ledger;
 use App\Services\PeriodService;
 use App\Services\PocketBalance;
@@ -89,13 +90,14 @@ class AllotmentController extends Controller
             'amount' => ['nullable', 'numeric', 'gt:0', 'max:9999999999999.99', 'required_with:pocket_id'],
         ]);
 
-        DB::transaction(function () use ($user, $allotment, $data) {
+        DB::transaction(function () use ($user, $request, $allotment, $data) {
             $row = isset($data['need_id'])
                 ? ['kind' => 'token', 'need_id' => $data['need_id'], 'tokens' => $data['tokens']]
                 : ['kind' => 'tabungan', 'pocket_id' => $data['pocket_id'], 'amount' => $data['amount']];
             $item = $this->makeItem($user, $allotment, $row, strict: true);
             if ($allotment->status === 'approved') {
                 $this->assertEnoughUtama($user, (float) $item->amount);
+                $this->billFlags = BillFund::guard($user, $request, (float) $item->amount);
                 $this->moveIn($user, $allotment, $item, (float) $item->amount, 'ditambah');
             }
         });
@@ -114,7 +116,7 @@ class AllotmentController extends Controller
                 : ['amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99']],
         );
 
-        DB::transaction(function () use ($user, $allotment, $item, $data) {
+        DB::transaction(function () use ($user, $request, $allotment, $item, $data) {
             if ($item->kind === 'token') {
                 $new = (int) $data['tokens'];
                 $delta = $new - (int) $item->tokens;
@@ -122,6 +124,7 @@ class AllotmentController extends Controller
                 if ($allotment->status === 'approved' && $delta > 0) {
                     $this->assertActive($item);
                     $this->assertEnoughUtama($user, $delta * $value);
+                    $this->billFlags = BillFund::guard($user, $request, $delta * $value);
                     $this->moveIn($user, $allotment, $item, $delta * $value, 'ditambah', $delta);
                 } elseif ($allotment->status === 'approved' && $delta < 0) {
                     $this->moveOut($user, $allotment, $item, -$delta);
@@ -139,6 +142,7 @@ class AllotmentController extends Controller
                 }
                 if ($diff > 0) {
                     $this->assertEnoughUtama($user, $diff);
+                    $this->billFlags = BillFund::guard($user, $request, $diff);
                     $this->moveIn($user, $allotment, $item, $diff, 'ditambah');
                 }
             }
@@ -175,7 +179,7 @@ class AllotmentController extends Controller
             throw ValidationException::withMessages(['status' => 'Jatah ini sudah disetujui.']);
         }
 
-        DB::transaction(function () use ($user, $allotment) {
+        DB::transaction(function () use ($user, $request, $allotment) {
             $open = $user->allotments()
                 ->where('status', 'approved')->whereNull('closed_at')->where('period', '<', $allotment->period)
                 ->orderBy('period')->first();
@@ -200,6 +204,7 @@ class AllotmentController extends Controller
                 throw ValidationException::withMessages(['items' => 'Total jatah '.$this->rp($total).' melebihi saldo Dompet Utama '.$this->rp($balance).', kelebihan '.$this->rp($total - $balance).'.']);
             }
 
+            $this->billFlags = BillFund::guard($user, $request, $total);
             foreach ($items as $item) {
                 $this->moveIn($user, $allotment, $item, (float) $item->amount, 'disetujui', $item->tokens);
             }
@@ -354,6 +359,8 @@ class AllotmentController extends Controller
         }
     }
 
+    private array $billFlags = [];
+
     private function moveIn(User $user, Allotment $allotment, AllotmentItem $item, float $amount, string $verb, ?int $tokens = null): void
     {
         $isToken = $item->kind === 'token';
@@ -366,6 +373,7 @@ class AllotmentController extends Controller
             'reason' => ($isToken ? 'Jatah '.$verb.': ' : 'Nabung '.$verb.' (jatah): ').$item->name.$detail,
             'reference' => 'jatah:'.$allotment->id,
             'need_id' => $isToken ? $item->need_id : null,
+            'flags' => $this->billFlags ?: null,
         ]);
     }
 

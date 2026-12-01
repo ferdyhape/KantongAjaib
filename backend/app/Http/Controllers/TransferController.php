@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pocket;
 use App\Models\PocketLog;
+use App\Services\BillFund;
 use App\Services\Ledger;
 use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
@@ -37,8 +38,9 @@ class TransferController extends Controller
             throw ValidationException::withMessages(['to_pocket_id' => 'Perpindahan ini tidak diperbolehkan.']);
         }
 
-        $log = DB::transaction(function () use ($user, $from, $to, $data) {
+        $log = DB::transaction(function () use ($user, $request, $from, $to, $data) {
             $this->assertEnough($user->id, $from, (float) $data['amount']);
+            $flags = BillFund::guard($user, $request, $from->kind === 'utama' ? (float) $data['amount'] : 0.0);
 
             return Ledger::record($user->id, [
                 'event' => 'pindah',
@@ -46,6 +48,7 @@ class TransferController extends Controller
                 'to_pocket_id' => $to->id,
                 'amount' => $data['amount'],
                 'reason' => $this->reason($from, $to, $data['note'] ?? null),
+                'flags' => $flags ?: null,
             ]);
         });
 

@@ -1540,3 +1540,19 @@ button.trx {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+/* Fase 6: tagihan dan dialog reminder */
+.row-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.btn.small {
+  min-height: 36px;
+  padding: 0 var(--sp-4);
+}
+
+.reduce-box {
+  display: grid;
+  gap: var(--sp-2);
+}

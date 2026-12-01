@@ -3,6 +3,7 @@
 use App\Http\Controllers\AllotmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BillController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\LogController;
@@ -52,6 +53,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/transactions/preview', [TransactionController::class, 'preview']);
     Route::post('/transactions', [TransactionController::class, 'store']);
     Route::post('/transactions/{id}/reverse', [TransactionController::class, 'reverse']);
+    Route::get('/bills', [BillController::class, 'index']);
+    Route::put('/bills/{needId}/due', [BillController::class, 'due']);
     Route::get('/loans', [LoanController::class, 'index']);
     Route::post('/loans/repay', [LoanController::class, 'repay']);
     Route::get('/log', [LogController::class, 'index']);

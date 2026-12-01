@@ -23,12 +23,14 @@ function NeedForm({ onDone }: { onDone: () => void }) {
   const [type, setType] = useState<'tetap' | 'fleksibel'>('fleksibel')
   const [payMethod, setPayMethod] = useState<'langsung' | 'token'>('token')
   const [dueDay, setDueDay] = useState('1')
+  const [estimate, setEstimate] = useState('')
   const [tekor, setTekor] = useState(false)
 
   const add = useMutation({
     mutationFn: createNeed,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['needs'] })
+      qc.invalidateQueries({ queryKey: ['bills'] })
       qc.invalidateQueries({ queryKey: ['pockets'] })
       onDone()
     },
@@ -43,6 +45,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
     if (type === 'tetap') {
       body.pay_method = payMethod
       body.due_day = Number(dueDay)
+      if (payMethod === 'langsung' && estimate) body.estimate = estimate
     }
     if (type === 'fleksibel' && tekor) body.is_tekor = true
     add.mutate(body)
@@ -87,6 +90,9 @@ function NeedForm({ onDone }: { onDone: () => void }) {
             ]}
           />
           <TextField label="Tanggal jatuh tempo" type="number" min={1} max={31} value={dueDay} onChange={(e) => setDueDay(e.target.value)} required />
+          {payMethod === 'langsung' && (
+            <TextField label="Perkiraan nominal (opsional)" prefix="Rp" inputMode="decimal" value={estimate} onChange={(e) => setEstimate(e.target.value)} error={errors.estimate?.[0]} hint="Dipakai untuk dana tagihan." />
+          )}
         </>
       ) : (
         <Switch label="Kantong Tekor" hint="Saldonya boleh minus." checked={tekor} onChange={setTekor} />
@@ -105,6 +111,7 @@ export default function KebutuhanPage() {
     mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['needs'] })
+      qc.invalidateQueries({ queryKey: ['bills'] })
       qc.invalidateQueries({ queryKey: ['pockets'] })
     },
   })

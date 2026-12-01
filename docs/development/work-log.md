@@ -4,6 +4,12 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 - Agen - Fase 6 (Biaya tetap)
+
+- Backend: tabel bill_due_overrides dan bill_reminders, BillFund (tagihan periode, dana tagihan, penjaga reminder), BillController, pembayaran langsung lewat Keluar dengan need_id, penjaga reminder di transaksi, pindah, dan jatah (35 tes Pest lulus).
+- Frontend: layar Tagihan (/tagihan, kartu di Beranda), dialog reminder bersama (ReminderGate) di Catat, Pindah, dan jatah, perkiraan nominal di form kebutuhan, Pindah di sheet Catat, tombol kurangi jatah di dialog pinjaman (10 tes Vitest lulus). DemoSeeder ditambah Sewa kos dan Internet.
+- Belum: uji manual dan konfirmasi pemilik.
+
 ## 2026-12-01 - Agen - Fase 5 (Transaksi dan penutup kekurangan)
 
 - Backend: transaksi (token/masuk/keluar/pindah), pratinjau kekurangan, penutup berurutan Tekor, Sisa, Utama, tabungan, Pinjaman dan pengembalian, pembatalan lewat entri pembalik (28 tes Pest lulus).

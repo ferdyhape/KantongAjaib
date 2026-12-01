@@ -69,8 +69,10 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 Harus selesai sebelum periode pertama berakhir (Keputusan #34).
 
 ### Fase 6 — Biaya tetap
-**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** pemilik bisa menandai kebutuhan tetap dengan cara bayar langsung atau token, melihat daftar tagihan periode berjalan beserta status dan jatuh tempo (bisa diubah per periode), mencatat pembayaran dengan nominal bebas, dan mendapat reminder dana tagihan sekali per hari sebelum tindakan yang menurunkan Dompet Utama di bawahnya; lolos tes Pest dan Vitest (#107).
+- [x] Migrasi dan API tagihan, dana tagihan, reminder dengan tes Pest
+- [x] Layar Tagihan, dialog reminder, perkiraan nominal di form kebutuhan, dan dua butir tertunda Fase 5 di SPA dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 7 — Tutup Bulan dan riwayat
 **PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** <!-- FILL -->
