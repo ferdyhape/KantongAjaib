@@ -300,7 +300,7 @@ export default function TabunganPage() {
           <ul className="rows">
             {loans.data.loans.map((l) => (
               <li key={l.pocket_id} className="row" style={tone('var(--bad)')}>
-                <span className="tile-ic"><Icon name="swap" /></span>
+                <span className="tile-ic"><Icon name="alert" /></span>
                 <span className="row-main">
                   <strong className="row-title">{l.name}</strong>
                   <small>Perlu dikembalikan</small>

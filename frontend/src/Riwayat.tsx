@@ -10,7 +10,7 @@ import { tone } from './theme'
 
 
 const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }> = {
-  token: { icon: 'food', color: 'var(--accent)', sign: -1 },
+  token: { icon: 'tag', color: 'var(--accent)', sign: -1 },
   keluar: { icon: 'up', color: 'var(--bad)', sign: -1 },
   masuk: { icon: 'coin', color: 'var(--good)', sign: 1 },
   pindah: { icon: 'swap', color: 'var(--accent)', sign: -1 },

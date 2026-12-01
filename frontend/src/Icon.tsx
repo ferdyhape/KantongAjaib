@@ -56,6 +56,10 @@ const paths: Record<string, ReactNode> = {
       <path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" />
     </>
   ),
+  pencil: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
+  copy: <path d="M8 8h12v12H8zM16 8V4H4v12h4" />,
+  doc: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7" />,
+  alert: <path d="M12 3L2 20h20zM12 10v5M12 18h.01" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
 }
 

@@ -63,7 +63,7 @@ const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
     icon: 'bell',
     fields: [
       { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email' },
-      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'bell', show: jam, type: 'number', hint: '0 sampai 23' },
+      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: jam, type: 'number', hint: '0 sampai 23' },
       { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', icon: 'coin', show: rupiah, type: 'number' },
     ],
   },
@@ -121,7 +121,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       ))}
       <Group title="Data master" list>
         <Link to="/pengaturan/kebutuhan" className="link-row">
-          <span className="tile-ic sm"><Icon name="wallet" /></span>
+          <span className="tile-ic sm">          <Icon name="tag" /></span>
           <span className="row-main">
             <strong>Kebutuhan</strong>
             <small>Tiap kebutuhan punya kantong sendiri</small>

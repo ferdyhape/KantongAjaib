@@ -153,7 +153,7 @@ export default function KebutuhanPage() {
 
       {needs.data?.length === 0 && (
         <div className="empty">
-          <span className="tile-ic big"><Icon name="wallet" /></span>
+          <span className="tile-ic big"><Icon name="tag" /></span>
           <strong>Belum ada kebutuhan</strong>
           <p className="hint">Ketuk tombol + untuk menambah yang pertama.</p>
         </div>

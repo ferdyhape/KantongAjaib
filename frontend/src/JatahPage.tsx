@@ -176,8 +176,8 @@ function StartCard({ state }: { state: AllotmentState }) {
   const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
   const start = useAllotmentMutation(createAllotment)
   const options = [
-    ...(state.can_copy ? [{ id: 'salin' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'swap' as const }] : []),
-    ...(state.has_template ? [{ id: 'template' as const, title: 'Pakai template', note: 'Susunan standar yang tersimpan', icon: 'bag' as const }] : []),
+    ...(state.can_copy ? [{ id: 'salin' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'copy' as const }] : []),
+    ...(state.has_template ? [{ id: 'template' as const, title: 'Pakai template', note: 'Susunan standar yang tersimpan', icon: 'doc' as const }] : []),
     { id: 'nol' as const, title: 'Mulai dari nol', note: 'Tambah butir satu per satu', icon: 'plus' as const },
   ]
 
@@ -267,7 +267,7 @@ export default function JatahPage() {
               <ul className="rows">
                 {a.items.map((i, n) => (
                   <li key={i.id} className="row" style={tone(palet[n % palet.length])}>
-                    <span className="tile-ic"><Icon name={i.kind === 'token' ? 'wallet' : 'bag'} /></span>
+                    <span className="tile-ic"><Icon name={i.kind === 'token' ? 'tag' : 'bag'} /></span>
                     <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'edit', id: i.id })} aria-label={`Ubah ${i.name}`}>
                       <strong>{i.name} {i.inactive && <Chip tone="bad">Nonaktif</Chip>}</strong>
                       <small>

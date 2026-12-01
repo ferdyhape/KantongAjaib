@@ -45,7 +45,7 @@ export default function Beranda() {
           {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{rp(total)}</p>}
         </div>
         <div className="acts">
-          <button type="button" className="act" onClick={openCatat}><i><Icon name="up" /></i>Catat</button>
+          <button type="button" className="act" onClick={openCatat}><i><Icon name="pencil" /></i>Catat</button>
           <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>
           <Link to="/riwayat" className="act"><i><Icon name="clock" /></i>Riwayat</Link>
         </div>
@@ -89,7 +89,7 @@ export default function Beranda() {
 
       <nav className="shortcuts" aria-label="Pintasan">
         <Link to="/laporan"><i><Icon name="chart" /></i>Laporan</Link>
-        <Link to="/riwayat-periode"><i><Icon name="clock" /></i>Riwayat periode</Link>
+        <Link to="/riwayat-periode"><i><Icon name="calendar" /></i>Riwayat periode</Link>
       </nav>
 
       <section aria-labelledby="h-kantong" className="hari">

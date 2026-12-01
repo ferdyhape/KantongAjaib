@@ -255,7 +255,7 @@ export default function LaporanPage() {
       {!ok && <LaporanSkeleton />}
       {ok && data.needs.length === 0 && (
         <div className="empty">
-          <span className="tile-ic big"><Icon name="coin" /></span>
+          <span className="tile-ic big"><Icon name="chart" /></span>
           <strong>Belum ada data untuk dilaporkan</strong>
         </div>
       )}
