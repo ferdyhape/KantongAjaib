@@ -105,3 +105,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Tombol tambah kebutuhan jadi float kanan bawah di atas nav (pilihan pemilik).
 
 - Topbar dimodernkan: lengket, menyatu dengan latar, logo bergaya, aksi ghost tanpa lingkaran putih.
+
+- Topbar v3 (gaya Flowza/Fireart): logo + nama tebal, pil periode (bulan berjalan), tombol keluar bulat berpermukaan.
