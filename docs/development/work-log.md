@@ -25,6 +25,23 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 
 ---
 
+## 2026-12-01 — Copilot (agen) — Fase 0 Setup
+
+**Selesai:**
+- Semua pertanyaan terbuka dan asumsi dituntaskan (#90-#93); stack Fase 0 dikonfirmasi (#94).
+- `backend/`: Laravel 13, Sanctum (SPA cookie), Pest, MySQL `kantong_ajaib`, `GET /api/health`.
+- `frontend/`: Vite + React 19 + TypeScript, TanStack Query, React Router, vite-plugin-pwa, Vitest; halaman awal membaca `/api/health`.
+
+**Berkas yang diubah:** `backend/`, `frontend/`, ADR-001, roadmap, checklist, spesifikasi, codebase-map, revision-log.
+
+**Status:** 🟡 Sedang dikerjakan (cadangan otomatis, uji pemulihan, dan Definisi Selesai Fase 0 belum dikonfirmasi pemilik)
+
+**Verifikasi:** `php artisan test` 1 lulus; `npm test` 2 lulus; `npm run build` dan `npm run lint` bersih; `/api/health` terjangkau lewat proxy Vite.
+
+**Hambatan/catatan:**
+- Port 5173 dipakai proyek lain di mesin pemilik, dev server diuji di 5180.
+- `.env` lokal (berisi kredensial) tidak masuk repo.
+
 ## 2026-12-01 — Claude Code (agen) — Persiapan dokumentasi
 
 **Selesai:**

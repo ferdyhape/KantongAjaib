@@ -17,7 +17,7 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 - **Belum dikonfirmasi `(assumed, confirm)`:** pecahan fase dan urutan modul di dalam Rilis 1, yang kususun dari dependensi: Akun dan pengaturan dulu sebagai dasar, lalu data master dan kantong, lalu Kantong Sisa dan Tabungan (dibutuhkan jatah dan penutup kekurangan), lalu jatah, lalu transaksi dan penutup kekurangan.
 - **Belum diisi:** butir tugas dan Definisi Selesai tiap fase (menunggu PRD per modul).
 
-## Fase 0 — Setup `Status: belum dikonfirmasi`
+## Fase 0 — Setup `Status: dikonfirmasi (#94), sedang dikerjakan`
 
 **Tujuan:** menyiapkan fondasi proyek untuk stack yang dikonfirmasi.
 - [ ] Buat `backend/` (Laravel) dan `frontend/` (React + TypeScript), koneksi ke MySQL lokal.
@@ -25,7 +25,7 @@ Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
 - [ ] Buat branch `develop` dan atur remote.
 - [ ] Siapkan cadangan otomatis harian (di VPS dan di luar VPS) dan uji pemulihannya sebelum data nyata dipakai (Keputusan #82).
 
-**Definisi Selesai:** <!-- FILL: hasil yang bisa diamati, mis. app kosong berjalan di lokal; ditentukan pemilik. -->
+**Definisi Selesai** `(assumed, confirm)`: app kosong berjalan di lokal; `backend/` melayani `/api/health` dan lolos uji Pest; `frontend/` memanggil endpoint itu lewat TanStack Query dan lolos uji Vitest; cadangan otomatis dan uji pemulihan menyusul sebelum data nyata dipakai.
 
 ## Rilis 1 — Inti Uang `Status: urutan fase belum dikonfirmasi`
 

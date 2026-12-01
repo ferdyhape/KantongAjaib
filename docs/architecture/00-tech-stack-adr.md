@@ -1,6 +1,6 @@
 # ADR-001: Keputusan Teknologi — Kantong Ajaib
 
-**Status:** Sebagian diputuskan (tertunda: versi dan pustaka, hosting detail, alat uji)  ·  **Tanggal:** 2026-12-01  ·  **Diputuskan oleh:** pemilik
+**Status:** Sebagian diputuskan (tertunda: hosting detail, pustaka PDF)  ·  **Tanggal:** 2026-12-01  ·  **Diputuskan oleh:** pemilik
 
 ## Konteks
 
@@ -36,11 +36,11 @@ Semua penilaian ini `[hunch]`, tanpa pengukuran.
 
 Dimandatkan atau dikonfirmasi pemilik: Laravel, MySQL, React, TypeScript.
 
-Usulan, **belum disetujui** `(assumed, confirm)`: Vite sebagai alat build front-end, pustaka pengambilan data dengan cache di sisi klien untuk pembaruan optimistik, autentikasi sesi cookie Laravel (Sanctum), plugin PWA untuk Vite.
+Dikonfirmasi (#94): Vite sebagai alat build front-end, pustaka pengambilan data dengan cache di sisi klien untuk pembaruan optimistik, autentikasi sesi cookie Laravel (Sanctum), plugin PWA untuk Vite.
 
-Versi Laravel, PHP, Node, React, dan pustaka lain: <!-- FILL: ditentukan di tahap setup. -->
+Dikonfirmasi pemilik 2026-12-01 (Keputusan #94): Laravel 13 di PHP 8.3, Composer 2.8, Node 22, MySQL 8.0; front-end Vite + React 19 + TypeScript, TanStack Query, React Router, vite-plugin-pwa; autentikasi Sanctum sesi cookie; alat uji Pest (backend) dan Vitest + React Testing Library (front-end). Versi persis tercatat di composer.lock dan package-lock.json.
 
-Pustaka grafik untuk laporan (modul 11, Keputusan #87): dependensi baru, belum dipilih, perlu konfirmasi pemilik: <!-- FILL: pustaka grafik belum dipilih. -->
+Pustaka grafik untuk laporan (modul 11, Keputusan #87, #91): Chart.js dengan react-chartjs-2 (dipasang di Rilis 3).
 
 ## Konsekuensi & Butir Tindakan
 
@@ -48,7 +48,7 @@ Pustaka grafik untuk laporan (modul 11, Keputusan #87): dependensi baru, belum d
 - Kontrak API antara SPA dan server harus dijaga; validasi input di dua tempat (SPA untuk kenyamanan, server untuk keamanan).
 - Penjadwal perlu dijalankan sebagai layanan di server dan hidup lagi otomatis bila mati.
 - **Cadangan** (Keputusan #82): cadangan otomatis harian di server (di VPS dan di luar VPS) plus tombol unduh cadangan manual di app; pemulihan wajib diuji sebelum data nyata dipakai. Detail (Keputusan #90): simpan 30 hari; salinan di luar VPS ke Google Drive atau Dropbox (dipilih di Fase 0); unduhan manual berformat .sql.gz dan ZIP CSV per tabel; email ke pemilik bila cadangan otomatis gagal.
-- **Ekspor** (Keputusan #83): log ke CSV, ringkasan periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`). Pustaka pembuat PDF adalah dependensi baru yang belum dipilih dan perlu konfirmasi pemilik: <!-- FILL: pustaka PDF belum dipilih. -->
-- Alat uji (backend dan front-end) dan perintah menjalankannya: <!-- FILL: belum diputuskan. -->
+- **Ekspor** (Keputusan #83): log ke CSV, ringkasan periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`). Pustaka pembuat PDF ditunda sampai fase ekspor (Keputusan #94).
+- Alat uji: Pest (backend, `php artisan test`) dan Vitest (front-end, `npm test`) (Keputusan #94).
 - Kredensial SMTP dan rahasia lain disimpan di konfigurasi server (environment), tidak di repo dan tidak di database (Keputusan #24).
 - Login email dan kata sandi; akun pertama dan pemulihan lewat perintah di server, tanpa halaman pendaftaran (Keputusan #76). Perintah pembuatan akun harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.

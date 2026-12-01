@@ -12,7 +12,7 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 - [ ] Setiap perpindahan dana antar kantong dalam transaksi atomik dan tercatat di log append-only; tidak ada edit atau hapus log (Keputusan #8, #52).
 - [ ] Data master tidak dihapus permanen, dan jatah serta ringkasan menyimpan salinan nilai (Keputusan #52).
 - [ ] Tampilan memberi tanda jelas untuk saldo minus, token tambahan, catatan susulan, dan penalangan (Keputusan #3, #33, #42, #54), bila modul menyentuhnya.
-- [ ] Uji: <!-- FILL: perintah dan apa yang harus tercakup; alat uji belum dipilih. -->
+- [ ] Uji: `php artisan test` (Pest) dan `npm test` (Vitest) lulus; cakup aturan bisnis server dan komponen layar modul (#94).
 - [ ] Setiap kebutuhan dan kriteria penerimaan di PRD modul dicek satu per satu.
 - [ ] Setiap penyimpangan dari dokumen dicatat di [revision-log.md](revision-log.md) SEBELUM perubahan diserahkan.
 - [ ] [work-log.md](work-log.md) diperbarui.
@@ -21,7 +21,7 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 
 | Fase | Modul | Status | Catatan |
 | --- | --- | --- | --- |
-| 0 Setup | — | ⬜ Belum dimulai | Fase belum dikonfirmasi |
+| 0 Setup | — | 🟡 Sedang dikerjakan | Dikonfirmasi #94; scaffold backend dan frontend selesai; tersisa cadangan otomatis dan uji pemulihan, serta remote/branch |
 | 1 (Rilis 1) | 10 Akun dan pengaturan | ⬜ Belum dimulai | Urutan fase belum dikonfirmasi |
 | 2 (Rilis 1) | 01 Data master, 02 Kantong dan log | ⬜ Belum dimulai | |
 | 3 (Rilis 1) | 06 Kantong Sisa dan Tabungan | ⬜ Belum dimulai | |
