@@ -261,12 +261,14 @@ export default function LaporanPage() {
       )}
       {ok && data.needs.length > 0 && (
         <>
-          <Segmented
-            label="Bagian laporan"
-            value={tab}
-            onChange={setTab}
-            options={[{ id: 'tren', label: 'Tren' }, { id: 'selisih', label: 'Selisih' }, { id: 'saldo', label: 'Saldo' }]}
-          />
+          <section className="card" aria-label="Bagian laporan">
+            <Segmented
+              label="Bagian laporan"
+              value={tab}
+              onChange={setTab}
+              options={[{ id: 'tren', label: 'Tren' }, { id: 'selisih', label: 'Selisih' }, { id: 'saldo', label: 'Saldo' }]}
+            />
+          </section>
           <div key={tab} className="swap-in">
             {tab === 'tren' && <Trend r={data} />}
             {tab === 'selisih' && <Selisih r={data} />}
