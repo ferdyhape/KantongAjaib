@@ -35,7 +35,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
-## 2026-12-01 - Tipografi masuk token, breadcrumb, ikon Pengaturan
+## 2026-12-01 - Lingkup Fase 3: Kantong Sisa dan Tabungan
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "lanjutkan proses developmentnya, stylenya sudah bagus". Atas pertanyaan lingkup, pemilik memilih: "Sesuai PRD penuh, termasuk tarik Kantong Sisa untuk Keluar/Other"; layar Tabungan sebagai "Tab baru di navigasi bawah"; pengarsipan pecahan hanya bila saldo nol.
+**Keputusan:** Keputusan #103. (1) Pecahan tabungan = kantong berjenis `tabungan` (nama bebas, target opsional, penanda pecahan pinjaman bawaan maksimal satu). (2) Pindah: Dompet Utama ke pecahan, pecahan ke pecahan, Kantong Sisa ke Dompet Utama atau pecahan; saldo sumber harus cukup; atomik; tercatat di log (event `pindah`). (3) Tarik dari Kantong Sisa: kategori Keluar (event `keluar`) atau Other dengan teks bebas wajib (assumed, confirm, sesuai PRD 06 bagian 6). (4) Pecahan hanya diarsipkan bila saldo nol (pinjaman belum ada sampai Fase 5, jadi cukup saldo). (5) Tiga angka Seharusnya/Pinjaman/Tersedia: Pinjaman baru bernilai setelah modul 05 (Fase 5); sampai itu layar menampilkan saldo saja. (6) Kembalian ke Kantong Sisa menunggu Fase 5 (transaksi). (7) Layar Tabungan: tab baru di navigasi bawah.
+**Dokumen yang diperbarui:** roadmap.md (Fase 3), PRD 06 tidak berubah.
+**Dampak kode:** migrasi kolom pockets (target, is_default_loan), PocketController, TransferController, route, SPA (tab Tabungan, Tarik dari Kantong Sisa), tes Pest dan Vitest.
+
+---## 2026-12-01 - Tipografi masuk token, breadcrumb, ikon Pengaturan
 
 **Jenis:** perubahan desain
 **Pernyataan/revisi:** pemilik: "ini lebih baik, pastikan itu di tulis di token ya, dan kita perlu membuat breadcrumb nya yang lebih baik deh; dan ini kok sepertinya sesak sekali ya iconnya di pengaturan".

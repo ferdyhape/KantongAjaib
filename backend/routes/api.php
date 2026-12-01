@@ -7,6 +7,7 @@ use App\Http\Controllers\LogController;
 use App\Http\Controllers\NeedController;
 use App\Http\Controllers\PocketController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
@@ -29,6 +30,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/needs/{id}/archive', [NeedController::class, 'archive']);
     Route::post('/needs/{id}/restore', [NeedController::class, 'restore']);
     Route::get('/pockets', [PocketController::class, 'index']);
+    Route::post('/pockets', [PocketController::class, 'store']);
+    Route::put('/pockets/{id}', [PocketController::class, 'update']);
+    Route::post('/pockets/{id}/archive', [PocketController::class, 'archive']);
+    Route::post('/pockets/{id}/restore', [PocketController::class, 'restore']);
+    Route::post('/pockets/{id}/withdraw', [TransferController::class, 'withdraw']);
+    Route::post('/transfers', [TransferController::class, 'store']);
     Route::get('/log', [LogController::class, 'index']);
     Route::get('/backup/sql', [BackupController::class, 'sql']);
     Route::get('/backup/csv', [BackupController::class, 'csv']);

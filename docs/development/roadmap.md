@@ -46,9 +46,11 @@ Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian
 - [x] Layar kelola kebutuhan dan kantong di Beranda (kategori baru lewat API; layar kategori menyusul), dengan tes Vitest
 - [ ] Uji manual dan konfirmasi pemilik
 
-### Fase 3 — Kantong Sisa dan Tabungan
-**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+### Fase 3 — Kantong Sisa dan Tabungan Status: lingkup dikonfirmasi (#103), sedang dikerjakan`n**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** pemilik bisa membuat, mengubah, menargetkan, dan mengarsipkan (saldo nol) pecahan tabungan; memindahkan uang Dompet Utama ke pecahan, antar pecahan, dan dari Kantong Sisa ke Dompet Utama atau pecahan; menarik Kantong Sisa untuk Keluar atau Other; semuanya atomik dan tercatat di log; tab Tabungan menampilkan pecahan dan Kantong Sisa; lolos tes Pest dan Vitest. Angka Pinjaman menyusul di Fase 5.
+- [ ] Migrasi dan API pecahan tabungan
+- [ ] API Pindah dan tarik Kantong Sisa, dengan tes Pest
+- [ ] Tab Tabungan di SPA, dengan tes Vitest
+- [ ] Uji manual dan konfirmasi pemilik
 
 ### Fase 4 — Jatah token bulanan
 **PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** <!-- FILL -->
