@@ -20,22 +20,42 @@ export default function LoginPage() {
   const emailError = mutation.error instanceof ApiError ? mutation.error.errors.email?.[0] : undefined
 
   return (
-    <main>
-      <h1>Masuk</h1>
-      <form onSubmit={submit}>
-        <label>
-          Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Kata sandi
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        {mutation.isError && <p role="alert">{emailError ?? mutation.error.message}</p>}
-        <button type="submit" disabled={mutation.isPending}>
-          Masuk
-        </button>
-      </form>
+    <main className="auth">
+      <div className="auth-box">
+        <div className="brand">
+          <span className="mark" aria-hidden="true">K</span>
+          <span className="brand-name">Kantong Ajaib</span>
+        </div>
+        <div className="hero">
+          <p>Selamat datang</p>
+          <strong>Atur uangmu per kebutuhan.</strong>
+        </div>
+        <form className="card" onSubmit={submit}>
+          <h1>Masuk</h1>
+          <label className="field">
+            Email
+            <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label className="field">
+            Kata sandi
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </label>
+          {mutation.isError && (
+            <p className="error" role="alert">
+              {emailError ?? mutation.error.message}
+            </p>
+          )}
+          <button className="btn" type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Memeriksa...' : 'Masuk'}
+          </button>
+        </form>
+      </div>
     </main>
   )
 }

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { GROUPS, useAppearance, type GroupKey } from './appearance'
+import { useTheme, type Theme } from './theme'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
 
 type Form = Record<keyof Settings, string>
@@ -29,24 +31,128 @@ function toSettings(f: Form): Settings {
   }
 }
 
-const fields: { name: keyof Settings; label: string; type?: string }[] = [
-  { name: 'period_start_day', label: 'Tanggal mulai periode (1-28)', type: 'number' },
-  { name: 'notification_email', label: 'Email tujuan notifikasi', type: 'email' },
-  { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', type: 'number' },
-  { name: 'timezone', label: 'Zona waktu (mis. Asia/Jakarta)' },
-  { name: 'default_send_hour', label: 'Jam pengiriman bawaan (0-23)', type: 'number' },
-  { name: 'salary_day', label: 'Tanggal gajian (1-31)', type: 'number' },
-  { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', type: 'number' },
-]
+type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string }
 
+const groups: { title: string; fields: FieldDef[] }[] = [
+  {
+    title: 'Periode dan zona waktu',
+    fields: [
+      { name: 'period_start_day', label: 'Tanggal mulai periode', type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
+      { name: 'timezone', label: 'Zona waktu', hint: 'Contoh: Asia/Jakarta' },
+    ],
+  },
+  {
+    title: 'Gaji',
+    fields: [
+      { name: 'salary_day', label: 'Tanggal gajian', type: 'number', hint: '1 sampai 31' },
+      { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', type: 'number' },
+    ],
+  },
+  {
+    title: 'Notifikasi',
+    fields: [
+      { name: 'notification_email', label: 'Email tujuan notifikasi', type: 'email' },
+      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', type: 'number', hint: '0 sampai 23' },
+      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', type: 'number' },
+    ],
+  },
+]
 export default function SettingsPage() {
   const { data, isPending, error } = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
 
-  if (isPending) return <p>Memuat pengaturan...</p>
-  if (error) return <p role="alert">{error.message}</p>
+  if (isPending) return <p className="hint">Memuat pengaturan...</p>
+  if (error) return <p className="error" role="alert">{error.message}</p>
   return <SettingsForm initial={data} />
 }
 
+const themeOptions: { id: Theme; label: string }[] = [
+  { id: 'auto', label: 'Otomatis' },
+  { id: 'light', label: 'Terang' },
+  { id: 'dark', label: 'Gelap' },
+]
+
+function Choice({ name, label, checked, onChange, style, children }: {
+  name: string
+  label: string
+  checked: boolean
+  onChange: () => void
+  style?: CSSProperties
+  children?: ReactNode
+}) {
+  return (
+    <label className="opt" style={style}>
+      <input type="radio" name={name} checked={checked} onChange={onChange} />
+      {children}
+      {label}
+    </label>
+  )
+}
+
+function AppearanceCard() {
+  const { value, set, reset } = useAppearance()
+  const { theme, setTheme } = useTheme()
+  const simple = (['size', 'density', 'radius', 'motion'] as GroupKey[]).map((k) => GROUPS[k])
+  return (
+    <section className="card" aria-labelledby="g-tampilan">
+      <h2 id="g-tampilan">Tampilan</h2>
+      <p className="hint">Disimpan di perangkat ini saja.</p>
+
+      <fieldset className="opt-group">
+        <legend>Tema</legend>
+        <div className="opt-row">
+          {themeOptions.map((o) => (
+            <Choice key={o.id} name="tema" label={o.label} checked={theme === o.id} onChange={() => setTheme(o.id)} />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="opt-group">
+        <legend>{GROUPS.font.label}</legend>
+        <div className="opt-row">
+          {GROUPS.font.options.map((o) => (
+            <Choice
+              key={o.id}
+              name="font"
+              label={o.label}
+              checked={value.font === o.id}
+              onChange={() => set('font', o.id)}
+              style={{ fontFamily: `${o.family}, system-ui, sans-serif` }}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="opt-group">
+        <legend>{GROUPS.accent.label}</legend>
+        <div className="opt-row">
+          {GROUPS.accent.options.map((o) => (
+            <Choice key={o.id} name="accent" label={o.label} checked={value.accent === o.id} onChange={() => set('accent', o.id)}>
+              <span className="dot" style={{ background: `oklch(0.55 0.17 ${o.hue})` }} aria-hidden="true" />
+            </Choice>
+          ))}
+        </div>
+      </fieldset>
+
+      {simple.map((g) => {
+        const key = (Object.keys(GROUPS) as GroupKey[]).find((k) => GROUPS[k] === g)!
+        return (
+          <fieldset className="opt-group" key={key}>
+            <legend>{g.label}</legend>
+            <div className="opt-row">
+              {g.options.map((o) => (
+                <Choice key={o.id} name={key} label={o.label} checked={value[key] === o.id} onChange={() => set(key, o.id)} />
+              ))}
+            </div>
+          </fieldset>
+        )
+      })}
+
+      <button className="btn secondary" type="button" onClick={reset}>
+        Kembalikan ke bawaan
+      </button>
+    </section>
+  )
+}
 function SettingsForm({ initial }: { initial: Settings }) {
   const queryClient = useQueryClient()
   const [form, setForm] = useState<Form>(toForm(initial))
@@ -67,30 +173,53 @@ function SettingsForm({ initial }: { initial: Settings }) {
   }
 
   return (
-    <form onSubmit={submit}>
-      <h2>Pengaturan</h2>
-      {fields.map((f) => (
-        <label key={f.name}>
-          {f.label}
-          <input
-            type={f.type ?? 'text'}
-            step={f.type === 'number' ? 'any' : undefined}
-            value={form[f.name]}
-            onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
-          />
-          {errors[f.name] && <span role="alert">{errors[f.name][0]}</span>}
-        </label>
-      ))}
-      <button type="submit" disabled={mutation.isPending}>
-        Simpan
-      </button>
-      {mutation.isSuccess && <p>Tersimpan.</p>}
-      <h2>Cadangan</h2>
-      <p>
-        <a href="/api/backup/sql" download>Unduh cadangan (.sql.gz)</a>
-        {' | '}
-        <a href="/api/backup/csv" download>Unduh cadangan (ZIP CSV)</a>
-      </p>
-    </form>
+    <>
+      <h1>Pengaturan</h1>
+      <form className="form-grid" onSubmit={submit}>
+        {groups.map((g) => (
+          <section className="card" key={g.title} aria-labelledby={`g-${g.title}`}>
+            <h2 id={`g-${g.title}`}>{g.title}</h2>
+            {g.fields.map((f) => (
+              <label className="field" key={f.name}>
+                {f.label}
+                <input
+                  type={f.type ?? 'text'}
+                  step={f.type === 'number' ? 'any' : undefined}
+                  inputMode={f.type === 'number' ? 'decimal' : undefined}
+                  value={form[f.name]}
+                  aria-invalid={errors[f.name] ? true : undefined}
+                  onChange={(e) => setForm({ ...form, [f.name]: e.target.value })}
+                />
+                {f.hint && <span className="hint">{f.hint}</span>}
+                {errors[f.name] && (
+                  <span className="error" role="alert">
+                    {errors[f.name][0]}
+                  </span>
+                )}
+              </label>
+            ))}
+          </section>
+        ))}
+        <div className="actions">
+          <button className="btn" type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
+          </button>
+          {mutation.isSuccess && <span className="ok" role="status">Tersimpan</span>}
+        </div>
+      </form>
+      <AppearanceCard />
+      <section className="card" aria-labelledby="g-cadangan">
+        <h2 id="g-cadangan">Cadangan</h2>
+        <p className="hint">Unduh salinan seluruh data. Simpan di tempat yang aman.</p>
+        <div className="link-list">
+          <a href="/api/backup/sql" download>
+            Basis data penuh <span>.sql.gz</span>
+          </a>
+          <a href="/api/backup/csv" download>
+            Satu berkas per tabel <span>ZIP CSV</span>
+          </a>
+        </div>
+      </section>
+    </>
   )
 }

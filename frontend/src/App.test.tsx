@@ -7,10 +7,10 @@ import App from './App'
 
 afterEach(() => vi.unstubAllGlobals())
 
-function renderApp() {
+function renderApp(path = '/') {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -42,7 +42,7 @@ it('menampilkan pengaturan bila sudah login', async () => {
       Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : json(settings)),
     ),
   )
-  renderApp()
+  renderApp('/pengaturan')
   expect(await screen.findByLabelText(/Tanggal mulai periode/)).toHaveValue(1)
 })
 
@@ -63,4 +63,23 @@ it('menampilkan kesalahan dari server saat login gagal', async () => {
   await user.type(screen.getByLabelText('Kata sandi'), 'salah')
   await user.click(screen.getByRole('button', { name: 'Masuk' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Email atau kata sandi salah.')
+})
+
+it('menyimpan pilihan tampilan di perangkat dan memasangnya ke html', async () => {
+  const user = userEvent.setup()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : json(settings)),
+    ),
+  )
+  renderApp('/pengaturan')
+  await user.click(await screen.findByLabelText('Besar'))
+  await user.click(screen.getByLabelText('Hijau'))
+  expect(document.documentElement).toHaveAttribute('data-size', 'besar')
+  expect(document.documentElement).toHaveAttribute('data-accent', 'hijau')
+  expect(JSON.parse(localStorage.getItem('kantong-appearance')!)).toEqual({ size: 'besar', accent: 'hijau' })
+  await user.click(screen.getByRole('button', { name: 'Kembalikan ke bawaan' }))
+  expect(document.documentElement).not.toHaveAttribute('data-size')
+  expect(localStorage.getItem('kantong-appearance')).toBeNull()
 })

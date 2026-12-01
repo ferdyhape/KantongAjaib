@@ -1,0 +1,161 @@
+/* Token visual — lihat docs/architecture/04-design-system.md (#95). */
+:root {
+  --bg: #f3f4f9;
+  --surface: #ffffff;
+  --surface-2: #eceef6;
+  --ink: #14152b;
+  --ink-2: #565a78;
+  --line: #e1e3ee;
+  --accent: #4b4fd8;
+  --accent-ink: #ffffff;
+  --accent-text: #4b4fd8;
+  --good: #12805c;
+  --bad: #c23a3a;
+  --warn: #9a5b06;
+
+  /* Tipografi: satu keluarga, lima ukuran utama + dua kecil */
+  --font: 'Poppins', system-ui, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-s: 0.875rem;
+  --fs-m: 1rem;
+  --fs-l: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-xxl: 2.25rem;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+  --lh-body: 1.5;
+  --lh-tight: 1.15;
+  --ls-snug: -0.01em;
+  --ls-tight: -0.02em;
+
+  --dens: 1;
+  --chroma: 0.17;
+  --sp-1: calc(4px * var(--dens));
+  --sp-2: calc(8px * var(--dens));
+  --sp-3: calc(12px * var(--dens));
+  --sp-4: calc(16px * var(--dens));
+  --sp-5: calc(24px * var(--dens));
+  --sp-6: calc(32px * var(--dens));
+  --sp-7: calc(48px * var(--dens));
+
+  --r-card: 20px;
+  --r-ctl: 14px;
+  --grad: linear-gradient(135deg, #6a6df0 0%, #3f43c9 100%);
+  --shadow: 0 6px 20px rgba(60, 64, 160, 0.08);
+  --touch: 44px;
+  --nav-h: 68px;
+  --tint-warm: #fde7e4;
+  --rail-w: 220px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e0f1a;
+  --surface: #171829;
+  --surface-2: #20223a;
+  --ink: #ecedf8;
+  --ink-2: #a3a6c2;
+  --line: #2a2c47;
+  --accent: #6c70f0;
+  --accent-ink: #ffffff;
+  --shadow: none;
+  --accent-text: #9b9eff;
+  --good: #3fbf94;
+  --bad: #f07a7a;
+  --tint-warm: #3a2230;
+  --warn: #e0a94a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0e0f1a;
+    --surface: #171829;
+    --surface-2: #20223a;
+    --ink: #ecedf8;
+    --ink-2: #a3a6c2;
+    --line: #2a2c47;
+    --accent: #6c70f0;
+    --accent-ink: #ffffff;
+    --shadow: none;
+    --tint-warm: #3a2230;
+  --accent-text: #9b9eff;
+    --good: #3fbf94;
+    --bad: #f07a7a;
+    --warn: #e0a94a;
+  }
+}
+
+:root[data-font='outfit'] {
+  --font: 'Outfit Variable', system-ui, sans-serif;
+}
+:root[data-font='jakarta'] {
+  --font: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+:root[data-font='dmsans'] {
+  --font: 'DM Sans Variable', system-ui, sans-serif;
+}
+:root[data-font='inter'] {
+  --font: 'Inter Variable', system-ui, sans-serif;
+}
+:root[data-font='manrope'] {
+  --font: 'Manrope Variable', system-ui, sans-serif;
+}
+:root[data-font='lexend'] {
+  --font: 'Lexend Variable', system-ui, sans-serif;
+}
+:root[data-font='nunito'] {
+  --font: 'Nunito Variable', system-ui, sans-serif;
+}
+:root[data-font='atkinson'] {
+  --font: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+:root[data-font='system'] {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+/* Ukuran teks: semua ukuran memakai rem, jadi cukup skala akar. */
+:root[data-size='kecil'] { font-size: 87.5%; }
+:root[data-size='besar'] { font-size: 112.5%; }
+:root[data-size='sangat-besar'] { font-size: 125%; }
+
+/* Kepadatan: skala seluruh jarak. */
+:root[data-density='rapat'] { --dens: 0.8; }
+:root[data-density='lega'] { --dens: 1.2; }
+
+/* Sudut */
+:root[data-radius='tajam'] { --r-card: 8px; --r-ctl: 6px; }
+:root[data-radius='bulat'] { --r-card: 28px; --r-ctl: 22px; }
+
+/* Aksen: hanya hue yang berbeda; terang dan gelap diturunkan dari hue itu. */
+:root[data-accent='biru'] { --hue: 250; }
+:root[data-accent='ungu'] { --hue: 312; }
+:root[data-accent='hijau'] { --hue: 160; --chroma: 0.13; }
+:root[data-accent='teal'] { --hue: 200; --chroma: 0.12; }
+:root[data-accent='merah-muda'] { --hue: 355; }
+:root[data-accent] {
+  --accent: oklch(0.5 var(--chroma) var(--hue));
+  --accent-text: var(--accent);
+  --grad: linear-gradient(135deg, oklch(0.6 var(--chroma) var(--hue)), oklch(0.44 var(--chroma) var(--hue)));
+  --shadow: 0 6px 20px oklch(0.4 0.1 var(--hue) / 0.1);
+}
+:root[data-accent][data-theme='dark'] {
+  --accent: oklch(0.66 var(--chroma) var(--hue));
+  --accent-text: oklch(0.78 0.12 var(--hue));
+  --shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-accent]:not([data-theme='light']) {
+    --accent: oklch(0.66 var(--chroma) var(--hue));
+    --accent-text: oklch(0.78 0.12 var(--hue));
+    --shadow: none;
+  }
+}
+
+:root[data-motion='kurang'] *,
+:root[data-motion='kurang'] *::before,
+:root[data-motion='kurang'] *::after {
+  transition: none !important;
+  animation: none !important;
+}

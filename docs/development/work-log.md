@@ -4,6 +4,11 @@
 
 Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
 
+## 2026-12-01 — Agen — Fondasi UI
+
+- Token terang/gelap (rontend/src/styles/tokens.css), font Figtree lokal, kerangka (bilah bawah/rel samping), pengganti tema, halaman masuk dan pengaturan didesain ulang. Keputusan #95; nilai detail (assumed, confirm).
+- Lulus: lint, 3 uji Vitest, build, inspector (0 FAIL, 0 WARN) pada 1440/768/390 di tema gelap. Tema terang belum dilihat visual.
+
 ## 2026-12-01 — Agen — Fase 1 (Akun dan pengaturan)
 
 **Selesai:**

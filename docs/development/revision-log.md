@@ -35,6 +35,40 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-01 — Pengaturan tampilan (font, ukuran, dan lain-lain)
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** uji beberapa font (Figtree, Plus Jakarta Sans, Outfit, Poppins) untuk UI.
+**Pernyataan/revisi:** "sebaiknya kita berikan opsi untuk mengubah-ubah font di pengaturan dan disimpan di semacam local storage user, ini nanti sesuai preferensi user".
+**Pernyataan lanjutan:** "berikan lebih banyak pilihan font dan sizing dan lain lain terkait appearance agar memudahkan UI UX".
+**Keputusan:** Keputusan #97, diperluas. Pilihan: tema (otomatis/terang/gelap); font (Poppins bawaan, Outfit, Plus Jakarta Sans, DM Sans, Inter, Manrope, Lexend, Nunito, Atkinson Hyperlegible, Sistem); ukuran teks (4 tingkat); kepadatan (rapat/normal/lega); sudut (tajam/normal/bulat); warna aksen (indigo bawaan, biru, ungu, hijau, teal, merah muda); kurangi gerakan. Semua lewat atribut data-* pada html yang menimpa token. Disimpan di localStorage (kunci kantong-font) per perangkat, tanpa tabel atau API. Daftar font dan bawaan (assumed, confirm).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [04-design-system.md](../architecture/04-design-system.md).
+**Dampak kode:** frontend saja (appearance.ts, tokens.css, SettingsPage).
+
+---
+
+## 2026-12-01 — Gaya UI didekatkan ke referensi
+
+**Jenis:** revisi keputusan
+**Konteks:** Hasil Fondasi UI dinilai tidak sama dengan sampel.
+**Pernyataan/revisi:** 'kok tidak sama dengan sample di gambar ya'; pemilik memilih 'dekatkan gaya: boleh kartu berwarna, gradasi halus, sudut lebih bulat'.
+**Keputusan:** Keputusan #96 merevisi sebagian #95: gradasi halus pada aksen (tombol, merek, panel sambutan), kartu berwarna untuk sorotan, radius lebih besar (20), bayangan lembut pada kartu. Tetap: satu aksen, tanpa kaca buram, angka tabular. (assumed, confirm)
+**Dokumen yang diperbarui:** architecture/04-design-system.md, spec (#96).
+**Dampak kode:** tokens.css, index.css, LoginPage, SettingsPage.
+
+---
+
+## 2026-12-01 — Arah UI/UX: referensi, tema terang dan gelap, aksen biru-indigo
+
+**Jenis:** keputusan
+**Konteks:** Fase 1 selesai tanpa desain visual; pemilik menambah 6 referensi di docs/frontend-reference dan meminta token UI dari referensi itu, tanpa tampilan generik ('AI slop').
+**Pernyataan/revisi:** Tema terang dan gelap sejak awal; aksen biru-indigo seperti referensi; UI/UX diimplementasikan untuk fitur yang sudah ada.
+**Keputusan:** Mobile-first dengan navigasi bawah; kartu datar tanpa gradasi, kaca, atau bayangan; satu warna aksen, warna hijau/merah hanya untuk data; angka tabular; istilah produk (kantong, token). Token ada di docs/architecture/04-design-system.md. Nilai detail (ukuran, jarak) bertanda (assumed, confirm).
+**Dokumen yang diperbarui:** architecture/04-design-system.md, spec (#95).
+**Dampak kode:** frontend/src (token CSS, kerangka aplikasi, halaman masuk dan pengaturan).
+
+---
+
 ## 2026-12-01 — Fase 0 dikonfirmasi dan stack dipilih
 
 **Jenis:** keputusan
