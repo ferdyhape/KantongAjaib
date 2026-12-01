@@ -57,3 +57,16 @@ it('melayani transaksi berpaginasi hanya bila page diberikan', function () {
     $this->getJson('/api/transactions?page=1')->assertOk()->assertJsonStructure(['data', 'current_page', 'last_page']);
     $this->getJson('/api/transactions')->assertOk()->assertJsonMissingPath('current_page');
 });
+
+it('menyaring riwayat berpaginasi menurut jenis, bulan, dan kata kunci', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $make = fn (array $a) => $user->transactions()->create($a + ['amount' => 1000, 'paid' => 1000, 'period' => '2026-11']);
+    $make(['type' => 'keluar', 'title' => 'Beli kopi', 'occurred_on' => '2026-11-03']);
+    $make(['type' => 'masuk', 'title' => 'Gaji', 'occurred_on' => '2026-10-25']);
+
+    $this->getJson('/api/transactions?page=1&type=masuk')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/transactions?page=1&month=2026-11')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/transactions?page=1&q=kopi')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/transactions?page=1&month=bukan')->assertStatus(422);
+});

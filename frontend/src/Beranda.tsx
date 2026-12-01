@@ -25,12 +25,12 @@ export default function Beranda() {
       <section className="balance" aria-label="Sisa seluruh kantong">
         <div>
           <p className="lbl">Sisa seluruh kantong</p>
-          <p className="amt">{rp(total)}</p>
+          {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{rp(total)}</p>}
         </div>
         <div className="acts">
           <button type="button" className="act" onClick={openCatat}><i><Icon name="up" /></i>Catat</button>
           <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>
-          <a href="#h-riwayat" className="act"><i><Icon name="clock" /></i>Riwayat</a>
+          <Link to="/riwayat" className="act"><i><Icon name="clock" /></i>Riwayat</Link>
         </div>
       </section>
 

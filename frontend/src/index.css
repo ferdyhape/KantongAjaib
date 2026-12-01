@@ -1615,6 +1615,9 @@ button.trx {
 
 .tiles { grid-template-columns: repeat(3, 1fr); }
 
-/* Tombol tambah tidak lagi melayang agar tidak menumpuk dengan FAB navigasi (#112) */
-.float-add { position: static; transform: none; width: 100%; padding: 0; }
-.float-add .round, .float-add .round.add { width: var(--touch); height: var(--touch); box-shadow: none; background: var(--accent); color: var(--on-accent); }
+.balance .acts { justify-content: flex-end; }
+.filters { display: grid; gap: var(--sp-3); }
+.balance .skeleton { background: rgb(255 255 255 / 0.25); }
+.skel-amt { display: block; width: 60%; height: var(--fs-xxl); }
+.filters { grid-template-columns: 1fr 1fr; }
+.filters .seg-group { grid-column: 1 / -1; order: -1; }

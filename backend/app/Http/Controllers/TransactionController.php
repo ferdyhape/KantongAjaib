@@ -23,6 +23,15 @@ class TransactionController extends Controller
         $query = $request->user()->transactions()->orderByDesc('id');
 
         if ($request->filled('page')) {
+            $filters = $request->validate([
+                'type' => ['nullable', 'in:token,masuk,keluar,pindah'],
+                'month' => ['nullable', 'date_format:Y-m'],
+                'q' => ['nullable', 'string', 'max:100'],
+            ]);
+            $query->when($filters['type'] ?? null, fn ($q, $v) => $q->where('type', $v))
+                ->when($filters['month'] ?? null, fn ($q, $v) => $q->where('occurred_on', 'like', $v.'-%'))
+                ->when($filters['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('title', 'like', "%{$v}%")->orWhere('note', 'like', "%{$v}%")));
+
             return response()->json($query->paginate(20));
         }
 

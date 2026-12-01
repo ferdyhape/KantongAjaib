@@ -1,13 +1,27 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
-import { fetchTransactionsPage } from './api'
+import { useEffect, useState } from 'react'
+import { fetchTransactionsPage, type Txn } from './api'
 import { Empty, SkeletonRows, TxnList } from './Riwayat'
+import { Segmented, TextField } from './ui'
+
+type Jenis = 'semua' | Txn['type']
 
 export default function RiwayatPage() {
   const [page, setPage] = useState(1)
+  const [jenis, setJenis] = useState<Jenis>('semua')
+  const [month, setMonth] = useState('')
+  const [search, setSearch] = useState('')
+  const [q, setQ] = useState('')
+
+  useEffect(() => {
+    const t = setTimeout(() => { setQ(search.trim()); setPage(1) }, 350)
+    return () => clearTimeout(t)
+  }, [search])
+
+  const filter = { type: jenis === 'semua' ? undefined : jenis, month: month || undefined, q: q || undefined }
   const { data, isPending, isFetching } = useQuery({
-    queryKey: ['transactions', 'page', page],
-    queryFn: () => fetchTransactionsPage(page),
+    queryKey: ['transactions', 'page', page, filter],
+    queryFn: () => fetchTransactionsPage(page, filter),
     placeholderData: (prev) => prev,
   })
   const items = Array.isArray(data?.data) ? data.data : []
@@ -16,8 +30,18 @@ export default function RiwayatPage() {
   return (
     <>
       <h1 className="sr-only">Semua riwayat</h1>
+      <section className="filters" aria-label="Saring riwayat">
+        <TextField label="Cari judul atau catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Segmented
+          label="Jenis"
+          value={jenis}
+          onChange={(v) => { setJenis(v); setPage(1) }}
+          options={[{ id: 'semua', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'keluar', label: 'Keluar' }, { id: 'masuk', label: 'Masuk' }, { id: 'pindah', label: 'Pindah' }]}
+        />
+        <TextField label="Bulan kejadian" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setPage(1) }} />
+      </section>
       <section aria-label="Daftar transaksi" className="hari" data-busy={isFetching ? '' : undefined}>
-        {isPending ? <SkeletonRows n={6} /> : items.length === 0 ? <Empty /> : <TxnList key={page} items={items} />}
+        {isPending ? <SkeletonRows n={6} /> : items.length === 0 ? <Empty /> : <TxnList key={`${page}-${jenis}-${month}-${q}`} items={items} />}
       </section>
       {last > 1 && (
         <nav className="pager" aria-label="Halaman riwayat">

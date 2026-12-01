@@ -35,6 +35,13 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 ---
 
+## 2026-12-02 - Halaman Riwayat berfilter, tombol tambah melayang, aksi kartu rata kanan (#113)
+
+- Konteks: pemilik menilai riwayat hanya di Beranda akan memanjang jika data ribuan; tombol + tidak boleh kehilangan posisi kanan-bawah; tombol aksi kartu utama rata kanan.
+- Aksi Riwayat di kartu utama kini membuka /riwayat (bukan anchor). /riwayat memakai paginasi 20 per halaman dengan filter jenis, bulan kejadian, dan pencarian judul/catatan (param type, month, q; hanya aktif bersama page).
+- Tombol tambah (Tabungan/Jatah/Kebutuhan) kembali melayang kanan-bawah di atas navigasi; override #112 dicabut.
+- Skeleton ditambahkan juga pada kartu utama Beranda saat memuat.
+
 ## 2026-12-02 - Perapian navbar dan Beranda (#112)
 
 - Navbar jadi 5 slot sejajar (Beranda, Jatah, +, Tabungan, Pengaturan); ikon pengaturan diganti slider; ikon grafik baru untuk Laporan.
