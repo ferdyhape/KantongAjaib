@@ -7,10 +7,6 @@ import Icon from './Icon'
 // Halaman utama adalah akar breadcrumb; sub-halaman ditambahkan setelah ">".
 const labels: Record<string, string> = { pengaturan: 'Pengaturan', kebutuhan: 'Kebutuhan' }
 
-function periodLabel() {
-  return new Intl.DateTimeFormat('id-ID', { month: 'short', year: 'numeric' }).format(new Date())
-}
-
 export default function Shell() {
   const { pathname } = useLocation()
   const segments = pathname.split('/').filter(Boolean)
@@ -29,10 +25,6 @@ export default function Shell() {
           <span className="brand-name">Kantong Ajaib</span>
         </div>
         <div className="topbar-actions">
-          <span className="chip-period">
-            <Icon name="calendar" />
-            {periodLabel()}
-          </span>
           <button type="button" className="round" onClick={() => out.mutate()} aria-label="Keluar" title="Keluar">
             <Icon name="out" />
           </button>

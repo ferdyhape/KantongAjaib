@@ -1273,3 +1273,38 @@ b {
 .topbar-actions {
   gap: var(--sp-2);
 }
+
+/* Topbar v4: satu kotak putih sederhana */
+.topbar {
+  top: var(--sp-2);
+  margin: var(--sp-3) var(--sp-4) 0;
+  min-height: 0;
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+}
+
+.topbar .round {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+/* Topbar v5: bilah putih menempel di atas, sudut bawah membulat (cermin nav bawah) */
+.topbar {
+  top: 0;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: 0 0 var(--r-card) var(--r-card);
+  box-shadow: 0 6px 20px rgba(60, 64, 160, 0.08);
+}
+
+.shell-main {
+  padding-top: var(--sp-4);
+}
+
+/* Topbar v6: tanpa sudut membulat */
+.topbar {
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--line);
+}

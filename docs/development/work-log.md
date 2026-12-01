@@ -107,3 +107,5 @@ Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" 
 - Topbar dimodernkan: lengket, menyatu dengan latar, logo bergaya, aksi ghost tanpa lingkaran putih.
 
 - Topbar v3 (gaya Flowza/Fireart): logo + nama tebal, pil periode (bulan berjalan), tombol keluar bulat berpermukaan.
+
+- Topbar v6: bilah putih penuh menempel di atas, tanpa sudut membulat, garis tipis di bawah; pil periode dihapus.
