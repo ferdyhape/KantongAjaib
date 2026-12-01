@@ -146,8 +146,8 @@ export default function KebutuhanPage() {
   return (
     <>
       <div className="float-add">
-        <button type="button" className="round add" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
-          <Icon name="plus" />
+        <button type="button" className="round add ext" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
+          <Icon name="plus" />Kebutuhan
         </button>
       </div>
 
@@ -155,7 +155,8 @@ export default function KebutuhanPage() {
         <div className="empty">
           <span className="tile-ic big"><Icon name="tag" /></span>
           <strong>Belum ada kebutuhan</strong>
-          <p className="hint">Ketuk tombol + untuk menambah yang pertama.</p>
+          <p className="hint">Tiap kebutuhan punya kantong token sendiri.</p>
+          <button type="button" className="btn" onClick={() => setOpen(true)}>Buat kebutuhan pertama</button>
         </div>
       )}
 

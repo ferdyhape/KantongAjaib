@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { logout } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
+import { ToastProvider } from './Toast'
 
 // Halaman detail (di luar tab navigasi) selalu punya satu tombol kembali yang seragam.
 function backTarget(pathname: string): { to: string; label: string } | null {
@@ -26,6 +27,7 @@ export default function Shell() {
   })
 
   return (
+    <ToastProvider>
     <div className="shell">
       <header className="topbar">
         <div className="brand">
@@ -68,5 +70,6 @@ export default function Shell() {
       </main>
       {catat && <CatatSheet onClose={() => setCatat(false)} />}
     </div>
+    </ToastProvider>
   )
 }

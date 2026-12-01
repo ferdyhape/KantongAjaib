@@ -261,7 +261,8 @@ export default function JatahPage() {
               <div className="empty">
                 <span className="tile-ic big"><Icon name="wallet" /></span>
                 <strong>Belum ada butir</strong>
-                <p className="hint">Ketuk tombol + untuk menambah kebutuhan atau tabungan.</p>
+                <p className="hint">Tambahkan kebutuhan atau tabungan yang akan dibagi bulan ini.</p>
+                <button type="button" className="btn" onClick={() => setDialog({ kind: 'add' })}>Tambah butir</button>
               </div>
             ) : (
               <ul className="rows">
@@ -305,8 +306,8 @@ export default function JatahPage() {
           </div>
 
           <div className="float-add">
-            <button type="button" className="round add" onClick={() => setDialog({ kind: 'add' })} aria-label="Tambah butir" title="Tambah butir">
-              <Icon name="plus" />
+            <button type="button" className="round add ext" onClick={() => setDialog({ kind: 'add' })} aria-label="Tambah butir" title="Tambah butir">
+              <Icon name="plus" />Butir
             </button>
           </div>
         </>

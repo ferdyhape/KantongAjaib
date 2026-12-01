@@ -287,7 +287,8 @@ export default function TabunganPage() {
           <div className="empty">
             <span className="tile-ic big"><Icon name="bag" /></span>
             <strong>Belum ada pecahan tabungan</strong>
-            <p className="hint">Ketuk tombol + untuk membuat yang pertama.</p>
+            <p className="hint">Pisahkan uang untuk tujuan tertentu, mis. dana darurat.</p>
+            <button type="button" className="btn" onClick={() => setDialog({ kind: 'saving' })}>Buat pecahan</button>
           </div>
         ) : (
           <ul className="rows">{savings.map(row)}</ul>
@@ -323,8 +324,8 @@ export default function TabunganPage() {
       )}
 
       <div className="float-add">
-        <button type="button" className="round add" onClick={() => setDialog({ kind: 'saving' })} aria-label="Tambah pecahan" title="Tambah pecahan">
-          <Icon name="plus" />
+        <button type="button" className="round add ext" onClick={() => setDialog({ kind: 'saving' })} aria-label="Tambah pecahan" title="Tambah pecahan">
+          <Icon name="plus" />Pecahan
         </button>
       </div>
 

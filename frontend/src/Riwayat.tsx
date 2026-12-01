@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Fragment, useState } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
+import type { ShellContext } from './Shell'
 import { fetchTransactions, reverseTransaction, type Txn } from './api'
 import Icon, { type IconName } from './Icon'
 import { TxnListSkeleton } from './Skeletons'
@@ -18,6 +19,13 @@ const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }>
 
 const dateLabel = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+
+const dayHead = (d: string) => {
+  const diff = Math.round((new Date(new Date().toLocaleDateString('sv-SE')).getTime() - new Date(d).getTime()) / 86400000)
+  if (diff === 0) return 'Hari ini'
+  if (diff === 1) return 'Kemarin'
+  return new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
+}
 
 function Detail({ tx, onClose }: { tx: Txn; onClose: () => void }) {
   const qc = useQueryClient()
@@ -60,8 +68,11 @@ export function TxnList({ items }: { items: Txn[] }) {
     <div className="stagger">
       {items.map((t, n) => {
         const v = look[t.type]
+        const newDay = n === 0 || items[n - 1].occurred_on !== t.occurred_on
         return (
-          <button type="button" className="trx" key={t.id} style={{ ...tone(v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined} onClick={() => setOpen(t)}>
+          <Fragment key={t.id}>
+          {newDay && <h3 className="day-head">{dayHead(t.occurred_on)}</h3>}
+          <button type="button" className="trx" style={{ ...tone(v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined} onClick={() => setOpen(t)}>
             <span className="ic"><Icon name={v.icon} /></span>
             <span className="ket">
               {t.title}
@@ -72,6 +83,7 @@ export function TxnList({ items }: { items: Txn[] }) {
             </span>
             <span className={v.sign > 0 ? 'jml masuk' : 'jml'}>{v.sign > 0 ? '+' : '-'}{rp(t.type === 'token' ? t.paid : t.amount)}</span>
           </button>
+          </Fragment>
         )
       })}
       {open && <Detail tx={open} onClose={() => setOpen(null)} />}
@@ -80,11 +92,13 @@ export function TxnList({ items }: { items: Txn[] }) {
 }
 
 export function Empty() {
+  const { openCatat } = useOutletContext<ShellContext>()
   return (
     <div className="empty">
       <span className="tile-ic big"><Icon name="clock" /></span>
       <strong>Belum ada transaksi</strong>
-      <p className="hint">Ketuk tombol + di tengah untuk mencatat yang pertama.</p>
+      <p className="hint">Catat pemasukan atau pengeluaran pertamamu.</p>
+      <button type="button" className="btn" onClick={openCatat}>Catat transaksi</button>
     </div>
   )
 }

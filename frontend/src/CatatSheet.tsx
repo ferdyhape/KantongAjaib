@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import {
   ApiError,
   createTransaction,
+  reverseTransaction,
   fetchAllotment,
   fetchCategories,
   fetchNeeds,
@@ -12,12 +13,14 @@ import {
   updateAllotmentItem,
   type Bill,
   type NewTxn,
+  type Txn,
   type TxnPreview,
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import { TransferForm } from './TabunganPage'
 import { Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
+import { useToast } from './Toast'
 
 type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
 
@@ -154,9 +157,17 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
   const chosenCat = catChoices.find((c) => String(c.id) === categoryId)
   const isOther = !directBill && (kind === 'masuk' || kind === 'keluar') && (!categoryId || chosenCat?.kind === null)
 
-  const done = () => {
+  const toast = useToast()
+  const refresh = () => {
     for (const key of ['pockets', 'transactions', 'loans', 'txn-notes', 'bills']) qc.invalidateQueries({ queryKey: [key] })
+  }
+  const done = (tx: Txn) => {
+    refresh()
     onClose()
+    toast({
+      text: 'Transaksi tersimpan',
+      action: { label: 'Batalkan', run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: 'Transaksi dibatalkan' }) }, () => toast({ text: 'Gagal membatalkan' })) },
+    })
   }
 
   const body = (): NewTxn => {
@@ -232,7 +243,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
         <div className="sheet-form">
           {picker}
         </div>
-        <TransferForm pockets={pockets.data ?? []} onDone={done} />
+        <TransferForm pockets={pockets.data ?? []} onDone={() => { refresh(); onClose(); toast({ text: 'Pemindahan tersimpan' }) }} />
       </Sheet>
     )
   }

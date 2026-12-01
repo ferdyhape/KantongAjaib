@@ -68,6 +68,7 @@ export default function Beranda() {
               <strong>Tagihan bulan ini</strong>
               <small>
                 {bills.bills.filter((b) => !b.paid).length} belum dibayar
+                {bills.bills.some((b) => !b.paid && b.days_left < 0) && ` · ${bills.bills.filter((b) => !b.paid && b.days_left < 0).length} terlambat`}
                 {Number(bills.fund) > 0 && ` · dana ${rp(Number(bills.fund))}`}
               </small>
             </span>

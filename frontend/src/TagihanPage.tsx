@@ -92,7 +92,7 @@ export default function TagihanPage() {
           </div>
         ) : (
           <ul className="rows">
-            {data.bills.map((b, n) => (
+            {[...data.bills].sort((a, b) => Number(a.paid) - Number(b.paid) || a.days_left - b.days_left).map((b, n) => (
               <li key={b.need_id} className="row" style={tone(palet[n % palet.length])}>
                 <span className="tile-ic"><Icon name="calendar" /></span>
                 <span className="row-main">

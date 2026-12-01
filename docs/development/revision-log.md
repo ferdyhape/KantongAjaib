@@ -34,6 +34,16 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #117 · 2026-12-02 · Peningkatan UX
+
+- Toast "Tersimpan" dengan aksi Batalkan setelah Catat transaksi (memakai reverseTransaction); pindah saldo memakai toast tanpa batal.
+- Kerangka shell + skeleton saat auth dimuat (bukan spinner kosong).
+- Tombol tambah halaman (.float-add) berlabel agar beda dari FAB Catat; empty state punya tombol aksi.
+- Tagihan: urut terlambat/belum dulu; Beranda menampilkan jumlah terlambat.
+- Riwayat: judul per hari.
+- Ditunda: mode gelap (butuh palet gelap penuh), onboarding Pengaturan, pull-to-refresh.
+
+---
 
 ## 2026-12-02 - Audit design token dan konsistensi halaman (#116)
 

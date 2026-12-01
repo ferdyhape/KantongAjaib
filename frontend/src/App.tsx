@@ -19,6 +19,8 @@ import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
 
 const LaporanPage = lazy(() => import('./LaporanPage'))
 
+import { SkHero, SkRows } from './Skeletons'
+
 export default function App() {
   const { data: user, isPending, error } = useQuery({
     queryKey: ['me'],
@@ -31,8 +33,20 @@ export default function App() {
 
   if (isPending)
     return (
-      <div className="auth">
-        <span className="spinner" role="status" aria-label="Memuat" />
+      <div className="shell">
+        <header className="topbar">
+          <div className="brand">
+            <span className="mark" aria-hidden="true">K</span>
+            <span className="brand-name">Kantong Ajaib</span>
+          </div>
+        </header>
+        <nav className="nav" aria-hidden="true" />
+        <main className="shell-main">
+          <div className="skel-page" role="status" aria-busy="true" aria-label="Memuat">
+            <SkHero acts={3} />
+            <SkRows n={6} />
+          </div>
+        </main>
       </div>
     )
   if (error)
