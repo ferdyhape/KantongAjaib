@@ -91,7 +91,7 @@ it('membuat pecahan tabungan dari halaman Tabungan', async () => {
   await user.type(screen.getByLabelText(/Target/), '1000000')
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   expect(await screen.findByText('Dana Darurat')).toBeInTheDocument()
-  expect(screen.getByText(/dari Rp 1\.000\.000/)).toBeInTheDocument()
+  expect(screen.getByText(/dari target Rp 1\.000\.000/)).toBeInTheDocument()
 })
 
 it('membuat jatah dari nol dan menampilkan draf', async () => {

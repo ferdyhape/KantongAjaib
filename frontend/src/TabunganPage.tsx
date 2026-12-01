@@ -188,12 +188,12 @@ export default function TabunganPage() {
       <li key={p.id} className={p.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
         <span className="tile-ic"><Icon name="bag" /></span>
         <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'saving', saving: p })} aria-label={`Ubah ${p.name}`}>
-          <strong>
+          <strong className="row-title">
             {p.name} {p.is_default_loan && <Chip tone="accent">Pinjaman bawaan</Chip>}
           </strong>
           {target > 0 ? (
             <>
-              <small>{rp(p.balance)} dari {rp(target)}</small>
+              <small>{Math.round(pct)}% dari target {rp(target)}</small>
               <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
                 <i style={{ width: `${pct}%` }} />
               </span>
@@ -202,7 +202,7 @@ export default function TabunganPage() {
             <small>Tanpa target</small>
           )}
         </button>
-        {target === 0 && <b className="row-amt">{rp(p.balance)}</b>}
+        <b className="row-amt">{rp(p.balance)}</b>
         {!p.archived && (
           <button type="button" className="round small" aria-label={`Pindah dari ${p.name}`} title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: p.id })}>
             <Icon name="swap" />
