@@ -23,13 +23,18 @@ export default function LoginPage() {
   return (
     <main className="auth">
       <div className="auth-box">
-        <div className="auth-brand">
-          <span className="mark" aria-hidden="true">K</span>
-          <span className="brand-name">Kantong Ajaib</span>
-          <p>Atur uangmu per kebutuhan.</p>
-        </div>
+        <section className="auth-hero">
+          <div className="auth-brand">
+            <span className="mark" aria-hidden="true">K</span>
+            <span className="brand-name">Kantong Ajaib</span>
+          </div>
+          <p className="auth-tag">Atur uangmu<br />per kebutuhan.</p>
+        </section>
         <form className="card" onSubmit={submit}>
-          <h1>Masuk</h1>
+          <div className="auth-title">
+            <h1>Masuk</h1>
+            <p>Selamat datang kembali</p>
+          </div>
           <TextField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <TextField
             label="Kata sandi"

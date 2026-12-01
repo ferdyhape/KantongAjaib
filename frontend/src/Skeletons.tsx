@@ -180,3 +180,27 @@ export function PeriodeDetailSkeleton() {
 export function TxnListSkeleton() {
   return <Root><SkRows n={14} /></Root>
 }
+
+/** Halaman masuk: merek di tengah, lalu kartu form (judul, dua kolom, tombol). */
+export function AuthSkeleton() {
+  return (
+    <main className="auth">
+      <div className="auth-box" role="status" aria-busy="true" aria-label="Memuat">
+        <section className="auth-hero" aria-hidden="true">
+          <div className="auth-brand">
+            <span className="skeleton skel-mark" />
+            <Bar w={40} />
+          </div>
+          <div className="auth-tag skel-tag"><Bar w={70} /><Bar w={60} /></div>
+        </section>
+        <div className="card auth-skel-card" aria-hidden="true">
+          <Bar w={30} />
+          {[0, 1].map((i) => (
+            <div key={i} className="field"><Bar w={20} thin /><span className="skeleton skel-field" /></div>
+          ))}
+          <span className="skeleton skel-auth-btn" />
+        </div>
+      </div>
+    </main>
+  )
+}

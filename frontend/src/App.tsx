@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
 import Beranda from './Beranda'
@@ -20,7 +20,10 @@ import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
 const LaporanPage = lazy(() => import('./LaporanPage'))
 
 import Icon from './Icon'
-import { SkHero, SkRows } from './Skeletons'
+import { AuthSkeleton, SkHero, SkRows } from './Skeletons'
+
+/** Petunjuk sesi sebelumnya: menentukan kerangka mana (konten atau masuk) yang ditampilkan saat status login belum diketahui. */
+const AUTH_HINT = 'kantong-authed'
 
 export default function App() {
   const { data: user, isPending, error } = useQuery({
@@ -32,6 +35,12 @@ export default function App() {
       }),
   })
 
+  useEffect(() => {
+    if (user) localStorage.setItem(AUTH_HINT, '1')
+    else if (user === null) localStorage.removeItem(AUTH_HINT)
+  }, [user])
+
+  if (isPending && !localStorage.getItem(AUTH_HINT)) return <AuthSkeleton />
   if (isPending)
     return (
       <div className="shell">

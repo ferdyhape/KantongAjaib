@@ -34,6 +34,13 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ```
 
 ---
+## #119 · 2026-12-02 · Halaman masuk modern + skeleton sesuai
+
+- **Pernyataan pemilik:** login dibuat lebih menarik tapi tetap sesuai design token; skeleton login harus sesuai halaman login, bukan skeleton konten. Revisi: terlalu ramai → "simple modern", bukan simple kuno.
+- **Keputusan:** latar gradien `--grad` penuh, hero berisi merek + slogan besar, formulir berupa bottom sheet (kartu mengambang di layar ≥640px). `AuthSkeleton` meniru struktur ini. Petunjuk `kantong-authed` di localStorage menentukan skeleton saat `/api/me` dimuat: ada → kerangka shell, tidak ada → `AuthSkeleton`.
+- Belum diverifikasi visual (dev server tidak terjangkau saat dikerjakan).
+
+---
 ## #118 · 2026-12-02 · Nominal sekunder diringkas
 
 - **Pernyataan pemilik:** nominal yang sifatnya sekunder boleh diringkas (Rb, Jt, dst) agar elemen rapi, tanpa menghilangkan akses ke angka exact.

@@ -1724,3 +1724,40 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
 
 .amt-short { font: inherit; color: inherit; }
 button.amt-short.tap { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+
+/* Halaman masuk: latar gradien, merek + slogan besar, kartu form naik dari bawah */
+.auth:has(.auth-box) { background: var(--grad); display: flex; flex-direction: column; padding: 0; place-items: unset; }
+.auth-box { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: none; gap: 0; }
+.auth-hero { position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-7); min-height: 40dvh; padding: var(--sp-6) var(--sp-5) var(--sp-7); color: var(--on-accent); }
+.auth-hero::before, .auth-hero::after { content: ''; position: absolute; border-radius: 50%; background: var(--glass-on-accent); pointer-events: none; }
+.auth-hero::before { width: 240px; height: 240px; top: calc(var(--sp-7) * -1); right: calc(var(--sp-6) * -1); }
+.auth-hero::after { width: 120px; height: 120px; bottom: var(--sp-6); right: var(--sp-6); opacity: 0.6; }
+.auth-hero > * { position: relative; z-index: 1; }
+.auth-hero .auth-brand { display: flex; align-items: center; justify-items: unset; gap: var(--sp-2); text-align: left; }
+.auth-hero .mark { width: var(--size-l); height: var(--size-l); border-radius: var(--r-ctl); font-size: var(--fs-l); margin: 0; background: var(--on-accent); color: var(--accent-text); }
+.auth-hero .brand-name { font-size: var(--fs-l); }
+.auth-tag { font-size: var(--fs-xxl); font-weight: var(--fw-extrabold); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
+.auth-box > .card { border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: none; padding: var(--sp-6) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom)); gap: var(--sp-4); }
+.auth-title { display: grid; gap: var(--sp-1); }
+.auth-box > .card h1 { font-size: var(--fs-xl); letter-spacing: var(--ls-tight); }
+.auth-title p { color: var(--ink-2); font-size: var(--fs-s); font-weight: var(--fw-regular); }
+.auth-box > .card .btn { min-height: var(--size-xl); border-radius: var(--r-pill); }
+@media (min-width: 640px) {
+  .auth:has(.auth-box) { justify-content: center; align-items: center; padding: var(--sp-4); }
+  .auth-box { flex: none; max-width: var(--w-narrow); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-float); }
+  .auth-hero { flex: none; min-height: 0; }
+  .auth-box > .card { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+}
+
+/* Kerangka halaman masuk */
+.auth-hero .skeleton { background: var(--glass-on-accent); }
+.auth-hero .skel-mark { width: var(--size-l); height: var(--size-l); border-radius: var(--r-ctl); }
+.auth-hero .auth-brand .skel-bar { height: var(--fs-l); flex: 1; max-width: 40%; }
+.skel-tag { display: grid; gap: var(--sp-2); }
+.skel-tag .skel-bar { height: var(--fs-xxl); background: var(--glass-on-accent); }
+.auth-skel-title { display: grid; gap: var(--sp-1); }
+.auth-skel-card .skel-bar { height: var(--fs-xl); }
+.auth-skel-card .auth-skel-title .skel-bar.thin { height: var(--fs-s); }
+.auth-skel-card .field .skel-bar { height: var(--fs-s); }
+.auth-skel-card { border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: none; padding: var(--sp-6) var(--sp-5); }
+.skel-auth-btn { display: block; height: var(--size-xl); border-radius: var(--r-pill); }
