@@ -563,3 +563,7 @@ Trigger push ke main dihapus dari deploy.yml; deploy dipicu manual (workflow_dis
 
 - Chip tombol berikon (Tukar arah) memakai inline-flex dengan perataan tengah; chip teks biasa tetap bisa dipotong titik-titik.
 - Select asli tanpa tampilan bawaan, jadi margin kiri negatif penyeimbang dihapus agar nilai sejajar dengan pemilih.
+
+## #155 - Deploy bertingkat
+
+Deploy punya input mode (auto, frontend, full). Mode auto membandingkan HEAD dengan SHA rilis terakhir di server (.deployed-sha): hanya frontend yang berubah berarti tanpa PHP/composer, tanpa maintenance mode, dan tanpa migrate; hanya backend berarti tanpa build frontend; perubahan dokumen saja berarti tidak ada yang dikerjakan.
