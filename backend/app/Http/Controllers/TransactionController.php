@@ -256,7 +256,7 @@ class TransactionController extends Controller
             return $c['tokens'].' token '.$c['need']->name;
         }
 
-        return $c['note'] ?? $c['category']->name;
+        return \Illuminate\Support\Str::limit($c['note'] ?? $c['category']->name, 159, '…');
     }
 
     private function summary(User $user, array $c): array

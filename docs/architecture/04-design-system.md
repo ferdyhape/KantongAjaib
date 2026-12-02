@@ -146,5 +146,10 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Select dengan lebih dari 7 opsi dibuka sebagai lembar pilihan berkolom cari (SelectField/PickerSheet); daftar pendek tetap select bawaan. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
 - Kolom cari (	ype=search) punya tombol hapus isi.
 
+### Teks panjang (#127)
+- Setiap teks dari pengguna (judul, catatan, nama) harus aman untuk 100+ karakter dan kata tanpa spasi: `overflow-wrap:anywhere`, `min-width:0` pada anak flex/grid (grid memakai `minmax(0,1fr)`), judul maksimal 2 baris dengan elipsis, nominal `white-space:nowrap`.
+- Tabel lebar berada dalam `.rpt-scroll`; kolom nama lengket di kiri dan boleh membungkus. Legenda grafik dengan banyak seri dipotong atau disembunyikan.
+- Uji dengan StressSeeder sebelum menyatakan halaman rapi.
+
 ### Cara memeriksa
 - Lihat bagian *Cara memeriksa* di atas; berlaku untuk semua perubahan di atas.

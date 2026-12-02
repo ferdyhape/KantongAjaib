@@ -62,6 +62,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Isian (#126): label mengambang (di tengah saat kosong, naik dan mengecil saat fokus atau terisi); nilai 14px reguler (bukan tebal/besar); cincin fokus lembut; error ber-ikon; nonaktif redup. Select dengan >7 opsi (atau sheet) menjadi lembar pilihan dengan kolom cari (PickerSheet); tanggal jatuh tempo memakai lembar pilihan; kolom cari punya tombol hapus; ikon Bagikan diperbaiki (tombol flex).
 
+- Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
+
 ---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 

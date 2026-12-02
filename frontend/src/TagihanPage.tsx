@@ -94,10 +94,11 @@ export default function TagihanPage() {
               <li key={b.need_id} className="row" style={tone(palet[n % palet.length])}>
                 <span className="tile-ic"><Icon name="calendar" /></span>
                 <Link to={`/kebutuhan/${b.need_id}`} className="row-main row-link">
-                  <strong>
-                    {b.name} <Chip tone={b.paid ? 'accent' : b.days_left < 0 ? 'bad' : 'warn'}>{b.paid ? 'Dibayar' : b.days_left < 0 ? 'Terlambat' : 'Belum'}</Chip>
-                  </strong>
-                  <small>{dueNote(b)}</small>
+                  <strong>{b.name}</strong>
+                  <small className="row-meta">
+                    {(b.paid || b.days_left < 0) && <Chip tone={b.paid ? 'accent' : 'bad'}>{b.paid ? 'Dibayar' : 'Terlambat'}</Chip>}
+                    <span>{dueNote(b)}</span>
+                  </small>
                 </Link>
                 <span className="row-acts">
                   {!b.paid && <button type="button" className="btn small" onClick={() => setPaying(b)}>Bayar</button>}

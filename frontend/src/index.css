@@ -1792,7 +1792,7 @@ a.link-row { color: inherit; text-decoration: none; }
 .link-row, .row { gap: var(--sp-3); }
 .link-row > svg:last-child { flex: none; }
 .row-end small { white-space: nowrap; }
-.row-main > strong { white-space: normal; overflow-wrap: break-word; text-overflow: clip; overflow: visible; }
+.row-main > strong { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .row-meta { flex-wrap: wrap; white-space: normal; row-gap: var(--sp-1); }
 .row-main > small.row-meta { overflow: visible; white-space: normal; display: flex; align-items: center; gap: var(--sp-2); }
 body:has(.float-add) .shell-main { padding-bottom: calc(var(--sp-7) * 2); }
@@ -1895,3 +1895,14 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .picker-list [aria-selected='true'] button { color: var(--accent-text); font-weight: var(--fw-semibold); }
 .picker-list svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); }
 .picker-empty { padding: var(--sp-5) var(--sp-2); color: var(--ink-2); font-size: var(--fs-s); text-align: center; }
+/* #127 Teks panjang: judul transaksi maksimal dua baris, kata tanpa spasi dipatahkan, nominal tidak menyusut */
+.trx .ket { min-width: 0; }
+.trx .ket-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.trx .jml { flex: none; white-space: nowrap; }
+.row-main > small:not(.row-meta) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.rpt tbody th { white-space: normal; overflow-wrap: anywhere; min-width: 7rem; max-width: 9rem; position: sticky; left: 0; background: var(--surface); }
+.rpt-total th { background: var(--surface-2); }
+.detail dd, .balance .hint, .balance .lbl { overflow-wrap: anywhere; min-width: 0; }
+.detail { min-width: 0; }
+.detail dd { max-width: 100%; }
+.detail { grid-template-columns: auto minmax(0, 1fr); }

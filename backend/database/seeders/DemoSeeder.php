@@ -165,16 +165,17 @@ class DemoSeeder extends Seeder
     }
 
     /** Seperti api(), tapi penolakan aturan bisnis (mis. token habis) dilewati agar data tetap wajar. */
-    private function attempt(string $method, string $uri, array $data = []): void
+    protected function attempt(string $method, string $uri, array $data = []): ?array
     {
         try {
-            $this->api($method, $uri, array_filter($data, fn ($v) => $v !== null));
+            return $this->api($method, $uri, array_filter($data, fn ($v) => $v !== null));
         } catch (\RuntimeException) {
+            return null;
         }
     }
 
     /** Memanggil endpoint API di dalam proses sebagai akun yang sedang login. */
-    private function api(string $method, string $uri, array $data = []): array
+    protected function api(string $method, string $uri, array $data = []): array
     {
         $request = Request::create($uri, $method, [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',

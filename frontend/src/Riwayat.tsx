@@ -36,7 +36,7 @@ export function TxnList({ items }: { items: Txn[] }) {
           <Link to={`/riwayat/${t.id}`} className="trx" style={{ ...tone(v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined}>
             <span className="ic"><Icon name={v.icon} /></span>
             <span className="ket">
-              {t.title}
+              <span className="ket-title">{t.title}</span>
               {t.reversed_at && <small><Chip tone="warn">Dibatalkan</Chip></small>}
             </span>
             <span className={v.sign > 0 ? 'jml masuk' : 'jml'}>{v.sign > 0 ? '+' : '-'}{rp(t.type === 'token' ? t.paid : t.amount)}</span>

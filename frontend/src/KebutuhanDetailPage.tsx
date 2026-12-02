@@ -37,7 +37,7 @@ export default function KebutuhanDetailPage() {
         <div>
           <p className="lbl">{need.name}</p>
           <h1 className="amt">{rp(pocket ? pocket.balance : need.token_value)}</h1>
-          <p className="hint">{pocket ? `Saldo kantong Â· 1 token = ${rp(need.token_value)}` : `1 token = ${rp(need.token_value)}`}</p>
+          <p className="hint">{pocket ? `Saldo kantong · 1 token = ${rp(need.token_value)}` : `1 token = ${rp(need.token_value)}`}</p>
         </div>
         <div className="acts">
           <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>

@@ -18,6 +18,7 @@ type Range = '3' | '6' | '12' | 'bebas'
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888'
 const short = (key: string) => `${periodLabel(key).slice(0, 3)} ${key.slice(2, 4)}`
 const num = (v: string) => Number(v) || 0
+const clip = (s: string, n = 22) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
 function chartBase() {
   const ink = css('--ink-2')
@@ -60,13 +61,14 @@ function Trend({ r }: { r: Report }) {
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: r.needs.map((n, i) => ({
-      label: n.name,
+      label: clip(n.name),
       data: n.cells.map((c) => c.used_tokens),
       backgroundColor: css(`--cat-${(i % 6) + 1}`),
       borderRadius: 4,
     })),
   }
-  const opts = { ...chartBase(), plugins: { ...chartBase().plugins, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${c.parsed.y} token` } } } }
+  const base = chartBase()
+  const opts = { ...base, plugins: { legend: { ...base.plugins.legend, display: r.needs.length <= 8 }, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${c.parsed.y} token` } } } }
 
   return (
     <section aria-labelledby="h-tren" className="hari">

@@ -46,7 +46,7 @@ export default function KantongPage() {
       <section className="balance" aria-label={group.title}>
         <div>
           <p className="lbl">{group.title}</p>
-          {loading ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pockets.isError ? 'â€”' : rp(total)}</p>}
+          {loading ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pockets.isError ? '—' : rp(total)}</p>}
           <p className="hint">{group.note}</p>
         </div>
         <div className="acts">
