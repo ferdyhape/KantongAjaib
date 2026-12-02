@@ -291,7 +291,6 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
               onChange={(e) => setNote(e.target.value)}
               required={isOther}
               maxLength={200}
-              list="txn-notes"
               error={errors.note?.[0]}
             />
             {(notes.data ?? []).filter((n) => n !== note).slice(0, 3).length > 0 && (
@@ -301,11 +300,6 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
                 ))}
               </div>
             )}
-            <datalist id="txn-notes">
-              {(notes.data ?? []).map((n) => (
-                <option key={n} value={n} />
-              ))}
-            </datalist>
           </>
         )}
 

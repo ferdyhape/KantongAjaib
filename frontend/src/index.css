@@ -1721,6 +1721,7 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
   font-weight: var(--fw-semibold);
   cursor: pointer;
 }
+.quick-amt .chip-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip-btn:active {
   background: var(--accent);
   color: var(--accent-ink);
