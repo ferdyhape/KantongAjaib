@@ -73,7 +73,7 @@ export default function RiwayatPage() {
           onChange={(v) => { setJenis(v); setPage(1) }}
           options={[{ id: 'semua', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'keluar', label: 'Keluar' }, { id: 'masuk', label: 'Masuk' }, { id: 'pindah', label: 'Pindah' }]}
         />
-        <MonthStepper label="Bulan kejadian" allLabel="Semua bulan" value={month} onChange={(v) => { setMonth(v); setPage(1) }} />
+        <MonthStepper label="Bulan kejadian" value={month} onChange={(v) => { setMonth(v); setPage(1) }} />
       </section>
       {active.length > 0 && (
         <div className="active-filters" role="group" aria-label="Filter aktif">

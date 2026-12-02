@@ -88,6 +88,10 @@
   /* Prinsip: induk ringkas, detail lengkap (#137). Ukuran berulang wajib token di sini, bukan angka mentah di index.css. */
   --nav-h: 60px;
   --fld-h: 62px;
+  --bw-fld: 1.5px;
+  --fld-label-top: 7px;
+  --rpt-th-min: 7rem;
+  --rpt-th-max: 8rem;
   --ctl-h: 46px;
   --chart-h: 220px;
   --deco-l: 240px;

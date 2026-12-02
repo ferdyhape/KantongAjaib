@@ -1859,7 +1859,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .chip-btn.removable { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-s); }
 
 /* Isian teks: label mengambang. Di tengah saat kosong, naik dan mengecil saat fokus atau terisi. */
-.fld { position: relative; gap: 0; min-height: var(--fld-h); padding: var(--sp-6) var(--sp-4) var(--sp-2); border-width: 1.5px; justify-content: center; }
+.fld { position: relative; gap: 0; min-height: var(--fld-h); padding: var(--sp-6) var(--sp-4) var(--sp-2); border-width: var(--bw-fld); justify-content: center; }
 .fld:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
 .fld[data-invalid]:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 16%, transparent); }
 .fld-label {
@@ -1870,7 +1870,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 }
 .fld:focus-within .fld-label,
 .fld:has(input:not(:placeholder-shown), select, .fld-pick, input[type='date'], input[type='month'], input[type='time'], .fld-prefix) .fld-label {
-  top: 7px; transform: none; font-size: var(--fs-xs); font-weight: var(--fw-medium);
+  top: var(--fld-label-top); transform: none; font-size: var(--fs-xs); font-weight: var(--fw-medium);
 }
 .fld:focus-within .fld-label { color: var(--accent-text); }
 .fld input, .fld select, .fld-pick { min-height: calc(var(--sp-5) + var(--sp-1)); font-size: var(--fs-m); font-weight: var(--fw-regular); }
@@ -1879,7 +1879,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .fld input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
 .fld input[type='number']::-webkit-inner-spin-button, .fld input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .fld input::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
-.fld select { margin-left: -4px; cursor: pointer; }
+.fld select { margin-left: calc(var(--sp-1) * -1); cursor: pointer; }
 
 /* Pemilih (select panjang), hapus isi, error ber-ikon, nonaktif */
 .fld-pick { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--font); text-align: left; cursor: pointer; }
@@ -1908,7 +1908,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .trx .ket-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .trx .jml { flex: none; white-space: nowrap; }
 .row-main > small:not(.row-meta) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.rpt tbody th { white-space: normal; overflow-wrap: anywhere; min-width: 7rem; max-width: 9rem; position: sticky; left: 0; background: var(--surface); }
+.rpt tbody th { white-space: normal; overflow-wrap: anywhere; min-width: var(--rpt-th-min); max-width: var(--rpt-th-max); position: sticky; left: 0; background: var(--surface); }
 .rpt-total th { background: var(--surface-2); }
 .detail dd, .balance .hint, .balance .lbl { overflow-wrap: anywhere; min-width: 0; }
 .detail { min-width: 0; }
@@ -1959,7 +1959,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .act::after, table a::after { left: calc(var(--sp-1) * -1); right: calc(var(--sp-1) * -1); }
 table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 /* Nama kebutuhan di tabel laporan: maksimal 2 baris, tidak tebal (hanya Total yang ditekankan). */
-.rpt tbody th { font-weight: var(--fw-medium); max-width: 8rem; }
+.rpt tbody th { font-weight: var(--fw-medium); max-width: var(--rpt-th-max); }
 .rpt tbody .rpt-total th { font-weight: var(--fw-semibold); }
 .rpt-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .row-title { flex-wrap: wrap; row-gap: var(--sp-1); }
