@@ -64,6 +64,14 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #133 · PWA dapat dipasang
+
+- **Keputusan pemilik:** PWA harus benar-benar siap (sebelumnya hanya manifest minimal tanpa ikon, jadi belum bisa dipasang).
+- Ikon dibuat dari `frontend/icon-source.svg` (huruf K di atas gradien merek) lewat `npx pwa-assets-generator`; hasilnya (`pwa-*.png`, `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`, `favicon.ico`) dipindah ke `frontend/public` dan di-commit. Favicon lama (logo bawaan Vite) diganti.
+- Manifest lengkap: nama, deskripsi, `standalone`, `theme_color` `#4b4fd8`, `background_color` `#f4f5fb`, ikon biasa + maskable. `index.html` memuat `theme-color` dan `apple-touch-icon`.
+- Service worker online-first: hanya kerangka SPA yang di-cache; `/api` dan `/sanctum` tidak pernah di-cache dan dikecualikan dari navigasi fallback (data keuangan dan sesi tidak boleh basi atau bocor setelah keluar). Pembaruan otomatis.
+- Untuk Nginx: `sw.js`, `registerSW.js`, dan `manifest.webmanifest` jangan di-cache lama (`Cache-Control: no-cache`). Masuk ke panduan deploy.
+
 ## #132 · Variasi warna terbatas (semantik + ikon token) dan navbar membulat
 
 - **Keputusan pemilik:** perlu variasi warna tapi tidak ramai. Dasar tetap netral + ungu; warna semantik hanya untuk makna uang (hijau masuk, merah keluar/terlambat, kuning peringatan); ikon token/kebutuhan diberi satu dari enam warna pastel tetap.

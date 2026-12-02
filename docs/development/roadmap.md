@@ -104,3 +104,24 @@ Sebelum Rilis 4, pengingat (Tutup Bulan, jatuh tempo, gaji, pinjaman) hanya beru
 ## Fase Terakhir — Rilis atau Serah-Terima
 
 <!-- FILL: belum dibahas; app dipakai pribadi di VPS pemilik. Tentukan apakah ada langkah rilis. -->
+
+Keputusan pemilik (sesi 2026-12-02):
+
+- **Hosting:** VPS sendiri dengan **aaPanel** (Nginx, PHP 8.3, MySQL 8, dikelola lewat panel).
+- **Akses:** satu domain `kantong-ajaib.ferdyhape.com` untuk SPA dan API (`APP_URL=https://kantong-ajaib.ferdyhape.com`, `SANCTUM_STATEFUL_DOMAINS=kantong-ajaib.ferdyhape.com`, `SESSION_DOMAIN=kantong-ajaib.ferdyhape.com`), HTTPS lewat Cloudflare (DNS dikelola Cloudflare). Nginx menyajikan build SPA dan meneruskan `/api` ke Laravel.
+- **Deploy:** GitHub Actions otomatis lewat SSH saat merge ke `main` (build frontend, `composer install --no-dev`, `php artisan migrate --force`, cache config/route, reload PHP-FPM).
+- **Backup:** `mysqldump` harian lewat cron, hanya di VPS.
+- **Email:** SMTP yang sama dengan dev, diisi di `.env` server (`MAIL_*`).
+
+Tugas (A = aksi pemilik di aaPanel/GitHub, C = saya kerjakan di repo):
+
+- [ ] A: aaPanel, App Store: pasang Nginx, MySQL 8, PHP 8.3 (aktifkan ekstensi `fileinfo`, `opcache`, `redis` tidak wajib; buka fungsi `proc_open`, `exec`, `putenv` yang diblokir default).
+- [ ] A: aaPanel, Website: buat situs untuk domain, root = `public` folder Laravel, pasang rewrite Laravel + `try_files` untuk SPA; HTTPS lewat Cloudflare (mode SSL Full).
+- [ ] A: aaPanel, Database: buat DB + user `kantong_ajaib`.
+- [ ] A: buat SSH key khusus deploy; simpan `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY` di GitHub Secrets.
+- [ ] A: isi `.env` produksi di server (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, `MAIL_*`), lalu `php artisan key:generate`.
+- [ ] A: aaPanel, Cron: `php artisan schedule:run` tiap menit dan backup database harian (tipe Backup Database, simpan 14 hari).
+- [ ] C: `deploy.yml` (GitHub Actions) + `deploy.sh` di server: build frontend, `composer install --no-dev`, `migrate --force`, cache config/route.
+- [ ] C: contoh konfigurasi Nginx untuk aaPanel + panduan langkah A di `docs`.
+- [ ] C: panduan pemulihan backup.
+- [x] C: PWA (manifest, ikon, service worker online-first) #133. Uji pasang di HP setelah deploy HTTPS.
