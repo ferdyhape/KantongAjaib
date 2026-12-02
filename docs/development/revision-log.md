@@ -71,6 +71,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - GitHub Actions (`deploy.yml`, saat merge ke `main`): build di runner, rsync via SSH (`.env` dan `storage` milik server tidak ditimpa), lalu `deploy/release.sh` menjalankan migrasi dan cache.
 - `disable_functions` PHP global tidak diubah; artisan dijalankan dengan `-d disable_functions=`.
 - `deploy/server-setup.sh` (sekali jalan, hanya menyentuh situs ini): izin, `.env` (APP_KEY dibuat di server, `DB_PASSWORD`/`MAIL_*` kosong), rewrite, cron scheduler dan backup harian 14 hari.
+- Perbaikan pasca-deploy: `location = /` di Nginx memaksa `/` melayani SPA (tanpa ini `index.php` menampilkan halaman Laravel). Data dummy lokal disalin ke DB server (akun demo/stress masih ada; harus diganti).
+- Pembaruan PWA di HP: `registerType: 'autoUpdate'`. Frontend: HP mengecek `sw.js` (no-cache) saat aplikasi dibuka, mengunduh versi baru di latar belakang, aktif setelah aplikasi ditutup-buka atau dimuat ulang; tanpa instal ulang. Backend: `/api` tidak pernah di-cache sehingga berlaku seketika; selama deploy (beberapa detik) API membalas 503. Risiko kecil: tampilan lama bisa sebentar bertemu API baru bila perubahan tidak kompatibel.
 
 ## #133 · PWA dapat dipasang
 
