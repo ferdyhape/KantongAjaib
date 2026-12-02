@@ -75,8 +75,8 @@ Setiap sel di matriks bagian 4 harus diperiksa dengan data normal DAN skenario e
 | S5 | Data kosong total (akun baru tanpa data) | semua halaman | `EmptyState` + aksi; tidak ada NaN/undefined/strip tanpa makna |
 | S6 | Satu item saja dan jumlah ganjil (1, 3, 5 item) di grid/pintasan | grid dan daftar | item ganjil melebar penuh; tidak menggantung sendirian |
 | S7 | Lebar sempit 320px dan 360px, lebar 412px, tablet 768px, desktop ≥ 1280px | semua | tidak ada elemen terpotong, tumpang tindih, atau scroll horizontal |
-| S8 | Pengaturan tampilan ekstrem: ukuran huruf "sangat besar", kerapatan "lega", radius "bulat", font berbeda (bila aktif) | semua | tata letak bertahan; teks tidak terpotong |
-| S9 | Tema gelap + kontras | semua | terbaca; tidak ada warna tertinggal dari tema terang |
+| S8 | [n/a] Pengaturan tampilan ekstrem: ukuran huruf "sangat besar", kerapatan "lega", radius "bulat", font berbeda (bila aktif) | semua | tidak berlaku: pengaturan tampilan tidak aktif di kode |
+| S9 | [n/a] Tema gelap + kontras | semua | tidak berlaku: tidak ada tema gelap di kode |
 | S10 | Jaringan lambat dan gagal: throttle 3G, fetch ditahan, backend dimatikan, respons 401/403/404/422/500 | semua yang memuat data | skeleton satu kali; `ErrorState` + Coba lagi; 401 mengarah ke masuk; 404 detail (id tidak ada) memberi pesan jelas, bukan layar kosong |
 | S11 | Id tak valid di URL (`/log/abc`, `/riwayat/99999999`, `/laporan/ngawur`, `?page=-1`, `?month=ngawur`) | halaman detail dan berfilter | pesan jelas atau pengalihan aman; tidak crash |
 | S12 | Klik ganda/cepat, kirim ganda, Back/Forward berulang, refresh di tengah aksi | formulir dan aksi (Bayar, Pindah, Batalkan, Tutup Bulan) | tidak ada transaksi ganda; tombol nonaktif saat memproses |
@@ -97,34 +97,33 @@ Jalankan dari `D:\Research\Kantong-Ajaib\frontend`. Isi hasil di kolom Bukti.
 
 | ID | Pemeriksaan | Rujukan (04-design-system.md) | Cara | Status | Bukti |
 |---|---|---|---|---|---|
-| G01 | Tidak ada hex/rgb/hsl di luar `tokens.css` | 7 > Token dan konsistensi | grep `#[0-9a-fA-F]{3,8}\b\|rgba?\(\|hsla?\(` di `src` selain `styles/tokens.css` (abaikan komentar/URL) | [ ] | |
-| G02 | Tidak ada `font-size` mentah (px/rem) di luar token | 3 > Tipografi | grep `font-size:` yang bukan `var(--fs-`/`var(--type-` | [ ] | |
-| G03 | Tidak ada `font-weight` angka mentah | 3 > Tipografi (bobot) | grep `font-weight:\s*[0-9]` | [ ] | |
-| G04 | Tidak ada `line-height`/`letter-spacing` mentah di komponen | 3 > Tipografi | grep `line-height:\|letter-spacing:` bukan token | [ ] | |
-| G05 | Tidak ada `z-index` angka mentah (kecuali 1 ornamen) | 3 > Lapisan; 7 > Token | grep `z-index:` | [ ] | |
-| G06 | `margin`/`padding`/`gap` memakai `--sp-*`; angka px mentah hanya struktural (garis 1px, inset, offset) | 3 > Jarak; 7 > Token; #137 ukuran berulang | grep `(margin\|padding\|gap)[a-z-]*:[^;{}]*[0-9]px`; nilai berulang → token | [ ] | |
-| G07 | `border-radius` lewat `--r-*` (pil = `--r-pill`) | 3 > Bentuk; #120 | grep `border-radius:` bukan `var(--r-` | [ ] | |
-| G08 | Bayangan lewat token | 7 > Token | grep `box-shadow:` bukan `var(--` | [ ] | |
-| G09 | Ukuran berulang (tinggi isian, kontrol, grafik, dekorasi, nav) memakai `--fld-h`, `--ctl-h`, `--chart-h`, `--deco-l/s`, `--nav-h`, `--touch-min`; tidak ada angka mentah berulang | 7 > #137 (ukuran berulang) | grep `height:\|width:` bernilai px berulang | [ ] | |
-| G10 | Tidak ada token tak terdefinisi (`var(--x)` tanpa definisi) | 7 > Token | skrip: kumpulkan `var(--...)` di CSS/TSX, bandingkan dengan definisi di `tokens.css` | [ ] | |
-| G11 | Tidak ada gaya inline berisi warna/ukuran mentah di TSX | 7 > Token | grep `style=\{\{` lalu telaah nilai | [ ] | |
-| G12 | Tidak ada CSS tak terpakai yang ditambahkan fitur baru | 7 > Token | telaah kelas baru (`.log-*`, `.link-row`, dst.) terpakai | [ ] | |
-| G13 | Semua tombol ikon punya `aria-label` | 7 > Aksesibilitas | grep `<button` tanpa teks anak/`aria-label`; telaah `round` | [ ] | |
-| G14 | Semua `Link`/`href`/`navigate()` menuju rute yang ada di `App.tsx` | #137 > tautan relevan; #138 Tautan | kumpulkan semua `to=`/`navigate(`/`href=` + `link` notifikasi di backend; cocokkan dengan bagian 1 | [ ] | |
-| G15 | Setiap rute detail terdaftar di `backTarget()` dan `originLabel()` (`Shell.tsx`) | 7 > Tombol kembali (#131); #137 | bandingkan daftar rute dengan kedua fungsi | [ ] | |
-| G16 | Setiap halaman punya skeleton sendiri; tidak ada skeleton ganda | 7 > Skeleton; Keadaan halaman | telaah `Skeletons.tsx` + pemakaian per halaman | [ ] | |
-| G17 | `EmptyState`/`ErrorState` dipakai (bukan hanya teks `hint`) | 7 > Keadaan halaman | grep `isError`/`isLoading` per halaman | [ ] | |
-| G18 | Semua animasi/transisi dimatikan di `prefers-reduced-motion` (dan `data-motion`) | 5; 7 > Skeleton dan animasi | grep `animation:\|transition:\|@keyframes` vs blok reduce | [ ] | |
-| G19 | `.stagger` ≤ 6 langkah | 7 > Skeleton dan animasi | grep `stagger`/`animation-delay` | [ ] | |
-| G20 | Satu komponen `Switch`; tidak ada sakelar buatan sendiri | 7 > Toggle | grep `type="checkbox"`/`role="switch"` | [ ] | |
-| G21 | `rp()` exact kecuali lewat `<Amt>`; ringkas hanya pada daftar sekunder | #118 | grep `rpShort(` hanya di `Amt`; telaah pemakaian `Amt` | [ ] | |
-| G22 | Pager menggulir ke atas; `Shell` `scrollTo(0,0)` saat `pathname` berubah | 7 > Keadaan halaman; Posisi scroll (#138) | grep `scrollTo` | [ ] | |
-| G23 | Filter Riwayat/Log/Laporan tersimpan di URL | 7 > Margin dan kerapian; #137 | telaah `useSearchParams` | [ ] | |
-| G24 | Tema/`data-*` tampilan: bila `data-*` diaktifkan, semua token yang disebut tabel #97 berubah; bila dinonaktifkan sementara (#101), dokumen konsisten | Preferensi tampilan (#97) | telaah `theme.ts`, `index.html`, tabel di dokumen | [ ] | |
-| G25 | `tsc -b` bersih, `npm run lint` 0 error, `vitest` lulus | 7 > Cara memeriksa | jalankan tiga perintah | [ ] | |
-| G26 | `theme_color`/`background_color` PWA selaras dengan token merek | PWA (#133) | bandingkan `vite.config`/manifest dengan `--accent`/`--bg` | [ ] | |
-| G27 | Tidak ada istilah generik ("Items", "Records") | 1 > Kosakata produk | grep teks UI berbahasa Inggris | [ ] | |
-
+| G01 | Tidak ada hex/rgb/hsl di luar `tokens.css` | 7 > Token dan konsistensi | grep `#[0-9a-fA-F]{3,8}\b\|rgba?\(\|hsla?\(` di `src` selain `styles/tokens.css` (abaikan komentar/URL) | [x] | grep 0 hit di luar tokens.css (11 hit = komentar #NNN) |
+| G02 | Tidak ada `font-size` mentah (px/rem) di luar token | 3 > Tipografi | grep `font-size:` yang bukan `var(--fs-`/`var(--type-` | [x] | 0 font-size mentah (86 semua token) |
+| G03 | Tidak ada `font-weight` angka mentah | 3 > Tipografi (bobot) | grep `font-weight:\s*[0-9]` | [x] | 0 hit |
+| G04 | Tidak ada `line-height`/`letter-spacing` mentah di komponen | 3 > Tipografi | grep `line-height:\|letter-spacing:` bukan token | [x] | diperbaiki (#139); semula letter-spacing 0 hit; line-height mentah: index.css:1422 `1.5` (pakai --lh-*) |
+| G05 | Tidak ada `z-index` angka mentah (kecuali 1 ornamen) | 3 > Lapisan; 7 > Token | grep `z-index:` | [x] | 1 hit: .auth-hero > * z-index:1 (ornamen, diizinkan) |
+| G06 | `margin`/`padding`/`gap` memakai `--sp-*`; angka px mentah hanya struktural (garis 1px, inset, offset) | 3 > Jarak; 7 > Token; #137 ukuran berulang | grep `(margin\|padding\|gap)[a-z-]*:[^;{}]*[0-9]px`; nilai berulang → token | [~] | 2 px mentah: index.css:1877 margin-left:-4px (offset optis select), :1887 margin-top:1px (penyelaras ikon); struktural, tunggu keputusan pemilik |
+| G07 | `border-radius` lewat `--r-*` (pil = `--r-pill`) | 3 > Bentuk; #120 | grep `border-radius:` bukan `var(--r-` | [x] | 0 hit di luar --r-* dan 50% |
+| G08 | Bayangan lewat token | 7 > Token | grep `box-shadow:` bukan `var(--` | [x] | 0 hit di luar token |
+| G09 | Ukuran berulang (tinggi isian, kontrol, grafik, dekorasi, nav) memakai `--fld-h`, `--ctl-h`, `--chart-h`, `--deco-l/s`, `--nav-h`, `--touch-min`; tidak ada angka mentah berulang | 7 > #137 (ukuran berulang) | grep `height:\|width:` bernilai px berulang | [x] | diperbaiki (#139); semula index.css:1871 .fld input/select min-height:24px mentah (selain 1px sr-only dan media query) |
+| G10 | Tidak ada token tak terdefinisi (`var(--x)` tanpa definisi) | 7 > Token | skrip: kumpulkan `var(--...)` di CSS/TSX, bandingkan dengan definisi di `tokens.css` | [x] | var(--*) tak terdefinisi hanya awalan dinamis (--tok-,--cat-) dan properti inline (--i,--tint,--tone) |
+| G11 | Tidak ada gaya inline berisi warna/ukuran mentah di TSX | 7 > Token | grep `style=\{\{` lalu telaah nilai | [~] | 3 inline: Beranda:110 & Riwayat:36 (--i/tone token), TabunganPage:226 width:% dinamis; semuanya dinamis sah |
+| G12 | Tidak ada CSS tak terpakai yang ditambahkan fitur baru | 7 > Token | telaah kelas baru (`.log-*`, `.link-row`, dst.) terpakai | [ ] | belum diperiksa |
+| G13 | Semua tombol ikon punya `aria-label` | 7 > Aksesibilitas | grep `<button` tanpa teks anak/`aria-label`; telaah `round` | [~] | regex satu baris: 0 pelanggaran nyata (Beranda:50 punya label "Catat"); tombol multi-baris perlu cek visual/R9 |
+| G14 | Semua `Link`/`href`/`navigate()` menuju rute yang ada di `App.tsx` | #137 > tautan relevan; #138 Tautan | kumpulkan semua `to=`/`navigate(`/`href=` + `link` notifikasi di backend; cocokkan dengan bagian 1 | [x] | 47 tautan to/href/navigate cocok dengan 23 rute App.tsx; link notifikasi backend belum dicek |
+| G15 | Setiap rute detail terdaftar di `backTarget()` dan `originLabel()` (`Shell.tsx`) | 7 > Tombol kembali (#131); #137 | bandingkan daftar rute dengan kedua fungsi | [x] | backTarget dan originLabel mencakup semua rute detail dan induk |
+| G16 | Setiap halaman punya skeleton sendiri; tidak ada skeleton ganda | 7 > Skeleton; Keadaan halaman | telaah `Skeletons.tsx` + pemakaian per halaman | [~] | semua halaman punya skeleton; ganda belum dicek visual |
+| G17 | `EmptyState`/`ErrorState` dipakai (bukan hanya teks `hint`) | 7 > Keadaan halaman | grep `isError`/`isLoading` per halaman | [x] | diperbaiki (#139); semula LaporanPage, RiwayatPeriodePage (daftar+detail), SettingsPage tanpa ErrorState (Settings: <p.error>); Riwayatperiode skeleton selamanya saat error/404 |
+| G18 | Semua animasi/transisi dimatikan di `prefers-reduced-motion` (dan `data-motion`) | 5; 7 > Skeleton dan animasi | grep `animation:\|transition:\|@keyframes` vs blok reduce | [x] | index.css:56 reduced-motion global (* animation/transition none) |
+| G19 | `.stagger` ≤ 6 langkah | 7 > Skeleton dan animasi | grep `stagger`/`animation-delay` | [x] | .stagger delay min(--i,6) |
+| G20 | Satu komponen `Switch`; tidak ada sakelar buatan sendiri | 7 > Toggle | grep `type="checkbox"`/`role="switch"` | [x] | hanya ui.tsx:208 (Switch) |
+| G21 | `rp()` exact kecuali lewat `<Amt>`; ringkas hanya pada daftar sekunder | #118 | grep `rpShort(` hanya di `Amt`; telaah pemakaian `Amt` | [x] | rpShort hanya di ui.tsx (Amt) |
+| G22 | Pager menggulir ke atas; `Shell` `scrollTo(0,0)` saat `pathname` berubah | 7 > Keadaan halaman; Posisi scroll (#138) | grep `scrollTo` | [x] | Shell scrollTo(0,0) saat pathname; LogPage/RiwayatPage scroll atas saat ganti halaman |
+| G23 | Filter Riwayat/Log/Laporan tersimpan di URL | 7 > Margin dan kerapian; #137 | telaah `useSearchParams` | [x] | useSearchParams di LaporanPage, LogPage, RiwayatPage |
+| G24 | Tema/`data-*` tampilan: bila `data-*` diaktifkan, semua token yang disebut tabel #97 berubah; bila dinonaktifkan sementara (#101), dokumen konsisten | Preferensi tampilan (#97) | telaah `theme.ts`, `index.html`, tabel di dokumen | [!] | tidak ada kode tema/data-* sama sekali (tidak ada mode gelap); 04-design-system.md baris 70 masih menjelaskan data-* aktif, bertentangan dengan catatan #101 baris 82; S8/S9/B13 jadi n/a |
+| G25 | `tsc -b` bersih, `npm run lint` 0 error, `vitest` lulus | 7 > Cara memeriksa | jalankan tiga perintah | [x] | tsc 0 error; lint hanya 5 warning lama (Shell/ReminderGate); vitest 17/17 |
+| G26 | `theme_color`/`background_color` PWA selaras dengan token merek | PWA (#133) | bandingkan `vite.config`/manifest dengan `--accent`/`--bg` | [x] | manifest theme_color #4b4fd8 = --accent; background #f4f5fb = --bg; meta theme-color sama |
+| G27 | Tidak ada istilah generik ("Items", "Records") | 1 > Kosakata produk | grep teks UI berbahasa Inggris | [x] | 0 istilah generik (hasil regex Submit hanya type="submit") |
 ---
 
 ## 2b. Inspeksi browser otomatis (Playwright)
@@ -188,7 +187,7 @@ Setiap aturan punya ID. Matriks halaman (bagian 4) merujuk ID ini. "Cek" = apa y
 | B10 | Tidak ada token tak terdefinisi | G10 |
 | B11 | Satu gaya untuk satu peran (`.btn`, `.btn.soft`, `.chip`, `.row`, `.trx`, `.detail`, `.hari`); tidak membuat varian baru | G12 + B |
 | B12 | Preferensi tampilan (#97) berfungsi pada ukuran huruf, kerapatan, radius, aksen, font, gerak (bila aktif) | B (uji tiap pilihan di halaman contoh) |
-| B13 | Terang dan gelap sama-sama terbaca (kontras 4,5:1, tanpa warna tertinggal) | B |
+| B13 | [n/a] Terang dan gelap sama-sama terbaca (kontras 4,5:1, tanpa warna tertinggal); tidak ada tema gelap | B |
 
 ### C. Tata letak dan navigasi — "2. Tata Letak", "Tombol kembali (#131)", "Jarak"
 | ID | Aturan | Alat |
@@ -425,17 +424,31 @@ Format: `T-nn · halaman · aturan (ID) · deskripsi · tindakan · status`.
 
 | ID | Halaman | Aturan | Temuan | Tindakan | Status |
 |---|---|---|---|---|---|
-| | | | | | |
-
+| T-01 | semua | Sentuhan 44px (R3) | Tautan Kembali, "Lihat semua", tombol kecil, chip, tautan tabel, baris Jatah di bawah 44px | `::after` area sentuh 44px (#139) | diperbaiki |
+| T-02 | Log (360px) | Token tipografi (R7) | `small` baris transaksi 11,67px (bawaan browser) | `--fs-xs` | diperbaiki |
+| T-03 | Laporan (320px, S5) | Overflow (R1) | `.chart-box` melebar 29px melewati kartu | `min-width:0` | diperbaiki |
+| T-04 | Laporan, Riwayat, Notifikasi (S5) | Sentuhan (R3) | Opsi segmented 32px | 44px | diperbaiki |
+| T-05 | Laporan Tren/Selisih (S1, S2) | Teks panjang, tebal berlebih (#137) | Nama kebutuhan 7 baris, seluruh kolom tebal | potong 2 baris, `medium`, Total tetap tebal | diperbaiki |
+| T-06 | Pengaturan, Kebutuhan, Kantong, detail kantong | Aksesibilitas (R9) | Tidak ada `h1` | `h1` sr-only | diperbaiki |
+| T-07 | semua | Sentuhan (R3) | Tile `.act` 40–43px lebar di 320–360px; tautan tabel pendek ("Kopi") 28px lebar | belum; tinggi sudah 44px | terbuka (keputusan pemilik) |
+| T-08 | Detail yang gagal/404 (S11) | Aksesibilitas (R9) | Tidak ada `h1` pada ErrorState | belum | terbuka |
+| T-09 | Kebutuhan (Pengaturan), Beranda | Prioritas info (#137) | "per token" diulang di tiap baris | belum | terbuka (usul: pindah ke judul) |
+| T-10 | Riwayat, Log | Konsistensi | Field bulan menampilkan placeholder bawaan `---------- ----` | belum | terbuka (bawaan browser) |
+| T-11 | Riwayat Periode (360px) | Teks panjang (R5) | "Rp 91,6 jt" pecah baris, "jt" menggantung sendirian | spasi tak-terputus di `rpShort` (tes diperbarui) | diperbaiki |
+| T-12 | Tagihan (360px) | Teks panjang (#137) | Nama "Cicilan" terpotong jadi "Cici…" karena chip Terlambat | judul + chip boleh turun baris | diperbaiki |
+| T-13 | Notifikasi | Konsistensi | Isi dari server menulis "Rp3.500.000" tanpa spasi (format lain "Rp 3.500.000") | belum; ada di backend | terbuka (keputusan pemilik: server) |
+| T-14 | Detail Riwayat | Konsistensi | Nilai Jenis tampil huruf kecil ("masuk") | belum | terbuka (kecil) |
+| T-15 | Kantong Kebutuhan | Prioritas info (#137), chip | Chip abu "Sisa 2 · 0/2 hari ini" di tiap baris terlihat seperti status dan membuat tinggi baris tidak seragam | teks polos kecil; chip tetap di detail | diperbaiki |
+| T-16 | Tabungan | Teks panjang | Ikon pinjaman terlempar jauh dari nama; nama panjang | .row-name maks 2 baris, margin ikon dirapikan | diperbaiki |
 ---
 
 ## 7. Tabel progres (perbarui tiap selesai satu blok)
 
 | Blok | Jumlah item | Selesai | Temuan terbuka |
 |---|---|---|---|
-| Statis global (G01–G27) | 27 | 0 | 0 |
-| Inspeksi otomatis (R1–R12) | 12 | 0 | 0 |
-| Matriks halaman (25 halaman × 11 kelompok) | 275 | 0 | 0 |
+| Statis global (G01–G27) | 27 | 24 | 0 |
+| Inspeksi otomatis (R1–R12) | 12 | 7 | 4 |
+| Matriks halaman (25 halaman × 11 kelompok) | 275 | 0 (belum diisi per sel; tinjauan visual 360px: 20 dari 25 halaman, tanpa temuan baru selain T-11–T-14) | 0 |
 | Lintas-halaman (X1–X10) | 10 | 0 | 0 |
 | Verifikasi akhir (V1–V8) | 8 | 0 | 0 |
 

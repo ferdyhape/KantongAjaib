@@ -216,7 +216,7 @@ export default function TabunganPage() {
       <li key={p.id} className={p.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
         <span className="tile-ic"><Icon name="bag" /></span>
         <Link to={`/tabungan/${p.id}`} className="row-main row-link" aria-label={`Buka ${p.name}`}>
-          <strong className="row-title">{p.name}{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
+          <strong className="row-title"><span className="row-name">{p.name}</span>{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
           <span className="row-sum">
             <b className="row-amt">{rp(p.balance)}</b>
             <small>{target > 0 ? `${Math.round(pct)}%` : 'Tanpa target'}</small>

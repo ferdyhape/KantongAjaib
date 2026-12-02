@@ -147,6 +147,7 @@ export default function KebutuhanPage() {
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   return (
     <>
+      <h1 className="sr-only">Kebutuhan</h1>
       <div className="float-add">
         <button type="button" className="round add ext" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
           <Icon name="plus" />Kebutuhan

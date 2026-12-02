@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
 import Icon, { type IconName } from './Icon'
-import { Group, Sheet, TextField } from './ui'
+import { ErrorState, Group, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { SettingsSkeleton } from './Skeletons'
 
@@ -69,10 +69,10 @@ const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
   },
 ]
 export default function SettingsPage() {
-  const { data, isPending, error } = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
+  const { data, isPending, error, refetch, isFetching } = useQuery({ queryKey: ['settings'], queryFn: fetchSettings })
 
+  if (error && !data) return <ErrorState onRetry={() => refetch()} retrying={isFetching} />
   if (isPending) return <SettingsSkeleton />
-  if (error) return <p className="error" role="alert">{error.message}</p>
   return <SettingsForm initial={data} />
 }
 
@@ -106,6 +106,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const unset = groups.flatMap((g) => g.fields).filter((f) => current[f.name] === '').length
   return (
     <>
+      <h1 className="sr-only">Pengaturan</h1>
       {unset > 0 && (
         <p className="hint onboard" role="note">
           <Icon name="alert" /> Lengkapi {unset} pengaturan di bawah supaya jatah dan pengingat berjalan tepat.

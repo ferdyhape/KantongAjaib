@@ -9,7 +9,7 @@ import { fetchReport, type Report, type ReportCell } from './api'
 import Icon from './Icon'
 import { periodLabel, rp } from './money'
 import { palet } from './theme'
-import { Amt, Chip, EmptyState, Segmented, SelectField, Switch } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Switch } from './ui'
 import { LaporanSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
@@ -84,7 +84,7 @@ function Trend({ r, table, more }: SectionProps) {
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
-                  <th scope="row">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</th>
+                  <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b>{c.used_tokens}</b>{n.need_id !== null && <span> / {c.jatah_tokens}</span>}
@@ -127,7 +127,7 @@ function Selisih({ r, table, more }: SectionProps) {
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
-                  <th scope="row">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</th>
+                  <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b className={tone(c.net)}>{rp(c.net)}</b>
@@ -225,12 +225,13 @@ function useReportView() {
       for (const [k, v] of Object.entries(o)) { if (v) n.set(k, v); else n.delete(k) }
       return n
     }, { replace: true })
-  const { data } = useQuery({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ['report', range, free ? from : '', free ? to : '', basis],
     queryFn: () => fetchReport(free ? { from, to, basis } : { last: range === 'bebas' ? 6 : Number(range), basis }),
   })
   const ok = !!data && Array.isArray(data.periods) && Array.isArray(data.available_periods)
-  return { params, range, from, to, byEvent, patch, data: ok ? data : undefined, loaded: !!data }
+  const failed = isError && !data
+  return { params, range, from, to, byEvent, patch, data: ok ? data : undefined, loaded: !!data, failed, retry: () => refetch(), retrying: isFetching }
 }
 
 export default function LaporanPage() {
@@ -268,7 +269,8 @@ export default function LaporanPage() {
         <Switch label="Menurut tanggal kejadian" checked={v.byEvent} onChange={(c) => v.patch({ basis: c ? 'event' : null })} />
       </section>
 
-      {!v.loaded && <LaporanSkeleton />}
+      {v.failed && <ErrorState onRetry={v.retry} retrying={v.retrying} />}
+      {!v.loaded && !v.failed && <LaporanSkeleton />}
       {data && data.needs.length === 0 && (
         <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
       )}
@@ -298,6 +300,7 @@ export function LaporanRincianPage() {
   const bagian = useParams().bagian as Bagian
   const v = useReportView()
   if (!bagianList.includes(bagian)) return <EmptyState icon="chart" title="Bagian laporan tidak dikenal"><Link to="/laporan" className="btn soft">Kembali ke Laporan<Icon name="chev" /></Link></EmptyState>
+  if (v.failed) return <ErrorState onRetry={v.retry} retrying={v.retrying} />
   if (!v.loaded) return <LaporanSkeleton />
   const { data } = v
   if (!data || data.needs.length === 0) return <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />

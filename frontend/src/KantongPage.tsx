@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { FreqChip, freqStatus } from './FreqInfo'
+import { FreqNote, freqStatus } from './FreqInfo'
 import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
 import { PocketLogSection } from './LogList'
@@ -39,7 +39,7 @@ export default function KantongPage() {
       <span className="tile-ic"><Icon name={group.icon} /></span>
       <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
-        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!) && <small className="row-meta"><FreqChip need={needBy.get(p.name)!} /></small>}
+        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!) && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
       </Link>
       <b className="row-amt">{rp(Number(p.balance))}</b>
     </li>
@@ -47,6 +47,7 @@ export default function KantongPage() {
 
   return (
     <>
+      <h1 className="sr-only">{group.title}</h1>
       <section className="balance" aria-label={group.title}>
         <div>
           <p className="lbl">{group.title}</p>

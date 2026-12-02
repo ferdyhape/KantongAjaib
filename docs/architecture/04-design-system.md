@@ -65,9 +65,11 @@ Dibuat di `frontend/src/ui/`: kerangka aplikasi (navigasi bawah/rel), kartu, tom
 - Pustaka grafik sudah diputuskan (Chart.js, #91) tetapi gaya grafiknya belum.
 - Perilaku tampilan saat offline (SPA online-first, lihat ADR-001).
 
-## Preferensi tampilan pengguna (#97)
+## Preferensi tampilan pengguna (#97) — dihapus sementara (#101)
 
-Disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasang sebagai atribut `data-*` pada `<html>` yang menimpa token di tokens.css. Tanpa atribut = nilai bawaan.
+**Status sekarang: tidak aktif.** Tidak ada tema gelap, pilihan font, ukuran, kerapatan, radius, aksen, atau gerak di kode; UI statis terang dengan Poppins. Tabel di bawah adalah rancangan yang akan dihidupkan lagi, bukan kenyataan saat ini. Pengecualian: `prefers-reduced-motion` tetap dihormati lewat CSS.
+
+Rancangan: disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasang sebagai atribut `data-*` pada `<html>` yang menimpa token di tokens.css. Tanpa atribut = nilai bawaan.
 
 | Atribut | Pilihan (bawaan tebal) | Token yang berubah |
 |---|---|---|

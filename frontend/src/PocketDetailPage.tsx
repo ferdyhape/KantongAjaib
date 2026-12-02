@@ -31,6 +31,7 @@ export default function PocketDetailPage() {
 
   return (
     <>
+      <h1 className="sr-only">{p.name}</h1>
       <section className="balance" aria-label={p.name}>
         <div>
           <p className="lbl">{p.name}</p>

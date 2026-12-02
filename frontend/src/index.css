@@ -515,6 +515,7 @@ a {
 }
 
 .trx .ket small {
+  font-size: var(--fs-xs);
   color: var(--ink-2);
 }
 
@@ -827,7 +828,7 @@ a {
 .seg-opt span {
   display: grid;
   place-items: center;
-  min-height: var(--size-m);
+  min-height: calc(var(--touch-min) - var(--sp-1) * 2);
   border-radius: var(--r-pill);
   font-size: var(--fs-s);
   font-weight: var(--fw-medium);
@@ -1419,7 +1420,7 @@ button.act {
 .row-meta .chip {
   padding: 0 var(--sp-2);
   font-size: var(--type-label);
-  line-height: 1.5;
+  line-height: var(--lh-body);
 }
 
 .row .row-amt {
@@ -1530,7 +1531,7 @@ button.trx {
 }
 
 /* Laporan */
-.chart-box { position: relative; height: var(--chart-h); margin-bottom: var(--sp-4); }
+.chart-box { position: relative; height: var(--chart-h); margin-bottom: var(--sp-4); min-width: 0; max-width: 100%; }
 .rpt-scroll { overflow-x: auto; }
 .rpt { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
 .rpt th, .rpt td { padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); }
@@ -1868,7 +1869,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
   top: 7px; transform: none; font-size: var(--fs-xs); font-weight: var(--fw-medium);
 }
 .fld:focus-within .fld-label { color: var(--accent-text); }
-.fld input, .fld select, .fld-pick { min-height: 24px; font-size: var(--fs-m); font-weight: var(--fw-regular); }
+.fld input, .fld select, .fld-pick { min-height: calc(var(--sp-5) + var(--sp-1)); font-size: var(--fs-m); font-weight: var(--fw-regular); }
 .fld input::placeholder { color: transparent; }
 .fld:focus-within input::placeholder { color: var(--ink-2); }
 .fld input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
@@ -1944,3 +1945,29 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 /* Teks panjang (#138): hero dan tautan di rincian dipotong 2 baris. */
 .balance .hint, .balance .lbl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .detail dd a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--accent-text); text-decoration: none; font-weight: var(--fw-medium); }
+
+/* Area sentuh minimal 44px (#139): elemen kecil diperluas tanpa mengubah tampilannya. */
+.back-link, .sec-head a, .btn.small, .chip-btn, .act, table a, .row-btn, .fld-chip { position: relative; }
+.back-link::after, .sec-head a::after, .btn.small::after, .chip-btn::after, .act::after, table a::after, .row-btn::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--touch-min)); transform: translateY(-50%);
+}
+.seg-opt input { inset: calc(var(--sp-1) * -1) 0; }
+.act::after, table a::after { left: calc(var(--sp-1) * -1); right: calc(var(--sp-1) * -1); }
+table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
+/* Nama kebutuhan di tabel laporan: maksimal 2 baris, tidak tebal (hanya Total yang ditekankan). */
+.rpt tbody th { font-weight: var(--fw-medium); max-width: 8rem; }
+.rpt tbody .rpt-total th { font-weight: var(--fw-semibold); }
+.rpt-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.row-title { flex-wrap: wrap; row-gap: var(--sp-1); }
+.row-title > strong { max-width: 100%; }
+/* Chip tutup bulan: lebar sentuh 44px. */
+.chip-btn { min-width: var(--touch-min); }
+
+/* Baris daftar: nama maksimal 2 baris; nama lengkap ada di halaman detail. */
+.row-main > strong.row-title:has(.row-name) { display: flex; align-items: center; min-width: 0; white-space: normal; }
+.row-main > strong.row-title > .row-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.row-main > strong.row-title > .row-flag { flex: none; }
+.freq-note { color: var(--ink-2); font-size: var(--fs-xs); font-weight: var(--fw-regular); }
+.freq-note.done { color: var(--warn); font-weight: var(--fw-medium); }
+.row-main > strong.row-title > .row-name { width: fit-content; max-width: 100%; flex: 0 1 auto; }
+.row-title > .row-flag { margin-left: 0; }

@@ -64,6 +64,14 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #139 · Audit kepatuhan UI: perbaikan temuan statis
+
+- **Konteks:** pemilik meminta audit penuh berdasar ui-compliance-checklist.md; agen menjalankan sampai selesai, tanpa commit sebelum direview pemilik.
+- Temuan statis (G04, G09, G17, G24) diperbaiki: line-height mentah di .row-meta .chip memakai token; tinggi isian .fld memakai token; halaman Laporan, Riwayat periode (daftar, detail, saldo), dan Pengaturan memakai ErrorState dengan Coba lagi (sebelumnya skeleton selamanya atau teks mentah saat gagal/404); dokumen tema disesuaikan dengan kenyataan (tidak ada mode gelap dan atribut data-* sementara ini).
+- Hasil pindai browser 360px (akun demo): area sentuh kecil (tautan Kembali, "Lihat semua", tombol kecil, chip, tautan tabel, baris Jatah) diperluas ke 44px tinggi lewat `::after` tanpa mengubah tampilan; teks `small` di baris transaksi memakai `--fs-xs` (sebelumnya 11,67px bawaan browser).
+- Temuan stres (360px, akun stres): grafik Laporan melebar di 320px (`.chart-box` diberi `min-width:0`); opsi segmented 32px menjadi 44px; nama kebutuhan di tabel laporan dipotong 2 baris dan tidak tebal (hanya baris Total); h1 tersembunyi ditambahkan di halaman Pengaturan, Kebutuhan, Kantong dan detail kantong.
+- Temuan visual/stres per halaman dicatat di checklist bagian 6.
+
 ## #138 · Aturan UI lengkap dan ikon di halaman non-detail
 
 - **Keputusan pemilik:** aturan UI/UX dilengkapi (prioritas info dan pemecahan halaman, hierarki tombol, tautan, teks panjang, kerapian layout) dan ditulis di 04-design-system.md. Tambahan: bila teks bisa diwakili ikon yang akrab, wakilkan dengan ikon di halaman non-detail agar ringkas tapi informatif; halaman detail tetap lengkap.
@@ -454,3 +462,7 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 - Berkas modul PRD belum dibuat karena daftar modul belum dikonfirmasi (O6).
 **Dokumen yang diperbarui:** seluruh kerangka di [docs/](../INDEX.md); [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md).
 **Dampak kode:** tidak ada (belum ada kode).
+
+- (#139 lanjutan) Tagihan: judul + chip 'Terlambat' kini boleh turun baris (nama tidak lagi terpotong jadi 'Cici…'); chip Tutup Bulan min-width 44px.
+- (#139 lanjutan) rpShort memakai spasi tak-terputus agar "Rp 91,6 jt" tidak pecah baris (Riwayat Periode).
+- (#139 lanjutan) Daftar Kebutuhan: info frekuensi di baris kini teks polos (FreqNote), chip hanya di halaman detail; nama panjang di baris Tabungan dibungkus .row-name (maks 2 baris, ikon pinjaman tetap terlihat, jarak ikon dirapikan).
