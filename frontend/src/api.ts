@@ -1,0 +1,374 @@
+export type Health = { status: string }
+export type User = { id: number; name: string; email: string }
+export type Settings = {
+  period_start_day: number
+  notification_email: string | null
+  kantong_sisa_threshold: string | null
+  timezone: string | null
+  default_send_hour: number | null
+  salary_day: number | null
+  salary_estimate: string | null
+}
+
+export type Category = { id: number; name: string; kind: string | null; archived: boolean; locked: boolean }
+export type Need = {
+  id: number
+  category_id: number
+  name: string
+  token_value: string
+  type: 'tetap' | 'fleksibel'
+  pay_method: 'langsung' | 'token' | null
+  due_day: number | null
+  is_tekor: boolean
+  estimate: string | null
+  archived: boolean
+  freq_times: number | null
+  freq_every: number | null
+  freq_unit: 'hari' | 'minggu' | 'bulan' | null
+  freq_used: number | null
+}
+export type NewNeed = {
+  name: string
+  category_id: number
+  token_value: string
+  type: 'tetap' | 'fleksibel'
+  pay_method?: 'langsung' | 'token'
+  due_day?: number
+  estimate?: string
+  is_tekor?: boolean
+}
+export type Pocket = {
+  id: number
+  kind: 'utama' | 'token' | 'tekor' | 'sisa' | 'tabungan'
+  name: string
+  balance: string
+  archived: boolean
+  target: string | null
+  is_default_loan: boolean
+}
+export type SavingInput = { name: string; target?: string | null; is_default_loan?: boolean }
+
+export type Reminder = {
+  fund: string
+  balance: string
+  after: string
+  bills: { need_id: number; name: string; estimate: string | null; due_on: string }[]
+}
+
+export class ApiError extends Error {
+  status: number
+  errors: Record<string, string[]>
+  reminder?: Reminder
+
+  constructor(status: number, message: string, errors: Record<string, string[]> = {}, reminder?: Reminder) {
+    super(message)
+    this.status = status
+    this.errors = errors
+    this.reminder = reminder
+  }
+}
+
+function xsrfToken() {
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)
+  return m ? decodeURIComponent(m[1]) : ''
+}
+
+// Hanya dev: ?loading=2000 menahan GET 2 detik, ?loading=hold menahan tanpa batas, ?loading=off mematikan.
+// Disimpan di sessionStorage agar tetap aktif saat pindah halaman.
+function loadingHold(): number {
+  if (!import.meta.env.DEV) return 0
+  const q = new URLSearchParams(location.search).get('loading')
+  if (q !== null) sessionStorage.setItem('loadingHold', q)
+  const v = sessionStorage.getItem('loadingHold')
+  if (v === 'hold') return Infinity
+  const ms = Number(v)
+  return Number.isFinite(ms) && ms > 0 ? ms : 0
+}
+
+async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  const hold = method === 'GET' && !url.startsWith('/api/me') ? loadingHold() : 0
+  if (hold === Infinity) await new Promise<never>(() => {})
+  else if (hold > 0) await new Promise((r) => setTimeout(r, hold))
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (method !== 'GET') headers['X-XSRF-TOKEN'] = xsrfToken()
+
+  const res = await fetch(url, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, data.message ?? `Server menjawab ${res.status}`, data.errors, data.reminder)
+  }
+  return res.json()
+}
+
+export const fetchHealth = () => request<Health>('GET', '/api/health')
+export const fetchMe = () => request<User>('GET', '/api/me')
+export const fetchSettings = () => request<Settings>('GET', '/api/settings')
+export const saveSettings = (s: Settings) => request<Settings>('PUT', '/api/settings', s)
+export const logout = () => request<{ status: string }>('POST', '/api/logout')
+
+export async function login(email: string, password: string) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+  return request<User>('POST', '/api/login', { email, password })
+}
+
+export const fetchCategories = () => request<Category[]>('GET', '/api/categories')
+export const fetchNeeds = () => request<Need[]>('GET', `/api/needs?today=${new Date().toLocaleDateString('sv-SE')}`)
+export const fetchPockets = () => request<Pocket[]>('GET', '/api/pockets')
+export const createNeed = (n: NewNeed) => request<Need>('POST', '/api/needs', n)
+export const setNeedArchived = (id: number, archive: boolean) =>
+  request<Need>('POST', `/api/needs/${id}/${archive ? 'archive' : 'restore'}`)
+export const createSaving = (s: SavingInput) => request<Pocket>('POST', '/api/pockets', s)
+export const updateSaving = (id: number, s: SavingInput) => request<Pocket>('PUT', `/api/pockets/${id}`, s)
+export const setPocketArchived = (id: number, archive: boolean) =>
+  request<Pocket>('POST', `/api/pockets/${id}/${archive ? 'archive' : 'restore'}`)
+export const transfer = (t: { from_pocket_id: number; to_pocket_id: number; amount: string; note?: string; confirm_bill_reminder?: boolean }) =>
+  request<unknown>('POST', '/api/transfers', t)
+export const withdrawSisa = (id: number, w: { category_id: number; amount: string; note?: string }) =>
+  request<unknown>('POST', `/api/pockets/${id}/withdraw`, w)
+
+export type AllotmentItem = {
+  id: number
+  kind: 'token' | 'tabungan'
+  need_id: number | null
+  pocket_id: number | null
+  name: string
+  category_name: string | null
+  token_value: string | null
+  tokens: number | null
+  amount: string
+  freq_times?: number | null
+  freq_every?: number | null
+  freq_unit?: 'hari' | 'minggu' | 'bulan' | null
+  inactive: boolean
+  reducible?: number
+}
+export type Allotment = {
+  id: number
+  period: string
+  status: 'draft' | 'approved'
+  source: 'nol' | 'salin' | 'template'
+  items: AllotmentItem[]
+  total: string
+}
+export type AllotmentState = {
+  period: string
+  allotment: Allotment | null
+  can_copy: boolean
+  previous_period: string | null
+  has_template: boolean
+  blocked_by: string | null
+  utama_balance: string
+}
+export type FreqBody = { freq_times: number | null; freq_every: number | null; freq_unit: 'hari' | 'minggu' | 'bulan' | null }
+export type AllotmentRow = ({ need_id: number; tokens: number } & Partial<FreqBody>) | { pocket_id: number; amount: string }
+
+export const fetchAllotment = () => request<AllotmentState>('GET', '/api/allotments/current')
+export const createAllotment = (source: Allotment['source']) => request<AllotmentState>('POST', '/api/allotments', { source })
+export const discardAllotment = (id: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}`)
+export type Confirm = { confirm_bill_reminder?: boolean }
+export const addAllotmentItem = (id: number, row: AllotmentRow & Confirm) => request<AllotmentState>('POST', `/api/allotments/${id}/items`, row)
+export const updateAllotmentItem = (id: number, item: number, v: (({ tokens: number } & Partial<FreqBody>) | { amount: string }) & Confirm) =>
+  request<AllotmentState>('PUT', `/api/allotments/${id}/items/${item}`, v)
+export const removeAllotmentItem = (id: number, item: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}/items/${item}`)
+export const approveAllotment = (id: number, c: Confirm = {}) => request<AllotmentState>('POST', `/api/allotments/${id}/approve`, c)
+export const saveAllotmentTemplate = (id: number) => request<AllotmentState>('POST', `/api/allotments/${id}/template`)
+
+export type Txn = {
+  id: number
+  type: 'token' | 'masuk' | 'keluar' | 'pindah'
+  title: string
+  note: string | null
+  amount: string
+  paid: string
+  change: string
+  shortfall: string
+  occurred_on: string
+  backdated: boolean
+  reversed_at: string | null
+  need_id: number | null
+}
+export type SourceRow = { pocket_id: number; amount: string }
+export type PlanRow = { pocket_id: number; name: string; kind: Pocket['kind']; amount: string; available: string }
+export type NewTxn = {
+  type: 'token' | 'masuk' | 'keluar'
+  need_id?: number
+  tokens?: number
+  paid?: string
+  amount?: string
+  category_id?: number
+  note?: string
+  occurred_on?: string
+  sources?: SourceRow[]
+  confirm_bill_reminder?: boolean
+}
+export type TxnPreview = {
+  title: string
+  value: string
+  paid: string
+  used_tokens: number
+  extra_tokens: number
+  change: string
+  shortfall: string
+  plan: PlanRow[]
+  uncovered: string
+  options: PlanRow[]
+  borrows: boolean
+  loan_total: string
+}
+export type Loans = { loans: { pocket_id: number; name: string; owed: string }[]; total_owed: string }
+
+export const fetchTransactions = () => request<Txn[]>('GET', '/api/transactions')
+export type TxnPage = { data: Txn[]; current_page: number; last_page: number }
+export type TxnFilter = { type?: Txn['type']; month?: string; q?: string; need_id?: number }
+export const fetchTransactionsPage = (page: number, f: TxnFilter = {}) => {
+  const p = new URLSearchParams({ page: String(page) })
+  if (f.type) p.set('type', f.type)
+  if (f.month) p.set('month', f.month)
+  if (f.q) p.set('q', f.q)
+  if (f.need_id) p.set('need_id', String(f.need_id))
+  return request<TxnPage>('GET', `/api/transactions?${p}`)
+}
+export const fetchTransaction = (id: number) => request<Txn>('GET', `/api/transactions/${id}`)
+export type PocketLogRow = { id: number; event: string; amount: string; reason: string; occurred_at: string; direction: 'in' | 'out'; transaction_id: number | null; reverses_id: number | null }
+export const fetchPocketLogs = (id: number) => request<PocketLogRow[]>('GET', `/api/pockets/${id}/logs`)
+export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
+export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
+export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)
+export const reverseTransaction = (id: number) => request<Txn>('POST', `/api/transactions/${id}/reverse`)
+export const fetchLoans = () => request<Loans>('GET', '/api/loans')
+export const repayLoan = (r: { pocket_id: number; amount: string; note?: string }) => request<unknown>('POST', '/api/loans/repay', r)
+
+export type Bill = {
+  need_id: number
+  name: string
+  pay_method: 'langsung' | 'token'
+  due_day: number
+  due_on: string
+  overridden: boolean
+  estimate: string | null
+  token_value: string
+  paid: boolean
+  paid_on: string | null
+  paid_amount: string | null
+  days_left: number
+}
+export type Bills = { period: string; bills: Bill[]; fund: string }
+
+export const fetchBills = () => request<Bills>('GET', '/api/bills')
+export const setBillDue = (needId: number, due_on: string | null) => request<Bills>('PUT', `/api/bills/${needId}/due`, { due_on })
+export type ClosingSummary = {
+  period: string
+  income: string
+  spending_total: string
+  spending_by_category: { category: string; total: string }[]
+  kembalian: string
+  tekor_used: string
+  extra_tokens: number
+  loans_taken: string
+  loans_repaid: string
+  loans_outstanding: string
+  bills: { name: string; paid: boolean; paid_amount: string | null; pay_method: string }[]
+  pockets: { pocket: string; kind: string; opening: string; closing: string }[]
+  comparison: { period: string; income: string; spending_total: string } | null
+  unpaid_token_bills?: { name: string; catatan: string }[]
+  penutupan?: {
+    sisa_dipindah: { pocket: string; amount: string }[]
+    pecahan_utama: { pocket: string; amount: string }[]
+    utama_terbawa: string
+  }
+}
+export type ClosingPreview = {
+  target: { allotment_id: number; period: string; starts_on: string; ends_on: string; closable: boolean } | null
+  unpaid_token_bills?: { need_id: number; name: string; due_on: string }[]
+  leftover?: { pocket_id: number; name: string; kind: string; amount: string }[]
+  utama?: { balance: string; new_income: string; splittable: string }
+  split_targets?: { id: number; name: string; kind: string }[]
+  sisa_suggestion?: { balance: string; threshold: string } | null
+  summary?: ClosingSummary
+}
+export type ClosingRow = { id: number; period: string; closed_at: string; income: string; spending_total: string }
+export type ClosingDetail = { id: number; period: string; closed_at: string; summary: ClosingSummary }
+
+export const fetchClosingPreview = () => request<ClosingPreview>('GET', '/api/period/close')
+export const closePeriod = (b: { accept_unpaid: boolean; utama_split: { pocket_id: number; amount: string }[] }) =>
+  request<{ period: string; summary: ClosingSummary }>('POST', '/api/period/close', b)
+export const fetchClosings = () => request<ClosingRow[]>('GET', '/api/period/closings')
+export const fetchClosing = (id: number) => request<ClosingDetail>('GET', `/api/period/closings/${id}`)
+
+export type ReportCell = {
+  period: string
+  jatah_tokens: number
+  jatah_amount: string
+  used_tokens: number
+  extra_tokens: number
+  kembalian: string
+  tekor: string
+  net: string
+  verdict: 'hemat' | 'boros' | 'seimbang'
+  susulan_count: number
+  susulan_amount: string
+}
+export type ReportNeed = { need_id: number | null; name: string; color: string | null; cells: ReportCell[] }
+export type ReportTotal = Omit<ReportCell, 'jatah_tokens' | 'jatah_amount' | 'used_tokens' | 'extra_tokens'>
+export type ReportSaldo = {
+  period: string
+  sisa: string
+  loans_outstanding: string
+  tabungan: { pocket_id: number; name: string; seharusnya: string; pinjaman: string; tersedia: string }[]
+}
+export type ReportPeriod = { period: string; status: 'closed' | 'open' }
+export type Report = {
+  basis: 'record' | 'event'
+  available_periods: ReportPeriod[]
+  range: { from: string; to: string }
+  periods: ReportPeriod[]
+  needs: ReportNeed[]
+  totals: ReportTotal[]
+  saldo: ReportSaldo[]
+}
+export const fetchReport = (q: { from?: string; to?: string; last?: number; basis: 'record' | 'event' }) => {
+  const p = new URLSearchParams({ basis: q.basis })
+  if (q.from) p.set('from', q.from)
+  if (q.to) p.set('to', q.to)
+  if (q.last) p.set('last', String(q.last))
+  return request<Report>('GET', `/api/reports?${p}`)
+}
+
+export type NotifMode = 'mati' | 'app' | 'email'
+export type Notif = {
+  id: number
+  type_key: string
+  title: string
+  body: string
+  link: string | null
+  amount: string | null
+  important: boolean
+  read_at: string | null
+  created_at: string
+}
+export type NotifList = { unread: number; items: Notif[] }
+export type NotifType = {
+  key: string
+  label: string
+  description: string
+  mode: NotifMode
+  custom_mode: NotifMode | null
+  important: boolean
+  send_hour: number | null
+  percent: number | null
+  has_percent: boolean
+}
+export type NotifGroup = { key: string; label: string; mode: NotifMode; types: NotifType[] }
+export type NotifTypePatch = { mode?: NotifMode | null; important?: boolean | null; send_hour?: number | null; percent?: number | null }
+export const fetchNotifications = () => request<NotifList>('GET', '/api/notifications')
+export const readNotification = (id: number) => request<Notif>('POST', `/api/notifications/${id}/read`)
+export const readAllNotifications = () => request<{ ok: boolean }>('POST', '/api/notifications/read-all')
+export const fetchNotifPrefs = () => request<{ groups: NotifGroup[] }>('GET', '/api/notification-prefs')
+export const saveNotifPrefs = (p: { groups?: Record<string, { mode: NotifMode }>; types?: Record<string, NotifTypePatch> }) =>
+  request<{ groups: NotifGroup[] }>('PUT', '/api/notification-prefs', p)

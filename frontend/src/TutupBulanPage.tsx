@@ -1,0 +1,136 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ApiError, closePeriod, fetchClosingPreview } from './api'
+import Icon from './Icon'
+import PeriodeSummary from './PeriodeSummary'
+import { Amt, EmptyState, ErrorState, Switch, TextField } from './ui'
+import { periodLabel, rp } from './money'
+import { TutupBulanSkeleton } from './Skeletons'
+
+const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+
+export default function TutupBulanPage() {
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const query = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
+  const [split, setSplit] = useState<Record<number, string>>({})
+  const [accept, setAccept] = useState(false)
+
+  const done = useMutation({
+    mutationFn: closePeriod,
+    onSuccess: () => {
+      qc.invalidateQueries()
+      navigate('/riwayat-periode')
+    },
+  })
+
+  const p = query.data
+  if (!p) {
+    return (
+      <>
+        <h1 className="sr-only">Tutup Bulan</h1>
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TutupBulanSkeleton />}
+      </>
+    )
+  }
+  if (!p.target) {
+    return (
+      <>
+        <h1 className="sr-only">Tutup Bulan</h1>
+        <EmptyState icon="lock" title="Tidak ada periode yang perlu ditutup">
+          <Link to="/riwayat-periode" className="btn soft">Lihat riwayat periode<Icon name="chev" /></Link>
+        </EmptyState>
+      </>
+    )
+  }
+
+  const unpaid = p.unpaid_token_bills ?? []
+  const splittable = Number(p.utama?.splittable ?? 0)
+  const chosen = Object.values(split).reduce((t, v) => t + (Number(v) || 0), 0)
+  const over = chosen > splittable + 0.005
+  const blocked = !p.target.closable || over || (unpaid.length > 0 && !accept)
+  const errors = done.error instanceof ApiError ? done.error.errors : {}
+
+  return (
+    <>
+      <h1 className="sr-only">Tutup Bulan</h1>
+      {p.summary && <PeriodeSummary s={p.summary} />}
+
+      <section aria-labelledby="h-sisa" className="hari">
+        <div className="sec-head"><h2 id="h-sisa">Sisa yang akan dipindah</h2></div>
+        {p.leftover && p.leftover.length > 0 ? (
+          <ul className="rows">
+            {p.leftover.map((l) => (
+              <li key={l.pocket_id} className="row">
+                <span className="row-main"><strong>{l.name}</strong><small>Masuk ke Kantong Sisa</small></span>
+                <b className="row-amt">{rp(l.amount)}</b>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="hint">Tidak ada sisa token atau Tekor.</p>
+        )}
+      </section>
+
+      {unpaid.length > 0 && (
+        <section aria-labelledby="h-unpaid" className="hari">
+          <div className="sec-head"><h2 id="h-unpaid">Tagihan token belum dibayar</h2></div>
+          <ul className="rows">
+            {unpaid.map((b) => (
+              <li key={b.need_id} className="row">
+                <span className="row-main"><strong>{b.name}</strong><small>Jatuh tempo {dayLabel(b.due_on)}</small></span>
+              </li>
+            ))}
+          </ul>
+          <p className="hint"><Link to="/tagihan">Bayar dulu</Link>, atau lanjutkan dan token-nya ikut dikonversi.</p>
+          <Switch label="Lanjutkan konversi tanpa membayar" checked={accept} onChange={setAccept} />
+        </section>
+      )}
+
+      <section aria-labelledby="h-utama" className="hari">
+        <div className="sec-head"><h2 id="h-utama">Sisa Dompet Utama</h2></div>
+        <p className="hint">
+          Bisa dibagi {rp(splittable)} (tidak termasuk pemasukan bertanggal periode baru). Bagian yang tidak dibagi tetap di Dompet Utama.
+        </p>
+        {(p.split_targets ?? []).map((t) => (
+          <TextField
+            key={t.id}
+            label={`Ke ${t.name}`}
+            prefix="Rp"
+            value={split[t.id] ?? ''}
+            onChange={(e) => setSplit({ ...split, [t.id]: e.target.value })}
+            error={over ? 'Melebihi sisa Dompet Utama.' : errors.utama_split?.[0]}
+          />
+        ))}
+      </section>
+
+      {p.sisa_suggestion && (
+        <p className="hint">
+          Kantong Sisa {rp(p.sisa_suggestion.balance)} sudah melewati ambang <Amt v={p.sisa_suggestion.threshold} />. Pertimbangkan memindahkannya ke Tabungan.
+        </p>
+      )}
+
+      {!p.target.closable && (
+        <p className="hint">Periode {periodLabel(p.target.period)} baru bisa ditutup setelah {dayLabel(p.target.ends_on)}.</p>
+      )}
+      {done.error && !Object.keys(errors).length && <p className="error" role="alert">{done.error.message}</p>}
+      {errors.accept_unpaid && <p className="error" role="alert">{errors.accept_unpaid[0]}</p>}
+      {errors.period && <p className="error" role="alert">{errors.period[0]}</p>}
+      <button
+        className="btn wide"
+        type="button"
+        disabled={blocked || done.isPending}
+        onClick={() =>
+          done.mutate({
+            accept_unpaid: accept,
+            utama_split: Object.entries(split).filter(([, v]) => Number(v) > 0).map(([id, amount]) => ({ pocket_id: Number(id), amount })),
+          })
+        }
+      >
+        Tutup bulan {periodLabel(p.target.period)}
+      </button>
+      <p className="hint">Penutupan tidak bisa dibatalkan. Koreksi dilakukan lewat entri susulan.</p>
+    </>
+  )
+}

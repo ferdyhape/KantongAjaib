@@ -1,0 +1,93 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { FreqChip, freqStatus } from './FreqInfo'
+import { fetchNeeds, fetchPockets, type Pocket } from './api'
+import Icon from './Icon'
+import { KantongListSkeleton } from './Skeletons'
+import { groups } from './kantongGroups'
+import { rp } from './money'
+import { palet, tone } from './theme'
+import { EmptyState, ErrorState, TextField } from './ui'
+
+const PAGE = 20
+
+type Kind = keyof typeof groups
+
+export default function KantongPage() {
+  const { kind = '' } = useParams()
+  const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds, enabled: kind === 'token' })
+  const [search, setSearch] = useState('')
+  const [shown, setShown] = useState(PAGE)
+
+  if (!(kind in groups)) return <Navigate to="/" replace />
+  const group = groups[kind as Kind]
+  const direct = new Set((needs.data ?? []).filter((n) => n.pay_method === 'langsung').map((n) => n.name))
+  const needBy = new Map((needs.data ?? []).map((n) => [n.name, n]))
+  const needId = new Map((needs.data ?? []).map((n) => [n.name, n.id]))
+  const list = (pockets.data ?? []).filter((p) => p.kind === kind && !p.archived && !direct.has(p.name))
+  const total = list.reduce((s, p) => s + Number(p.balance), 0)
+  const q = search.trim().toLowerCase()
+  const filtered = q ? list.filter((p) => p.name.toLowerCase().includes(q)) : list
+  const visible = filtered.slice(0, shown)
+  const loading = pockets.isPending || (kind === 'token' && needs.isPending)
+
+  const row = (p: Pocket, i: number) => (
+    <li key={p.id} className="row" style={tone(palet[i % palet.length])}>
+      <span className="tile-ic"><Icon name={group.icon} /></span>
+      <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
+        <strong className="row-title">{p.name}</strong>
+        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!) && <small className="row-meta"><FreqChip need={needBy.get(p.name)!} /></small>}
+      </Link>
+      <b className="row-amt">{rp(Number(p.balance))}</b>
+    </li>
+  )
+
+  return (
+    <>
+      <section className="balance" aria-label={group.title}>
+        <div>
+          <p className="lbl">{group.title}</p>
+          {loading ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pockets.isError ? '—' : rp(total)}</p>}
+          <p className="hint">{group.note}</p>
+        </div>
+        <div className="acts">
+          {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
+          {kind === 'token' && <Link to="/pengaturan/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
+          {(kind === 'utama' || kind === 'sisa') && <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+        </div>
+      </section>
+
+      {kind === 'token' && list.length > 6 && (
+        <TextField label="Cari kebutuhan" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
+      )}
+
+      {kind === 'token' && (
+        <section aria-labelledby="h-daftar" className="hari">
+          <div className="sec-head"><h2 id="h-daftar">{loading ? 'Kebutuhan' : `${list.length} kebutuhan`}</h2></div>
+          {loading ? (
+            <KantongListSkeleton />
+          ) : pockets.isError ? (
+            <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
+          ) : filtered.length === 0 ? (
+            <EmptyState compact icon={group.icon} title={q ? 'Tidak ada yang cocok' : 'Belum ada kebutuhan berkantong token'} hint={q ? 'Coba kata kunci lain.' : undefined}>
+              {q ? (
+                <button type="button" className="btn soft" onClick={() => setSearch('')}>Hapus pencarian</button>
+              ) : (
+                <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+              )}
+            </EmptyState>
+          ) : (
+            <ul className="rows stagger">{visible.map(row)}</ul>
+          )}
+          {filtered.length > visible.length && (
+            <button type="button" className="btn wide soft" onClick={() => setShown(shown + PAGE)}>
+              Tampilkan lebih banyak ({filtered.length - visible.length})
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  )
+}

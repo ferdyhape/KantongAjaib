@@ -1,0 +1,421 @@
+# Revision Log — Kantong Ajaib
+
+**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](work-log.md)
+
+Log untuk **pernyataan, revisi konsep, atau keputusan baru** yang muncul SELAMA development — bukan kemajuan (itu di [work-log.md](work-log.md)). Melanjutkan pola Riwayat Keputusan di spesifikasi, yang mencatat keputusan sebelum coding.
+
+## Kapan Entri Wajib
+
+- Pemilik menyatakan sesuatu yang mengubah atau memperjelas kebutuhan yang ada.
+- Pengembang/agen menemukan kebutuhan yang ambigu atau bertentangan saat implementasi (JANGAN berasumsi; tanya dulu, lalu catat jawabannya).
+- Keputusan desain teknis menyimpang dari [docs/architecture/](../architecture/).
+- Perubahan lingkup.
+
+**Urutan wajib:** tanya/klarifikasi → dapat jawaban → catat di sini → BARU lanjut menulis kode. Jangan menulis kode dulu lalu mencatat "sekadar formalitas".
+
+## Setelah Mencatat
+
+Entri HARUS dirambatkan ke dokumen sumber:
+- Perubahan kebutuhan bisnis → perbarui modul PRD + tambah entri Riwayat Keputusan di spesifikasi.
+- Perubahan data/arsitektur → perbarui dokumen arsitektur yang terpengaruh (ADR, ikhtisar, model data, diagram alur).
+Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengganti.
+
+## Cara Mengisi (terbaru dulu: sisipkan entri baru di ATAS, di bawah `---`)
+
+```markdown
+## YYYY-MM-DD — <topik singkat>
+
+**Jenis:** keputusan · perubahan lingkup · dokumen/bagian dihapus/tidak berlaku · asumsi dicabut · lainnya
+**Konteks:** apa yang dikerjakan saat hal ini muncul.
+**Pernyataan/revisi:** persis apa yang dinyatakan atau diubah (kutip bila relevan).
+**Keputusan:** hasilnya.
+**Dokumen yang diperbarui:** tautan ke berkas PRD/arsitektur/spesifikasi yang tersentuh.
+**Dampak kode:** berkas/modul yang perlu disesuaikan (bila kode sudah ada).
+```
+
+---
+## #124 — Antarmuka saling terhubung: tautan dan halaman detail
+
+- **Keputusan:** baris yang punya tujuan nyata menjadi tautan. Baru: `/tabungan/:id` (target, progres, mutasi, Ubah/Pindah) dan `/riwayat/:id` (rincian transaksi, batalkan). Riwayat memakai filter dari URL (`q`, `type`, `month`, `need_id`).
+- **Backend:** `GET /transactions/{id}`, `GET /pockets/{id}/logs`, filter `need_id` pada daftar transaksi.
+- **Juga:** `/kebutuhan/:id` (saldo, rincian, tagihan, transaksi terakhir) ditautkan dari Kantong Token, Tagihan dan Laporan. Tagihan tidak punya halaman sendiri; detailnya ada di sini.
+- **Juga:** jarak bawah kartu saldo ber-aksi dan teks aksi dibuat lebih ringan.
+
+- Tombol sekunder (.btn.soft pada tautan) kini berlatar putih, bayangan, teks aksen, dan chevron; paginasi Riwayat otomatis scroll ke atas.
+
+- Baris Tabungan: jumlah dipindah ke bawah judul (tidak sesak di 360px). Skeleton disesuaikan: Tabungan, Riwayat (kepala hari + baris trx), serta skeleton khusus untuk detail kebutuhan, pecahan, dan transaksi. Stagger dibatasi 6 langkah; `.nav` diberi z-index.
+
+- Addendum #124: baris Tabungan v2 (nominal+persen di bawah judul, chip Pinjaman bawaan di baris sendiri); kartu utama detail pecahan tanpa progress bar; skeleton ganda di Riwayat Periode dan Laporan dibenahi.
+
+- Addendum #124: scan token seluruh halaman (hex hanya di tokens.css; literal tersisa hanya struktural). Keputusan UI/UX dikodifikasi di 04-design-system.md bagian 7 dan ditunjuk dari AGENTS.md; penanda Pinjaman bawaan di daftar Tabungan kini ikon.
+
+## #125 Peningkatan UI/UX (empty/error state, pull-to-refresh, filter aktif, aksi detail, a11y)
+
+- `EmptyState` dan `ErrorState` (ui.tsx) dipakai di semua halaman; error selalu punya tombol *Coba lagi*.
+- Pull-to-refresh (`PullToRefresh`) di Beranda dan Riwayat.
+- Riwayat: chip filter aktif yang bisa dihapus + Reset; filter tersimpan di URL; empty state khusus bila filter tak cocok.
+- Detail transaksi: aksi *Bagikan* (Web Share, fallback salin). *Edit* sengaja tidak ada karena log append-only; koreksi lewat *Batalkan*.
+- A11y: area sentuh tombol bulat >= 44px (`::after`), `:focus-visible` global.
+- Validasi/keyboard numerik form Rupiah sudah ada sebelumnya.
+- Skeleton ganda dihapus (kerangka umum saat start, lazy Laporan, bagian detail yang terisi menyusul); satu skeleton per halaman.
+- Scroll ke atas saat pindah halaman; pull-to-refresh dipusatkan di Shell. Token baru `--touch-min` (44px).
+
+- Isian (#126): label mengambang (di tengah saat kosong, naik dan mengecil saat fokus atau terisi); nilai 14px reguler (bukan tebal/besar); cincin fokus lembut; error ber-ikon; nonaktif redup. Select dengan >7 opsi (atau sheet) menjadi lembar pilihan dengan kolom cari (PickerSheet); tanggal jatuh tempo memakai lembar pilihan; kolom cari punya tombol hapus; ikon Bagikan diperbaiki (tombol flex).
+
+- Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
+
+## #134 · Rancangan deploy ke aaPanel
+
+- **Keputusan pemilik:** server aaPanel (situs `/www/wwwroot/kantong-ajaib.ferdyhape.com`, PHP 8.3), SSH sebagai `hapeworld`; situs lain di server tidak boleh diubah. Kata sandi DB diisi pemilik sendiri.
+- Root situs menjadi `backend/public`; build SPA disalin ke situ. Aturan Nginx per-situs ada di `deploy/nginx-rewrite.conf` (API/Sanctum ke Laravel, sisanya SPA, PWA no-cache).
+- GitHub Actions (`deploy.yml`, saat merge ke `main`): build di runner, rsync via SSH (`.env` dan `storage` milik server tidak ditimpa), lalu `deploy/release.sh` menjalankan migrasi dan cache.
+- `disable_functions` PHP global tidak diubah; artisan dijalankan dengan `-d disable_functions=`.
+- `deploy/server-setup.sh` (sekali jalan, hanya menyentuh situs ini): izin, `.env` (APP_KEY dibuat di server, `DB_PASSWORD`/`MAIL_*` kosong), rewrite, cron scheduler dan backup harian 14 hari.
+
+## #133 · PWA dapat dipasang
+
+- **Keputusan pemilik:** PWA harus benar-benar siap (sebelumnya hanya manifest minimal tanpa ikon, jadi belum bisa dipasang).
+- Ikon dibuat dari `frontend/icon-source.svg` (huruf K di atas gradien merek) lewat `npx pwa-assets-generator`; hasilnya (`pwa-*.png`, `maskable-icon-512x512.png`, `apple-touch-icon-180x180.png`, `favicon.ico`) dipindah ke `frontend/public` dan di-commit. Favicon lama (logo bawaan Vite) diganti.
+- Manifest lengkap: nama, deskripsi, `standalone`, `theme_color` `#4b4fd8`, `background_color` `#f4f5fb`, ikon biasa + maskable. `index.html` memuat `theme-color` dan `apple-touch-icon`.
+- Service worker online-first: hanya kerangka SPA yang di-cache; `/api` dan `/sanctum` tidak pernah di-cache dan dikecualikan dari navigasi fallback (data keuangan dan sesi tidak boleh basi atau bocor setelah keluar). Pembaruan otomatis.
+- Untuk Nginx: `sw.js`, `registerSW.js`, dan `manifest.webmanifest` jangan di-cache lama (`Cache-Control: no-cache`). Masuk ke panduan deploy.
+
+## #132 · Variasi warna terbatas (semantik + ikon token) dan navbar membulat
+
+- **Keputusan pemilik:** perlu variasi warna tapi tidak ramai. Dasar tetap netral + ungu; warna semantik hanya untuk makna uang (hijau masuk, merah keluar/terlambat, kuning peringatan); ikon token/kebutuhan diberi satu dari enam warna pastel tetap.
+- Token baru `--tok-1..6` (indigo, teal, amber, violet, pink, biru), sengaja tanpa hijau/merah. Warna dipilih stabil dari `need_id % 6` (`tokPalet` di `theme.ts`): kebutuhan yang sama selalu berwarna sama di Riwayat dan Kebutuhan.
+- Navbar bawah kembali bersudut atas membulat (`--r-card`); jarak konten ke navbar seragam 76px.
+
+## #131 · Tombol kembali mengikuti asal masuk + layout notifikasi
+
+- **Keputusan pemilik:** tombol kembali di halaman sub harus menunjukkan dari mana pengguna masuk (bukan induk tetap). Berlaku untuk semua halaman sub yang punya induk.
+- Label diambil dari halaman sebelumnya (`Shell.tsx` `originLabel`); induk statis (`backTarget`) jadi cadangan untuk tautan langsung/refresh, atau bila asal adalah halaman detail lain.
+- Daftar notifikasi didesain ulang (grup per hari, satu kartu, ikon per jenis, jam di kanan atas); jarak header-grup-kartu harus token (--sp-2/3), setara halaman lain.
+
+## #130 · Fase 9 Notifikasi: lingkup dan nilai bawaan
+
+- **Keputusan pemilik:** sekaligus di dalam app dan email SMTP (termasuk ringkasan harian); semua jenis termasuk yang usulan, nilai bawaan dari saya.
+- Grup dan jenis (
+otification_groups, 
+otification_types) adalah data di DB (di-seed), bukan kode. Preferensi dua tingkat (grup lalu jenis) di 
+otification_prefs: mati / app / app+email, plus jam kirim dan penanda penting per jenis.
+- Daftar notifikasi (
+otifications) punya status baca, tautan, dan kunci dedup per jenis per periode (atau per aturan frekuensi sendiri). Hanya informasi, tidak mengubah data.
+- Pemicu dihitung server lewat perintah terjadwal tiap jam (
+otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikumpulkan jadi ringkasan harian. Tanpa 	imezone email tidak dikirim. Email tanpa total saldo.
+- Nilai bawaan: tinggal sedikit 20%, Tekor menipis 30%, Dompet Utama rendah 10% dari gaji perkiraan (nonaktif jika kosong), jatuh tempo H-3 dan H-0 lalu H+1, pinjaman tiap 7 hari. Penting: pinjaman, Tekor habis, jatuh tempo, Tutup Bulan.
+
+## #129 · Audit design token + dokumentasi keputusan desain
+
+- Audit: tidak ada hex/rgba di luar `tokens.css`; bobot huruf dan z-index sudah lewat token (`--fw-*`, `--z-*`). Literal hanya untuk struktur.
+- `04-design-system.md` dirapikan: bagian ganda dihapus, ukuran huruf dan warna disamakan dengan `tokens.css`, ditambah aturan z-index, bobot, Switch, modal Hitung token + frekuensi di Jatah, dan jarak atas halaman.
+
+## #128 · Pengingat frekuensi token di butir Jatah (opsional) + perapian toggle
+
+- **Keputusan:** frekuensi ditempel pada butir jatah saat tokenisasi (bukan pada Kebutuhan), karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" lewat sakelar "Jadikan pengingat frekuensi"; isian Berapa kali / Setiap / Satuan dipakai bersama.
+- Kolom opsional req_times/freq_every/freq_unit di llotment_items; ikut tersalin ke jatah salinan/templat. Murni informasi, tidak memengaruhi perhitungan.
+- GET /api/needs?today= menurunkan req_* dan req_used dari butir jatah periode berjalan; req_used = token transaksi non-batal dalam jendela bergulir (hari=1, minggu=7, bulan=30 hari).
+- Chip "Sisa n / Habis" di Kantong Token, baris Frekuensi (hanya baca) di detail Kebutuhan, dan pengingat di Catat.
+- Rincian detail: nilai berlapis (frekuensi, tagihan) ditumpuk rata kanan.
+- Toggle: knob dipusatkan vertikal dan geser penuh sampai tepi kanan.
+---
+---
+## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
+
+- **Keputusan:** teks kiri baris dipotong (subjudul ellipsis, judul boleh 2 baris), angka kanan tidak menyusut, chip meta boleh membungkus; label baris periode diringkas jadi Keluar; ruang bawah untuk FAB.
+
+---
+## #120 · 2026-12-02 · Riwayat periode dirapikan, audit token, seeder demo 5 bulan
+
+- **Keputusan:** baris periode jadi tautan penuh bergaya .link-row (tanpa biru bergaris bawah) dengan label Pengeluaran dan chevron; ringkasan periode memakai tile ikon.
+- **Audit token:** tidak ada warna/font hardcoded; 2 radius 999px diganti --r-pill.
+- **Seeder:** DemoSeeder kini membuat 5 bulan (gaji, jatah, ~200 transaksi, tagihan, tabungan), 4 periode ditutup, bulan ini terbuka. Wajib migrate:fresh --seed --seeder=DemoSeeder.
+
+---
+## #119 · 2026-12-02 · Halaman masuk modern + skeleton sesuai
+
+- **Pernyataan pemilik:** login dibuat lebih menarik tapi tetap sesuai design token; skeleton login harus sesuai halaman login, bukan skeleton konten. Revisi: terlalu ramai → "simple modern", bukan simple kuno.
+- **Keputusan:** latar gradien `--grad` penuh, hero berisi merek + slogan besar, formulir berupa bottom sheet (kartu mengambang di layar ≥640px). `AuthSkeleton` meniru struktur ini. Petunjuk `kantong-authed` di localStorage menentukan skeleton saat `/api/me` dimuat: ada → kerangka shell, tidak ada → `AuthSkeleton`.
+- Belum diverifikasi visual (dev server tidak terjangkau saat dikerjakan).
+
+---
+## #118 · 2026-12-02 · Nominal sekunder diringkas
+
+- **Pernyataan pemilik:** nominal yang sifatnya sekunder boleh diringkas (Rb, Jt, dst) agar elemen rapi, tanpa menghilangkan akses ke angka exact.
+- **Uji primer:** exact bila (1) jumlah yang dibayar/dipindah/dicatat, (2) jawaban utama halaman, atau (3) dibandingkan dengan angka lain di layar. Lolos ketiganya = sekunder.
+- **Keputusan:** `rp()` default exact; `rpShort()` hanya lewat `<Amt>` (nominal lengkap di `title` dan `aria-label`; `tap` untuk ketuk-buka exact). Diringkas: dana Tagihan dan total grup Kantong (Beranda), Saldo Dompet Utama (Jatah), Pemasukan (Riwayat periode), perkiraan tagihan, kembalian/tekor/susulan (Laporan, susulan bisa diketuk), ambang Kantong Sisa. Tetap exact: "Awal" per kantong, hint saldo/pinjaman di form, semua saldo, transaksi, dan tabel.
+- Tiap angka ringkas punya exact di halaman tujuan (Tagihan, halaman Kantong, detail periode, Pengaturan).
+
+---
+## #117 · 2026-12-02 · Peningkatan UX
+
+- Toast "Tersimpan" dengan aksi Batalkan setelah Catat transaksi (memakai reverseTransaction); pindah saldo memakai toast tanpa batal.
+- Kerangka shell + skeleton saat auth dimuat (bukan spinner kosong).
+- Tombol tambah halaman (.float-add) berlabel agar beda dari FAB Catat; empty state punya tombol aksi.
+- Tagihan: urut terlambat/belum dulu; Beranda menampilkan jumlah terlambat.
+- Riwayat: judul per hari.
+- Onboarding Pengaturan (kartu "Lengkapi N pengaturan") dan pull-to-refresh (sentuh, tarik >90px).
+- Kolom Rp: tombol cepat (000, +1rb, +10rb, +100rb, Hapus) dan singkatan k/rb/jt; tanggal Catat default hari ini.
+- Ditunda: mode gelap (butuh palet gelap penuh).
+
+---
+
+## 2026-12-02 - Audit design token dan konsistensi halaman (#116)
+
+- Skeleton diganti per halaman (`Skeletons.tsx`): meniru layout asli (hero, bagian, baris, kelompok pengaturan), bukan generik. `PageSkeleton` lama sudah tidak dipakai.
+
+- Konteks: permintaan pemilik agar semua halaman memakai design token dan konsisten, lewat pemindaian menyeluruh.
+- Temuan awal: warna dan bayangan sudah lewat token; yang masih mentah adalah radius (3 sampai 24px), jarak (px), ukuran ikon dan tombol (28 sampai 56px), bobot huruf, letter-spacing, line-height. Ada dua token tak terdefinisi yang saya pakai di #114/#115 (--fs-sm, --text-2).
+- Keputusan: tambah token --r-xs/sm/md/lg/sheet/pill, --size-xs/s/m/l/xl/xxl, --w-narrow/--w-page; ganti nilai mentah ke token terdekat (selisih visual maksimum 2px); perbaiki dua token tak terdefinisi. Hanya CSS dan satu penyesuaian TSX bila ditemukan.
+- Nilai 1px (garis) dan dimensi khusus (tinggi grafik 220px, skeleton) tidak ditokenkan.
+- Konsistensi navigasi: tombol kembali kini satu mekanisme di Shell untuk semua halaman detail (kantong, tagihan, tutup bulan, laporan, riwayat, riwayat periode, detail periode); sebelumnya hanya halaman Kantong yang punya. Kebutuhan juga memakai tombol kembali ke Pengaturan (breadcrumb dihapus). Tab utama (Beranda, Jatah, Tabungan, Pengaturan) tidak punya tombol kembali.
+- Skeleton diganti komponen PageSkeleton yang meniru bentuk halaman (kartu hero + baris berikon) dengan kontras jelas dan efek sapuan; sebelumnya blok abu hampir tak terlihat. Dipakai di semua halaman. Skeleton memanjang sampai ke bawah layar dan selama tampil halaman dikunci tidak bisa digulir.
+- Alat uji loading (hanya dev): parameter URL ?loading=2000 menahan semua GET selama 2 detik, ?loading=hold menahan tanpa batas, ?loading=off mematikan; tersimpan di sessionStorage. /api/me dikecualikan agar login tidak tertahan. Tidak aktif di build produksi.
+- Umpan balik muat: hanya skeleton (bilah progres global sempat dicoba lalu dibuang atas keputusan pemilik karena terasa kuno), untuk Tabungan, Kebutuhan, dan Riwayat periode yang sebelumnya kosong saat memuat (Riwayat periode bahkan sempat menampilkan state kosong palsu).
+
+## 2026-12-02 - Kantong di Beranda dikelompokkan, tiap kelompok punya halaman (#115)
+
+- Konteks: grid ubin menampilkan semua kantong, termasuk tiap kebutuhan; makin banyak kebutuhan makin panjang. Kebutuhan bayar langsung (mis. Sewa kos) ikut tampil dengan saldo 0 padahal tidak punya kantong token (keputusan 27).
+- Keputusan pemilik: kebutuhan masuk kelompok Kantong Token. Beranda hanya menampilkan kelompok: Dompet Utama, Kantong Token, Kantong Sisa, Kantong Tekor (hanya bila ada), Kantong Tabungan; masing-masing satu baris ringkas ke halaman detail.
+- Halaman baru /kantong/:kind (utama, token, sisa, tekor). Kantong Token punya pencarian dan tombol Tampilkan lebih banyak (20 per tampilan) serta menyembunyikan kebutuhan bayar langsung. Tabungan memakai halaman /tabungan yang sudah ada.
+- Kantong Tekor selalu tampil; bila belum dibuat barisnya mengarah ke Kebutuhan. Seeder demo kini membuat Kantong Tekor (2 token) agar terlihat.
+- Hanya frontend dan seeder.
+
+## 2026-12-02 - Kalkulator token di form Jatah (#114)
+
+- Konteks: pembagian token sulit dihitung manual (makan 2x sehari, galon 2 minggu sekali, susu 3x seminggu).
+- Keputusan pemilik: alat ada di form Jatah (tambah dan ubah butir), hasilnya mengisi jumlah token otomatis; pembulatan memakai jumlah hari periode, ke atas.
+- Rumus: token = ceil(kali x hari periode / (setiap x hari per satuan)); satuan hari=1, minggu=7, bulan=jumlah hari periode. Contoh Desember (31 hari): makan 2x/hari = 62; susu 3x/minggu = 14; galon 1x/2 minggu = 3.
+- Hanya frontend; backend tidak berubah (jumlah token tetap divalidasi server).
+
+## 2026-12-02 - Halaman Riwayat berfilter, tombol tambah melayang, aksi kartu rata kanan (#113)
+
+- Konteks: pemilik menilai riwayat hanya di Beranda akan memanjang jika data ribuan; tombol + tidak boleh kehilangan posisi kanan-bawah; tombol aksi kartu utama rata kanan.
+- Aksi Riwayat di kartu utama kini membuka /riwayat (bukan anchor). /riwayat memakai paginasi 20 per halaman dengan filter jenis, bulan kejadian, dan pencarian judul/catatan (param type, month, q; hanya aktif bersama page).
+- Tombol tambah (Tabungan/Jatah/Kebutuhan) kembali melayang kanan-bawah di atas navigasi; override #112 dicabut.
+- Skeleton ditambahkan juga pada kartu utama Beranda saat memuat.
+
+## 2026-12-02 - Perapian navbar dan Beranda (#112)
+
+- Navbar jadi 5 slot sejajar (Beranda, Jatah, +, Tabungan, Pengaturan); ikon pengaturan diganti slider; ikon grafik baru untuk Laporan.
+- Grid tile kantong 3 kolom agar tidak ada baris yatim; tautan Beranda dikelompokkan; jarak antarbagian memakai --sp-5.
+- Tombol tambah halaman tidak lagi melayang (menumpuk dengan FAB); teks Memuat diganti skeleton; rute tak dikenal diarahkan ke Beranda.
+- Dicatat setelah kode (terlewat di commit a41e6ec).
+
+## 2026-12-02 - Perapian UI/UX seluruh halaman (#111)
+
+**Pernyataan pemilik:** tidak semua data asal ditampilkan; pertimbangkan hierarki, highlight, halaman detail, paginasi dan tombol Lihat semua; aksi berupa teks mentah (mis. Kelola kebutuhan) diganti ikon; tambah umpan balik (loading, animasi) agar tidak terkesan ala kadarnya. Acuan: docs/frontend-reference dan design token.
+
+**Keputusan:** (1) Beranda: riwayat dibatasi 5 baris + Lihat semua ke halaman /riwayat berpaginasi (GET /api/transactions?page=); Laporan dan Riwayat periode menjadi pintasan ikon ringkas, bukan baris tautan bertumpuk. (2) Aksi teks diganti tombol ikon beraria-label. (3) Daftar diarsipkan dilipat. (4) Laporan dibagi per bagian dengan pilihan Tren, Selisih, Saldo. (5) Umpan balik: kerangka pemuat (skeleton), transisi halaman, efek tekan, masuk bertahap; semua dimatikan oleh prefers-reduced-motion. (6) Radius px mentah diganti token.
+
+## 2026-12-02 - Lingkup Fase 8: Laporan lintas periode
+
+- **Jenis:** Keputusan (jawaban pemilik atas tiga asumsi PRD 11)
+- **Keputusan (#110):** (1) Rentang periode: pilihan cepat 3, 6, 12 periode terakhir (bawaan 6) DAN pilihan bebas periode awal dan akhir. (2) Periode yang sedang berjalan ikut ditampilkan dan ditandai sementara. (3) Tombol tampilkan menurut tanggal kejadian ikut versi pertama (US4): hanya mengubah tampilan, potret ringkasan dan data tidak berubah; tanpa tombol, angka memakai periode pencatatan dan sel yang memuat catatan susulan ditandai dengan jumlah dan nominalnya. (4) Pustaka grafik mengikuti #91 (Chart.js + react-chartjs-2). (5) Laporan A (tren per kebutuhan), C (pola selisih), D (perkembangan saldo), tabel dan grafik; B dan E ditunda (#83).
+- **Dokumen yang diperbarui:** revision-log, roadmap (Fase 8), PRD 11 (asumsi menjadi resolved).
+- **Dampak kode:** ReportController dan service laporan (hanya baca), SPA layar Laporan, dependensi chart.js dan react-chartjs-2, tes Pest dan Vitest.
+
+---
+
+## 2026-12-02 - Lingkup Fase 7: Tutup Bulan dan riwayat
+
+- **Jenis:** Perubahan lingkup (permintaan pemilik: "Penuh sesuai PRD")
+- **Keputusan (#109):** (1) Tutup Bulan manual, hanya boleh sesudah tanggal akhir periode lewat, sasarannya periode disetujui tertua yang belum ditutup; tidak bisa dibatalkan, koreksi lewat entri susulan (assumed, confirm). (2) Satu transaksi basis data: sisa token tiap kebutuhan dan sisa Tekor dipindah ke Kantong Sisa (event pindah, alasan Tutup Bulan), pecahan sisa Dompet Utama dijalankan (Sisa Utama tidak menghitung pemasukan bertanggal periode baru, #71; bagian yang tidak dibagi terbawa otomatis), closed_at diisi, potret ringkasan disimpan di tabel period_closings (JSON, tidak diubah lagi). (3) Tagihan token yang belum dibayar: pemilik memilih bayar dulu (di layar Tagihan) atau menyetujui lanjutkan konversi; server menolak penutupan tanpa persetujuan itu dan menandai tagihannya "belum dibayar saat periode ditutup" di potret. (4) Ringkasan memuat pemasukan (tanpa Saldo Awal), pengeluaran per kategori, kembalian, tekor, token tambahan, pinjaman diambil/dikembalikan, tagihan tetap, saldo awal/akhir tiap kantong, dan perbandingan dengan periode sebelumnya (atau "tidak ada" bila periode pertama). (5) Saran Kantong Sisa hanya muncul bila ambang kantong_sisa_threshold diisi dan terlampaui. (6) Kunci periode: transaksi yang tercatat di periode tertutup tidak bisa dibatalkan; entri susulan tercatat di periode pencatatan dengan penanda susulan. (7) Ekspor CSV riwayat disertakan; PDF ditunda karena butuh dependensi baru (ADR-001) dan belum disetujui pemilik.
+- **Dokumen yang diperbarui:** revision-log, roadmap (Fase 7).
+- **Dampak kode:** migrasi period_closings; PeriodClosing (service) dan PeriodClosingController; kunci pembatalan di TransactionController; SPA layar Tutup Bulan dan Riwayat; DemoSeeder; tes Pest dan Vitest.
+
+---
+
+## 2026-12-01 - Nominal tanpa NaN dan titik ribuan otomatis
+
+- **Jenis:** Revisi (permintaan pemilik)
+- **Pernyataan/revisi:** Tidak boleh pernah tampil NaN; setiap isian nominal uang harus otomatis diberi titik ribuan ala Indonesia (10.000); semua halaman wajib memakai design token secara konsisten.
+- **Keputusan (#108):** (1) Satu pemformat rupiah bersama money.ts (nilai tidak valid tampil Rp 0). (2) Semua TextField berawalan Rp menampilkan titik ribuan sambil menyimpan angka murni. (3) Palet kategori dan warna kantong dipusatkan di token --cat-1..6 dan 	heme.ts, urutan sama di semua halaman. (4) Sisa warna, bayangan, dan ukuran huruf mentah di index.css dipindah ke token. (5) Perbaikan bug: API tagihan mengirim und sebagai string sedangkan SPA membaca und.total (penyebab NaN di layar Tagihan).
+- **Dokumen yang diperbarui:** revision-log.
+- **Dampak kode:** money.ts, 	heme.ts, ui.tsx, 	okens.css, index.css, halaman Beranda, Jatah, Kebutuhan, Tabungan, Tagihan, Riwayat, Catat.
+
+---
+
+## 2026-12-01 - Lingkup Fase 6: Biaya tetap
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "oke, lanjut, pastikan masih sesuai dengan acuan dokumen". Atas pertanyaan lingkup, pemilik memilih: cakupan "Daftar tagihan + dana tagihan + reminder semua tindakan"; status dibayar "Setuju usulan PRD"; tagihan tanpa perkiraan "Setuju, tidak dihitung"; dan dua butir Fase 5 yang tertunda dikerjakan lebih dulu.
+**Keputusan:** Keputusan #107. (1) Status "sudah dibayar" = ada transaksi aktif (tidak dibatalkan) untuk kebutuhan itu di periode berjalan: Keluar untuk cara bayar langsung, pakai token untuk cara bayar token; membatalkan transaksi mengembalikan status belum dibayar. (2) Pembayaran langsung memakai transaksi Keluar dengan need_id biaya tetap (kategori diambil dari kebutuhan, nominal bebas); kekurangannya memakai dialog penutup tanpa Dompet Utama sebagai sumber. (3) Jatuh tempo = tanggal kalender di dalam periode; tanggal 29-31 jatuh di hari terakhir bulan pendek; boleh diubah untuk periode berjalan saja lewat tabel bill_due_overrides. (4) Dana tagihan = jumlah perkiraan biaya tetap langsung yang belum dibayar; tanpa perkiraan tidak dihitung; uang tidak ditahan. (5) Reminder dihitung di server (BillFund::guard) dan dijalankan sebelum Pindah dari Dompet Utama, persetujuan dan penambahan jatah, Keluar (Other), serta tekor atau token tambahan yang mengambil dari Dompet Utama; pembayaran tagihan itu sendiri tidak memicu reminder. Server menjawab 409 berisi tagihan, dana tagihan, dan saldo sesudah tindakan; tindakan diulang dengan confirm_bill_reminder=true dan log ditandai reminder_tagihan. Reminder per tagihan sekali per hari (bill_reminders); tindakan berikutnya hari itu jalan tanpa dialog tetap dengan penanda. (6) Layar Tagihan baru di /tagihan, dibuka dari kartu di Beranda. (7) Dua butir Fase 5: tombol "kurangi jatah" di dialog pinjaman, dan Pindah di sheet Catat.
+**Dokumen yang diperbarui:** roadmap.md (Fase 6). PRD 07 tidak berubah.
+**Dampak kode:** migrasi bill_due_overrides dan bill_reminders; BillFund, BillController; penjaga reminder di TransactionController, TransferController, AllotmentController; SPA layar Tagihan, dialog reminder, kolom perkiraan di form kebutuhan; tes Pest dan Vitest.
+
+---
+## 2026-12-01 - Seeder data uji
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "sambil buatkan seeder deh agar bisa di test".
+**Keputusan:** Keputusan #106. DemoSeeder (hanya non-produksi, dijalankan manual dengan db:seed --class=DemoSeeder, tidak masuk DatabaseSeeder) membuat akun demo@kantongajaib.test / password, saldo awal, 3 kebutuhan, 2 tabungan (Dana Darurat sebagai pecahan pinjaman bawaan), jatah bulan ini yang disetujui, dan 5 transaksi contoh (pas, kembalian, tekor, masuk, keluar). Semua lewat endpoint API agar aturan bisnis sama; akun terpisah dari akun pemilik sungguhan (assumed, confirm).
+**Dokumen yang diperbarui:** codebase-map.md.
+**Dampak kode:** DemoSeeder.
+
+---
+## 2026-12-01 - Lingkup Fase 5: Transaksi dan penutup kekurangan
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "oke, lanjut". Atas pertanyaan lingkup, pemilik memilih: "Penuh PRD 04+05"; tempat mencatat: "FAB tengah di nav membuka sheet Catat transaksi"; koreksi salah catat: "Masukkan di Fase 5"; beberapa token dalam satu transaksi: "A: satu total uang asli untuk semua token". Pemilik juga meminta: tiap pertanyaan interaktif wajib lengkap dengan konteks dan contoh kasus (AGENTS.md bagian 5 diperjelas).
+**Keputusan:** Keputusan #105. (1) Tabel transactions mengelompokkan log tiap kejadian (kolom transaction_id di pocket_logs); jenis token, masuk, keluar, pindah; tanggal kejadian opsional, bila lampau ditandai susulan dengan tanggal aslinya di flags dan dicatat di periode berjalan (#54). (2) Pakai token: kantong kebutuhan dikurangi sebanyak token yang masih ada (saldo dibagi nilai token); token di atas itu adalah token tambahan di luar jatah, ditandai di log. Uang asli satu total untuk semua token. (3) Kembalian = nilai token jatah dikurangi uang asli bila positif, masuk Kantong Sisa. Tekor = uang asli dikurangi nilai token jatah bila positif, ditutup dari sumber. Kekurangan untuk token tambahan sama dengan uang asli dikurangi bagian jatah; kembalian hanya berasal dari token jatah (assumed, confirm: bayar kurang dari nilai token tambahan tidak menghasilkan kembalian). (4) Urutan saran kekurangan: Kantong Tekor, Kantong Sisa, Dompet Utama, Kantong Tabungan sebagai pinjaman; tiap kantong dihabiskan dulu, sisanya ke berikutnya; pecahan pinjaman: bawaan, atau saldo terbesar; saldo tabungan boleh minus. Server menghitung saran dan menandai tiap bagian "saran diterima" bila persis sama, selain itu "dipilih sendiri". Total sumber wajib pas dengan kekurangan. (5) Other: kategori Other dengan teks wajib, atau kategori Masuk/Keluar biasa yang cocok dengan jenisnya (agar "Jadikan kategori" berguna). Other Keluar memakai Dompet Utama sampai habis, sisanya lewat dialog (tanpa Dompet Utama sebagai sumber); Other Masuk menambah Dompet Utama; Other Pindah antar dua kantong dengan saldo cukup. Saran teks Other diambil dari teks yang pernah dipakai. (6) Koreksi: entri pembalik per transaksi (reverses_id), ditolak bila kantong yang harus dikurangi tidak cukup; transaksi asli ditandai dibatalkan. (7) Pinjaman = saldo minus pecahan tabungan; pengembalian manual Dompet Utama ke pecahan (event pengembalian), sebagian atau penuh. (8) Dialog pinjaman memuat saran kurangi jatah kebutuhan yang bersisa, memakai API ubah jatah Fase 4; dialog pengingat saat membuat jatah (#20) ditambahkan di halaman Jatah. (9) Letak: FAB nav tengah membuka sheet Catat transaksi; Riwayat Beranda memakai data nyata dengan tombol batalkan.
+**Dokumen yang diperbarui:** roadmap.md (Fase 5), AGENTS.md bagian 5, PRD 04 dan 05 tidak berubah.
+**Dampak kode:** migrasi transactions dan kolom transaction_id; TransactionController, LoanController, ShortfallPlanner; SPA sheet Catat transaksi, dialog penutup, Pinjaman di Tabungan, Riwayat Beranda; tes Pest dan Vitest.
+
+---
+## 2026-12-01 - Lingkup Fase 4: Jatah token bulanan
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** atas pertanyaan lingkup, pemilik memilih: "Penuh sesuai PRD (draf dari nol/periode lalu/template, simpan draf, setujui, tambah/kurangi di tengah periode, baris tabungan)"; kunci periode: "Pasang aturannya sekarang; periode pertama selalu boleh, periode berikutnya terkunci sampai Tutup Bulan ada"; letak layar: "Kartu/aksi di Beranda yang membuka halaman Jatah"; kebutuhan nonaktif: "Ikut tersalin, ditandai nonaktif, pemilik pilih pertahankan atau buang".
+**Keputusan:** Keputusan #104. (1) Satu jatah per periode (draf lalu disetujui); periode dihitung dari tanggal mulai periode di pengaturan, kunci berbentuk YYYY-MM dari tanggal mulai. (2) Butir jatah menyimpan salinan nama, kategori, nilai token; baris tabungan menyimpan pecahan dan nominal. (3) Persetujuan atomik: Dompet Utama ke kantong kebutuhan (event jatah) dan ke pecahan (event pindah); ditolak bila total melebihi saldo Dompet Utama, dengan pesan yang menyebut kelebihannya (assumed, confirm). (4) Jatah periode baru ditolak bila ada jatah periode sebelumnya yang belum ditutup (kolom closed_at, diisi Fase 8); periode pertama bebas. (5) Template: satu per akun, boleh memuat baris tabungan (assumed, confirm); jatah apa pun bisa disimpan sebagai template. (6) Ubah tengah periode: tambah memindahkan dari Dompet Utama; kurangi hanya sebanyak token yang masih utuh di kantong (saldo kantong dibagi nilai token, tanpa menunggu Fase 5), uang kembali ke Dompet Utama; baris tabungan hanya bisa ditambah. (7) Dialog pinjaman tabungan (#20) menunggu Fase 5 karena pinjaman belum ada. (8) Layar Jatah: kartu di Beranda, bukan tab baru. (9) Log baru memakai periode dari tanggal mulai periode, bukan bulan kalender.
+**Dokumen yang diperbarui:** roadmap.md (Fase 4), PRD 03 tidak berubah.
+**Dampak kode:** migrasi allotments, allotment_items, allotment_templates; PeriodService; AllotmentController; route; SPA halaman Jatah; tes Pest dan Vitest.
+
+---
+## 2026-12-01 - Lingkup Fase 3: Kantong Sisa dan Tabungan
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "lanjutkan proses developmentnya, stylenya sudah bagus". Atas pertanyaan lingkup, pemilik memilih: "Sesuai PRD penuh, termasuk tarik Kantong Sisa untuk Keluar/Other"; layar Tabungan sebagai "Tab baru di navigasi bawah"; pengarsipan pecahan hanya bila saldo nol.
+**Keputusan:** Keputusan #103. (1) Pecahan tabungan = kantong berjenis `tabungan` (nama bebas, target opsional, penanda pecahan pinjaman bawaan maksimal satu). (2) Pindah: Dompet Utama ke pecahan, pecahan ke pecahan, Kantong Sisa ke Dompet Utama atau pecahan; saldo sumber harus cukup; atomik; tercatat di log (event `pindah`). (3) Tarik dari Kantong Sisa: kategori Keluar (event `keluar`) atau Other dengan teks bebas wajib (assumed, confirm, sesuai PRD 06 bagian 6). (4) Pecahan hanya diarsipkan bila saldo nol (pinjaman belum ada sampai Fase 5, jadi cukup saldo). (5) Tiga angka Seharusnya/Pinjaman/Tersedia: Pinjaman baru bernilai setelah modul 05 (Fase 5); sampai itu layar menampilkan saldo saja. (6) Kembalian ke Kantong Sisa menunggu Fase 5 (transaksi). (7) Layar Tabungan: tab baru di navigasi bawah.
+**Dokumen yang diperbarui:** roadmap.md (Fase 3), PRD 06 tidak berubah.
+**Dampak kode:** migrasi kolom pockets (target, is_default_loan), PocketController, TransferController, route, SPA (tab Tabungan, Tarik dari Kantong Sisa), tes Pest dan Vitest.
+
+---## 2026-12-01 - Tipografi masuk token, breadcrumb, ikon Pengaturan
+
+**Jenis:** perubahan desain
+**Pernyataan/revisi:** pemilik: "ini lebih baik, pastikan itu di tulis di token ya, dan kita perlu membuat breadcrumb nya yang lebih baik deh; dan ini kok sepertinya sesak sekali ya iconnya di pengaturan".
+**Keputusan:** Keputusan #102. (1) Hierarki tipografi (judul halaman 20/600, judul bagian 14/600, judul baris 13.5/500, keterangan 11.5/400, angka 600 tabular, saldo 28/700, tombol 14/600, label field 11, nav 10.5) menjadi token `--type-*` di tokens.css; index.css hanya memakai token. (2) Breadcrumb "Beranda > Halaman" di topbar untuk halaman selain Beranda, dengan tautan kembali (assumed, confirm). (3) Ikon di tile Pengaturan 20px dalam tile 40px agar lega.
+**Dokumen yang diperbarui:** docs/architecture/04-design-system.md, work-log.md.
+**Dampak kode:** tokens.css, index.css, Shell.tsx, Icon (ukuran).
+
+---
+## 2026-12-01 - Pengaturan tampilan dihapus sementara (UI statis)
+
+**Jenis:** perubahan lingkup
+**Pernyataan/revisi:** pemilik: "hapus mengenai appearance nya saja agar kita mencapai kemiripan yang sesuai dulu, jadi static dulu".
+**Keputusan:** Keputusan #101. Fitur pengaturan tampilan (#97: tema, font, ukuran, kepadatan, sudut, aksen, gerak) dihapus dulu. UI statis: tema terang, font Poppins, satu set token. Skala token disesuaikan ke referensi (teks lebih kecil, jarak rapat, radius 16/12, tombol solid). Pilihan tampilan dapat dikembalikan setelah kemiripan dengan referensi tercapai (assumed, confirm).
+**Dokumen yang diperbarui:** docs/architecture/04-design-system.md, work-log.md.
+**Dampak kode:** hapus appearance.ts dan theme.ts, kartu Tampilan di SettingsPage, tombol tema di Shell, blok data-* di tokens.css, font tambahan, satu tes Vitest.
+
+---
+## 2026-12-01 - Form dan pengaturan dirombak mengikuti referensi
+
+**Jenis:** keputusan
+**Pernyataan/revisi:** pemilik: tampilan frontend, form, dan pengaturan terasa kuno dan tidak sesuai gaya referensi di docs/frontend-reference.
+**Keputusan:** Keputusan #100. Komponen form memakai gaya referensi (Finology/Payou): kolom isian dengan label kecil di dalam kotak, saklar, kontrol segmen, daftar baris berikon, dan lembar bawah (bottom sheet) untuk tambah data; halaman Pengaturan menjadi daftar berkelompok. Perilaku dan data tidak berubah. Detail visual (assumed, confirm).
+**Dokumen yang diperbarui:** docs/architecture/04-design-system.md, work-log.md.
+**Dampak kode:** frontend (ui.tsx baru, KebutuhanPage, SettingsPage, LoginPage, index.css).
+
+---
+
+## 2026-12-01 - Nama perintah teknis berbahasa Inggris
+
+**Jenis:** keputusan
+**Pernyataan/revisi:** pemilik: perintah-perintah teknis seharusnya berbahasa Inggris.
+**Keputusan:** Keputusan #99. Perintah artisan memakai bahasa Inggris: `akun:buat` menjadi `account:create`, `akun:atur-ulang-sandi` menjadi `account:reset-password` (kelas `CreateAccount`, `ResetPassword`). Teks bantuan dan pesan untuk pemilik tetap bahasa Indonesia. Nama rute API dan istilah domain (kebutuhan, kantong) tidak diubah; berlaku (assumed, confirm).
+**Dokumen yang diperbarui:** roadmap.md, work-log.md.
+**Dampak kode:** backend/app/Console/Commands, tes Pest.
+
+---
+
+## 2026-12-01 — Lingkup Fase 2 (data master dan kantong)
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** Fase 2 belum punya Definisi Selesai; ditanyakan ke pemilik setelah Fase 1 dan UI digabung ke develop.
+**Pernyataan/revisi:** pemilik memilih "data master + kantong sekaligus" dan "boleh arsipkan kebutuhan yang masih punya jatah, berlaku mulai jatah berikutnya".
+**Keputusan:** Keputusan #98. Fase 2 mencakup: tabel kategori, kebutuhan, kantong, dan log perpindahan (append-only, dijaga di database dengan trigger); seed kategori awal (#77); kantong Dompet Utama, Sisa, dan satu Kantong Token/Tekor per kebutuhan; API dan layar kelola kategori dan kebutuhan; daftar kantong dengan saldo dihitung dari log; daftar log dengan filter. Di luar Fase 2: gaji, saldo awal, Pindah, entri pembalik (Fase 5), kantong Tabungan dan pecahan (Fase 3), ekspor CSV log dan pemeriksaan konsistensi (P1, menyusul).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [roadmap.md](roadmap.md).
+**Dampak kode:** backend (migrasi, model, API, tes Pest) dan frontend (layar Kebutuhan, daftar kantong).
+
+---
+
+## 2026-12-01 — Pengaturan tampilan (font, ukuran, dan lain-lain)
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** uji beberapa font (Figtree, Plus Jakarta Sans, Outfit, Poppins) untuk UI.
+**Pernyataan/revisi:** "sebaiknya kita berikan opsi untuk mengubah-ubah font di pengaturan dan disimpan di semacam local storage user, ini nanti sesuai preferensi user".
+**Pernyataan lanjutan:** "berikan lebih banyak pilihan font dan sizing dan lain lain terkait appearance agar memudahkan UI UX".
+**Keputusan:** Keputusan #97, diperluas. Pilihan: tema (otomatis/terang/gelap); font (Poppins bawaan, Outfit, Plus Jakarta Sans, DM Sans, Inter, Manrope, Lexend, Nunito, Atkinson Hyperlegible, Sistem); ukuran teks (4 tingkat); kepadatan (rapat/normal/lega); sudut (tajam/normal/bulat); warna aksen (indigo bawaan, biru, ungu, hijau, teal, merah muda); kurangi gerakan. Semua lewat atribut data-* pada html yang menimpa token. Disimpan di localStorage (kunci kantong-font) per perangkat, tanpa tabel atau API. Daftar font dan bawaan (assumed, confirm).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [04-design-system.md](../architecture/04-design-system.md).
+**Dampak kode:** frontend saja (appearance.ts, tokens.css, SettingsPage).
+
+---
+
+## 2026-12-01 — Gaya UI didekatkan ke referensi
+
+**Jenis:** revisi keputusan
+**Konteks:** Hasil Fondasi UI dinilai tidak sama dengan sampel.
+**Pernyataan/revisi:** 'kok tidak sama dengan sample di gambar ya'; pemilik memilih 'dekatkan gaya: boleh kartu berwarna, gradasi halus, sudut lebih bulat'.
+**Keputusan:** Keputusan #96 merevisi sebagian #95: gradasi halus pada aksen (tombol, merek, panel sambutan), kartu berwarna untuk sorotan, radius lebih besar (20), bayangan lembut pada kartu. Tetap: satu aksen, tanpa kaca buram, angka tabular. (assumed, confirm)
+**Dokumen yang diperbarui:** architecture/04-design-system.md, spec (#96).
+**Dampak kode:** tokens.css, index.css, LoginPage, SettingsPage.
+
+---
+
+## 2026-12-01 — Arah UI/UX: referensi, tema terang dan gelap, aksen biru-indigo
+
+**Jenis:** keputusan
+**Konteks:** Fase 1 selesai tanpa desain visual; pemilik menambah 6 referensi di docs/frontend-reference dan meminta token UI dari referensi itu, tanpa tampilan generik ('AI slop').
+**Pernyataan/revisi:** Tema terang dan gelap sejak awal; aksen biru-indigo seperti referensi; UI/UX diimplementasikan untuk fitur yang sudah ada.
+**Keputusan:** Mobile-first dengan navigasi bawah; kartu datar tanpa gradasi, kaca, atau bayangan; satu warna aksen, warna hijau/merah hanya untuk data; angka tabular; istilah produk (kantong, token). Token ada di docs/architecture/04-design-system.md. Nilai detail (ukuran, jarak) bertanda (assumed, confirm).
+**Dokumen yang diperbarui:** architecture/04-design-system.md, spec (#95).
+**Dampak kode:** frontend/src (token CSS, kerangka aplikasi, halaman masuk dan pengaturan).
+
+---
+
+## 2026-12-01 — Fase 0 dikonfirmasi dan stack dipilih
+
+**Jenis:** keputusan
+**Konteks:** memulai Fase 0 setelah semua pertanyaan terbuka terjawab.
+**Pernyataan/revisi:** pemilik memilih Laravel 13 (semula Laravel 12; diubah setelah pemilik menanyakannya dan Laravel 13 terbukti rilis dan cocok dengan PHP 8.3), Vite + React 19 + TypeScript dengan TanStack Query, React Router, vite-plugin-pwa; Sanctum; Pest dan Vitest; PDF ditunda; scaffold keduanya sekaligus.
+**Keputusan:** Keputusan #94. Definisi Selesai Fase 0 adalah usulan (assumed, confirm).
+**Dokumen yang diperbarui:** [ADR-001](../architecture/00-tech-stack-adr.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md), [spesifikasi](../spec/specification.md).
+**Dampak kode:** membuat `backend/` dan `frontend/`.
+
+## 2026-12-01 — Sisa pertanyaan dan asumsi dihabiskan (O2, #91-#93)
+
+**Jenis:** keputusan · perubahan perilaku
+**Konteks:** pemilik meminta seluruh pertanyaan terbuka dan asumsi dituntaskan.
+**Pernyataan/revisi:** O2 Chart.js + react-chartjs-2; nominal boleh ada sen; tekor per transaksi dan token tambahan selalu lewat dialog; alur review, tanggal mulai periode 1-28, dan rumusan masalah dikonfirmasi.
+**Keputusan:** Keputusan #91, #92 (mengubah asumsi #68 dan #72), #93. Diagram alur 1 dan user story PRD 05 sudah disesuaikan.
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [data model](../architecture/02-data-model.md), [alur](../architecture/03-flow-diagrams.md), PRD 00, 01, 02, 05, [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
+## 2026-12-01 — Detail cadangan diputuskan (O22)
+
+**Jenis:** keputusan
+**Konteks:** menjawab O22, detail cadangan dari Keputusan #82.
+**Pernyataan/revisi:** pemilik memilih simpan 30 hari saja, salinan luar VPS ke Google Drive atau Dropbox, unduhan manual dua format, dan email bila cadangan otomatis gagal.
+**Keputusan:** Keputusan #90. Catatan: email gagal-cadangan butuh SMTP sebelum modul 09 (Rilis 4); mekanismenya (assumed, confirm). Pilihan Google Drive atau Dropbox diputuskan di Fase 0.
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md), [modul 10](../prd/10-akun-dan-pengaturan.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
+## 2026-12-01 — Urutan rilis diubah: laporan Rilis 3, notifikasi Rilis 4
+
+**Jenis:** perubahan lingkup
+**Konteks:** membahas sisa O2 setelah isi dan bentuk laporan diputuskan.
+**Pernyataan/revisi:** pemilik memilih "Rilis 3, notifikasi ke Rilis 4".
+**Keputusan:** Keputusan #89 mengubah #75: empat rilis (1 inti uang; 2 biaya tetap dan Tutup Bulan; 3 laporan; 4 notifikasi). Alasan: fungsi pokok app adalah belajar dari riwayat (#52). Sebelum Rilis 4, pengingat hanya berupa penanda di layar.
+**Dokumen yang diperbarui:** [PRD README](../prd/README.md), [00-overview.md](../prd/00-overview.md), modul PRD 01, 05, 06, 07, 08, 09, 10, 11, [roadmap.md](roadmap.md), [checklist.md](checklist.md), [spesifikasi](../spec/specification.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
+## 2026-12-01 — Daftar modul PRD dan lingkup rilis dikonfirmasi
+
+**Jenis:** keputusan · perubahan lingkup
+**Konteks:** membahas O6 setelah celah simulasi (O7–O15) terjawab.
+**Pernyataan/revisi:** pemilik memilih daftar sepuluh modul (usulan asisten, ditambah modul baru Akun dan pengaturan, dengan Laporan ditunda) dan rilis bertahap tiga tahap.
+**Keputusan:** Keputusan #74 dan #75 di spesifikasi. Berkas modul PRD belum dibuat; urutan fase di dalam Rilis 1 masih `(assumed, confirm)`.
+**Dokumen yang diperbarui:** [PRD README](../prd/README.md), [00-overview.md](../prd/00-overview.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md), [spesifikasi](../spec/specification.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dampak kode:** tidak ada (belum ada kode).
+
+## 2026-12-01 — Kerangka dokumentasi dibuat
+
+**Jenis:** dokumen/bagian tidak berlaku · keputusan
+**Konteks:** kickoff proyek; kerangka dokumentasi dibuat dengan skill project-docs-lifecycle setelah brainstorming selesai.
+**Pernyataan/revisi:** pemilik memilih paket dokumen opsional data-model, flows, design-system, dan copilot. Pemilik menyatakan tidak ada klien atau pihak luar dan seluruh keputusan serta review ada padanya.
+**Keputusan:**
+- Paket uat, server-access, audit, dan review-package **tidak dipilih** (tidak ada pihak luar, belum ada kode, belum ada lingkungan uji). Dapat ditambahkan nanti dengan `scaffold.sh --with <paket> --packs-only`.
+- Spesifikasi disarikan dari `docs/catatan-diskusi.md` (Keputusan #1–#56), ditambah #57–#64 dari kickoff. Catatan diskusi dibiarkan sebagai arsip.
+- Berkas modul PRD belum dibuat karena daftar modul belum dikonfirmasi (O6).
+**Dokumen yang diperbarui:** seluruh kerangka di [docs/](../INDEX.md); [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md).
+**Dampak kode:** tidak ada (belum ada kode).
