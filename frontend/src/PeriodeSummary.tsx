@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { groups } from './kantongGroups'
-import { Chip } from './ui'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
 import type { ClosingSummary } from './api'
@@ -16,7 +15,7 @@ function Stat({ label, value, icon = 'coin', n = 0 }: { label: string; value: st
   )
 }
 
-export function SaldoRows({ pockets }: { pockets: ClosingSummary['pockets'] }) {
+export function SaldoRows({ pockets, showOpening = false }: { pockets: ClosingSummary['pockets']; showOpening?: boolean }) {
   return (
     <ul className="rows">
       {pockets.map((p, n) => (
@@ -24,7 +23,7 @@ export function SaldoRows({ pockets }: { pockets: ClosingSummary['pockets'] }) {
           <span className="tile-ic"><Icon name="wallet" /></span>
           <Link to={p.kind in groups ? `/kantong/${p.kind}` : '/tabungan'} className="row-main row-link">
             <strong>{p.pocket}</strong>
-            <small>Awal {rp(p.opening)}</small>
+            {showOpening && <small>Awal {rp(p.opening)}</small>}
           </Link>
           <b className="row-amt">{rp(p.closing)}</b>
         </li>
@@ -92,11 +91,10 @@ export default function PeriodeSummary({ s, saldoHref }: { s: ClosingSummary; sa
           <div className="sec-head"><h2 id="h-bill">Biaya tetap</h2></div>
           <ul className="rows">
             {s.bills.map((b) => (
-              <li key={b.name} className="row">
-                <span className="row-main">
-                  <strong>{b.name} <Chip tone={b.paid ? 'accent' : 'warn'}>{b.paid ? 'Dibayar' : 'Belum'}</Chip></strong>
-                </span>
-                {b.paid_amount && <b className="row-amt">{rp(b.paid_amount)}</b>}
+              <li key={b.name} className="row" style={tone(palet[0])}>
+                <span className="tile-ic"><Icon name="calendar" /></span>
+                <span className="row-main"><strong>{b.name}</strong></span>
+                {b.paid ? (b.paid_amount && <b className="row-amt">{rp(b.paid_amount)}</b>) : <span className="row-val">Belum</span>}
               </li>
             ))}
           </ul>
@@ -108,14 +106,16 @@ export default function PeriodeSummary({ s, saldoHref }: { s: ClosingSummary; sa
           <div className="sec-head"><h2 id="h-tutup">Saat ditutup</h2></div>
           <ul className="rows">
             {s.penutupan.sisa_dipindah.map((m) => (
-              <li key={m.pocket} className="row">
-                <span className="row-main"><strong>Sisa {m.pocket}</strong><small>Dipindah ke Kantong Sisa</small></span>
+              <li key={m.pocket} className="row" style={tone(palet[0])}>
+                <span className="tile-ic"><Icon name="restore" /></span>
+                <span className="row-main"><strong>{m.pocket} → Kantong Sisa</strong></span>
                 <b className="row-amt">{rp(m.amount)}</b>
               </li>
             ))}
             {s.penutupan.pecahan_utama.map((m) => (
-              <li key={m.pocket} className="row">
-                <span className="row-main"><strong>Sisa Dompet Utama</strong><small>Dibagi ke {m.pocket}</small></span>
+              <li key={m.pocket} className="row" style={tone(palet[1])}>
+                <span className="tile-ic"><Icon name="swap" /></span>
+                <span className="row-main"><strong>Dompet Utama → {m.pocket}</strong></span>
                 <b className="row-amt">{rp(m.amount)}</b>
               </li>
             ))}

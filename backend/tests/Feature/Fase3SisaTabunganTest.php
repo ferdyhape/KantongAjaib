@@ -95,7 +95,7 @@ it('menarik Kantong Sisa untuk Keluar atau Other dan memindahkannya ke Dompet Ut
     $this->postJson('/api/transfers', ['from_pocket_id' => $sisa, 'to_pocket_id' => $utama, 'amount' => '20000'])->assertCreated();
 
     expect(balanceOf($sisa))->toBe('40000.00')->and(balanceOf($utama))->toBe('20000.00');
-    expect($this->getJson('/api/log?event=keluar')->json('data.0.reason'))->toBe('Other: Hadiah');
+    expect($this->getJson('/api/log?event=keluar')->json('data.0.reason_detail'))->toBe('Hadiah');
 });
 
 it('mengarsipkan pecahan hanya bila saldonya nol dan tidak lintas akun', function () {

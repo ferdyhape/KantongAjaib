@@ -59,7 +59,8 @@ return new class extends Migration
             $table->foreignId('from_pocket_id')->nullable()->constrained('pockets');
             $table->foreignId('to_pocket_id')->nullable()->constrained('pockets');
             $table->decimal('amount', 15, 2);
-            $table->string('reason', 255);
+            $table->string('reason', 120);
+            $table->string('reason_detail', 255)->nullable();
             $table->string('reference', 120)->nullable();
             $table->string('period', 7); // YYYY-MM
             $table->foreignId('need_id')->nullable()->constrained('needs');

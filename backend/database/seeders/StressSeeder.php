@@ -81,7 +81,7 @@ class StressSeeder extends DemoSeeder
         $keluarCats = $cats->only(['Makan', 'Transport', 'Hiburan', 'Zakat', 'Hobi', 'Pendidikan', 'Kesehatan', 'Bensin', 'Hadiah'])->values()->all();
 
         DB::table('pocket_logs')->insert([
-            'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $utama, 'reason' => 'Saldo awal uji',
+            'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $utama, 'reason' => 'Saldo awal', 'reason_detail' => 'Data uji',
             'amount' => '40000000.00', 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
         ]);
 
@@ -112,7 +112,7 @@ class StressSeeder extends DemoSeeder
             ['Laptop', '15000000', false], ['X', '500000', false], ['Dana pensiun dini', '1000000000', false]] as [$n, $t, $loan]) {
             $pockets[] = $this->api('POST', '/api/pockets', ['name' => $n, 'target' => $t, 'is_default_loan' => $loan])['id'];
             DB::table('pocket_logs')->insert([
-                'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => end($pockets), 'reason' => 'Saldo awal uji',
+                'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => end($pockets), 'reason' => 'Saldo awal', 'reason_detail' => 'Data uji',
                 'amount' => (string) mt_rand(0, 6000000), 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
             ]);
         }

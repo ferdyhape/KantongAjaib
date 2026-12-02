@@ -131,7 +131,6 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <span className="tile-ic sm"><Icon name="bell" /></span>
           <span className="row-main">
             <strong>Jenis dan saluran</strong>
-            <small>Mati, di app, atau app + email per jenis</small>
           </span>
           <Icon name="chev" />
         </Link>
@@ -141,7 +140,6 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <span className="tile-ic sm">          <Icon name="tag" /></span>
           <span className="row-main">
             <strong>Kebutuhan</strong>
-            <small>Tiap kebutuhan punya kantong sendiri</small>
           </span>
           <Icon name="chev" />
         </Link>
@@ -151,7 +149,6 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <span className="tile-ic sm"><Icon name="download" /></span>
           <span className="row-main">
             <strong>Basis data penuh</strong>
-            <small>.sql.gz</small>
           </span>
           <Icon name="chev" />
         </a>
@@ -159,7 +156,6 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <span className="tile-ic sm"><Icon name="download" /></span>
           <span className="row-main">
             <strong>Satu berkas per tabel</strong>
-            <small>ZIP CSV</small>
           </span>
           <Icon name="chev" />
         </a>

@@ -9,8 +9,10 @@ import { EmptyState, ErrorState } from './ui'
 
 const flagLabel: Record<string, string> = { susulan: 'Susulan', otomatis: 'Otomatis' }
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const clock = (iso: string) =>
+  new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
 
 /** Rincian satu entri log: semua keterangan yang tidak muat di daftar. */
 export default function LogDetailPage() {
@@ -43,11 +45,13 @@ export default function LogDetailPage() {
       <section aria-labelledby="h-rinci" className="hari">
         <div className="sec-head"><h2 id="h-rinci">Rincian</h2></div>
         <dl className="detail">
-          <dt>Waktu</dt><dd>{when(l.occurred_at)}</dd>
+          <dt>Tanggal</dt><dd>{day(l.occurred_at)}</dd>
+          <dt>Jam</dt><dd>{clock(l.occurred_at)}</dd>
           <dt>Periode</dt><dd>{l.period}</dd>
           {l.from_name && (<><dt>Dari</dt><dd><Link to={`/log?pocket_id=${l.from_pocket_id}`}>{l.from_name}</Link></dd></>)}
           {l.to_name && (<><dt>Ke</dt><dd><Link to={`/log?pocket_id=${l.to_pocket_id}`}>{l.to_name}</Link></dd></>)}
           {l.reason && (<><dt>Alasan</dt><dd>{l.reason}</dd></>)}
+          {l.reason_detail && (<><dt>Keterangan</dt><dd>{l.reason_detail}</dd></>)}
           {l.reference && (<><dt>Referensi</dt><dd>{l.reference}</dd></>)}
           {l.flags && l.flags.length > 0 && (<><dt>Tanda</dt><dd>{l.flags.map((f) => flagLabel[f] ?? f).join(', ')}</dd></>)}
           {l.reverses_id && (<><dt>Membatalkan</dt><dd><Link to={`/log/${l.reverses_id}`}>Lihat entri asli</Link></dd></>)}

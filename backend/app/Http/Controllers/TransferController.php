@@ -47,7 +47,7 @@ class TransferController extends Controller
                 'from_pocket_id' => $from->id,
                 'to_pocket_id' => $to->id,
                 'amount' => $data['amount'],
-                'reason' => $this->reason($from, $to, $data['note'] ?? null),
+                ...$this->reason($from, $to, $data['note'] ?? null),
                 'flags' => $flags ?: null,
             ]);
         });
@@ -84,7 +84,8 @@ class TransferController extends Controller
                 'from_pocket_id' => $sisa->id,
                 'to_pocket_id' => null,
                 'amount' => $data['amount'],
-                'reason' => $note === '' ? $category->name : $category->name.': '.$note,
+                'reason' => $category->name,
+                'reason_detail' => $note === '' ? null : $note,
                 'reference' => $category->name,
             ]);
         });
@@ -99,13 +100,13 @@ class TransferController extends Controller
         }
     }
 
-    private function reason(Pocket $from, Pocket $to, ?string $note): string
+    private function reason(Pocket $from, Pocket $to, ?string $note): array
     {
         $base = $to->kind === 'tabungan' && $from->kind === 'utama'
             ? 'Nabung ke '.$to->name
             : 'Pindah '.$from->name.' ke '.$to->name;
         $note = trim((string) $note);
 
-        return $note === '' ? $base : $base.': '.$note;
+        return ['reason' => $base, 'reason_detail' => $note === '' ? null : $note];
     }
 }

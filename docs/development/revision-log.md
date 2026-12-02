@@ -64,6 +64,29 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #143 · Kurangi teks: lencana jumlah dan peringatan terlambat
+
+- Arahan pemilik: kurangi teks yang tidak perlu; bila bisa diwakili ikon/angka, wakili; baru bila tak bisa semuanya, baris kedua.
+- Beranda: 'Jatah token bulanan' tanpa deskripsi; 'Tagihan bulan ini' satu baris dengan lencana jumlah belum dibayar (`count-badge`, bulat seperti lonceng); 'Tutup bulan {periode}' satu baris.
+- Tagihan terlambat jadi peringatan di atas Beranda (`alert-bar`, tautan ke /tagihan). Tombol X menyembunyikan lewat `sessionStorage` (muncul lagi setelah browser ditutup dan dibuka).
+- Dana tagihan dan 'terlambat' tidak lagi di kartu; dana tetap di halaman Tagihan.
+
+## #142 · Baris dengan tautan judul bisa diketuk penuh
+
+- Temuan scan R3: tautan judul di baris hanya setinggi 16px. `.row-link::after` meregang ke seluruh baris; tombol/tautan lain di baris tetap di atasnya.
+
+## #141 · Tombol sekunder lebar seragam
+
+- Temuan pemilik: tombol di bawah kartu tidak seragam (ada ikon di depan, ada chevron, ada yang tanpa ikon; jarak ke kartu 10/20/28px).
+- Aturan: tombol `btn wide soft` memakai chevron di belakang hanya bila membuka halaman lain; tombol aksi (sheet, batalkan, bagikan, simpan) tanpa ikon. Tidak ada ikon di depan.
+- Jarak tombol ke kartu/daftar di atasnya selalu `--sp-3`; di dalam kartu mengikuti `gap` kartu (`--sp-4`).
+- Kode: ikon di 'Tarik dari Kantong Sisa' dan 'Bagikan' dihapus; CSS `.page-in > .btn.wide.soft` dan `.card > .chart-box`. Skrip audit: `frontend/e2e/ui-audit.mjs` dan `btn-audit.mjs`.
+
+## #140 · Baris kartu data: satu teks
+
+- **Keputusan pemilik:** kartu baris yang mewakili satu data sebaiknya hanya satu teks (nama + nominal sebaris); baris teks kedua (small, chip) hanya bila terpaksa dan informasinya memang perlu di situ. Perluasan #137.
+- Penerapan: Tabungan (persen/"Tanpa target"/"Hasil hemat terkumpul"/"Perlu dikembalikan" dibuang, progres tetap sebagai bilah; tombol Tarik Kantong Sisa menjadi tombol lebar di bawah baris), Kantong (catatan frekuensi hanya bila "habis"), Kebutuhan (jenis dan "per token" dibuang; ada di detail), Beranda dan Pengaturan (keterangan kecil dibuang), Pengingat dan Tutup Bulan (jatuh tempo menjadi nilai kanan; "Masuk ke Kantong Sisa" pindah ke judul bagian), ringkasan periode ("A → Kantong Sisa"), Riwayat periode ("Pemasukan/Keluar" dibuang; saldo "Awal" hanya di halaman saldo penuh), Jatah ("Tabungan" dibuang). Dipertahankan karena perlu: jatuh tempo di Tagihan, pilihan awal Jatah, "Dibatalkan" di Riwayat/Log, rincian token di butir Jatah.
+
 ## #139 · Audit kepatuhan UI: perbaikan temuan statis
 
 - **Konteks:** pemilik meminta audit penuh berdasar ui-compliance-checklist.md; agen menjalankan sampai selesai, tanpa commit sebelum direview pemilik.
@@ -466,3 +489,11 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 - (#139 lanjutan) Tagihan: judul + chip 'Terlambat' kini boleh turun baris (nama tidak lagi terpotong jadi 'Cici…'); chip Tutup Bulan min-width 44px.
 - (#139 lanjutan) rpShort memakai spasi tak-terputus agar "Rp 91,6 jt" tidak pecah baris (Riwayat Periode).
 - (#139 lanjutan) Daftar Kebutuhan: info frekuensi di baris kini teks polos (FreqNote), chip hanya di halaman detail; nama panjang di baris Tabungan dibungkus .row-name (maks 2 baris, ikon pinjaman tetap terlihat, jarak ikon dirapikan).
+
+### #144 - Rincian dalam kartu, jarak baris Log, ikon prefs notifikasi
+- .hari > .detail kini kartu (surface, padding --sp-4, gap --sp-4) agar tidak sesak.
+- Daftar .trx diberi jarak --sp-2; baris Log hanya menampilkan jam.
+- Baris preferensi notifikasi memakai ikon (email/penting/custom/mati) dengan aria-label.
+- Fix: karakter n literal di baris prefs notifikasi dihapus; .page-in > .stack-actions jaraknya disamakan (--sp-3); rincian tetap label kiri / nilai kanan di semua baris (tanpa penumpukan) agar konsisten.
+- Rincian Log: Waktu dipecah jadi Tanggal + Jam (sampai detik). Kolom pocket_logs.reason dipecah: reason (judul, maks 120) + reason_detail (keterangan, nullable, maks 255), diisi terpisah oleh semua penulis (jatah, pindah, transaksi, tutup bulan, pinjaman). Migrasi awal diedit langsung (pra-rilis; deploy dengan migrate:fresh). Rincian Log menampilkan baris Alasan + Keterangan.
+- Fix: day/clock di LogDetailPage (ReferenceError); chip nominal cepat (000, +1rb, ...) tidak lagi ditarik ke atas (.quick-amt margin-top 0).

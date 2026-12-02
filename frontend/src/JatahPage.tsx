@@ -272,9 +272,7 @@ export default function JatahPage() {
                     <span className="tile-ic"><Icon name={i.kind === 'token' ? 'tag' : 'bag'} /></span>
                     <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'edit', id: i.id })} aria-label={`Ubah ${i.name}`}>
                       <strong>{i.name} {i.inactive && <Chip tone="bad">Nonaktif</Chip>}</strong>
-                      <small>
-                        {i.kind === 'token' ? `${i.tokens} token × ${rp(i.token_value ?? 0)}` : 'Tabungan'}
-                      </small>
+                      {i.kind === 'token' && <small>{i.tokens} token × {rp(i.token_value ?? 0)}</small>}
                     </button>
                     <b className="row-amt">{rp(i.amount)}</b>
                   </li>

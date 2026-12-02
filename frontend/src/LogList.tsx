@@ -70,7 +70,7 @@ export default function LogList({ items, grouped = true }: { items: PocketLogRow
             <span className="ic"><Icon name={eventIcon[l.event] ?? (inn ? 'coin' : 'up')} /></span>
             <span className="ket">
               <span className="ket-title">{route}</span>
-              <small>{eventLabel[l.event] ?? l.event} · {hour(l.occurred_at)}</small>
+              <small>{hour(l.occurred_at)}</small>
             </span>
             <span className={inn ? 'jml masuk' : 'jml'}>{l.direction ? (inn ? '+' : '-') : ''}{rp(l.amount)}</span>
           </>

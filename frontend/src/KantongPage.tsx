@@ -39,7 +39,7 @@ export default function KantongPage() {
       <span className="tile-ic"><Icon name={group.icon} /></span>
       <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
-        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!) && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
+        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!)?.done && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
       </Link>
       <b className="row-amt">{rp(Number(p.balance))}</b>
     </li>

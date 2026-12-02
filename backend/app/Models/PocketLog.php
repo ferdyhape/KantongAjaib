@@ -15,10 +15,15 @@ class PocketLog extends Model
 
     protected $hidden = ['user_id'];
 
-    /** Kolom reason 255 karakter; catatan panjang dari pengguna dipotong supaya tidak menjadi galat 500. */
+    /** Judul alasan 120 dan keterangan 255 karakter; teks panjang dari pengguna dipotong supaya tidak menjadi galat 500. */
     protected function reason(): Attribute
     {
-        return Attribute::set(fn (string $v) => Str::limit($v, 254, '…'));
+        return Attribute::set(fn (string $v) => Str::limit($v, 119, '…'));
+    }
+
+    protected function reasonDetail(): Attribute
+    {
+        return Attribute::set(fn (?string $v) => $v === null || $v === '' ? null : Str::limit($v, 254, '…'));
     }
 
     protected function casts(): array

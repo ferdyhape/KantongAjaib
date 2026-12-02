@@ -8,11 +8,6 @@ import { tokPalet, tone } from './theme'
 import { KebutuhanSkeleton } from './Skeletons'
 
 
-function describe(n: Need) {
-  if (n.type === 'tetap') return `Tetap, tiap tanggal ${n.due_day}`
-  return n.is_tekor ? 'Fleksibel, boleh minus' : 'Fleksibel'
-}
-
 function NeedForm({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient()
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
@@ -125,12 +120,8 @@ export default function KebutuhanPage() {
       <span className="tile-ic"><Icon name={n.type === 'tetap' ? 'calendar' : 'coin'} /></span>
       <span className="row-main">
         <strong>{n.name}</strong>
-        <small>{describe(n)}</small>
       </span>
-      <span className="row-end">
-        <b>{rp(n.token_value)}</b>
-        <small>per token</small>
-      </span>
+      <b className="row-amt">{rp(n.token_value)}</b>
       <button
         type="button"
         className="round small"

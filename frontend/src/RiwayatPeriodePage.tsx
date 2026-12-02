@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { PeriodeDetailSkeleton, PeriodeListSkeleton } from './Skeletons'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
-import { Amt, EmptyState, ErrorState } from './ui'
+import { EmptyState, ErrorState } from './ui'
 import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
@@ -16,7 +16,7 @@ export function RiwayatPeriodePage() {
     <>
       <h1 className="sr-only">Riwayat periode</h1>
       <section aria-labelledby="h-periode" className="hari">
-        <div className="sec-head"><h2 id="h-periode">Periode yang sudah ditutup</h2></div>
+        <div className="sec-head"><h2 id="h-periode">Pengeluaran per periode yang ditutup</h2></div>
         {isError && !data ? (
           <ErrorState onRetry={() => refetch()} retrying={isFetching} />
         ) : isPending ? (
@@ -31,12 +31,8 @@ export function RiwayatPeriodePage() {
                   <span className="tile-ic"><Icon name="calendar" /></span>
                   <span className="row-main">
                     <strong>{periodLabel(r.period)}</strong>
-                    <small>Pemasukan <Amt v={r.income} /></small>
                   </span>
-                  <span className="row-end">
-                    <small>Keluar</small>
-                    <b className="row-amt">{rp(r.spending_total)}</b>
-                  </span>
+                  <b className="row-amt">{rp(r.spending_total)}</b>
                   <Icon name="chev" />
                 </Link>
               </li>
@@ -78,7 +74,7 @@ export function RiwayatPeriodeSaldo() {
     <>
       <h1 className="sr-only">Saldo kantong {periodLabel(data.period)}</h1>
       <div className="sec-head"><h2>Saldo kantong {periodLabel(data.period)}</h2></div>
-      <SaldoRows pockets={data.summary.pockets} />
+      <SaldoRows pockets={data.summary.pockets} showOpening />
     </>
   )
 }

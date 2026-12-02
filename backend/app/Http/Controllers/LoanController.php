@@ -59,7 +59,8 @@ class LoanController extends Controller
                 'from_pocket_id' => $utama->id,
                 'to_pocket_id' => $pocket->id,
                 'amount' => $amount,
-                'reason' => 'Kembalikan pinjaman ke '.$pocket->name.($note === '' ? '' : ': '.$note),
+                'reason' => 'Kembalikan pinjaman ke '.$pocket->name,
+                'reason_detail' => $note === '' ? null : $note,
                 'reference' => 'pinjaman',
                 'flags' => ['pengembalian' => true],
             ]);

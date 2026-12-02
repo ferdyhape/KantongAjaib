@@ -94,7 +94,7 @@ it('membuat pecahan tabungan dari halaman Tabungan', async () => {
   await user.type(screen.getByLabelText(/Target/), '1000000')
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   expect(await screen.findByText('Dana Darurat')).toBeInTheDocument()
-  expect(screen.getByText(/^0%/)).toBeInTheDocument()
+  expect(screen.getByRole('progressbar', { name: 'Progres Dana Darurat' })).toBeInTheDocument()
 })
 
 it('membuat jatah dari nol dan menampilkan draf', async () => {
@@ -141,7 +141,7 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
   await user.selectOptions(screen.getByLabelText('Kategori'), '5')
   await user.type(screen.getByLabelText(/Nilai satu token/), '10000')
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByText('Fleksibel')).toBeInTheDocument()
+  expect(await screen.findByText('Jajan')).toBeInTheDocument()
   expect(screen.getByText('Rp 10.000')).toBeInTheDocument()
 })
 it('mencatat token yang kurang lalu menutup dari kantong lain', async () => {

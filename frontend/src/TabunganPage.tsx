@@ -217,16 +217,13 @@ export default function TabunganPage() {
         <span className="tile-ic"><Icon name="bag" /></span>
         <Link to={`/tabungan/${p.id}`} className="row-main row-link" aria-label={`Buka ${p.name}`}>
           <strong className="row-title"><span className="row-name">{p.name}</span>{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
-          <span className="row-sum">
-            <b className="row-amt">{rp(p.balance)}</b>
-            <small>{target > 0 ? `${Math.round(pct)}%` : 'Tanpa target'}</small>
-          </span>
           {target > 0 && (
             <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
               <i style={{ width: `${pct}%` }} />
             </span>
           )}
-</Link>
+        </Link>
+        <b className="row-amt">{rp(p.balance)}</b>
         {!p.archived && (
           <button type="button" className="round small" aria-label={`Pindah dari ${p.name}`} title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: p.id })}>
             <Icon name="swap" />
@@ -242,6 +239,7 @@ export default function TabunganPage() {
   }
   return (
     <>
+      <h1 className="sr-only">Tabungan</h1>
       <section className="balance" aria-label="Total tabungan">
         <div>
           <p className="lbl">Total tabungan</p>
@@ -263,17 +261,14 @@ export default function TabunganPage() {
               <span className="tile-ic"><Icon name="coin" /></span>
               <Link to="/kantong/sisa" className="row-main row-link">
                 <strong>{sisa.name}</strong>
-                <b className="row-amt">{rp(sisa.balance)}</b>
-                <small>Hasil hemat terkumpul</small>
               </Link>
-              <button type="button" className="round small" aria-label="Tarik dari Kantong Sisa" title="Tarik" onClick={() => setDialog({ kind: 'withdraw' })}>
-                <Icon name="up" />
-              </button>
+              <b className="row-amt">{rp(sisa.balance)}</b>
               <button type="button" className="round small" aria-label="Pindah dari Kantong Sisa" title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: sisa.id })}>
                 <Icon name="swap" />
               </button>
             </li>
           </ul>
+          <button type="button" className="btn wide soft" onClick={() => setDialog({ kind: 'withdraw' })}>Tarik dari Kantong Sisa</button>
         </section>
       )}
 
@@ -297,9 +292,8 @@ export default function TabunganPage() {
                 <span className="tile-ic"><Icon name="alert" /></span>
                 <span className="row-main">
                   <strong className="row-title">{l.name}</strong>
-                  <b className="row-amt">{rp(l.owed)}</b>
-                  <small>Perlu dikembalikan</small>
                 </span>
+                <b className="row-amt">{rp(l.owed)}</b>
                 <button type="button" className="round small" aria-label={`Kembalikan pinjaman ${l.name}`} title="Kembalikan" onClick={() => setDialog({ kind: 'repay', loan: l })}>
                   <Icon name="restore" />
                 </button>

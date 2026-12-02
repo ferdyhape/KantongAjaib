@@ -103,7 +103,7 @@ class PeriodClosing
                 if ($bal > 0.005) {
                     Ledger::record($user->id, [
                         'event' => 'pindah', 'from_pocket_id' => $p->id, 'to_pocket_id' => $sisa->id, 'amount' => $bal,
-                        'reason' => $label.': sisa '.$p->name, 'reference' => 'tutup_bulan:'.$a->period,
+                        'reason' => $label, 'reason_detail' => 'sisa '.$p->name, 'reference' => 'tutup_bulan:'.$a->period,
                         'need_id' => $p->need_id, 'flags' => ['tutup_bulan' => true],
                     ]);
                     $moved[] = ['pocket' => $p->name, 'amount' => self::m($bal)];
@@ -128,7 +128,7 @@ class PeriodClosing
                 }
                 Ledger::record($user->id, [
                     'event' => 'pindah', 'from_pocket_id' => $utama->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
-                    'reason' => $label.': sisa Dompet Utama ke '.$target->name, 'reference' => 'tutup_bulan:'.$a->period,
+                    'reason' => $label, 'reason_detail' => 'sisa Dompet Utama ke '.$target->name, 'reference' => 'tutup_bulan:'.$a->period,
                     'flags' => ['tutup_bulan' => true],
                 ]);
                 $splitOut[] = ['pocket' => $target->name, 'amount' => self::m($amount)];

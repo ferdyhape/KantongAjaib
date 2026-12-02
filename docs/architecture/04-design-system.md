@@ -184,6 +184,10 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Semua halaman: jarak konten terakhir ke bilah navigasi 76px (`.shell-main` padding-bottom `--sp-7` + padding `.shell` `--sp-6`), tanpa kecuali halaman ber-FAB, supaya seragam dan FAB tidak menutupi konten terakhir.
 
 ### Prinsip halaman: ringkas di induk, lengkap di detail (#137)
+
+- Baris kartu yang mewakili satu data: satu teks saja (nama + nominal sebaris). Baris kedua (small/chip) hanya bila terpaksa dan informasinya perlu di kartu itu; selebihnya ke judul bagian atau halaman detail (#140).
+- Tombol sekunder lebar (`btn wide soft`) di bawah kartu: chevron di belakang hanya untuk pindah halaman; aksi tanpa ikon; tidak ada ikon di depan; jarak ke atasnya `--sp-3` (#141).
+- Kurangi teks: informasi jumlah diwakili lencana bulat (`count-badge`); kondisi mendesak (mis. tagihan terlambat) jadi `alert-bar` di atas Beranda yang bisa ditutup per sesi browser (#143).
 - Keputusan pemilik: jangan pernah memaksa halaman atau kartu menjadi sesak. Alternatifnya, buat halaman detail.
 - Halaman induk hanya menampilkan sorotan penting (angka utama, 3 baris terbaru, satu grafik). Seluruh isi (tabel, alasan, referensi, tanda) ada di halaman detail.
 - Setiap induk punya tautan jelas ke detail ("Lihat semua", "Lihat tabel rincian"); setiap detail didaftarkan di backTarget() dan originLabel() (Shell.tsx).

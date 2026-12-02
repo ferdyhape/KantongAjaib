@@ -67,7 +67,7 @@ export default function TransactionDetailPage() {
       {cancel.error && <p className="error" role="alert">{cancel.error.message}</p>}
       <div className="detail-actions">
         <button className="btn wide soft" type="button" onClick={share}>
-          <Icon name="share" />Bagikan
+          Bagikan
         </button>
         {t.reversed_at ? (
           <p className="hint">Transaksi ini sudah dibatalkan.</p>

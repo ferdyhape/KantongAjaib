@@ -41,7 +41,12 @@ export default function NotifikasiPrefsPage() {
               <span className="tile-ic sm"><Icon name="bell" /></span>
               <span className="row-main">
                 <strong>{t.label}</strong>
-                <small>{modeLabel(t.mode)}{t.important ? ' · penting' : ''}{t.custom_mode ? ' · diatur sendiri' : ''}</small>
+              </span>
+              <span className="row-icons" role="img" aria-label={`${modeLabel(t.mode)}${t.important ? ', penting' : ''}${t.custom_mode ? ', diatur sendiri' : ''}`}>
+                {t.mode === 'mati' && <Icon name="close" />}
+                {t.mode === 'email' && <Icon name="mail" />}
+                {t.important && <span className="on"><Icon name="alert" /></span>}
+                {t.custom_mode && <Icon name="pencil" />}
               </span>
               <Icon name="chev" />
             </button>
