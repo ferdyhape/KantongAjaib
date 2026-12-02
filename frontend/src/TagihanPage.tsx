@@ -18,7 +18,7 @@ const periodLabel = (key: string) => {
 
 function dueNote(b: Bill): ReactNode {
   if (b.paid) return `Dibayar ${b.paid_on ? dayLabel(b.paid_on) : ''}${b.paid_amount ? ` · ${rp(b.paid_amount)}` : ''}`
-  const when = b.days_left < 0 ? `Terlambat ${-b.days_left} hari` : b.days_left === 0 ? 'Jatuh tempo hari ini' : `Jatuh tempo ${dayLabel(b.due_on)}`
+  const when = b.days_left < 0 ? `Lewat ${-b.days_left} hari` : b.days_left === 0 ? 'Jatuh tempo hari ini' : `Jatuh tempo ${dayLabel(b.due_on)}`
   return b.estimate ? <>{when} · perkiraan <Amt v={b.estimate} /></> : when
 }
 
@@ -94,11 +94,11 @@ export default function TagihanPage() {
               <li key={b.need_id} className="row" style={tone(palet[n % palet.length])}>
                 <span className="tile-ic"><Icon name="calendar" /></span>
                 <Link to={`/kebutuhan/${b.need_id}`} className="row-main row-link">
-                  <strong>{b.name}</strong>
-                  <small className="row-meta">
+                  <span className="row-title">
+                    <strong>{b.name}</strong>
                     {(b.paid || b.days_left < 0) && <Chip tone={b.paid ? 'accent' : 'bad'}>{b.paid ? 'Dibayar' : 'Terlambat'}</Chip>}
-                    <span>{dueNote(b)}</span>
-                  </small>
+                  </span>
+                  <small>{dueNote(b)}</small>
                 </Link>
                 <span className="row-acts">
                   {!b.paid && <button type="button" className="btn small" onClick={() => setPaying(b)}>Bayar</button>}

@@ -736,7 +736,7 @@ a {
 
 .chip-accent { background: var(--tint, var(--surface-2)); color: var(--accent-text); }
 .chip-warn { color: var(--warn); }
-.chip-bad { color: var(--bad); }
+.chip-bad { background: var(--tint-warm); color: var(--bad); }
 
 /* Isian */
 .fld-wrap {
@@ -1935,3 +1935,6 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .notif-side time { font-size: var(--fs-xs); color: var(--ink-2); white-space: nowrap; }
 .notif-dot { flex: none; width: var(--sp-2); height: var(--sp-2); border-radius: var(--r-pill); background: var(--accent); }
 .notif-group-mode { padding: var(--sp-3) 0; }
+.row-title { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.row-title > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-title .chip { flex: none; margin-left: 0; padding: var(--sp-1) var(--sp-2); line-height: var(--lh-tight); }
