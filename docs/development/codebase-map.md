@@ -54,5 +54,6 @@ Perbarui berkas ini dalam perubahan YANG SAMA yang menambah atau menghapus titik
 - `Shell.tsx`: kerangka + navigasi; `theme.ts`: pengganti tema (localStorage `kantong-theme`).
 - Perapian UI (#111): RiwayatPage.tsx (/riwayat berpaginasi), TxnList/SkeletonRows di Riwayat.tsx, kelas skeleton/page-in/stagger/shortcuts/fold di index.css.
 - Fase 8: backend Services/Report.php, ReportController.php (GET /api/reports: from, to, last, basis); frontend LaporanPage.tsx (Chart.js, dimuat lazy), tipe dan fetchReport di api.ts.
+- Fase 9: backend Services/NotificationEngine.php (pemicu + konfigurasi efektif), NotificationMailer.php (email penting langsung, ringkasan harian), perintah notifications:run (hourly), NotificationController.php (/api/notifications, /api/notification-prefs); frontend NotifikasiPage.tsx, NotifikasiPrefsPage.tsx, bel di Shell.tsx.
 - Fase 7: backend Services/PeriodClosing.php, PeriodClosingController.php, tabel period_closings; frontend TutupBulanPage.tsx, RiwayatPeriodePage.tsx, PeriodeSummary.tsx.
 - UX (#112-#117): Toast.tsx (ToastProvider/useToast, batalkan transaksi), Skeletons.tsx (SkHero/SkRows sesuai layout), usePullRefresh di Shell.tsx, chip nominal cepat di TextField (ui.tsx), tajuk hari di TxnList.

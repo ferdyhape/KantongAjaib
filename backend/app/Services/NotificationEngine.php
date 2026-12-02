@@ -163,7 +163,7 @@ class NotificationEngine
         }
         $salaryDay = $user->settings?->salary_day;
         if ($salaryDay && $today->day === min((int) $salaryDay, $today->daysInMonth)) {
-            $emit('gaji', $today->toDateString(), 'Gaji sudah masuk?', 'Catat gaji bulan ini supaya Dompet Utama sesuai.', '/?catat=gaji', $estimate ?: null);
+            $emit('gaji', $today->toDateString(), 'Gaji sudah masuk?', 'Catat gaji bulan ini supaya Dompet Utama sesuai.', '/?catat=1', $estimate ?: null);
         }
 
         return $created;

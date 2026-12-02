@@ -49,7 +49,7 @@ trap cleanup INT TERM EXIT
 
 (cd "$root/backend" && exec php artisan serve --host=127.0.0.1 --port="$api_port") &
 pids+=($!)
-(cd "$root/frontend" && exec npm run dev -- --port "$web_port" --strictPort --host "$web_host") &
+(cd "$root/frontend" && exec npm run dev -- --port "$web_port" --strictPort --bypass-lock --host "$web_host") &
 pids+=($!)
 
 echo

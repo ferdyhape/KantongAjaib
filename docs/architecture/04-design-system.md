@@ -157,3 +157,9 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 ### Jarak atas halaman (#128)
 - Jarak konten pertama ke topbar = padding `.shell-main` (14px), tanpa celah tambahan. Elemen kosong pull-to-refresh (`.ptr`) dikeluarkan dari alur grid saat tidak aktif agar tidak memakan celah.
+
+### Notifikasi (#130)
+- Bel di topbar dengan badge angka (.bell-count, token warna bahaya); polling 60 dtk.
+- Daftar (/notifikasi): baris .link-row.notif; belum dibaca = titik .notif-dot + judul tebal; jumlah uang hanya di teks, tidak diulang di baris waktu.
+- Pengaturan (/pengaturan/notifikasi): Segmented Mati / Di app / App + email per grup, baris per jenis membuka sheet (Mode, Penting, Jam kirim, Ambang %).
+- Tautan notifikasi /?catat=1 membuka sheet Catat.

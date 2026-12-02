@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { PullToRefresh } from './PullToRefresh'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { fetchNotifications, logout } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
@@ -29,6 +29,15 @@ export default function Shell() {
   const { data: notif } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 60_000 })
   const unread = notif?.unread ?? 0
   const [catat, setCatat] = useState(false)
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  // Tautan dari notifikasi (/?catat=1) membuka sheet Catat lalu membersihkan alamat.
+  useEffect(() => {
+    if (new URLSearchParams(search).get('catat')) {
+      setCatat(true)
+      navigate(pathname, { replace: true })
+    }
+  }, [search, pathname, navigate])
   const out = useMutation({
     mutationFn: logout,
     onSuccess: () => queryClient.setQueryData(['me'], null),
