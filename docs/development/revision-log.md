@@ -64,6 +64,14 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #134 · Rancangan deploy ke aaPanel
+
+- **Keputusan pemilik:** server aaPanel (situs `/www/wwwroot/kantong-ajaib.ferdyhape.com`, PHP 8.3), SSH sebagai `hapeworld`; situs lain di server tidak boleh diubah. Kata sandi DB diisi pemilik sendiri.
+- Root situs menjadi `backend/public`; build SPA disalin ke situ. Aturan Nginx per-situs ada di `deploy/nginx-rewrite.conf` (API/Sanctum ke Laravel, sisanya SPA, PWA no-cache).
+- GitHub Actions (`deploy.yml`, saat merge ke `main`): build di runner, rsync via SSH (`.env` dan `storage` milik server tidak ditimpa), lalu `deploy/release.sh` menjalankan migrasi dan cache.
+- `disable_functions` PHP global tidak diubah; artisan dijalankan dengan `-d disable_functions=`.
+- `deploy/server-setup.sh` (sekali jalan, hanya menyentuh situs ini): izin, `.env` (APP_KEY dibuat di server, `DB_PASSWORD`/`MAIL_*` kosong), rewrite, cron scheduler dan backup harian 14 hari.
+
 ## #133 · PWA dapat dipasang
 
 - **Keputusan pemilik:** PWA harus benar-benar siap (sebelumnya hanya manifest minimal tanpa ikon, jadi belum bisa dipasang).
