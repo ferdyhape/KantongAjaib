@@ -59,6 +59,8 @@ jobs:
           DEST="$DEPLOY_USER@$DEPLOY_HOST:$SITE"
           RS="rsync -rlpt --no-owner --no-group --chmod=Dg+rwxs,Fg+rw"
 
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $SITE/backend/public/assets"
+
           # SPA: aset berhash dibersihkan; berkas akar (index.html, sw.js, ikon) ditimpa
           $RS -e "$SSH" --delete frontend/dist/assets/ "$DEST/backend/public/assets/"
           $RS -e "$SSH" --exclude=/assets/ frontend/dist/ "$DEST/backend/public/"
