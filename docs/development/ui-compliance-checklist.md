@@ -1,6 +1,6 @@
 # Ceklis Kepatuhan UI/UX — Kantong Ajaib
 
-**Status:** Dokumen hidup (dibuat 2026-12-02, #138) · **Sumber aturan:** [../architecture/04-design-system.md](../architecture/04-design-system.md) · **Keputusan:** [revision-log.md](revision-log.md)
+**Status:** Dokumen hidup (dibuat 2026-12-02, #138) · **Sumber aturan:** [../architecture/04-design-system.md](../architecture/04-design-system.md) · **Keputusan:** [revision-log.md](revision-log.md) · **Revisi input:** [input-ux-checklist.md](input-ux-checklist.md) (#145)
 
 Dokumen ini adalah **acuan progres** untuk memeriksa SELURUH aturan dan prinsip di `04-design-system.md` terhadap SELURUH halaman. Agen yang mengerjakan audit wajib memakai dokumen ini, bukan ingatan.
 

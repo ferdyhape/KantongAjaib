@@ -16,11 +16,14 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json(['status' => 'ok']));
+Route::get('/health', fn () => response()->json(['status' => 'ok', 'registration' => (bool) config('auth.registration_enabled')]));
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:240,1'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/settings', [SettingsController::class, 'show']);
@@ -74,6 +77,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/period/closings/{id}/csv', [PeriodClosingController::class, 'csv']);
     Route::get('/log', [LogController::class, 'index']);
     Route::get('/log/{id}', [LogController::class, 'show'])->whereNumber('id');
-    Route::get('/backup/sql', [BackupController::class, 'sql']);
-    Route::get('/backup/csv', [BackupController::class, 'csv']);
+    Route::middleware('can.backup')->group(function () {
+        Route::get('/backup/sql', [BackupController::class, 'sql']);
+        Route::get('/backup/csv', [BackupController::class, 'csv']);
+    });
 });

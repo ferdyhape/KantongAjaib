@@ -9,6 +9,7 @@ import KantongPage from './KantongPage'
 import LaporanPage, { LaporanRincianPage } from './LaporanPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
+import { ForgotPage, RegisterPage, ResetPage } from './AuthPages'
 import LogDetailPage from './LogDetailPage'
 import LogPage from './LogPage'
 import NotifikasiPage from './NotifikasiPage'
@@ -74,7 +75,15 @@ export default function App() {
         <p className="error" role="alert">Server tidak terjangkau: {error.message}</p>
       </div>
     )
-  if (!user) return <LoginPage />
+  if (!user)
+    return (
+      <Routes>
+        <Route path="/daftar" element={<RegisterPage />} />
+        <Route path="/lupa" element={<ForgotPage />} />
+        <Route path="/atur-ulang" element={<ResetPage />} />
+        <Route path="*" element={<LoginPage />} />
+      </Routes>
+    )
 
   return (
     <Routes>

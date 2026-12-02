@@ -9,13 +9,13 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
 #[Signature('account:create {email : Email login} {--name=Pemilik : Nama tampilan}')]
-#[Description('Membuat akun pemilik (hanya satu akun pada tahap awal, tanpa halaman pendaftaran)')]
+#[Description('Membuat akun (cadangan bila pendaftaran di aplikasi ditutup)')]
 class CreateAccount extends Command
 {
     public function handle(): int
     {
-        if (User::query()->exists()) {
-            $this->error('Akun sudah ada. Untuk lupa kata sandi pakai account:reset-password.');
+        if (User::where('email', $this->argument('email'))->exists()) {
+            $this->error('Email sudah terdaftar. Untuk lupa kata sandi pakai account:reset-password.');
 
             return self::FAILURE;
         }

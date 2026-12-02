@@ -20,6 +20,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    public function canBackup(): bool
+    {
+        return in_array(strtolower($this->email), config('auth.backup_emails'), true);
+    }
+
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);

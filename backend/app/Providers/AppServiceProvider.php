@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Tautan reset membuka halaman SPA, bukan rute Laravel.
+        ResetPassword::createUrlUsing(fn (object $user, string $token) => rtrim(config('app.frontend_url'), '/')
+            .'/atur-ulang?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset()));
+
+        ResetPassword::toMailUsing(function (object $user, string $token) {
+            $url = rtrim(config('app.frontend_url'), '/').'/atur-ulang?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
+            $minutes = config('auth.passwords.users.expire');
+
+            return (new MailMessage)
+                ->subject('Atur ulang kata sandi Kantong Ajaib')
+                ->greeting('Halo!')
+                ->line('Kami menerima permintaan mengatur ulang kata sandi akunmu.')
+                ->action('Atur ulang kata sandi', $url)
+                ->line("Tautan berlaku {$minutes} menit. Bila bukan kamu yang meminta, abaikan email ini.")
+                ->salutation('Kantong Ajaib');
+        });
     }
 }

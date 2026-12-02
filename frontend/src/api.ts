@@ -1,5 +1,5 @@
 export type Health = { status: string }
-export type User = { id: number; name: string; email: string }
+export type User = { id: number; name: string; email: string; can_backup: boolean }
 export type Settings = {
   period_start_day: number
   notification_email: string | null
@@ -115,6 +115,21 @@ export const logout = () => request<{ status: string }>('POST', '/api/logout')
 export async function login(email: string, password: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
   return request<User>('POST', '/api/login', { email, password })
+}
+
+export async function register(name: string, email: string, password: string) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+  return request<User>('POST', '/api/register', { name, email, password })
+}
+
+export async function forgotPassword(email: string) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+  return request<{ status: string }>('POST', '/api/forgot-password', { email })
+}
+
+export async function resetPassword(token: string, email: string, password: string) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+  return request<{ status: string }>('POST', '/api/reset-password', { token, email, password })
 }
 
 export const fetchCategories = () => request<Category[]>('GET', '/api/categories')

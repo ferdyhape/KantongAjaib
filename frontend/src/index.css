@@ -2008,3 +2008,11 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 .stagger:has(> .trx) > .day-head:first-child { margin-top: 0; }
 .page-in > .stack-actions { margin-top: calc(var(--sp-3) - var(--sp-5)); }
 .quick-amt { margin-top: 0; }
+
+/* Daftar / lupa sandi (#146) */
+.auth-form { display: grid; gap: var(--sp-4); }
+.auth-alt { text-align: center; color: var(--ink-2); font-size: var(--fs-s); }
+.auth-alt a { color: var(--ink); font-weight: var(--fw-semibold); text-decoration: underline; padding: var(--sp-2); }
+.auth-note { color: var(--ink-2); font-size: var(--fs-s); }
+.auth-link { text-align: right; margin-top: calc(var(--sp-2) - var(--sp-4)); }
+.auth-link a { color: var(--ink-2); font-size: var(--fs-s); text-decoration: underline; padding: var(--sp-2) 0 var(--sp-2) var(--sp-2); }

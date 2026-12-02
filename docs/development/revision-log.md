@@ -497,3 +497,20 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 - Fix: karakter n literal di baris prefs notifikasi dihapus; .page-in > .stack-actions jaraknya disamakan (--sp-3); rincian tetap label kiri / nilai kanan di semua baris (tanpa penumpukan) agar konsisten.
 - Rincian Log: Waktu dipecah jadi Tanggal + Jam (sampai detik). Kolom pocket_logs.reason dipecah: reason (judul, maks 120) + reason_detail (keterangan, nullable, maks 255), diisi terpisah oleh semua penulis (jatah, pindah, transaksi, tutup bulan, pinjaman). Migrasi awal diedit langsung (pra-rilis; deploy dengan migrate:fresh). Rincian Log menampilkan baris Alasan + Keterangan.
 - Fix: day/clock di LogDetailPage (ReferenceError); chip nominal cepat (000, +1rb, ...) tidak lagi ditarik ke atas (.quick-amt margin-top 0).
+
+### #145 - Revisi input: dokumen acuan dan token komponen
+- Keputusan pemilik: tidak semua input dipaksa jadi kotak teks; pilih kontrol sesuai jenis data (stepper, grid tanggal/jam, chip preset, pemilih bulan, tombol Semua/Sisa), mudah dipakai di seluler.
+- Pemindaian kode: 70 titik di docs/development/input-ux-checklist.md (47 isian unik di 14 berkas). Dokumen itu menjadi acuan kerja dan ceklis; kode belum diubah.
+- Keputusan #140-#144 yang belum berupa token dicatat sebagai alias token (--gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon) di 04-design-system.md dan input-ux-checklist.md bagian 2; ditambahkan ke tokens.css saat implementasi.
+- Keputusan pemilik (jawaban pertanyaan input): jatuh tempo 29-31 dibiarkan; zona waktu semua IANA dengan pencarian; filter Log/Riwayat jadi sheet Filter + lencana; chip nominal cepat hanya saat fokus pada form multi-kolom; "Other" diganti "Lainnya". Daftar akun dan lupa sandi diinginkan (dengan backend), menunggu kajian multi-user; batas atas token belum dijawab.
+- Aturan pohon keputusan (jenis data -> kontrol) dan jarak tombol/chip dirujuk di dokumen ceklis.
+### #146 - Multi-user: daftar, lupa sandi, atur ulang sandi
+- Keputusan pemilik: aplikasi dibuka untuk banyak akun; ada halaman Daftar dan Lupa kata sandi, dengan backend.
+- Kajian: semua tabel data sudah ber-user_id dan semua rute data di auth:sanctum, jadi data antar akun sudah terpisah; tes isolasi lintas akun ditambahkan.
+- Backend: POST /api/register (nama, email unik, sandi min 8; langsung masuk; siapkan pengaturan + kategori/kantong awal), POST /api/forgot-password (jawaban selalu sama agar email tidak bisa ditebak), POST /api/reset-password (token sekali pakai, kedaluwarsa 60 menit). Throttle 5/menit untuk daftar dan lupa, 10/menit untuk atur ulang.
+- Tautan email membuka SPA /atur-ulang?token=&email= (config app.frontend_url, env FRONTEND_URL, bawaan APP_URL). Pendaftaran dapat ditutup dengan REGISTRATION_ENABLED=false (health menampilkan flag registration).
+- Tanpa verifikasi email pada tahap ini (keputusan agar sederhana; dapat ditambah nanti). account:create kini cadangan untuk akun tambahan.
+- Frontend: halaman /daftar, /lupa, /atur-ulang (AuthPages.tsx) dan tautan dari Masuk; rute tamu di App.tsx.
+- Cadangan (unduh seluruh DB, lintas akun) disembunyikan: hanya email di BACKUP_EMAILS (.env, pisah koma) yang melihat menunya (flag can_backup di /api/me) dan rute /api/backup/* dijaga middleware can.backup (403 untuk lainnya).
+- Audit middleware: semua rute /api kecuali health/login/register/forgot/reset berada di auth:sanctum + throttle 240/menit; rute tamu berpassword ber-throttle; CSRF via statefulApi. Dijaga tes (daftar rute dipindai otomatis). Kueri controller/service dipindai: semua dibatasi user_id.
+- Batas atas token (T-I7): dibatasi (stepper berhenti di maksimum).

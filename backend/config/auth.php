@@ -4,6 +4,15 @@ use App\Models\User;
 
 return [
 
+    // Pendaftaran akun terbuka; set REGISTRATION_ENABLED=false untuk menutupnya.
+    'registration_enabled' => env('REGISTRATION_ENABLED', true),
+
+    // Email (pisahkan dengan koma) yang boleh mengunduh cadangan seluruh data.
+    'backup_emails' => array_values(array_filter(array_map(
+        fn ($e) => strtolower(trim($e)),
+        explode(',', (string) env('BACKUP_EMAILS', '')),
+    ))),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

@@ -236,6 +236,23 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Proporsi dijaga agar tampilan tidak terasa dipaksakan: walau yang tampil sudah yang terpenting, jangan memperbesar atau menebalkan semuanya supaya "kelihatan penting"; bila semua disorot, tidak ada yang menonjol.
 - Satu tampilan memiliki satu titik fokus utama (biasanya angka hero), lalu tingkat kedua, lalu pendukung.
 - Semuanya wajib berbasis design token: ukuran dari skala `--fs-*`, bobot dari `--fw-*`, tinggi baris dari `--lh-*`, warna teks dari token ink. Dilarang nilai mentah (px/rem/angka bobot) di komponen; bila skala belum cukup, tambahkan token dulu.
+### Kartu rincian, jarak baris, ikon baris (#144)
+- `.hari > .detail` adalah kartu: permukaan, `--r-card`, padding `--sp-4`, jarak baris `--sp-4`; label kiri, nilai kanan di semua baris (tanpa penumpukan). Alias token: `--pad-detail`, `--gap-detail`.
+- Baris kartu `.trx` berjarak `--sp-2` (alias `--gap-list`); baris Log menampilkan jam saja di baris kedua.
+- Ikon pengganti teks pada baris preferensi: `.row-icons` (`--icon-glyph`), selalu dengan `aria-label`.
+- Log menyimpan `reason` (judul, maks 120) dan `reason_detail` (keterangan, maks 255); rincian memisahkan Tanggal dan Jam (sampai detik).
+- Tombol lebar di dalam pembungkus (`.stack-actions`) berjarak sama dengan tombol langsung di `.page-in` (`--sp-3`, alias `--gap-btn`).
+
+### Isian dan input (#145)
+Acuan kerja dan ceklis: docs/development/input-ux-checklist.md.
+- **Prinsip:** pilih kontrol sesuai jenis data; mengetik adalah pilihan terakhir. Urutan: pilih > ketuk > stepper > ketik.
+- 2-4 opsi pendek: `Segmented`; >7 opsi atau butuh cari: `PickerSheet`; angka kecil berbatas (tanggal 1-31, jam 0-23): grid ketuk (`DayGrid`, `HourPicker`); jumlah bulat kecil: `Stepper` dengan min/maks; persen: chip preset; tanggal: `DateField` (Hari ini/Kemarin + pemilih); bulan: `MonthStepper`; nominal: `TextField prefix="Rp"` dengan chip cepat dan tombol "Semua/Sisa" bila ada batas wajar.
+- Bawaan cerdas (hari ini, satu-satunya pilihan terisi otomatis), batas terlihat di kontrol, kasus umum cukup satu ketukan.
+- Nilai ke API tidak berubah (angka murni, `YYYY-MM-DD`, `YYYY-MM`, id); hanya cara memilih yang berubah.
+- Semua kontrol: label atau `aria-label`, area sentuh `--touch-min`, `enterKeyHint`/`autoComplete`/`inputMode` yang tepat, kontras tema gelap.
+- Jarak: tombol dan chip tidak boleh menempel pada elemen di atasnya (chip nominal `--gap-chips`; tombol lebar `--gap-btn`), di halaman maupun sheet.
+- Token komponen baru (alias skala yang ada, ditambahkan ke tokens.css saat implementasi): `--gap-list`, `--pad-detail`, `--gap-detail`, `--gap-btn`, `--gap-chips`, `--chip-h`, `--badge-size`, `--alert-pad`, `--row-icon`, `--field-gap`, `--stepper-btn`, `--grid-cell`, `--inline-gap`; nilainya di input-ux-checklist.md bagian 2.
+
 ### Aturan yang dipindahkan dari revision-log (#117-#133)
 
 **Nominal ringkas (#118)**

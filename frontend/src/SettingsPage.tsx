@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { ApiError, fetchSettings, saveSettings, type Settings } from './api'
+import { ApiError, fetchSettings, saveSettings, type Settings, type User } from './api'
 import Icon, { type IconName } from './Icon'
 import { ErrorState, Group, Sheet, TextField } from './ui'
 import { rp } from './money'
@@ -78,6 +78,7 @@ export default function SettingsPage() {
 
 function SettingsForm({ initial }: { initial: Settings }) {
   const queryClient = useQueryClient()
+  const canBackup = queryClient.getQueryData<User | null>(['me'])?.can_backup === true
   const [editing, setEditing] = useState<FieldDef | null>(null)
   const [draft, setDraft] = useState('')
 
@@ -144,6 +145,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Icon name="chev" />
         </Link>
       </Group>
+      {canBackup && (
       <Group title="Cadangan" list note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
         <a className="link-row" href="/api/backup/sql" download>
           <span className="tile-ic sm"><Icon name="download" /></span>
@@ -160,7 +162,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Icon name="chev" />
         </a>
       </Group>
-
+      )}
       {editing && (
         <Sheet title={editing.label} onClose={() => setEditing(null)}>
           <form className="sheet-form" onSubmit={submit}>
