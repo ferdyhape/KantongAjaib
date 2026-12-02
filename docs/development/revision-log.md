@@ -546,3 +546,8 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 - Chip catatan panjang di Catat dibatasi selebar kontainer (satu baris, dipotong). Datalist bawaan di Keterangan dihapus karena chip saran sudah ada.
 - Riwayat: chip "Semua bulan" dihapus karena kembar dengan chip filter aktif.
 - Audit angka mentah di index.css: 8 nilai dijadikan token (--bw-fld, --fld-label-top, --rpt-th-min/max, margin select memakai --sp-1). Sisanya (sr-only, bagian dalam switch, offset animasi) sengaja tetap.
+
+## #152 - Deploy hanya manual
+
+Trigger push ke main dihapus dari deploy.yml; deploy dipicu manual (workflow_dispatch) oleh orkestrator agar tidak membebani VPS atau bertabrakan dengan commit beruntun.
+
