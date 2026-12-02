@@ -73,6 +73,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/period/closings/{id}', [PeriodClosingController::class, 'show']);
     Route::get('/period/closings/{id}/csv', [PeriodClosingController::class, 'csv']);
     Route::get('/log', [LogController::class, 'index']);
+    Route::get('/log/{id}', [LogController::class, 'show'])->whereNumber('id');
     Route::get('/backup/sql', [BackupController::class, 'sql']);
     Route::get('/backup/csv', [BackupController::class, 'csv']);
 });

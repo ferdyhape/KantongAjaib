@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { FreqChip, freqStatus } from './FreqInfo'
 import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
+import { PocketLogSection } from './LogList'
 import { KantongListSkeleton } from './Skeletons'
 import { groups } from './kantongGroups'
 import { rp } from './money'
@@ -56,8 +57,13 @@ export default function KantongPage() {
           {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
           {kind === 'token' && <Link to="/pengaturan/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
           {(kind === 'utama' || kind === 'sisa') && <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+          {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
         </div>
       </section>
+
+      {(kind === 'utama' || kind === 'sisa') && !pockets.isError && (
+        <PocketLogSection pocketId={(pockets.data ?? []).find((p) => p.kind === kind)?.id} title="Mutasi terakhir" />
+      )}
 
       {kind === 'token' && list.length > 6 && (
         <TextField label="Cari kebutuhan" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />

@@ -59,7 +59,7 @@ const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
     ],
   },
   {
-    title: 'Notifikasi',
+    title: 'Pengiriman email',
     icon: 'bell',
     fields: [
       { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email' },
@@ -125,7 +125,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           ))}
         </Group>
       ))}
-      <Group title="Notifikasi" list>
+      <Group title="Jenis notifikasi" list>
         <Link to="/pengaturan/notifikasi" className="link-row">
           <span className="tile-ic sm"><Icon name="bell" /></span>
           <span className="row-main">

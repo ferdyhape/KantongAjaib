@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
-import PeriodeSummary from './PeriodeSummary'
+import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
 import { Amt, EmptyState, ErrorState, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
 import { TutupBulanSkeleton } from './Skeletons'
@@ -55,7 +55,7 @@ export default function TutupBulanPage() {
   return (
     <>
       <h1 className="sr-only">Tutup Bulan</h1>
-      {p.summary && <PeriodeSummary s={p.summary} />}
+      {p.summary && <PeriodeSummary s={p.summary} saldoHref="/tutup-bulan/saldo" />}
 
       <section aria-labelledby="h-sisa" className="hari">
         <div className="sec-head"><h2 id="h-sisa">Sisa yang akan dipindah</h2></div>
@@ -131,6 +131,18 @@ export default function TutupBulanPage() {
         Tutup bulan {periodLabel(p.target.period)}
       </button>
       <p className="hint">Penutupan tidak bisa dibatalkan. Koreksi dilakukan lewat entri susulan.</p>
+    </>
+  )
+}
+
+export function TutupBulanSaldo() {
+  const { data } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
+  if (!data) return <TutupBulanSkeleton />
+  return (
+    <>
+      <h1 className="sr-only">Saldo kantong</h1>
+      <div className="sec-head"><h2>Saldo kantong{data.target ? ` ${periodLabel(data.target.period)}` : ''}</h2></div>
+      {data.summary && <SaldoRows pockets={data.summary.pockets} />}
     </>
   )
 }

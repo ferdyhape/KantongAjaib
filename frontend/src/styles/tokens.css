@@ -85,7 +85,13 @@
   --z-toast: 60;
   --z-picker: 70;
   --touch-min: 44px; /* area sentuh minimum (a11y) untuk tombol bulat */
+  /* Prinsip: induk ringkas, detail lengkap (#137). Ukuran berulang wajib token di sini, bukan angka mentah di index.css. */
   --nav-h: 60px;
+  --fld-h: 62px;
+  --ctl-h: 46px;
+  --chart-h: 220px;
+  --deco-l: 240px;
+  --deco-s: 120px;
   --tint-warm: #fde7e4;
   --on-accent: #ffffff;
   --scrim: rgba(20, 22, 50, 0.45);

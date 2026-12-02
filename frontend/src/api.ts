@@ -235,8 +235,23 @@ export const fetchTransactionsPage = (page: number, f: TxnFilter = {}) => {
   return request<TxnPage>('GET', `/api/transactions?${p}`)
 }
 export const fetchTransaction = (id: number) => request<Txn>('GET', `/api/transactions/${id}`)
-export type PocketLogRow = { id: number; event: string; amount: string; reason: string; occurred_at: string; direction: 'in' | 'out'; transaction_id: number | null; reverses_id: number | null }
+export type PocketLogRow = {
+  id: number; event: string; amount: string; reason: string; occurred_at: string; period: string
+  reference: string | null; flags: string[] | null; need_id: number | null
+  direction: 'in' | 'out' | null; transaction_id: number | null; reverses_id: number | null
+  from_pocket_id: number | null; to_pocket_id: number | null; from_name: string | null; to_name: string | null
+}
+export const fetchLogEntry = (id: number) => request<PocketLogRow>('GET', `/api/log/${id}`)
 export const fetchPocketLogs = (id: number) => request<PocketLogRow[]>('GET', `/api/pockets/${id}/logs`)
+export type LogPage = { data: PocketLogRow[]; current_page: number; last_page: number }
+export type LogFilter = { pocket_id?: number; event?: string; period?: string }
+export const fetchLogPage = (page: number, f: LogFilter = {}) => {
+  const p = new URLSearchParams({ page: String(page) })
+  if (f.pocket_id) p.set('pocket_id', String(f.pocket_id))
+  if (f.event) p.set('event', f.event)
+  if (f.period) p.set('period', f.period)
+  return request<LogPage>('GET', `/api/log?${p}`)
+}
 export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
 export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
 export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)

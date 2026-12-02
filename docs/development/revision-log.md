@@ -64,6 +64,39 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #138 · Aturan UI lengkap dan ikon di halaman non-detail
+
+- **Keputusan pemilik:** aturan UI/UX dilengkapi (prioritas info dan pemecahan halaman, hierarki tombol, tautan, teks panjang, kerapian layout) dan ditulis di 04-design-system.md. Tambahan: bila teks bisa diwakili ikon yang akrab, wakilkan dengan ikon di halaman non-detail agar ringkas tapi informatif; halaman detail tetap lengkap.
+- Scroll: halaman baru dimuat dari atas; saat Back boleh kembali ke posisi sebelumnya atau tetap di atas (sudah berlaku di Shell).
+- Tipografi: tidak semua teks tebal; ukuran dan bobot mengikuti prioritas info, tidak dipaksakan; semuanya wajib lewat token (--fs-*, --fw-*, --lh-*).
+- Aturan UI dari #117-#121, #128, #133 yang sebelumnya hanya di log ini dipindahkan ke 04-design-system.md (bagian 'Aturan yang dipindahkan dari revision-log').
+- Penerapan: teks panjang pada hero/detail dipotong 2 baris, tautan rincian memakai warna aksen tanpa garis bawah (CSS). Penerapan ikon pada meta baris dilakukan lewat audit per halaman.
+
+## #137 · Induk ringkas, rincian di halaman sendiri
+
+- **Keputusan pemilik (prinsip tetap, berlaku untuk seluruh aplikasi):** jangan pernah memaksa isi masuk ke halaman atau kartu hingga sesak. Alternatifnya, buat halaman rincian; halaman induk hanya menampilkan yang penting dan sederhana, semua keterangan di rincian.
+- Penerapan pada Log: baris daftar hanya memuat asal → tujuan, jenis · jam, dan nominal; alasan, referensi, tanda, dan tautan terkait pindah ke halaman baru `/log/:id` (API baru `GET /api/log/{id}`). Bagian "Mutasi terakhir" di halaman induk (Kantong, kebutuhan) dibatasi 3 entri dengan "Lihat semua".
+- Audit (hasil): Laporan dipecah, parent hanya grafik + "Lihat tabel rincian" ke `/laporan/:bagian` (filter di URL). Saldo kantong di Tutup Bulan dan Riwayat periode menampilkan 4 teratas + "Lihat semua N kantong" ke `/tutup-bulan/saldo` dan `/riwayat-periode/:id/saldo`. Transaksi terakhir di detail Kebutuhan dibatasi 4, Mutasi terakhir di detail Kantong 4. Pintasan Beranda ganjil melebar penuh. Judul ganda "Notifikasi" di Pengaturan dibedakan.
+- Audit tautan: semua valid; kebutuhan di detail transaksi kini menuju `/kebutuhan/:id`.
+- Audit token: token baru `--fld-h`, `--ctl-h`, `--chart-h`, `--deco-l`, `--deco-s`; `--ink-3` tak terdefinisi diganti `--ink-2`; fallback `#888` diganti `currentColor`; CSS `.log-reason` yang tak terpakai dihapus. Prinsip dicatat di 04-design-system.md dan komentar tokens.css.
+
+## #136 · Log perpindahan terlihat di semua tempat yang relevan
+
+- **Keputusan pemilik:** semua perpindahan harus tampil jelas. Bila perlu halaman baru, buat; hubungkan dengan sederhana ke halaman yang ada (mis. log Dompet Utama muncul di `/kantong/utama`).
+- Temuan: Pindah (`/api/transfers`) hanya menulis log kantong, tidak membuat transaksi, jadi tidak ada di Riwayat. Log hanya terlihat di detail pecahan tabungan; `/api/log` (daftar kronologis, #43) belum punya layar.
+- Halaman baru `/log` (Log perpindahan): daftar kronologis dengan filter kantong, jenis peristiwa, dan periode (disimpan di URL), pagina, serta rincian asal → tujuan. Komponen daftar log dipakai bersama.
+- Tersambung ke: `/kantong/utama`, `/kantong/sisa`, `/kantong/token` (tombol Log + mutasi terakhir), detail pecahan tabungan, detail kebutuhan, Tabungan, Beranda (tautan), Riwayat (tautan). Tiap tautan membawa filter kantong yang sesuai.
+- Tata letak ulang (umpan balik: terlalu sesak): baris memakai pola `.trx` seperti Riwayat, dikelompokkan per hari (Hari ini/Kemarin/tanggal); judul = asal → tujuan, baris kedua jenis · jam, alasan dipotong satu baris; nominal bertanda +/- bila dilihat dari satu kantong. Filter ringkas (Kantong penuh lebar, Jenis + Bulan sejajar), kalimat pengantar dan chip filter dihapus; satu tombol "Hapus semua filter".
+- API: `/api/log` dan `/api/pockets/{id}/logs` kini mengembalikan nama kantong asal/tujuan dan arah relatif terhadap kantong yang dilihat. Log tetap append-only; tidak ada transaksi baru yang dibuat.
+
+## #135 · Uji end-to-end dengan Playwright
+
+- **Keputusan pemilik:** tes E2E mencakup semua, berurutan dan bertahap: alur inti (login, catat transaksi, jatah, tutup bulan), lalu smoke test semua halaman, tampilan HP, mode gelap, dan PWA. Tujuannya tidak ada bug.
+- `@playwright/test` dipasang di `frontend` (folder `frontend/e2e`, perintah `npm run e2e`). Vitest tetap untuk unit test.
+- DB terpisah `kantong_ajaib_e2e` (berkas `backend/.env.e2e`, tidak di-commit) agar data lokal tidak tersentuh; di-reset dan di-seed (`DemoSeeder`) sebelum tes.
+- Playwright menyalakan sendiri backend (`php artisan serve` pada port khusus) dan Vite (proxy ke port itu).
+- Bug yang ditemukan tes diperbaiki di kode aplikasi dan dicatat; tes tidak dilonggarkan demi lolos.
+
 ## #134 · Rancangan deploy ke aaPanel
 
 - **Keputusan pemilik:** server aaPanel (situs `/www/wwwroot/kantong-ajaib.ferdyhape.com`, PHP 8.3), SSH sebagai `hapeworld`; situs lain di server tidak boleh diubah. Kata sandi DB diisi pemilik sendiri.

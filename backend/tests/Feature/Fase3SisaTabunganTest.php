@@ -54,6 +54,26 @@ it('memindahkan uang secara atomik sesuai rute yang diizinkan', function () {
     expect($this->getJson('/api/log?event=pindah')->json('data'))->toHaveCount(2);
 });
 
+it('log memuat nama kantong dan arah relatif terhadap kantong yang disaring', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [$utama] = fundUtama($user);
+    $a = $this->postJson('/api/pockets', ['name' => 'Liburan'])->json('id');
+    $this->postJson('/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $a, 'amount' => '200000'])->assertCreated();
+
+    $row = $this->getJson('/api/log?event=pindah')->json('data.0');
+    expect($row['from_name'])->toBe('Dompet Utama')->and($row['to_name'])->toBe('Liburan')->and($row['direction'])->toBeNull();
+
+    expect($this->getJson("/api/log?pocket_id={$utama}&event=pindah")->json('data.0.direction'))->toBe('out');
+    expect($this->getJson("/api/log?pocket_id={$a}")->json('data.0.direction'))->toBe('in');
+    expect($this->getJson("/api/pockets/{$a}/logs")->json('0'))->toMatchArray(['direction' => 'in', 'from_name' => 'Dompet Utama']);
+
+    $id = $row['id'];
+    expect($this->getJson("/api/log/{$id}")->assertOk()->json('to_name'))->toBe('Liburan');
+    $this->actingAs(User::factory()->create());
+    $this->getJson("/api/log/{$id}")->assertNotFound();
+});
+
 it('menarik Kantong Sisa untuk Keluar atau Other dan memindahkannya ke Dompet Utama', function () {
     $user = User::factory()->create();
     $this->actingAs($user);

@@ -16,8 +16,25 @@ function Stat({ label, value, icon = 'coin', n = 0 }: { label: string; value: st
   )
 }
 
+export function SaldoRows({ pockets }: { pockets: ClosingSummary['pockets'] }) {
+  return (
+    <ul className="rows">
+      {pockets.map((p, n) => (
+        <li key={`${p.kind}-${p.pocket}`} className="row" style={tone(palet[n % palet.length])}>
+          <span className="tile-ic"><Icon name="wallet" /></span>
+          <Link to={p.kind in groups ? `/kantong/${p.kind}` : '/tabungan'} className="row-main row-link">
+            <strong>{p.pocket}</strong>
+            <small>Awal {rp(p.opening)}</small>
+          </Link>
+          <b className="row-amt">{rp(p.closing)}</b>
+        </li>
+      ))}
+    </ul>
+  )
+}
 /** Ringkasan satu periode; dipakai pratinjau Tutup Bulan dan potret riwayat. */
-export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
+export default function PeriodeSummary({ s, saldoHref }: { s: ClosingSummary; saldoHref?: string }) {
+  const top = [...s.pockets].sort((a, b) => Number(b.closing) - Number(a.closing)).slice(0, 4)
   const delta = s.comparison ? Number(s.spending_total) - Number(s.comparison.spending_total) : 0
 
   return (
@@ -65,20 +82,11 @@ export default function PeriodeSummary({ s }: { s: ClosingSummary }) {
 
       <section aria-labelledby="h-saldo" className="hari">
         <div className="sec-head"><h2 id="h-saldo">Saldo kantong</h2></div>
-        <ul className="rows">
-          {s.pockets.map((p, n) => (
-            <li key={`${p.kind}-${p.pocket}`} className="row" style={tone(palet[n % palet.length])}>
-              <span className="tile-ic"><Icon name="wallet" /></span>
-              <Link to={p.kind in groups ? `/kantong/${p.kind}` : '/tabungan'} className="row-main row-link">
-                <strong>{p.pocket}</strong>
-                <small>Awal {rp(p.opening)}</small>
-              </Link>
-              <b className="row-amt">{rp(p.closing)}</b>
-            </li>
-          ))}
-        </ul>
+        <SaldoRows pockets={saldoHref ? top : s.pockets} />
+        {saldoHref && s.pockets.length > top.length && (
+          <Link to={saldoHref} className="btn wide soft">Lihat semua {s.pockets.length} kantong<Icon name="chev" /></Link>
+        )}
       </section>
-
       {s.bills.length > 0 && (
         <section aria-labelledby="h-bill" className="hari">
           <div className="sec-head"><h2 id="h-bill">Biaya tetap</h2></div>

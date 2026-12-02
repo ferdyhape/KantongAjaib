@@ -179,3 +179,81 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 ### Jarak konten ke bilah bawah
 - Semua halaman: jarak konten terakhir ke bilah navigasi 76px (`.shell-main` padding-bottom `--sp-7` + padding `.shell` `--sp-6`), tanpa kecuali halaman ber-FAB, supaya seragam dan FAB tidak menutupi konten terakhir.
+
+### Prinsip halaman: ringkas di induk, lengkap di detail (#137)
+- Keputusan pemilik: jangan pernah memaksa halaman atau kartu menjadi sesak. Alternatifnya, buat halaman detail.
+- Halaman induk hanya menampilkan sorotan penting (angka utama, 3 baris terbaru, satu grafik). Seluruh isi (tabel, alasan, referensi, tanda) ada di halaman detail.
+- Setiap induk punya tautan jelas ke detail ("Lihat semua", "Lihat tabel rincian"); setiap detail didaftarkan di backTarget() dan originLabel() (Shell.tsx).
+- Contoh: Log -> /log/:id, Laporan -> /laporan/:bagian, Riwayat -> /riwayat/:id.
+- Tautan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> /kebutuhan/:id), bukan daftar yang difilter.
+- Ukuran berulang wajib token (--fld-h, --ctl-h, --chart-h, --deco-l/--deco-s, --nav-h); angka mentah hanya bila token belum ada, lalu tambahkan tokennya.
+
+### Aturan lengkap tambahan (#138)
+
+**Prioritas info dan pemecahan halaman**
+- Urutan prioritas: (1) angka/status utama di hero, (2) aksi utama, (3) 3-4 baris terbaru atau 1 grafik, (4) tautan "Lihat semua / Lihat rincian". Selebihnya pindah ke halaman detail.
+- Takaran induk: daftar maksimal 4 baris (3 untuk log), satu grafik, satu bagian ringkasan dengan paling banyak 6 baris. Lebih dari itu: potong dan beri tautan ke halaman detail.
+- Tabel lebar, alasan/catatan, referensi, tanda teknis, dan daftar panjang hanya di halaman detail.
+- Satu halaman satu tujuan: bila ada dua tujuan (mis. grafik dan tabel), pecah jadi dua halaman.
+- Halaman detail wajib: didaftarkan di backTarget()/originLabel(), punya skeleton, dan URL-nya memuat state (filter, periode) agar bisa ditautkan.
+
+**Tombol**
+- Hierarki: primer (`.btn`, satu per tampilan), sekunder (`.btn.soft`), bahaya (nada `--bad`, selalu dengan konfirmasi). Tombol ikon bulat (`.round`) hanya untuk aksi yang maknanya jelas dari ikon + label di bawahnya.
+- Tombol selalu satu baris, teks singkat berupa kata kerja ("Bayar", "Pindah"), tidak membungkus; area sentuh minimal `--touch-min`.
+
+**Tautan (anchor)**
+- Tautan dalam teks/detail memakai warna aksen tanpa garis bawah panjang; bila tujuannya entitas ber-nama panjang, teks dipotong 1-2 baris dengan elipsis (tujuan tetap utuh).
+- Tujuan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> `/kebutuhan/:id`, kantong -> `/kantong/...` atau `/tabungan/:id`, transaksi -> `/riwayat/:id`), bukan daftar yang difilter. Tautan yang membuka daftar terfilter diberi label "Lihat ...".
+- Tautan notifikasi dan pintasan harus mengarah ke rute yang ada; periksa saat menambah rute.
+
+**Teks panjang pada hero dan detail**
+- Judul hero dan nilai di `dl.detail` dibatasi 2 baris dengan elipsis; teks lengkap tersedia di bagian rincian yang memang boleh membungkus. Nama kantong/kebutuhan yang panjang tidak boleh melebarkan hero.
+
+**Kerapian layout**
+- Item ganjil di grid 2 kolom melebar penuh (tidak menggantung sendirian).
+- Satu judul bagian tidak boleh dipakai dua kali dalam satu halaman.
+- Jarak, radius, dan ukuran berulang selalu lewat token; bila token belum ada, tambahkan dulu.
+**Ikon menggantikan teks di halaman non-detail (#138)**
+- Bila suatu teks bisa diwakili ikon yang sudah akrab bagi pengguna, pakai ikon di halaman induk/non-detail agar ringkas namun tetap informatif. Halaman detail tetap memakai teks lengkap.
+- Syarat ikon: (1) maknanya universal (lonceng = notifikasi, jam = waktu, kalender = tanggal/jatuh tempo, panah = arah/pindah, centang = lunas/selesai, tanda seru = perlu perhatian); (2) satu ikon satu makna di seluruh aplikasi; (3) diambil dari set ikon yang sama (`Icon`), ukuran/stroke dari token.
+- Ikon yang berdiri sendiri wajib punya `aria-label` (atau `title`) dan area sentuh minimal `--touch-min`; ikon yang maknanya ambigu tetap disertai teks pendek.
+- Jangan mengandalkan ikon untuk informasi kritis (nominal, status bahaya): beri teks atau warna semantik di sampingnya. Warna tidak pernah satu-satunya penanda.
+- Contoh: meta baris ("Tagihan · jatuh tempo 5 Des") menjadi ikon kalender + "5 Des"; label jenis log menjadi ikon panah/kantong; status "Lunas" menjadi ikon centang + warna.
+**Posisi scroll saat pindah halaman (#138)**
+- Halaman baru selalu dimuat dari tampilan paling atas (`Shell` memanggil `window.scrollTo(0, 0)` setiap `pathname` berubah).
+- Saat kembali (Back), boleh memulihkan posisi scroll sebelumnya atau tetap di atas; keduanya diterima. Yang tidak boleh: berhenti di tengah halaman baru.
+- Perubahan hanya pada query (filter, halaman pager) tidak mengubah `pathname`; pager memanggil scroll ke atas sendiri.
+**Tipografi: hierarki, bobot, dan proporsi (#138)**
+- Tidak semua teks ditebalkan. Tebal hanya untuk yang memang perlu disorot (angka utama, judul bagian, status penting). Teks biasa, label, dan meta memakai bobot reguler; satu tampilan memakai paling banyak 2-3 bobot.
+- Ukuran font mengikuti urutan prioritas informasi: yang terpenting terbesar/terkuat, pendukung lebih kecil dan lebih redup, meta paling kecil. Selisih antartingkat harus jelas; dua elemen berbeda prioritas tidak boleh tampil sama besar dan sama tebal.
+- Proporsi dijaga agar tampilan tidak terasa dipaksakan: walau yang tampil sudah yang terpenting, jangan memperbesar atau menebalkan semuanya supaya "kelihatan penting"; bila semua disorot, tidak ada yang menonjol.
+- Satu tampilan memiliki satu titik fokus utama (biasanya angka hero), lalu tingkat kedua, lalu pendukung.
+- Semuanya wajib berbasis design token: ukuran dari skala `--fs-*`, bobot dari `--fw-*`, tinggi baris dari `--lh-*`, warna teks dari token ink. Dilarang nilai mentah (px/rem/angka bobot) di komponen; bila skala belum cukup, tambahkan token dulu.
+### Aturan yang dipindahkan dari revision-log (#117-#133)
+
+**Nominal ringkas (#118)**
+- `rp()` selalu exact. Bentuk ringkas (Rb, Jt) hanya lewat `<Amt>` (`rpShort`), dengan nominal lengkap di `title` dan `aria-label`, dan `tap` untuk mengetuk-buka angka exact.
+- Uji "primer": angka tetap exact bila (1) jumlah yang dibayar/dipindah/dicatat, (2) jawaban utama halaman, atau (3) dibandingkan dengan angka lain di layar. Lolos ketiganya = sekunder boleh diringkas.
+- Diringkas: dana Tagihan dan total grup Kantong (Beranda), saldo Dompet Utama (Jatah), pemasukan (Riwayat periode), perkiraan tagihan, kembalian/tekor/susulan (Laporan), ambang Kantong Sisa. Tetap exact: "Awal" per kantong, hint saldo/pinjaman di form, semua saldo, transaksi, dan tabel.
+- Setiap angka ringkas harus punya angka exact di halaman tujuannya.
+
+**Umpan balik dan aksi (#117)**
+- Setelah Catat transaksi tampil toast "Tersimpan" dengan aksi Batalkan; pindah saldo memakai toast tanpa Batalkan.
+- Tombol tambah di halaman (`.float-add`) berlabel agar berbeda dari FAB Catat.
+- Empty state selalu punya tombol aksi.
+- Daftar Tagihan mengurutkan yang terlambat/belum dibayar lebih dulu; Beranda menampilkan jumlah terlambat.
+- Riwayat diberi judul per hari.
+- Kolom Rp menyediakan tombol cepat (000, +1rb, +10rb, +100rb, Hapus) dan menerima singkatan k/rb/jt; tanggal Catat default hari ini.
+- Onboarding: kartu "Lengkapi N pengaturan" di Pengaturan.
+
+**Baris tautan dan baris tunggal (#120, #121, #128)**
+- Baris yang seluruhnya tautan memakai `.link-row`: tanpa biru bergaris bawah, dengan chevron. Ringkasan periode memakai tile ikon. Radius pil selalu `--r-pill`.
+- Baris tunggal: subjudul dipotong elipsis, judul boleh 2 baris, angka kanan tidak menyusut, chip meta boleh membungkus, label panjang diringkas (mis. "Keluar"), dan sediakan ruang bawah untuk FAB.
+- Nilai berlapis di rincian (frekuensi, tagihan) ditumpuk rata kanan.
+
+**Halaman masuk (#119)**
+- Latar `--grad` penuh, hero berisi merek dan slogan besar, formulir berupa bottom sheet (kartu mengambang di layar >=640px). "Simple modern", tidak ramai.
+- `AuthSkeleton` meniru struktur ini. Petunjuk `kantong-authed` di localStorage menentukan skeleton saat `/api/me` dimuat: ada = kerangka shell, tidak ada = `AuthSkeleton`.
+
+**PWA (#133)**
+- `standalone`, `theme_color` `#4b4fd8`, `background_color` `#f4f5fb`, ikon biasa + maskable dari `frontend/icon-source.svg`. Perubahan warna merek harus ikut memperbarui nilai ini.

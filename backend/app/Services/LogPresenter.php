@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\PocketLog;
+use App\Models\User;
+
+/** Bentuk baris log untuk layar: nama kantong asal/tujuan dan arah relatif terhadap kantong yang dilihat. */
+class LogPresenter
+{
+    public const COLUMNS = ['id', 'event', 'from_pocket_id', 'to_pocket_id', 'amount', 'reason', 'reference', 'flags', 'occurred_at', 'period', 'transaction_id', 'reverses_id', 'need_id'];
+
+    /** @return array<int, string> */
+    public static function names(User $user): array
+    {
+        return $user->pockets()->pluck('name', 'id')->all();
+    }
+
+    public static function row(PocketLog $log, array $names, ?int $pocketId = null): array
+    {
+        $direction = null;
+        if ($pocketId !== null) {
+            $direction = $log->to_pocket_id === $pocketId ? 'in' : 'out';
+        }
+
+        return [
+            'id' => $log->id,
+            'event' => $log->event,
+            'amount' => $log->amount,
+            'reason' => $log->reason,
+            'reference' => $log->reference,
+            'flags' => $log->flags,
+            'need_id' => $log->need_id,
+            'occurred_at' => $log->occurred_at,
+            'period' => $log->period,
+            'transaction_id' => $log->transaction_id,
+            'reverses_id' => $log->reverses_id,
+            'from_pocket_id' => $log->from_pocket_id,
+            'to_pocket_id' => $log->to_pocket_id,
+            'from_name' => $log->from_pocket_id ? ($names[$log->from_pocket_id] ?? null) : null,
+            'to_name' => $log->to_pocket_id ? ($names[$log->to_pocket_id] ?? null) : null,
+            'direction' => $direction,
+        ];
+    }
+}

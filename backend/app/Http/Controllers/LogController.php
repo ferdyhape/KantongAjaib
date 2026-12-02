@@ -2,11 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LogPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class LogController extends Controller
 {
+    /** Satu entri log lengkap untuk halaman rincian. */
+    public function show(Request $request, int $id): JsonResponse
+    {
+        $log = $request->user()->pocketLogs()->findOrFail($id, LogPresenter::COLUMNS);
+
+        return response()->json(LogPresenter::row($log, LogPresenter::names($request->user())));
+    }
+
     /** Daftar kronologis (terbaru dulu) dengan filter kantong, jenis peristiwa, dan periode (#43). */
     public function index(Request $request): JsonResponse
     {
@@ -17,8 +26,9 @@ class LogController extends Controller
         ]);
 
         $query = $request->user()->pocketLogs()->orderByDesc('occurred_at')->orderByDesc('id');
-        if (isset($filters['pocket_id'])) {
-            $query->where(fn ($q) => $q->where('from_pocket_id', $filters['pocket_id'])->orWhere('to_pocket_id', $filters['pocket_id']));
+        $pocketId = $filters['pocket_id'] ?? null;
+        if ($pocketId !== null) {
+            $query->where(fn ($q) => $q->where('from_pocket_id', $pocketId)->orWhere('to_pocket_id', $pocketId));
         }
         if (isset($filters['event'])) {
             $query->where('event', $filters['event']);
@@ -27,6 +37,10 @@ class LogController extends Controller
             $query->where('period', $filters['period']);
         }
 
-        return response()->json($query->paginate(50));
+        $names = LogPresenter::names($request->user());
+
+        return response()->json(
+            $query->paginate(30, LogPresenter::COLUMNS)->through(fn ($l) => LogPresenter::row($l, $names, $pocketId))
+        );
     }
 }

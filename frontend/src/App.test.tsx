@@ -291,7 +291,7 @@ it('menampilkan laporan dengan tanda sementara dan tanpa NaN', async () => {
       Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : url.startsWith('/api/reports') ? json(report) : json([])),
     ),
   )
-  renderApp('/laporan')
+  renderApp('/laporan/tren')
   expect((await screen.findAllByText('sementara')).length).toBeGreaterThan(0)
   expect(screen.getByText('+1 tambahan')).toBeInTheDocument()
   expect(document.body.textContent).not.toContain('NaN')

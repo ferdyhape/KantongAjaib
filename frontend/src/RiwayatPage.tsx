@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { fetchNeeds, fetchTransactionsPage, type Txn } from './api'
 import Icon from './Icon'
 import { Empty, SkeletonRows, TxnList } from './Riwayat'
@@ -64,6 +64,7 @@ export default function RiwayatPage() {
   return (
     <>
       <h1 className="sr-only">Semua riwayat</h1>
+      <p className="hint">Hanya transaksi. Perpindahan uang antar kantong ada di <Link to="/log">Log perpindahan</Link>.</p>
       <section className="filters" aria-label="Saring riwayat">
         <TextField label="Cari catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         <Segmented

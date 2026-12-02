@@ -4,7 +4,7 @@ import { PeriodeDetailSkeleton, PeriodeListSkeleton } from './Skeletons'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
 import { Amt, EmptyState } from './ui'
-import PeriodeSummary from './PeriodeSummary'
+import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
 
@@ -62,8 +62,21 @@ export function RiwayatPeriodeDetail() {
   return (
     <>
       <h1 className="sr-only">Periode {periodLabel(data.period)}</h1>
-      <PeriodeSummary s={data.summary} />
+      <PeriodeSummary s={data.summary} saldoHref={`/riwayat-periode/${data.id}/saldo`} />
       <a className="btn wide soft" href={`/api/period/closings/${data.id}/csv`} download>Unduh CSV</a>
+    </>
+  )
+}
+
+export function RiwayatPeriodeSaldo() {
+  const id = Number(useParams().id)
+  const { data } = useQuery({ queryKey: ['closing', id], queryFn: () => fetchClosing(id) })
+  if (!data?.summary) return <PeriodeDetailSkeleton />
+  return (
+    <>
+      <h1 className="sr-only">Saldo kantong {periodLabel(data.period)}</h1>
+      <div className="sec-head"><h2>Saldo kantong {periodLabel(data.period)}</h2></div>
+      <SaldoRows pockets={data.summary.pockets} />
     </>
   )
 }

@@ -251,6 +251,7 @@ export default function TabunganPage() {
           <button type="button" className="act" onClick={() => setDialog({ kind: 'transfer' })}>
             <i><Icon name="swap" /></i>Pindah
           </button>
+          <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>
         </div>
       </section>
 
