@@ -127,6 +127,7 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 ### Cara memeriksa (wajib sebelum menyatakan selesai)
 - Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
 - `npx tsc -b` bersih dan `npx vitest run` lulus.
+- Uji juga skenario ekstrem (teks 200+ karakter, kata tanpa spasi, nominal sangat besar/kecil, 600+ data, data kosong, lebar 320-360px, ukuran huruf besar, tema gelap, jaringan gagal, id URL tak valid, klik ganda); daftar lengkap S1-S18 di docs/development/ui-compliance-checklist.md bagian 1b.
 - Laporkan hanya yang benar-benar terlihat atau teruji.
 
 ### Keadaan halaman (#125)
