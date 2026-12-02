@@ -170,5 +170,12 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Cadangan induk dipakai bila tidak ada halaman asal (tautan langsung, refresh) atau asalnya halaman detail lain (mencegah berputar).
 - Jarak: tombol kembali, header, dan konten memakai token (--sp-2/3), setara halaman lain; tidak ada angka mentah.
 
+### Warna: dasar netral, aksen terbatas (#132)
+
+- Dasar (latar, kartu, tombol utama) netral + ungu. Warna lain hanya bila punya arti.
+- Semantik: `--good` pemasukan, `--bad` pengeluaran/terlambat, `--warn` peringatan. Jangan dipakai untuk dekorasi.
+- Ikon token/kebutuhan: satu dari `--tok-1..6` (tanpa hijau/merah), dipilih stabil `need_id % 6` lewat `tokPalet`. Latar pastel diturunkan oleh `tone()` (16% campuran).
+- Navbar bawah: sudut atas membulat `--r-card` (pilihan pemilik).
+
 ### Jarak konten ke bilah bawah
 - Semua halaman: jarak konten terakhir ke bilah navigasi 76px (`.shell-main` padding-bottom `--sp-7` + padding `.shell` `--sp-6`), tanpa kecuali halaman ber-FAB, supaya seragam dan FAB tidak menutupi konten terakhir.

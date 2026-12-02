@@ -4,7 +4,7 @@ import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, typ
 import Icon from './Icon'
 import { Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
-import { palet, tone } from './theme'
+import { tokPalet, tone } from './theme'
 import { KebutuhanSkeleton } from './Skeletons'
 
 
@@ -120,8 +120,8 @@ export default function KebutuhanPage() {
   const active = needs.data?.filter((n) => !n.archived) ?? []
   const archived = needs.data?.filter((n) => n.archived) ?? []
 
-  const row = (n: Need, i: number) => (
-    <li key={n.id} className={n.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
+  const row = (n: Need) => (
+    <li key={n.id} className={n.archived ? 'row arsip' : 'row'} style={tone(tokPalet[n.id % tokPalet.length])}>
       <span className="tile-ic"><Icon name={n.type === 'tetap' ? 'calendar' : 'coin'} /></span>
       <span className="row-main">
         <strong>{n.name}</strong>
@@ -164,7 +164,7 @@ export default function KebutuhanPage() {
       {archived.length > 0 && (
         <details className="fold">
           <summary className="group-title">Diarsipkan <Chip>{archived.length}</Chip><Icon name="chev" /></summary>
-          <ul className="rows">{archived.map((n, i) => row(n, i))}</ul>
+          <ul className="rows">{archived.map(row)}</ul>
         </details>
       )}
 

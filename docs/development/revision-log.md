@@ -64,6 +64,12 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #132 · Variasi warna terbatas (semantik + ikon token) dan navbar membulat
+
+- **Keputusan pemilik:** perlu variasi warna tapi tidak ramai. Dasar tetap netral + ungu; warna semantik hanya untuk makna uang (hijau masuk, merah keluar/terlambat, kuning peringatan); ikon token/kebutuhan diberi satu dari enam warna pastel tetap.
+- Token baru `--tok-1..6` (indigo, teal, amber, violet, pink, biru), sengaja tanpa hijau/merah. Warna dipilih stabil dari `need_id % 6` (`tokPalet` di `theme.ts`): kebutuhan yang sama selalu berwarna sama di Riwayat dan Kebutuhan.
+- Navbar bawah kembali bersudut atas membulat (`--r-card`); jarak konten ke navbar seragam 76px.
+
 ## #131 · Tombol kembali mengikuti asal masuk + layout notifikasi
 
 - **Keputusan pemilik:** tombol kembali di halaman sub harus menunjukkan dari mana pengguna masuk (bukan induk tetap). Berlaku untuk semua halaman sub yang punya induk.

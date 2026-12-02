@@ -7,7 +7,7 @@ import Icon, { type IconName } from './Icon'
 import { TxnListSkeleton } from './Skeletons'
 import { Chip, EmptyState } from './ui'
 import { rp } from './money'
-import { tone } from './theme'
+import { tone, tokPalet } from './theme'
 
 
 const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }> = {
@@ -33,7 +33,7 @@ export function TxnList({ items }: { items: Txn[] }) {
         return (
           <Fragment key={t.id}>
           {newDay && <h3 className="day-head">{dayHead(t.occurred_on)}</h3>}
-          <Link to={`/riwayat/${t.id}`} className="trx" style={{ ...tone(v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined}>
+          <Link to={`/riwayat/${t.id}`} className="trx" style={{ ...tone(t.type === 'token' && t.need_id ? tokPalet[t.need_id % tokPalet.length] : v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined}>
             <span className="ic"><Icon name={v.icon} /></span>
             <span className="ket">
               <span className="ket-title">{t.title}</span>
