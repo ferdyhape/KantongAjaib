@@ -339,3 +339,36 @@ export const fetchReport = (q: { from?: string; to?: string; last?: number; basi
   if (q.last) p.set('last', String(q.last))
   return request<Report>('GET', `/api/reports?${p}`)
 }
+
+export type NotifMode = 'mati' | 'app' | 'email'
+export type Notif = {
+  id: number
+  type_key: string
+  title: string
+  body: string
+  link: string | null
+  amount: string | null
+  important: boolean
+  read_at: string | null
+  created_at: string
+}
+export type NotifList = { unread: number; items: Notif[] }
+export type NotifType = {
+  key: string
+  label: string
+  description: string
+  mode: NotifMode
+  custom_mode: NotifMode | null
+  important: boolean
+  send_hour: number | null
+  percent: number | null
+  has_percent: boolean
+}
+export type NotifGroup = { key: string; label: string; mode: NotifMode; types: NotifType[] }
+export type NotifTypePatch = { mode?: NotifMode | null; important?: boolean | null; send_hour?: number | null; percent?: number | null }
+export const fetchNotifications = () => request<NotifList>('GET', '/api/notifications')
+export const readNotification = (id: number) => request<Notif>('POST', `/api/notifications/${id}/read`)
+export const readAllNotifications = () => request<{ ok: boolean }>('POST', '/api/notifications/read-all')
+export const fetchNotifPrefs = () => request<{ groups: NotifGroup[] }>('GET', '/api/notification-prefs')
+export const saveNotifPrefs = (p: { groups?: Record<string, { mode: NotifMode }>; types?: Record<string, NotifTypePatch> }) =>
+  request<{ groups: NotifGroup[] }>('PUT', '/api/notification-prefs', p)

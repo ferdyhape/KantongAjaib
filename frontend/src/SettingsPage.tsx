@@ -125,6 +125,16 @@ function SettingsForm({ initial }: { initial: Settings }) {
           ))}
         </Group>
       ))}
+      <Group title="Notifikasi" list>
+        <Link to="/pengaturan/notifikasi" className="link-row">
+          <span className="tile-ic sm"><Icon name="bell" /></span>
+          <span className="row-main">
+            <strong>Jenis dan saluran</strong>
+            <small>Mati, di app, atau app + email per jenis</small>
+          </span>
+          <Icon name="chev" />
+        </Link>
+      </Group>
       <Group title="Data master" list>
         <Link to="/pengaturan/kebutuhan" className="link-row">
           <span className="tile-ic sm">          <Icon name="tag" /></span>

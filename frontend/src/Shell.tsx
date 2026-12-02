@@ -1,8 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { PullToRefresh } from './PullToRefresh'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { logout } from './api'
+import { fetchNotifications, logout } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
 import { ToastProvider } from './Toast'
@@ -14,7 +14,7 @@ function backTarget(pathname: string): { to: string; label: string } | null {
   if (/^\/riwayat\/[^/]+/.test(pathname)) return { to: '/riwayat', label: 'Semua riwayat' }
   if (/^\/riwayat-periode\/[^/]+/.test(pathname)) return { to: '/riwayat-periode', label: 'Riwayat periode' }
   if (pathname.startsWith('/pengaturan/')) return { to: '/pengaturan', label: 'Pengaturan' }
-  if (/^\/(kantong|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+  if (/^\/(kantong|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
   return null
 }
 
@@ -26,6 +26,8 @@ export default function Shell() {
   const refresh = useCallback(() => queryClient.refetchQueries({ type: 'active' }), [queryClient])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const back = backTarget(pathname)
+  const { data: notif } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 60_000 })
+  const unread = notif?.unread ?? 0
   const [catat, setCatat] = useState(false)
   const out = useMutation({
     mutationFn: logout,
@@ -41,6 +43,10 @@ export default function Shell() {
           <span className="brand-name">Kantong Ajaib</span>
         </div>
         <div className="topbar-actions">
+          <Link to="/notifikasi" className="round bell" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} title="Notifikasi">
+            <Icon name="bell" />
+            {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
+          </Link>
           <button type="button" className="round" onClick={() => out.mutate()} aria-label="Keluar" title="Keluar">
             <Icon name="out" />
           </button>

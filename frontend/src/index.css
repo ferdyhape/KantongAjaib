@@ -1912,3 +1912,12 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 
 /* Rincian: nilai berlapis ditumpuk rata kanan (#128) */
 .detail dd.stack { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-1); }
+
+/* Notifikasi: lonceng di topbar, daftar, dan pemilih mode grup. */
+.topbar .round.bell { position: relative; }
+.bell-count { position: absolute; top: 0; right: 0; min-width: var(--size-xs); height: var(--size-xs); padding: 0 var(--sp-1); border-radius: var(--size-xs); background: var(--bad); color: var(--on-accent); font-size: var(--fs-xs); font-weight: var(--fw-bold); line-height: var(--size-xs); text-align: center; }
+.link-row.notif { width: 100%; text-align: left; }
+.link-row.notif.unread strong { font-weight: var(--fw-bold); }
+.notif-dot { flex: none; width: var(--sp-3); height: var(--sp-3); border-radius: 50%; background: var(--accent); }
+.notif-time { color: var(--ink-2); }
+.notif-group-mode { padding: var(--sp-3) 0; }

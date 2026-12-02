@@ -64,6 +64,19 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #130 · Fase 9 Notifikasi: lingkup dan nilai bawaan
+
+- **Keputusan pemilik:** sekaligus di dalam app dan email SMTP (termasuk ringkasan harian); semua jenis termasuk yang usulan, nilai bawaan dari saya.
+- Grup dan jenis (
+otification_groups, 
+otification_types) adalah data di DB (di-seed), bukan kode. Preferensi dua tingkat (grup lalu jenis) di 
+otification_prefs: mati / app / app+email, plus jam kirim dan penanda penting per jenis.
+- Daftar notifikasi (
+otifications) punya status baca, tautan, dan kunci dedup per jenis per periode (atau per aturan frekuensi sendiri). Hanya informasi, tidak mengubah data.
+- Pemicu dihitung server lewat perintah terjadwal tiap jam (
+otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikumpulkan jadi ringkasan harian. Tanpa 	imezone email tidak dikirim. Email tanpa total saldo.
+- Nilai bawaan: tinggal sedikit 20%, Tekor menipis 30%, Dompet Utama rendah 10% dari gaji perkiraan (nonaktif jika kosong), jatuh tempo H-3 dan H-0 lalu H+1, pinjaman tiap 7 hari. Penting: pinjaman, Tekor habis, jatuh tempo, Tutup Bulan.
+
 ## #129 · Audit design token + dokumentasi keputusan desain
 
 - Audit: tidak ada hex/rgba di luar `tokens.css`; bobot huruf dan z-index sudah lewat token (`--fw-*`, `--z-*`). Literal hanya untuk struktur.

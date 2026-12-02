@@ -9,6 +9,8 @@ import KantongPage from './KantongPage'
 import LaporanPage from './LaporanPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
+import NotifikasiPage from './NotifikasiPage'
+import NotifikasiPrefsPage from './NotifikasiPrefsPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
 import TabunganPage from './TabunganPage'
@@ -89,6 +91,8 @@ export default function App() {
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
+        <Route path="/pengaturan/notifikasi" element={<NotifikasiPrefsPage />} />
+        <Route path="/notifikasi" element={<NotifikasiPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

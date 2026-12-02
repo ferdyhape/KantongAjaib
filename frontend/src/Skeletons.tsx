@@ -163,6 +163,14 @@ export function TagihanSkeleton() {
   )
 }
 
+export function NotifSkeleton() {
+  return (
+    <Root>
+      <SkSection n={8} amount={false} />
+    </Root>
+  )
+}
+
 export function TutupBulanSkeleton() {
   return (
     <Root>

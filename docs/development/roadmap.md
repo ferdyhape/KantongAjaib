@@ -97,8 +97,9 @@ Laporan butuh beberapa periode ditutup agar tren terlihat; dibangun sesudah Rili
 Sebelum Rilis 4, pengingat (Tutup Bulan, jatuh tempo, gaji, pinjaman) hanya berupa penanda di layar.
 
 ### Fase 9 — Notifikasi di dalam app dan email
-**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** <!-- FILL -->
-- [ ] <!-- FILL -->
+**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** notifikasi dalam app + email SMTP (penting langsung, sisanya ringkasan harian) dengan pengaturan per grup dan per jenis (#130).
+- [x] 12 jenis notifikasi, dedupe, mesin pemicu, bel + daftar, halaman pengaturan.
+- [ ] Uji manual pemilik; cron/schedule:work dan MAIL_* di VPS.
 
 ## Fase Terakhir — Rilis atau Serah-Terima
 
