@@ -551,3 +551,10 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 
 Trigger push ke main dihapus dari deploy.yml; deploy dipicu manual (workflow_dispatch) oleh orkestrator agar tidak membebani VPS atau bertabrakan dengan commit beruntun.
 
+
+## #153 - Sheet tanpa geser samping, panah dropdown dan ikon baris sejajar
+
+- .sheet dan .sheet-form memakai kolom minmax(0, 1fr) dan overflow-x hidden agar isi panjang tidak melebarkan lembar (52 sheet diuji di lebar 360px).
+- Panah dropdown (picker dan select asli) disamakan: satu bentuk chevron, tepat di tengah kotak isian.
+- Ikon peringatan di baris Notifikasi dibuat inline-flex agar sejajar dengan ikon lain.
+
