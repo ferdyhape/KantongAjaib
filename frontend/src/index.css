@@ -1724,6 +1724,8 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
   font-weight: var(--fw-semibold);
   cursor: pointer;
 }
+.chip-btn:has(> svg) { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.chip-btn > svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); }
 .quick-amt .chip-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip-btn:active {
   background: var(--accent);
@@ -1882,7 +1884,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .fld input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
 .fld input[type='number']::-webkit-inner-spin-button, .fld input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .fld input::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
-.fld select { margin-left: calc(var(--sp-1) * -1); cursor: pointer; }
+.fld select { cursor: pointer; }
 
 /* Pemilih (select panjang), hapus isi, error ber-ikon, nonaktif */
 .fld-pick { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: 0; border: 0; background: transparent; color: var(--ink); font-family: var(--font); text-align: left; cursor: pointer; }

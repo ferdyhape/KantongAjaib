@@ -558,3 +558,8 @@ Trigger push ke main dihapus dari deploy.yml; deploy dipicu manual (workflow_dis
 - Panah dropdown (picker dan select asli) disamakan: satu bentuk chevron, tepat di tengah kotak isian.
 - Ikon peringatan di baris Notifikasi dibuat inline-flex agar sejajar dengan ikon lain.
 
+
+## #154 - Chip berikon dan select asli
+
+- Chip tombol berikon (Tukar arah) memakai inline-flex dengan perataan tengah; chip teks biasa tetap bisa dipotong titik-titik.
+- Select asli tanpa tampilan bawaan, jadi margin kiri negatif penyeimbang dihapus agar nilai sejajar dengan pemilih.
