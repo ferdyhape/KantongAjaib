@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { PullToRefresh } from './PullToRefresh'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { fetchNotifications, logout } from './api'
@@ -18,6 +18,19 @@ function backTarget(pathname: string): { to: string; label: string } | null {
   return null
 }
 
+// Label halaman asal; null = bukan asal yang layak jadi tujuan kembali (mis. halaman detail lain).
+function originLabel(path: string): string | null {
+  const fixed: Record<string, string> = {
+    '/': 'Beranda', '/jatah': 'Jatah', '/tabungan': 'Tabungan', '/pengaturan': 'Pengaturan',
+    '/tagihan': 'Tagihan', '/tutup-bulan': 'Tutup Bulan', '/laporan': 'Laporan', '/riwayat': 'Semua riwayat',
+    '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi',
+    '/pengaturan/kebutuhan': 'Kebutuhan', '/pengaturan/notifikasi': 'Pengaturan notifikasi',
+  }
+  if (fixed[path]) return fixed[path]
+  if (path === '/kantong/token') return 'Kantong Token'
+  if (path.startsWith('/kantong/')) return 'Kantong'
+  return null
+}
 export type ShellContext = { openCatat: () => void }
 
 export default function Shell() {
@@ -25,7 +38,13 @@ export default function Shell() {
   const { pathname } = useLocation()
   const refresh = useCallback(() => queryClient.refetchQueries({ type: 'active' }), [queryClient])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
-  const back = backTarget(pathname)
+  const trail = useRef({ cur: pathname, prev: null as string | null })
+  if (trail.current.cur !== pathname) trail.current = { cur: pathname, prev: trail.current.cur }
+  // Tombol kembali menunjuk halaman asal pengguna; tujuan induk tetap jadi cadangan (tautan langsung/refresh).
+  const parent = backTarget(pathname)
+  const from = trail.current.prev
+  const fromLabel = from && from !== pathname ? originLabel(from) : null
+  const back = parent && from && fromLabel ? { to: from, label: fromLabel } : parent
   const { data: notif } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 60_000 })
   const unread = notif?.unread ?? 0
   const [catat, setCatat] = useState(false)

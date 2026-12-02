@@ -64,6 +64,12 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #131 · Tombol kembali mengikuti asal masuk + layout notifikasi
+
+- **Keputusan pemilik:** tombol kembali di halaman sub harus menunjukkan dari mana pengguna masuk (bukan induk tetap). Berlaku untuk semua halaman sub yang punya induk.
+- Label diambil dari halaman sebelumnya (`Shell.tsx` `originLabel`); induk statis (`backTarget`) jadi cadangan untuk tautan langsung/refresh, atau bila asal adalah halaman detail lain.
+- Daftar notifikasi didesain ulang (grup per hari, satu kartu, ikon per jenis, jam di kanan atas); jarak header-grup-kartu harus token (--sp-2/3), setara halaman lain.
+
 ## #130 · Fase 9 Notifikasi: lingkup dan nilai bawaan
 
 - **Keputusan pemilik:** sekaligus di dalam app dan email SMTP (termasuk ringkasan harian); semua jenis termasuk yang usulan, nilai bawaan dari saya.

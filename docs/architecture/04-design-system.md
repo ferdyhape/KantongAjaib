@@ -163,3 +163,9 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Daftar (/notifikasi): dikelompokkan per hari (.notif-day, label Hari ini/Kemarin/tanggal) dalam satu kartu .notif-list; baris .notif-item = ikon per jenis (.tile-ic, tint --tint-warm + --bad bila penting), judul (medium, semibold bila belum dibaca) + isi maks 2 baris, jam di kanan atas + titik .notif-dot (belum dibaca). Jarak seluruhnya token (--sp-2/3/4); jumlah uang hanya di teks.
 - Pengaturan (/pengaturan/notifikasi): Segmented Mati / Di app / App + email per grup, baris per jenis membuka sheet (Mode, Penting, Jam kirim, Ambang %).
 - Tautan notifikasi /?catat=1 membuka sheet Catat.
+
+### Tombol kembali (#131)
+- Keputusan pemilik: tombol kembali (.back-link) di halaman sub menunjukkan halaman asal pengguna, bukan induk tetap. Contoh: masuk ke Notifikasi dari Jatah menampilkan "‹ Jatah", dari Beranda "‹ Beranda".
+- Berlaku untuk setiap halaman sub yang punya induk; label dari originLabel() di Shell.tsx. Halaman baru yang punya induk wajib didaftarkan di ackTarget() (cadangan) dan originLabel() (label).
+- Cadangan induk dipakai bila tidak ada halaman asal (tautan langsung, refresh) atau asalnya halaman detail lain (mencegah berputar).
+- Jarak: tombol kembali, header, dan konten memakai token (--sp-2/3), setara halaman lain; tidak ada angka mentah.
