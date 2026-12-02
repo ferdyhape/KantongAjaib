@@ -15,6 +15,7 @@ use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /** Jatah token bulanan (modul 03): draf, persetujuan, template, dan perubahan di tengah periode. */
@@ -88,11 +89,12 @@ class AllotmentController extends Controller
             'pocket_id' => ['nullable', 'integer', 'required_without:need_id'],
             'tokens' => ['nullable', 'integer', 'min:1', 'max:100000', 'required_with:need_id'],
             'amount' => ['nullable', 'numeric', 'gt:0', 'max:9999999999999.99', 'required_with:pocket_id'],
+            ...$this->freqRules(),
         ]);
 
         DB::transaction(function () use ($user, $request, $allotment, $data) {
             $row = isset($data['need_id'])
-                ? ['kind' => 'token', 'need_id' => $data['need_id'], 'tokens' => $data['tokens']]
+                ? ['kind' => 'token', 'need_id' => $data['need_id'], 'tokens' => $data['tokens']] + $this->freqRow($data)
                 : ['kind' => 'tabungan', 'pocket_id' => $data['pocket_id'], 'amount' => $data['amount']];
             $item = $this->makeItem($user, $allotment, $row, strict: true);
             if ($allotment->status === 'approved') {
@@ -112,7 +114,7 @@ class AllotmentController extends Controller
         $item = $allotment->items()->findOrFail($itemId);
         $data = $request->validate(
             $item->kind === 'token'
-                ? ['tokens' => ['required', 'integer', 'min:1', 'max:100000']]
+                ? ['tokens' => ['required', 'integer', 'min:1', 'max:100000'], ...$this->freqRules()]
                 : ['amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99']],
         );
 
@@ -129,7 +131,7 @@ class AllotmentController extends Controller
                 } elseif ($allotment->status === 'approved' && $delta < 0) {
                     $this->moveOut($user, $allotment, $item, -$delta);
                 }
-                $item->update(['tokens' => $new, 'amount' => round($new * $value, 2)]);
+                $item->update(['tokens' => $new, 'amount' => round($new * $value, 2)] + (array_key_exists('freq_times', $data) || array_key_exists('freq_unit', $data) ? $this->freqRow($data) : []));
 
                 return;
             }
@@ -221,6 +223,7 @@ class AllotmentController extends Controller
         $rows = $allotment->items()->get()->map(fn (AllotmentItem $i) => [
             'kind' => $i->kind, 'need_id' => $i->need_id, 'pocket_id' => $i->pocket_id,
             'tokens' => $i->tokens, 'amount' => $i->amount,
+            'freq_times' => $i->freq_times, 'freq_every' => $i->freq_every, 'freq_unit' => $i->freq_unit,
         ])->all();
         if ($rows === []) {
             throw ValidationException::withMessages(['items' => 'Jatah masih kosong.']);
@@ -231,6 +234,27 @@ class AllotmentController extends Controller
         );
 
         return response()->json($this->payload($user, $allotment->period, $allotment));
+    }
+
+    private function freqRules(): array
+    {
+        return [
+            'freq_times' => ['nullable', 'required_with:freq_unit', 'integer', 'between:1,99'],
+            'freq_every' => ['nullable', 'integer', 'between:1,99'],
+            'freq_unit' => ['nullable', 'required_with:freq_times', Rule::in(['hari', 'minggu', 'bulan'])],
+        ];
+    }
+
+    /** Pengingat frekuensi opsional; kosong berarti dimatikan. */
+    private function freqRow(array $data): array
+    {
+        $on = ! empty($data['freq_times']) && ! empty($data['freq_unit']);
+
+        return [
+            'freq_times' => $on ? (int) $data['freq_times'] : null,
+            'freq_every' => $on ? (int) ($data['freq_every'] ?? 1) : null,
+            'freq_unit' => $on ? $data['freq_unit'] : null,
+        ];
     }
 
     private function mine(User $user, int $id): Allotment
@@ -249,6 +273,7 @@ class AllotmentController extends Controller
         return $prev->items()->get()->map(fn (AllotmentItem $i) => [
             'kind' => $i->kind, 'need_id' => $i->need_id, 'pocket_id' => $i->pocket_id,
             'tokens' => $i->tokens, 'amount' => $i->amount,
+            'freq_times' => $i->freq_times, 'freq_every' => $i->freq_every, 'freq_unit' => $i->freq_unit,
         ])->all();
     }
 
@@ -277,6 +302,7 @@ class AllotmentController extends Controller
                 throw ValidationException::withMessages(['need_id' => 'Kebutuhan ini sudah ada di jatah.']);
             }
             $this->fillFromNeed($item, $need, (int) $row['tokens']);
+            $item->fill($this->freqRow($row));
         } else {
             $pocket = $user->pockets()->where('kind', 'tabungan')->find($row['pocket_id']);
             if (! $pocket) {

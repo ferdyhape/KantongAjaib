@@ -64,6 +64,15 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #128 · Pengingat frekuensi token di butir Jatah (opsional) + perapian toggle
+
+- **Keputusan:** frekuensi ditempel pada butir jatah saat tokenisasi (bukan pada Kebutuhan), karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" lewat sakelar "Jadikan pengingat frekuensi"; isian Berapa kali / Setiap / Satuan dipakai bersama.
+- Kolom opsional req_times/freq_every/freq_unit di llotment_items; ikut tersalin ke jatah salinan/templat. Murni informasi, tidak memengaruhi perhitungan.
+- GET /api/needs?today= menurunkan req_* dan req_used dari butir jatah periode berjalan; req_used = token transaksi non-batal dalam jendela bergulir (hari=1, minggu=7, bulan=30 hari).
+- Chip "Sisa n / Habis" di Kantong Token, baris Frekuensi (hanya baca) di detail Kebutuhan, dan pengingat di Catat.
+- Rincian detail: nilai berlapis (frekuensi, tagihan) ditumpuk rata kanan.
+- Toggle: knob dipusatkan vertikal dan geser penuh sampai tepi kanan.
+---
 ---
 ## #121 · 2026-12-02 · Aturan baris tunggal (anti sesak/tumpang tindih)
 

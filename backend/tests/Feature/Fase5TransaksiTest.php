@@ -152,3 +152,24 @@ it('membatalkan transaksi lewat entri pembalik dan menolak pembatalan ganda atau
     $this->postJson('/api/transfers', ['from_pocket_id' => $sisa, 'to_pocket_id' => $this->postJson('/api/pockets', ['name' => 'Tab'])->json('id'), 'amount' => '3000'])->assertCreated();
     $this->postJson("/api/transactions/{$second}/reverse")->assertUnprocessable(); // kembalian sudah dipakai
 });
+
+it('menandai pemakaian token sesuai frekuensi pengingat di butir jatah (opsional)', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [, , $makan] = jatahSiap($user);
+    $today = now()->toDateString();
+    $allotment = $user->allotments()->where('period', now()->format('Y-m'))->first();
+    $item = $allotment->items()->where('need_id', $makan)->first();
+
+    $find = fn () => collect($this->getJson("/api/needs?today={$today}")->json())->firstWhere('id', $makan);
+    expect($find()['freq_used'])->toBeNull();
+
+    $this->putJson("/api/allotments/{$allotment->id}/items/{$item->id}", ['tokens' => $item->tokens, 'freq_times' => 1, 'freq_every' => 1, 'freq_unit' => 'hari'])->assertOk();
+    expect($find()['freq_used'])->toBe(0)->and($find()['freq_unit'])->toBe('hari');
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '20000', 'occurred_on' => $today])->assertCreated();
+    expect($find()['freq_used'])->toBe(1);
+
+    $this->putJson("/api/allotments/{$allotment->id}/items/{$item->id}", ['tokens' => $item->tokens, 'freq_times' => 3])->assertUnprocessable();
+    $this->putJson("/api/allotments/{$allotment->id}/items/{$item->id}", ['tokens' => $item->tokens, 'freq_times' => null, 'freq_unit' => null])->assertOk();
+    expect($find()['freq_used'])->toBeNull();
+});

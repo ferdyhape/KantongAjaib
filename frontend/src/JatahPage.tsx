@@ -16,11 +16,13 @@ import {
   type Allotment,
   type AllotmentItem,
   type AllotmentState,
+  type FreqBody,
 } from './api'
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
+import { noFreq } from './FreqInfo'
 import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
@@ -54,6 +56,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
   const [kind, setKind] = useState<'token' | 'tabungan'>('token')
   const [pick, setPick] = useState('')
   const [tokens, setTokens] = useState('')
+  const [freq, setFreq] = useState<FreqBody>(noFreq)
   const [amount, setAmount] = useState('')
 
   const usedNeeds = new Set(allotment.items.map((i) => i.need_id))
@@ -66,7 +69,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
   const add = useAllotmentMutation(
     (_: void, confirm) =>
       addAllotmentItem(allotment.id, {
-        ...(kind === 'token' ? { need_id: Number(chosen), tokens: Number(tokens) } : { pocket_id: Number(chosen), amount }),
+        ...(kind === 'token' ? { need_id: Number(chosen), tokens: Number(tokens), ...freq } : { pocket_id: Number(chosen), amount }),
         confirm_bill_reminder: confirm,
       }),
     onDone,
@@ -100,7 +103,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
       {kind === 'token' ? (
         <>
           <TextField label="Jumlah token" inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))} required />
-          <TokenCalc period={allotment.period} tokenValue={Number(needOptions.find((n) => String(n.id) === chosen)?.token_value ?? 0)} onUse={(n: number) => setTokens(String(n))} />
+          <TokenCalc period={allotment.period} tokenValue={Number(needOptions.find((n) => String(n.id) === chosen)?.token_value ?? 0)} freq={freq} onUse={(n, f) => { setTokens(String(n)); setFreq(f) }} />
         </>
       ) : (
         <TextField label="Nominal" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
@@ -117,10 +120,11 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
   const approved = allotment.status === 'approved'
   const [tokens, setTokens] = useState(String(item.tokens ?? ''))
   const [amount, setAmount] = useState(String(Number(item.amount)))
+  const [freq, setFreq] = useState<FreqBody>({ freq_times: item.freq_times ?? null, freq_every: item.freq_every ?? null, freq_unit: item.freq_unit ?? null })
 
   const save = useAllotmentMutation(
     (_: void, confirm) =>
-      updateAllotmentItem(allotment.id, item.id, { ...(isToken ? { tokens: Number(tokens) } : { amount }), confirm_bill_reminder: confirm }),
+      updateAllotmentItem(allotment.id, item.id, { ...(isToken ? { tokens: Number(tokens), ...freq } : { amount }), confirm_bill_reminder: confirm }),
     onDone,
   )
   const remove = useAllotmentMutation(() => removeAllotmentItem(allotment.id, item.id), onDone)
@@ -145,7 +149,7 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
             required
             hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` · bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
           />
-          <TokenCalc period={allotment.period} tokenValue={Number(item.token_value ?? 0)} onUse={(n: number) => setTokens(String(n))} />
+          <TokenCalc period={allotment.period} tokenValue={Number(item.token_value ?? 0)} freq={freq} onUse={(n, f) => { setTokens(String(n)); setFreq(f) }} />
         </>
       ) : (
         <TextField

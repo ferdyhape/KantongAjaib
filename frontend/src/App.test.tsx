@@ -128,11 +128,11 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
       if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
       if (url === '/api/categories')
         return Promise.resolve(json([{ id: 5, name: 'Makan', kind: 'keluar', archived: false, locked: false }]))
-      if (url === '/api/needs' && init?.method === 'POST') {
+      if (url.startsWith('/api/needs') && init?.method === 'POST') {
         needs.push({ id: 1, ...JSON.parse(String(init.body)), is_tekor: false, archived: false, due_day: null })
         return Promise.resolve(json(needs[0], 201))
       }
-      return Promise.resolve(json(url === '/api/needs' ? needs : []))
+      return Promise.resolve(json(url.startsWith('/api/needs') ? needs : []))
     }),
   )
   renderApp('/pengaturan/kebutuhan')
@@ -158,7 +158,7 @@ it('mencatat token yang kurang lalu menutup dari kantong lain', async () => {
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
       if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
-      if (url === '/api/needs') return Promise.resolve(json([need]))
+      if (url.startsWith('/api/needs')) return Promise.resolve(json([need]))
       if (url === '/api/transactions/preview') return Promise.resolve(json(preview))
       if (url === '/api/transactions' && init?.method === 'POST') {
         saved = JSON.parse(String(init.body))

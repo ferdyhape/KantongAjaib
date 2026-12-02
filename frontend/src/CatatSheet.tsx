@@ -18,6 +18,7 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import { TransferForm } from './TabunganPage'
+import { freqStatus } from './FreqInfo'
 import { Segmented, SelectField, Sheet, TextField } from './ui'
 import { rp } from './money'
 import { useToast } from './Toast'
@@ -159,7 +160,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
 
   const toast = useToast()
   const refresh = () => {
-    for (const key of ['pockets', 'transactions', 'loans', 'txn-notes', 'bills']) qc.invalidateQueries({ queryKey: [key] })
+    for (const key of ['pockets', 'needs', 'transactions', 'loans', 'txn-notes', 'bills']) qc.invalidateQueries({ queryKey: [key] })
   }
   const done = (tx: Txn) => {
     refresh()
@@ -261,6 +262,9 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
                 <option key={n.id} value={n.id}>{n.name} ({rp(n.token_value)}/token)</option>
               ))}
             </SelectField>
+            {need && freqStatus(need) && (
+              <p className="hint" role="status">{freqStatus(need)?.done ? `Pengingat: jatah ${need.name} sudah habis (${freqStatus(need)?.label}).` : `Pengingat: ${freqStatus(need)?.label}, sudah dipakai ${freqStatus(need)?.used}× ${freqStatus(need)?.window}.`}</p>
+            )}
             <TextField label="Jumlah token" type="number" min={1} inputMode="numeric" value={tokens} onChange={(e) => { setTokens(e.target.value); setPaid(null) }} required error={errors.tokens?.[0]} />
             <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />
           </>

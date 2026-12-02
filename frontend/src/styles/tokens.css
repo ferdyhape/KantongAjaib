@@ -78,6 +78,12 @@
   --grad: linear-gradient(135deg, #6a6df0 0%, #3f43c9 100%);
   --shadow: 0 2px 12px rgba(60, 64, 160, 0.06);
   --touch: 40px;
+  --z-fab: 5;
+  --z-topbar: 6;
+  --z-nav: 7;
+  --z-sheet: 50;
+  --z-toast: 60;
+  --z-picker: 70;
   --touch-min: 44px; /* area sentuh minimum (a11y) untuk tombol bulat */
   --nav-h: 60px;
   --tint-warm: #fde7e4;

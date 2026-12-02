@@ -6,6 +6,7 @@ import { Chip, EmptyState, ErrorState } from './ui'
 import { TxnList } from './Riwayat'
 import { rp } from './money'
 import { KebutuhanDetailSkeleton } from './Skeletons'
+import { FreqChip, freqStatus } from './FreqInfo'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })
 
@@ -29,6 +30,7 @@ export default function KebutuhanDetailPage() {
 
   const pocket = pockets.data?.find((p) => p.kind === 'token' && p.name === need.name && !p.archived)
   const bill = bills.data?.bills.find((b) => b.need_id === id)
+  const freq = freqStatus(need)
   const items = Array.isArray(txns.data?.data) ? txns.data.data : []
 
   return (
@@ -51,11 +53,20 @@ export default function KebutuhanDetailPage() {
           <dt>Jenis</dt><dd>{need.type === 'tetap' ? 'Biaya tetap' : 'Fleksibel'}</dd>
           {need.pay_method && (<><dt>Pembayaran</dt><dd>{need.pay_method === 'langsung' ? 'Langsung' : 'Lewat token'}</dd></>)}
           {need.estimate && (<><dt>Perkiraan</dt><dd>{rp(need.estimate)}</dd></>)}
+          {freq && (
+            <>
+              <dt>Frekuensi</dt>
+              <dd className="stack">
+                <span>{freq.label}</span>
+                <FreqChip need={need} />
+              </dd>
+            </>
+          )}
           {bill && (
             <>
               <dt>Tagihan</dt>
-              <dd>
-                <Link to="/tagihan">{bill.paid ? `Dibayar ${bill.paid_on ? dayLabel(bill.paid_on) : ''}` : `Jatuh tempo ${dayLabel(bill.due_on)}`}</Link>{' '}
+              <dd className="stack">
+                <Link to="/tagihan">{bill.paid ? `Dibayar ${bill.paid_on ? dayLabel(bill.paid_on) : ''}` : `Jatuh tempo ${dayLabel(bill.due_on)}`}</Link>
                 <Chip tone={bill.paid ? 'accent' : bill.days_left < 0 ? 'bad' : 'warn'}>{bill.paid ? 'Dibayar' : bill.days_left < 0 ? 'Terlambat' : 'Belum'}</Chip>
               </dd>
             </>

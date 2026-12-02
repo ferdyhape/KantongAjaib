@@ -10,6 +10,11 @@ class AllotmentItem extends Model
 
     protected $hidden = ['allotment_id'];
 
+    public function allotment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Allotment::class);
+    }
+
     protected function casts(): array
     {
         return ['token_value' => 'decimal:2', 'amount' => 'decimal:2'];

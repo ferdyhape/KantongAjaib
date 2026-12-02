@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { FreqChip, freqStatus } from './FreqInfo'
 import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
 import { KantongListSkeleton } from './Skeletons'
@@ -23,6 +24,7 @@ export default function KantongPage() {
   if (!(kind in groups)) return <Navigate to="/" replace />
   const group = groups[kind as Kind]
   const direct = new Set((needs.data ?? []).filter((n) => n.pay_method === 'langsung').map((n) => n.name))
+  const needBy = new Map((needs.data ?? []).map((n) => [n.name, n]))
   const needId = new Map((needs.data ?? []).map((n) => [n.name, n.id]))
   const list = (pockets.data ?? []).filter((p) => p.kind === kind && !p.archived && !direct.has(p.name))
   const total = list.reduce((s, p) => s + Number(p.balance), 0)
@@ -36,6 +38,7 @@ export default function KantongPage() {
       <span className="tile-ic"><Icon name={group.icon} /></span>
       <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
+        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!) && <small className="row-meta"><FreqChip need={needBy.get(p.name)!} /></small>}
       </Link>
       <b className="row-amt">{rp(Number(p.balance))}</b>
     </li>

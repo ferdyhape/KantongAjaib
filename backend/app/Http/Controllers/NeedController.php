@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Need;
+use App\Models\AllotmentItem;
 use App\Models\Pocket;
+use App\Models\Transaction;
 use App\Services\AkunDefaults;
 use Illuminate\Http\JsonResponse;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -16,7 +19,9 @@ class NeedController extends Controller
     {
         AkunDefaults::ensure($request->user());
 
-        return response()->json($request->user()->needs()->orderBy('sort_order')->orderBy('id')->get());
+        $needs = $request->user()->needs()->orderBy('sort_order')->orderBy('id')->get();
+
+        return response()->json($needs->map(fn (Need $n) => $this->withUsage($request, $n)));
     }
 
     public function store(Request $request): JsonResponse
@@ -72,6 +77,37 @@ class NeedController extends Controller
         return response()->json($need->refresh());
     }
 
+    /**
+     * Pengingat frekuensi diambil dari butir jatah periode berjalan (bisa beda tiap bulan, #128).
+     * Jendela bergulir sepanjang freq_every satuan sampai hari ini; hanya informasi.
+     */
+    private function withUsage(Request $request, Need $need): array
+    {
+        $out = $need->toArray();
+        $out += ['freq_times' => null, 'freq_every' => null, 'freq_unit' => null, 'freq_used' => null];
+
+        $today = Carbon::parse($request->query('today', now()->toDateString()))->startOfDay();
+        $item = AllotmentItem::where('need_id', $need->id)
+            ->whereNotNull('freq_times')
+            ->whereHas('allotment', fn ($q) => $q->where('user_id', $need->user_id)->where('period', $today->format('Y-m')))
+            ->first();
+        if (! $item) {
+            return $out;
+        }
+
+        $span = ($item->freq_every ?: 1) * ['hari' => 1, 'minggu' => 7, 'bulan' => 30][$item->freq_unit];
+        $out['freq_times'] = $item->freq_times;
+        $out['freq_every'] = $item->freq_every ?: 1;
+        $out['freq_unit'] = $item->freq_unit;
+        $out['freq_used'] = (int) Transaction::where('user_id', $need->user_id)
+            ->where('type', 'token')
+            ->where('need_id', $need->id)
+            ->whereNull('reversed_at')
+            ->whereBetween('occurred_on', [$today->copy()->subDays($span - 1)->toDateString(), $today->toDateString()])
+            ->sum('tokens');
+
+        return $out;
+    }
     private function validated(Request $request, ?Need $current = null): array
     {
         $user = $request->user();

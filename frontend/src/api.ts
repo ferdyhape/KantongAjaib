@@ -22,6 +22,10 @@ export type Need = {
   is_tekor: boolean
   estimate: string | null
   archived: boolean
+  freq_times: number | null
+  freq_every: number | null
+  freq_unit: 'hari' | 'minggu' | 'bulan' | null
+  freq_used: number | null
 }
 export type NewNeed = {
   name: string
@@ -114,7 +118,7 @@ export async function login(email: string, password: string) {
 }
 
 export const fetchCategories = () => request<Category[]>('GET', '/api/categories')
-export const fetchNeeds = () => request<Need[]>('GET', '/api/needs')
+export const fetchNeeds = () => request<Need[]>('GET', `/api/needs?today=${new Date().toLocaleDateString('sv-SE')}`)
 export const fetchPockets = () => request<Pocket[]>('GET', '/api/pockets')
 export const createNeed = (n: NewNeed) => request<Need>('POST', '/api/needs', n)
 export const setNeedArchived = (id: number, archive: boolean) =>
@@ -138,6 +142,9 @@ export type AllotmentItem = {
   token_value: string | null
   tokens: number | null
   amount: string
+  freq_times?: number | null
+  freq_every?: number | null
+  freq_unit?: 'hari' | 'minggu' | 'bulan' | null
   inactive: boolean
   reducible?: number
 }
@@ -158,14 +165,15 @@ export type AllotmentState = {
   blocked_by: string | null
   utama_balance: string
 }
-export type AllotmentRow = { need_id: number; tokens: number } | { pocket_id: number; amount: string }
+export type FreqBody = { freq_times: number | null; freq_every: number | null; freq_unit: 'hari' | 'minggu' | 'bulan' | null }
+export type AllotmentRow = ({ need_id: number; tokens: number } & Partial<FreqBody>) | { pocket_id: number; amount: string }
 
 export const fetchAllotment = () => request<AllotmentState>('GET', '/api/allotments/current')
 export const createAllotment = (source: Allotment['source']) => request<AllotmentState>('POST', '/api/allotments', { source })
 export const discardAllotment = (id: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}`)
 export type Confirm = { confirm_bill_reminder?: boolean }
 export const addAllotmentItem = (id: number, row: AllotmentRow & Confirm) => request<AllotmentState>('POST', `/api/allotments/${id}/items`, row)
-export const updateAllotmentItem = (id: number, item: number, v: ({ tokens: number } | { amount: string }) & Confirm) =>
+export const updateAllotmentItem = (id: number, item: number, v: (({ tokens: number } & Partial<FreqBody>) | { amount: string }) & Confirm) =>
   request<AllotmentState>('PUT', `/api/allotments/${id}/items/${item}`, v)
 export const removeAllotmentItem = (id: number, item: number) => request<AllotmentState>('DELETE', `/api/allotments/${id}/items/${item}`)
 export const approveAllotment = (id: number, c: Confirm = {}) => request<AllotmentState>('POST', `/api/allotments/${id}/approve`, c)
