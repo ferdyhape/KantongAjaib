@@ -1841,7 +1841,7 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 /* #125 Empty/error state, filter aktif, area sentuh */
 .empty.compact { padding: var(--sp-5) var(--sp-4); }
 .error-state .tile-ic { background: var(--tint-warm); color: var(--bad); }
-.active-filters { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.active-filters { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: calc(var(--sp-3) - var(--sp-5)) 0 0; }
 .chip-btn.removable { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--touch); }
 .chip-btn.removable svg { width: var(--icon-glyph); height: var(--icon-glyph); }
 .chip-btn.reset { background: transparent; color: var(--accent); min-height: var(--touch); }
