@@ -169,3 +169,6 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Berlaku untuk setiap halaman sub yang punya induk; label dari originLabel() di Shell.tsx. Halaman baru yang punya induk wajib didaftarkan di ackTarget() (cadangan) dan originLabel() (label).
 - Cadangan induk dipakai bila tidak ada halaman asal (tautan langsung, refresh) atau asalnya halaman detail lain (mencegah berputar).
 - Jarak: tombol kembali, header, dan konten memakai token (--sp-2/3), setara halaman lain; tidak ada angka mentah.
+
+### Jarak konten ke bilah bawah
+- Semua halaman: jarak konten terakhir ke bilah navigasi 76px (`.shell-main` padding-bottom `--sp-7` + padding `.shell` `--sp-6`), tanpa kecuali halaman ber-FAB, supaya seragam dan FAB tidak menutupi konten terakhir.

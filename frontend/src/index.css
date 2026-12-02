@@ -1569,10 +1569,10 @@ button.trx {
 .nav { grid-template-columns: 1fr 1fr 72px 1fr 1fr; padding: 0 var(--sp-2); }
 .nav a { gap: var(--sp-1); padding: var(--sp-2) 0; }
 .nav a svg { width: var(--icon-glyph); height: var(--icon-glyph); }
-/* Nav solid penuh, sudut atas tidak membulat agar konten tidak terlihat menembus */
-.nav { width: 100%; max-width: var(--w-page); border-radius: 0; box-shadow: 0 -1px 0 var(--topbar-line), var(--shadow-up); background: var(--topbar-bg); }
+/* Nav solid dengan sudut atas membulat (pilihan pemilik) */
+.nav { width: 100%; max-width: var(--w-page); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: var(--shadow-up); background: var(--topbar-bg); }
 .nav a[aria-current='page'] { color: var(--accent-text); }
-.shell-main { gap: var(--sp-5); padding-bottom: var(--sp-5); }
+.shell-main { gap: var(--sp-5); padding-bottom: var(--sp-7); }
 .hari { gap: var(--sp-3); }
 .sec-head { align-items: center; min-height: var(--touch); }
 .rows .link-row { padding: var(--sp-3) 0; }
@@ -1797,7 +1797,6 @@ a.link-row { color: inherit; text-decoration: none; }
 .row-main > strong { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .row-meta { flex-wrap: wrap; white-space: normal; row-gap: var(--sp-1); }
 .row-main > small.row-meta { overflow: visible; white-space: normal; display: flex; align-items: center; gap: var(--sp-2); }
-body:has(.float-add) .shell-main { padding-bottom: var(--sp-7); }
 .balance:has(.acts) { padding-bottom: var(--sp-4); gap: var(--sp-3); }
 .balance .act { line-height: var(--lh-tight); }
 .balance .act { font-size: var(--fs-s); font-weight: var(--fw-medium); }
