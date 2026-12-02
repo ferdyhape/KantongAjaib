@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { ApiError, type Reminder } from './api'
 import { Sheet } from './ui'
 import { rp } from './money'
+import Icon from './Icon'
+import { palet, tone } from './theme'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 
@@ -21,11 +23,12 @@ function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder;
         </dl>
         <ul className="rows">
           {reminder.bills.map((b) => (
-            <li key={b.need_id} className="row">
+            <li key={b.need_id} className="row" style={tone(palet[2])}>
+              <span className="tile-ic"><Icon name="calendar" /></span>
               <span className="row-main">
                 <strong>{b.name}</strong>
-                <small>Jatuh tempo {dayLabel(b.due_on)}</small>
               </span>
+              <span className="row-val">{dayLabel(b.due_on)}</span>
               {b.estimate && <b className="row-amt">{rp(b.estimate)}</b>}
             </li>
           ))}

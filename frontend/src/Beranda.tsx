@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
@@ -24,6 +25,9 @@ export default function Beranda() {
   const isPending = pocketsQ.isPending || needsQ.isPending || billsQ.isPending || closingQ.isPending
   const { openCatat } = useOutletContext<ShellContext>()
 
+  const unpaid = bills?.bills?.filter((b) => !b.paid).length ?? 0
+  const late = bills?.bills?.filter((b) => !b.paid && b.days_left < 0).length ?? 0
+  const [lateHidden, setLateHidden] = useState(() => sessionStorage.getItem('late-bills-hidden') === '1')
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
   const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
   const live = pockets.filter((p) => !p.archived)
@@ -41,6 +45,15 @@ export default function Beranda() {
   return (
     <>
       <h1 className="sr-only">Beranda</h1>
+      {late > 0 && !lateHidden && (
+        <div className="alert-bar" role="alert">
+          <Link to="/tagihan" className="alert-link">
+            <Icon name="alert" />
+            <strong>{late} tagihan terlambat</strong>
+          </Link>
+          <button type="button" className="round small" aria-label="Sembunyikan peringatan" onClick={() => { sessionStorage.setItem('late-bills-hidden', '1'); setLateHidden(true) }}><Icon name="close" /></button>
+        </div>
+      )}
       <section className="balance" aria-label="Sisa seluruh kantong">
         <div>
           <p className="lbl">Sisa seluruh kantong</p>
@@ -58,7 +71,6 @@ export default function Beranda() {
           <span className="tile-ic sm"><Icon name="wallet" /></span>
           <span className="row-main">
             <strong>Jatah token bulanan</strong>
-            <small>Bagi gaji ke kantong tiap kebutuhan</small>
           </span>
           <Icon name="chev" />
         </Link>
@@ -68,12 +80,8 @@ export default function Beranda() {
             <span className="tile-ic sm"><Icon name="calendar" /></span>
             <span className="row-main">
               <strong>Tagihan bulan ini</strong>
-              <small>
-                {bills.bills.filter((b) => !b.paid).length} belum dibayar
-                {bills.bills.some((b) => !b.paid && b.days_left < 0) && ` · ${bills.bills.filter((b) => !b.paid && b.days_left < 0).length} terlambat`}
-                {Number(bills.fund) > 0 && <> · dana <Amt v={bills.fund} /></>}
-              </small>
             </span>
+            {unpaid > 0 && <span className="count-badge" aria-label={`${unpaid} belum dibayar`}>{unpaid > 9 ? '9+' : unpaid}</span>}
             <Icon name="chev" />
           </Link>
         ) : null}
@@ -82,8 +90,7 @@ export default function Beranda() {
           <Link to="/tutup-bulan" className="link-row">
             <span className="tile-ic sm"><Icon name="lock" /></span>
             <span className="row-main">
-              <strong>Tutup bulan</strong>
-              <small>Periode {closing.target.period} sudah berakhir</small>
+              <strong>Tutup bulan {closing.target.period}</strong>
             </span>
             <Icon name="chev" />
           </Link>
@@ -92,6 +99,7 @@ export default function Beranda() {
 
       <nav className="shortcuts" aria-label="Pintasan">
         <Link to="/laporan"><i><Icon name="chart" /></i>Laporan</Link>
+        <Link to="/log"><i><Icon name="swap" /></i>Log</Link>
         <Link to="/riwayat-periode"><i><Icon name="calendar" /></i>Riwayat periode</Link>
       </nav>
 
@@ -111,7 +119,6 @@ export default function Beranda() {
                   <span className="tile-ic sm"><Icon name={g.icon} /></span>
                   <span className="row-main">
                     <strong>{g.title}</strong>
-                    <small>{g.note}</small>
                   </span>
                   <b className="row-amt"><Amt v={g.amount} /></b>
                   <Icon name="chev" />

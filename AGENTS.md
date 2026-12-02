@@ -51,6 +51,7 @@ Hanya batasan yang dinyatakan atau dikonfirmasi pemilik, masing-masing dengan su
 7. **Bulan yang sudah ditutup terkunci.** Transaksi susulan dicatat di bulan berjalan dengan tanggal asli dan tanda "susulan". (Keputusan #54)
 8. **Pengembalian pinjaman tabungan, Tutup Bulan, dan pembagian sisa Dompet Utama hanya terjadi atas input pengguna**, tidak otomatis. (Keputusan #19, #34, #35)
 9. **Jangan memasukkan rahasia ke repo** (kredensial SMTP, `.env`). Rahasia hanya di konfigurasi server. (Keputusan #22, ADR-001)
+10. **Jangan pernah memaksakan isi ke halaman atau kartu hingga sesak.** Halaman induk menampilkan ringkasan sederhana dan hanya hal terpenting; bila ada yang lebih banyak, buat halaman rincian dan tampilkan semuanya di sana. (Keputusan #137)
 
 ## 5. Kapan Harus Bertanya dan Kapan Boleh Memutuskan
 

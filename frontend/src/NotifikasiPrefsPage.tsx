@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { fetchNotifPrefs, saveNotifPrefs, type NotifGroup, type NotifMode, type NotifType } from './api'
 import Icon from './Icon'
-import { ErrorState, Group, Segmented, Sheet, SelectField, Switch, TextField } from './ui'
+import { ErrorState, Group, HourPicker, PresetChips, Segmented, Sheet, SelectField, Stepper, Switch } from './ui'
 import { SettingsSkeleton } from './Skeletons'
 
 const modes: { id: NotifMode; label: string }[] = [
@@ -41,7 +41,12 @@ export default function NotifikasiPrefsPage() {
               <span className="tile-ic sm"><Icon name="bell" /></span>
               <span className="row-main">
                 <strong>{t.label}</strong>
-                <small>{modeLabel(t.mode)}{t.important ? ' · penting' : ''}{t.custom_mode ? ' · diatur sendiri' : ''}</small>
+              </span>
+              <span className="row-icons" role="img" aria-label={`${modeLabel(t.mode)}${t.important ? ', penting' : ''}${t.custom_mode ? ', diatur sendiri' : ''}`}>
+                {t.mode === 'mati' && <Icon name="close" />}
+                {t.mode === 'email' && <Icon name="mail" />}
+                {t.important && <span className="on"><Icon name="alert" /></span>}
+                {t.custom_mode && <Icon name="pencil" />}
               </span>
               <Icon name="chev" />
             </button>
@@ -84,9 +89,12 @@ function TypeSheet({ t, pending, error, onClose, onSave }: {
           {modes.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </SelectField>
         <Switch label="Penting" hint="Email dikirim langsung, tidak menunggu ringkasan harian." checked={important} onChange={setImportant} />
-        <TextField label="Jam kirim" type="number" inputMode="numeric" hint="0 sampai 23. Kosong memakai jam bawaan." value={hour} onChange={(e) => setHour(e.target.value)} />
+        <HourPicker label="Jam kirim" defaultLabel="Pakai jam bawaan" value={hour} onChange={setHour} />
         {t.has_percent && (
-          <TextField label="Ambang (%)" type="number" inputMode="numeric" hint="Persen dari jatah periode. Ambang per kebutuhan lebih diutamakan." value={percent} onChange={(e) => setPercent(e.target.value)} />
+          <>
+            <PresetChips label="Pilihan cepat" value={percent} options={[20, 50, 75, 80, 90, 100].map((n) => ({ id: String(n), label: `${n}%` }))} onChange={setPercent} />
+            <Stepper label="Ambang (%)" value={percent} min={1} max={100} step={5} unit="%" hint="Persen dari jatah periode. Ambang per kebutuhan lebih diutamakan." onChange={setPercent} />
+          </>
         )}
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn wide" type="submit" disabled={pending}>{pending ? 'Menyimpan...' : 'Simpan'}</button>

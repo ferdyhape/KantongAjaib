@@ -390,13 +390,14 @@ class AllotmentController extends Controller
     private function moveIn(User $user, Allotment $allotment, AllotmentItem $item, float $amount, string $verb, ?int $tokens = null): void
     {
         $isToken = $item->kind === 'token';
-        $detail = $isToken && $tokens ? ", {$tokens} token × ".$this->rp((float) $item->token_value) : '';
+        $detail = $isToken && $tokens ? $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value) : $item->name;
         Ledger::record($user->id, [
             'event' => $isToken ? 'jatah' : 'pindah',
             'from_pocket_id' => $this->utamaId($user),
             'to_pocket_id' => $this->targetPocketId($item),
             'amount' => round($amount, 2),
-            'reason' => ($isToken ? 'Jatah '.$verb.': ' : 'Nabung '.$verb.' (jatah): ').$item->name.$detail,
+            'reason' => $isToken ? 'Jatah '.$verb : 'Nabung '.$verb.' (jatah)',
+            'reason_detail' => $detail,
             'reference' => 'jatah:'.$allotment->id,
             'need_id' => $isToken ? $item->need_id : null,
             'flags' => $this->billFlags ?: null,
@@ -415,7 +416,8 @@ class AllotmentController extends Controller
             'from_pocket_id' => $this->targetPocketId($item),
             'to_pocket_id' => $this->utamaId($user),
             'amount' => round($tokens * (float) $item->token_value, 2),
-            'reason' => 'Jatah dikurangi: '.$item->name.", {$tokens} token × ".$this->rp((float) $item->token_value),
+            'reason' => 'Jatah dikurangi',
+            'reason_detail' => $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value),
             'reference' => 'jatah:'.$allotment->id,
             'need_id' => $item->need_id,
         ]);

@@ -8,6 +8,7 @@ import {
   fetchCategories,
   fetchLoans,
   fetchPockets,
+  fetchTxnNotes,
   setPocketArchived,
   transfer,
   updateSaving,
@@ -17,7 +18,7 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
-import { Chip, EmptyState, ErrorState, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, EmptyState, ErrorState, NoteChips, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TabunganSkeleton } from './Skeletons'
@@ -52,9 +53,12 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
 
+  const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const from = sources.find((p) => String(p.id) === fromId)
   const targets = destinations(from, pockets)
   const toId = targets.some((p) => String(p.id) === toPref) ? toPref : String(targets[0]?.id ?? '')
+  const toPocket = sources.find((p) => String(p.id) === toId)
+  const canSwap = !!from && !!toPocket && destinations(toPocket, pockets).some((p) => p.id === from.id)
 
   const move = useReminderGate((v: Parameters<typeof transfer>[0], confirm) => transfer({ ...v, confirm_bill_reminder: confirm }), useRefresh(onDone))
   const errors = fieldErrors(move.error)
@@ -77,8 +81,12 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
           <option key={p.id} value={p.id}>{p.name}</option>
         ))}
       </SelectField>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
-      <TextField label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
+      {canSwap && (
+        <div className="quick-amt"><button type="button" className="chip-btn" onClick={() => { setFromId(toId); setToPref(fromId) }}><Icon name="swap" /> Tukar arah</button></div>
+      )}
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" fill={from && Number(from.balance) > 0 ? { label: 'Semua saldo', value: Number(from.balance) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+      <TextField label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} enterKeyHint="done" />
+      <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
       {move.error && !Object.keys(errors).length && <p className="error" role="alert">{move.error.message}</p>}
       <button className="btn wide" type="submit" disabled={move.isPending || !toId}>Pindahkan</button>
       {move.gate}
@@ -91,6 +99,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
   const [categoryId, setCategoryId] = useState('')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
+  const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const take = useMutation({
     mutationFn: (v: { category_id: number; amount: string; note?: string }) => withdrawSisa(sisa.id, v),
     onSuccess: useRefresh(onDone),
@@ -114,7 +123,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </SelectField>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Math.max(0, Number(sisa.balance))} fill={Number(sisa.balance) > 0 ? { label: 'Semua saldo', value: Number(sisa.balance) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
       <TextField
         label={chosen?.kind === null ? 'Tujuan penarikan' : 'Catatan (opsional)'}
         value={note}
@@ -123,6 +132,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
         maxLength={200}
         error={errors.note?.[0]}
       />
+      <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
       {take.error && !Object.keys(errors).length && <p className="error" role="alert">{take.error.message}</p>}
       <button className="btn wide" type="submit" disabled={take.isPending}>Tarik</button>
     </form>
@@ -144,7 +154,7 @@ function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () 
   return (
     <form className="sheet-form" onSubmit={(e) => { e.preventDefault(); repay.mutate() }}>
       <p className="hint">Uang diambil dari Dompet Utama dan dikembalikan ke {loan.name}.</p>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={`Pinjaman ${rp(loan.owed)}`} />
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Number(loan.owed)} fill={{ label: 'Lunasi', value: Number(loan.owed) }} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={`Pinjaman ${rp(loan.owed)}`} />
       {repay.error && !Object.keys(errors).length && <p className="error" role="alert">{repay.error.message}</p>}
       <button className="btn wide" type="submit" disabled={repay.isPending}>Kembalikan</button>
     </form>
@@ -179,7 +189,7 @@ export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => 
         save.mutate()
       }}
     >
-      <TextField label="Nama pecahan" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={errors.name?.[0]} />
+      <TextField label="Nama pecahan" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoFocus={!saving} autoComplete="off" enterKeyHint="next" error={errors.name?.[0]} />
       <TextField label="Target (opsional)" prefix="Rp" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} error={errors.target?.[0]} />
       <Switch label="Pecahan pinjaman bawaan" hint="Jadi saran awal saat meminjam dari tabungan." checked={isDefault} onChange={setIsDefault} />
       {(save.error || archive.error) && !Object.keys(errors).length && <p className="error" role="alert">{(save.error ?? archive.error)?.message}</p>}
@@ -216,17 +226,14 @@ export default function TabunganPage() {
       <li key={p.id} className={p.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
         <span className="tile-ic"><Icon name="bag" /></span>
         <Link to={`/tabungan/${p.id}`} className="row-main row-link" aria-label={`Buka ${p.name}`}>
-          <strong className="row-title">{p.name}{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
-          <span className="row-sum">
-            <b className="row-amt">{rp(p.balance)}</b>
-            <small>{target > 0 ? `${Math.round(pct)}%` : 'Tanpa target'}</small>
-          </span>
+          <strong className="row-title"><span className="row-name">{p.name}</span>{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
           {target > 0 && (
             <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
               <i style={{ width: `${pct}%` }} />
             </span>
           )}
-</Link>
+        </Link>
+        <b className="row-amt">{rp(p.balance)}</b>
         {!p.archived && (
           <button type="button" className="round small" aria-label={`Pindah dari ${p.name}`} title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: p.id })}>
             <Icon name="swap" />
@@ -242,6 +249,7 @@ export default function TabunganPage() {
   }
   return (
     <>
+      <h1 className="sr-only">Tabungan</h1>
       <section className="balance" aria-label="Total tabungan">
         <div>
           <p className="lbl">Total tabungan</p>
@@ -251,6 +259,7 @@ export default function TabunganPage() {
           <button type="button" className="act" onClick={() => setDialog({ kind: 'transfer' })}>
             <i><Icon name="swap" /></i>Pindah
           </button>
+          <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>
         </div>
       </section>
 
@@ -262,17 +271,14 @@ export default function TabunganPage() {
               <span className="tile-ic"><Icon name="coin" /></span>
               <Link to="/kantong/sisa" className="row-main row-link">
                 <strong>{sisa.name}</strong>
-                <b className="row-amt">{rp(sisa.balance)}</b>
-                <small>Hasil hemat terkumpul</small>
               </Link>
-              <button type="button" className="round small" aria-label="Tarik dari Kantong Sisa" title="Tarik" onClick={() => setDialog({ kind: 'withdraw' })}>
-                <Icon name="up" />
-              </button>
+              <b className="row-amt">{rp(sisa.balance)}</b>
               <button type="button" className="round small" aria-label="Pindah dari Kantong Sisa" title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: sisa.id })}>
                 <Icon name="swap" />
               </button>
             </li>
           </ul>
+          <button type="button" className="btn wide soft" onClick={() => setDialog({ kind: 'withdraw' })}>Tarik dari Kantong Sisa</button>
         </section>
       )}
 
@@ -296,9 +302,8 @@ export default function TabunganPage() {
                 <span className="tile-ic"><Icon name="alert" /></span>
                 <span className="row-main">
                   <strong className="row-title">{l.name}</strong>
-                  <b className="row-amt">{rp(l.owed)}</b>
-                  <small>Perlu dikembalikan</small>
                 </span>
+                <b className="row-amt">{rp(l.owed)}</b>
                 <button type="button" className="round small" aria-label={`Kembalikan pinjaman ${l.name}`} title="Kembalikan" onClick={() => setDialog({ kind: 'repay', loan: l })}>
                   <Icon name="restore" />
                 </button>

@@ -85,7 +85,13 @@
   --z-toast: 60;
   --z-picker: 70;
   --touch-min: 44px; /* area sentuh minimum (a11y) untuk tombol bulat */
+  /* Prinsip: induk ringkas, detail lengkap (#137). Ukuran berulang wajib token di sini, bukan angka mentah di index.css. */
   --nav-h: 60px;
+  --fld-h: 62px;
+  --ctl-h: 46px;
+  --chart-h: 220px;
+  --deco-l: 240px;
+  --deco-s: 120px;
   --tint-warm: #fde7e4;
   --on-accent: #ffffff;
   --scrim: rgba(20, 22, 50, 0.45);
@@ -109,4 +115,18 @@
   --tok-5: #c2438a;
   --tok-6: #2f6fd0;
   --rail-w: 220px;
+  /* Alias keputusan #140-#145 (input-ux-checklist bagian 2) */
+  --gap-list: var(--sp-2);
+  --pad-detail: var(--sp-4);
+  --gap-detail: var(--sp-4);
+  --gap-btn: var(--sp-3);
+  --gap-chips: var(--sp-2);
+  --chip-h: var(--touch-min);
+  --badge-size: calc(var(--size-xs) + var(--sp-1));
+  --alert-pad: var(--sp-3);
+  --row-icon: var(--icon-glyph);
+  --field-gap: var(--sp-3);
+  --stepper-btn: var(--touch-min);
+  --grid-cell: var(--touch-min);
+  --inline-gap: var(--sp-2);
 }

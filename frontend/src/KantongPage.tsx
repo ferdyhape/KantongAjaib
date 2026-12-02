@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { FreqChip, freqStatus } from './FreqInfo'
+import { FreqNote, freqStatus } from './FreqInfo'
 import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
+import { PocketLogSection } from './LogList'
 import { KantongListSkeleton } from './Skeletons'
 import { groups } from './kantongGroups'
 import { rp } from './money'
@@ -38,7 +39,7 @@ export default function KantongPage() {
       <span className="tile-ic"><Icon name={group.icon} /></span>
       <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
-        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!) && <small className="row-meta"><FreqChip need={needBy.get(p.name)!} /></small>}
+        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!)?.done && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
       </Link>
       <b className="row-amt">{rp(Number(p.balance))}</b>
     </li>
@@ -46,6 +47,7 @@ export default function KantongPage() {
 
   return (
     <>
+      <h1 className="sr-only">{group.title}</h1>
       <section className="balance" aria-label={group.title}>
         <div>
           <p className="lbl">{group.title}</p>
@@ -56,11 +58,16 @@ export default function KantongPage() {
           {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
           {kind === 'token' && <Link to="/pengaturan/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
           {(kind === 'utama' || kind === 'sisa') && <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+          {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
         </div>
       </section>
 
+      {(kind === 'utama' || kind === 'sisa') && !pockets.isError && (
+        <PocketLogSection pocketId={(pockets.data ?? []).find((p) => p.kind === kind)?.id} title="Mutasi terakhir" />
+      )}
+
       {kind === 'token' && list.length > 6 && (
-        <TextField label="Cari kebutuhan" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
+        <TextField label="Cari kebutuhan" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
       )}
 
       {kind === 'token' && (

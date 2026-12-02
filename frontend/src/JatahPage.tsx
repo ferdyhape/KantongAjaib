@@ -23,7 +23,7 @@ import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
 import { noFreq } from './FreqInfo'
-import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, TextField } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { JatahSkeleton } from './Skeletons'
@@ -102,7 +102,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
       )}
       {kind === 'token' ? (
         <>
-          <TextField label="Jumlah token" inputMode="numeric" value={tokens} onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))} required />
+          <Stepper label="Jumlah token" min={1} max={999} value={tokens} onChange={setTokens} />
           <TokenCalc period={allotment.period} tokenValue={Number(needOptions.find((n) => String(n.id) === chosen)?.token_value ?? 0)} freq={freq} onUse={(n, f) => { setTokens(String(n)); setFreq(f) }} />
         </>
       ) : (
@@ -141,13 +141,13 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
     >
       {isToken ? (
         <>
-          <TextField
+          <Stepper
             label={`Jumlah token ${item.name}`}
-            inputMode="numeric"
+            min={approved ? Math.max(0, (item.tokens ?? 0) - (item.reducible ?? 0)) : 1}
+            max={999}
             value={tokens}
-            onChange={(e) => setTokens(e.target.value.replace(/\D/g, ''))}
-            required
-            hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` · bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
+            onChange={setTokens}
+            hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` Â· bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
           />
           <TokenCalc period={allotment.period} tokenValue={Number(item.token_value ?? 0)} freq={freq} onUse={(n, f) => { setTokens(String(n)); setFreq(f) }} />
         </>
@@ -272,9 +272,7 @@ export default function JatahPage() {
                     <span className="tile-ic"><Icon name={i.kind === 'token' ? 'tag' : 'bag'} /></span>
                     <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'edit', id: i.id })} aria-label={`Ubah ${i.name}`}>
                       <strong>{i.name} {i.inactive && <Chip tone="bad">Nonaktif</Chip>}</strong>
-                      <small>
-                        {i.kind === 'token' ? `${i.tokens} token × ${rp(i.token_value ?? 0)}` : 'Tabungan'}
-                      </small>
+                      {i.kind === 'token' && <small>{i.tokens} token Ã— {rp(i.token_value ?? 0)}</small>}
                     </button>
                     <b className="row-amt">{rp(i.amount)}</b>
                   </li>

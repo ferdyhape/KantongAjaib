@@ -118,6 +118,7 @@ class TransactionController extends Controller
                     'to_pocket_id' => $log->from_pocket_id,
                     'amount' => $log->amount,
                     'reason' => 'Batal: '.$log->reason,
+                    'reason_detail' => $log->reason_detail,
                     'reference' => $log->reference,
                     'need_id' => $log->need_id,
                     'reverses_id' => $log->id,
@@ -360,27 +361,27 @@ class TransactionController extends Controller
                 $paidFromJatah = min($c['from_jatah'], $c['paid']);
                 if ($paidFromJatah > 0) {
                     $log(['event' => 'pakai_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromJatah,
-                        'reason' => 'Pakai '.$tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
+                        'reason' => 'Pakai token', 'reason_detail' => $tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
                 }
                 if ($c['change'] > 0) {
                     $sisa = $user->pockets()->where('kind', 'sisa')->firstOrFail();
                     $log(['event' => 'kembalian', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $sisa->id, 'amount' => $c['change'],
-                        'reason' => 'Kembalian '.$tx->title, 'reference' => $c['need']->name]);
+                        'reason' => 'Kembalian', 'reason_detail' => $tx->title, 'reference' => $c['need']->name]);
                 }
                 break;
             case 'masuk':
                 $log(['event' => 'masuk', 'from_pocket_id' => null, 'to_pocket_id' => $c['pocket']->id, 'amount' => $c['amount'],
-                    'reason' => $this->reason($c), 'reference' => $c['category']->name]);
+                    ...$this->reason($c), 'reference' => $c['category']->name]);
                 break;
             case 'keluar':
                 if ($c['from_utama'] > 0) {
                     $log(['event' => 'keluar', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_utama'],
-                        'reason' => $this->reason($c), 'reference' => $c['category']->name]);
+                        ...$this->reason($c), 'reference' => $c['category']->name]);
                 }
                 break;
             default:
                 $log(['event' => 'pindah', 'from_pocket_id' => $c['from']->id, 'to_pocket_id' => $c['to']->id, 'amount' => $c['amount'],
-                    'reason' => $this->reason($c), 'reference' => $c['category']->name]);
+                    ...$this->reason($c), 'reference' => $c['category']->name]);
         }
 
         foreach ($sources as $s) {
@@ -396,7 +397,7 @@ class TransactionController extends Controller
                 $extra += ['talangan' => true];
             }
             $log(['event' => 'tutup_kekurangan', 'from_pocket_id' => $pocket->id, 'to_pocket_id' => null, 'amount' => $s['amount'],
-                'reason' => 'Tutup kekurangan '.$tx->title.' dari '.$pocket->name, 'reference' => $c['need']?->name ?? $c['category']?->name], $extra);
+                'reason' => 'Tutup kekurangan', 'reason_detail' => $tx->title.' dari '.$pocket->name, 'reference' => $c['need']?->name ?? $c['category']?->name], $extra);
         }
 
         return $tx;
@@ -414,13 +415,14 @@ class TransactionController extends Controller
         };
     }
 
-    private function reason(array $c): string
+    private function reason(array $c): array
     {
+        $note = $c['note'] ?: null;
         if ($c['type'] === 'keluar' && $c['need']) {
-            return 'Tagihan '.$c['need']->name.($c['note'] ? ': '.$c['note'] : '');
+            return ['reason' => 'Tagihan '.$c['need']->name, 'reason_detail' => $note];
         }
         $label = $c['category']->system_key === 'other' ? 'Other' : $c['category']->name;
 
-        return $c['note'] && $c['category']->system_key === 'other' ? $label.': '.$c['note'] : ($c['note'] ? $label.': '.$c['note'] : $label);
+        return ['reason' => $label, 'reason_detail' => $note];
     }
 }

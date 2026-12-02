@@ -6,18 +6,21 @@ import Beranda from './Beranda'
 import RiwayatPage from './RiwayatPage'
 import JatahPage from './JatahPage'
 import KantongPage from './KantongPage'
-import LaporanPage from './LaporanPage'
+import LaporanPage, { LaporanRincianPage } from './LaporanPage'
 import KebutuhanPage from './KebutuhanPage'
 import LoginPage from './LoginPage'
+import { ForgotPage, RegisterPage, ResetPage } from './AuthPages'
+import LogDetailPage from './LogDetailPage'
+import LogPage from './LogPage'
 import NotifikasiPage from './NotifikasiPage'
 import NotifikasiPrefsPage from './NotifikasiPrefsPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
 import TabunganPage from './TabunganPage'
 import TagihanPage from './TagihanPage'
-import TutupBulanPage from './TutupBulanPage'
+import TutupBulanPage, { TutupBulanSaldo } from './TutupBulanPage'
 
-import { RiwayatPeriodeDetail, RiwayatPeriodePage } from './RiwayatPeriodePage'
+import { RiwayatPeriodeDetail, RiwayatPeriodePage, RiwayatPeriodeSaldo } from './RiwayatPeriodePage'
 
 import KebutuhanDetailPage from './KebutuhanDetailPage'
 import PocketDetailPage from './PocketDetailPage'
@@ -72,7 +75,15 @@ export default function App() {
         <p className="error" role="alert">Server tidak terjangkau: {error.message}</p>
       </div>
     )
-  if (!user) return <LoginPage />
+  if (!user)
+    return (
+      <Routes>
+        <Route path="/daftar" element={<RegisterPage />} />
+        <Route path="/lupa" element={<ForgotPage />} />
+        <Route path="/atur-ulang" element={<ResetPage />} />
+        <Route path="*" element={<LoginPage />} />
+      </Routes>
+    )
 
   return (
     <Routes>
@@ -86,10 +97,15 @@ export default function App() {
         <Route path="/kebutuhan/:id" element={<KebutuhanDetailPage />} />
         <Route path="/tagihan" element={<TagihanPage />} />
         <Route path="/tutup-bulan" element={<TutupBulanPage />} />
+        <Route path="/tutup-bulan/saldo" element={<TutupBulanSaldo />} />
         <Route path="/laporan" element={<LaporanPage />} />
+        <Route path="/laporan/:bagian" element={<LaporanRincianPage />} />
         <Route path="/riwayat" element={<RiwayatPage />} />
+        <Route path="/log" element={<LogPage />} />
+        <Route path="/log/:id" element={<LogDetailPage />} />
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
+        <Route path="/riwayat-periode/:id/saldo" element={<RiwayatPeriodeSaldo />} />
         <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
         <Route path="/pengaturan/notifikasi" element={<NotifikasiPrefsPage />} />
         <Route path="/notifikasi" element={<NotifikasiPage />} />

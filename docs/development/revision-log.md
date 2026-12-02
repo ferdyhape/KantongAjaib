@@ -64,6 +64,70 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #143 · Kurangi teks: lencana jumlah dan peringatan terlambat
+
+- Arahan pemilik: kurangi teks yang tidak perlu; bila bisa diwakili ikon/angka, wakili; baru bila tak bisa semuanya, baris kedua.
+- Beranda: 'Jatah token bulanan' tanpa deskripsi; 'Tagihan bulan ini' satu baris dengan lencana jumlah belum dibayar (`count-badge`, bulat seperti lonceng); 'Tutup bulan {periode}' satu baris.
+- Tagihan terlambat jadi peringatan di atas Beranda (`alert-bar`, tautan ke /tagihan). Tombol X menyembunyikan lewat `sessionStorage` (muncul lagi setelah browser ditutup dan dibuka).
+- Dana tagihan dan 'terlambat' tidak lagi di kartu; dana tetap di halaman Tagihan.
+
+## #142 · Baris dengan tautan judul bisa diketuk penuh
+
+- Temuan scan R3: tautan judul di baris hanya setinggi 16px. `.row-link::after` meregang ke seluruh baris; tombol/tautan lain di baris tetap di atasnya.
+
+## #141 · Tombol sekunder lebar seragam
+
+- Temuan pemilik: tombol di bawah kartu tidak seragam (ada ikon di depan, ada chevron, ada yang tanpa ikon; jarak ke kartu 10/20/28px).
+- Aturan: tombol `btn wide soft` memakai chevron di belakang hanya bila membuka halaman lain; tombol aksi (sheet, batalkan, bagikan, simpan) tanpa ikon. Tidak ada ikon di depan.
+- Jarak tombol ke kartu/daftar di atasnya selalu `--sp-3`; di dalam kartu mengikuti `gap` kartu (`--sp-4`).
+- Kode: ikon di 'Tarik dari Kantong Sisa' dan 'Bagikan' dihapus; CSS `.page-in > .btn.wide.soft` dan `.card > .chart-box`. Skrip audit: `frontend/e2e/ui-audit.mjs` dan `btn-audit.mjs`.
+
+## #140 · Baris kartu data: satu teks
+
+- **Keputusan pemilik:** kartu baris yang mewakili satu data sebaiknya hanya satu teks (nama + nominal sebaris); baris teks kedua (small, chip) hanya bila terpaksa dan informasinya memang perlu di situ. Perluasan #137.
+- Penerapan: Tabungan (persen/"Tanpa target"/"Hasil hemat terkumpul"/"Perlu dikembalikan" dibuang, progres tetap sebagai bilah; tombol Tarik Kantong Sisa menjadi tombol lebar di bawah baris), Kantong (catatan frekuensi hanya bila "habis"), Kebutuhan (jenis dan "per token" dibuang; ada di detail), Beranda dan Pengaturan (keterangan kecil dibuang), Pengingat dan Tutup Bulan (jatuh tempo menjadi nilai kanan; "Masuk ke Kantong Sisa" pindah ke judul bagian), ringkasan periode ("A → Kantong Sisa"), Riwayat periode ("Pemasukan/Keluar" dibuang; saldo "Awal" hanya di halaman saldo penuh), Jatah ("Tabungan" dibuang). Dipertahankan karena perlu: jatuh tempo di Tagihan, pilihan awal Jatah, "Dibatalkan" di Riwayat/Log, rincian token di butir Jatah.
+
+## #139 · Audit kepatuhan UI: perbaikan temuan statis
+
+- **Konteks:** pemilik meminta audit penuh berdasar ui-compliance-checklist.md; agen menjalankan sampai selesai, tanpa commit sebelum direview pemilik.
+- Temuan statis (G04, G09, G17, G24) diperbaiki: line-height mentah di .row-meta .chip memakai token; tinggi isian .fld memakai token; halaman Laporan, Riwayat periode (daftar, detail, saldo), dan Pengaturan memakai ErrorState dengan Coba lagi (sebelumnya skeleton selamanya atau teks mentah saat gagal/404); dokumen tema disesuaikan dengan kenyataan (tidak ada mode gelap dan atribut data-* sementara ini).
+- Hasil pindai browser 360px (akun demo): area sentuh kecil (tautan Kembali, "Lihat semua", tombol kecil, chip, tautan tabel, baris Jatah) diperluas ke 44px tinggi lewat `::after` tanpa mengubah tampilan; teks `small` di baris transaksi memakai `--fs-xs` (sebelumnya 11,67px bawaan browser).
+- Temuan stres (360px, akun stres): grafik Laporan melebar di 320px (`.chart-box` diberi `min-width:0`); opsi segmented 32px menjadi 44px; nama kebutuhan di tabel laporan dipotong 2 baris dan tidak tebal (hanya baris Total); h1 tersembunyi ditambahkan di halaman Pengaturan, Kebutuhan, Kantong dan detail kantong.
+- Temuan visual/stres per halaman dicatat di checklist bagian 6.
+
+## #138 · Aturan UI lengkap dan ikon di halaman non-detail
+
+- **Keputusan pemilik:** aturan UI/UX dilengkapi (prioritas info dan pemecahan halaman, hierarki tombol, tautan, teks panjang, kerapian layout) dan ditulis di 04-design-system.md. Tambahan: bila teks bisa diwakili ikon yang akrab, wakilkan dengan ikon di halaman non-detail agar ringkas tapi informatif; halaman detail tetap lengkap.
+- Scroll: halaman baru dimuat dari atas; saat Back boleh kembali ke posisi sebelumnya atau tetap di atas (sudah berlaku di Shell).
+- Tipografi: tidak semua teks tebal; ukuran dan bobot mengikuti prioritas info, tidak dipaksakan; semuanya wajib lewat token (--fs-*, --fw-*, --lh-*).
+- Aturan UI dari #117-#121, #128, #133 yang sebelumnya hanya di log ini dipindahkan ke 04-design-system.md (bagian 'Aturan yang dipindahkan dari revision-log').
+- Penerapan: teks panjang pada hero/detail dipotong 2 baris, tautan rincian memakai warna aksen tanpa garis bawah (CSS). Penerapan ikon pada meta baris dilakukan lewat audit per halaman.
+
+## #137 · Induk ringkas, rincian di halaman sendiri
+
+- **Keputusan pemilik (prinsip tetap, berlaku untuk seluruh aplikasi):** jangan pernah memaksa isi masuk ke halaman atau kartu hingga sesak. Alternatifnya, buat halaman rincian; halaman induk hanya menampilkan yang penting dan sederhana, semua keterangan di rincian.
+- Penerapan pada Log: baris daftar hanya memuat asal → tujuan, jenis · jam, dan nominal; alasan, referensi, tanda, dan tautan terkait pindah ke halaman baru `/log/:id` (API baru `GET /api/log/{id}`). Bagian "Mutasi terakhir" di halaman induk (Kantong, kebutuhan) dibatasi 3 entri dengan "Lihat semua".
+- Audit (hasil): Laporan dipecah, parent hanya grafik + "Lihat tabel rincian" ke `/laporan/:bagian` (filter di URL). Saldo kantong di Tutup Bulan dan Riwayat periode menampilkan 4 teratas + "Lihat semua N kantong" ke `/tutup-bulan/saldo` dan `/riwayat-periode/:id/saldo`. Transaksi terakhir di detail Kebutuhan dibatasi 4, Mutasi terakhir di detail Kantong 4. Pintasan Beranda ganjil melebar penuh. Judul ganda "Notifikasi" di Pengaturan dibedakan.
+- Audit tautan: semua valid; kebutuhan di detail transaksi kini menuju `/kebutuhan/:id`.
+- Audit token: token baru `--fld-h`, `--ctl-h`, `--chart-h`, `--deco-l`, `--deco-s`; `--ink-3` tak terdefinisi diganti `--ink-2`; fallback `#888` diganti `currentColor`; CSS `.log-reason` yang tak terpakai dihapus. Prinsip dicatat di 04-design-system.md dan komentar tokens.css.
+
+## #136 · Log perpindahan terlihat di semua tempat yang relevan
+
+- **Keputusan pemilik:** semua perpindahan harus tampil jelas. Bila perlu halaman baru, buat; hubungkan dengan sederhana ke halaman yang ada (mis. log Dompet Utama muncul di `/kantong/utama`).
+- Temuan: Pindah (`/api/transfers`) hanya menulis log kantong, tidak membuat transaksi, jadi tidak ada di Riwayat. Log hanya terlihat di detail pecahan tabungan; `/api/log` (daftar kronologis, #43) belum punya layar.
+- Halaman baru `/log` (Log perpindahan): daftar kronologis dengan filter kantong, jenis peristiwa, dan periode (disimpan di URL), pagina, serta rincian asal → tujuan. Komponen daftar log dipakai bersama.
+- Tersambung ke: `/kantong/utama`, `/kantong/sisa`, `/kantong/token` (tombol Log + mutasi terakhir), detail pecahan tabungan, detail kebutuhan, Tabungan, Beranda (tautan), Riwayat (tautan). Tiap tautan membawa filter kantong yang sesuai.
+- Tata letak ulang (umpan balik: terlalu sesak): baris memakai pola `.trx` seperti Riwayat, dikelompokkan per hari (Hari ini/Kemarin/tanggal); judul = asal → tujuan, baris kedua jenis · jam, alasan dipotong satu baris; nominal bertanda +/- bila dilihat dari satu kantong. Filter ringkas (Kantong penuh lebar, Jenis + Bulan sejajar), kalimat pengantar dan chip filter dihapus; satu tombol "Hapus semua filter".
+- API: `/api/log` dan `/api/pockets/{id}/logs` kini mengembalikan nama kantong asal/tujuan dan arah relatif terhadap kantong yang dilihat. Log tetap append-only; tidak ada transaksi baru yang dibuat.
+
+## #135 · Uji end-to-end dengan Playwright
+
+- **Keputusan pemilik:** tes E2E mencakup semua, berurutan dan bertahap: alur inti (login, catat transaksi, jatah, tutup bulan), lalu smoke test semua halaman, tampilan HP, mode gelap, dan PWA. Tujuannya tidak ada bug.
+- `@playwright/test` dipasang di `frontend` (folder `frontend/e2e`, perintah `npm run e2e`). Vitest tetap untuk unit test.
+- DB terpisah `kantong_ajaib_e2e` (berkas `backend/.env.e2e`, tidak di-commit) agar data lokal tidak tersentuh; di-reset dan di-seed (`DemoSeeder`) sebelum tes.
+- Playwright menyalakan sendiri backend (`php artisan serve` pada port khusus) dan Vite (proxy ke port itu).
+- Bug yang ditemukan tes diperbaiki di kode aplikasi dan dicatat; tes tidak dilonggarkan demi lolos.
+
 ## #134 · Rancangan deploy ke aaPanel
 
 - **Keputusan pemilik:** server aaPanel (situs `/www/wwwroot/kantong-ajaib.ferdyhape.com`, PHP 8.3), SSH sebagai `hapeworld`; situs lain di server tidak boleh diubah. Kata sandi DB diisi pemilik sendiri.
@@ -71,6 +135,8 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 - GitHub Actions (`deploy.yml`, saat merge ke `main`): build di runner, rsync via SSH (`.env` dan `storage` milik server tidak ditimpa), lalu `deploy/release.sh` menjalankan migrasi dan cache.
 - `disable_functions` PHP global tidak diubah; artisan dijalankan dengan `-d disable_functions=`.
 - `deploy/server-setup.sh` (sekali jalan, hanya menyentuh situs ini): izin, `.env` (APP_KEY dibuat di server, `DB_PASSWORD`/`MAIL_*` kosong), rewrite, cron scheduler dan backup harian 14 hari.
+- Perbaikan pasca-deploy: `location = /` di Nginx memaksa `/` melayani SPA (tanpa ini `index.php` menampilkan halaman Laravel). Data dummy lokal disalin ke DB server (akun demo/stress masih ada; harus diganti).
+- Pembaruan PWA di HP: `registerType: 'autoUpdate'`. Frontend: HP mengecek `sw.js` (no-cache) saat aplikasi dibuka, mengunduh versi baru di latar belakang, aktif setelah aplikasi ditutup-buka atau dimuat ulang; tanpa instal ulang. Backend: `/api` tidak pernah di-cache sehingga berlaku seketika; selama deploy (beberapa detik) API membalas 503. Risiko kecil: tampilan lama bisa sebentar bertemu API baru bila perubahan tidak kompatibel.
 
 ## #133 · PWA dapat dipasang
 
@@ -419,3 +485,58 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 - Berkas modul PRD belum dibuat karena daftar modul belum dikonfirmasi (O6).
 **Dokumen yang diperbarui:** seluruh kerangka di [docs/](../INDEX.md); [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md).
 **Dampak kode:** tidak ada (belum ada kode).
+
+- (#139 lanjutan) Tagihan: judul + chip 'Terlambat' kini boleh turun baris (nama tidak lagi terpotong jadi 'Cici…'); chip Tutup Bulan min-width 44px.
+- (#139 lanjutan) rpShort memakai spasi tak-terputus agar "Rp 91,6 jt" tidak pecah baris (Riwayat Periode).
+- (#139 lanjutan) Daftar Kebutuhan: info frekuensi di baris kini teks polos (FreqNote), chip hanya di halaman detail; nama panjang di baris Tabungan dibungkus .row-name (maks 2 baris, ikon pinjaman tetap terlihat, jarak ikon dirapikan).
+
+### #144 - Rincian dalam kartu, jarak baris Log, ikon prefs notifikasi
+- .hari > .detail kini kartu (surface, padding --sp-4, gap --sp-4) agar tidak sesak.
+- Daftar .trx diberi jarak --sp-2; baris Log hanya menampilkan jam.
+- Baris preferensi notifikasi memakai ikon (email/penting/custom/mati) dengan aria-label.
+- Fix: karakter n literal di baris prefs notifikasi dihapus; .page-in > .stack-actions jaraknya disamakan (--sp-3); rincian tetap label kiri / nilai kanan di semua baris (tanpa penumpukan) agar konsisten.
+- Rincian Log: Waktu dipecah jadi Tanggal + Jam (sampai detik). Kolom pocket_logs.reason dipecah: reason (judul, maks 120) + reason_detail (keterangan, nullable, maks 255), diisi terpisah oleh semua penulis (jatah, pindah, transaksi, tutup bulan, pinjaman). Migrasi awal diedit langsung (pra-rilis; deploy dengan migrate:fresh). Rincian Log menampilkan baris Alasan + Keterangan.
+- Fix: day/clock di LogDetailPage (ReferenceError); chip nominal cepat (000, +1rb, ...) tidak lagi ditarik ke atas (.quick-amt margin-top 0).
+
+### #145 - Revisi input: dokumen acuan dan token komponen
+- Keputusan pemilik: tidak semua input dipaksa jadi kotak teks; pilih kontrol sesuai jenis data (stepper, grid tanggal/jam, chip preset, pemilih bulan, tombol Semua/Sisa), mudah dipakai di seluler.
+- Pemindaian kode: 70 titik di docs/development/input-ux-checklist.md (47 isian unik di 14 berkas). Dokumen itu menjadi acuan kerja dan ceklis; kode belum diubah.
+- Keputusan #140-#144 yang belum berupa token dicatat sebagai alias token (--gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon) di 04-design-system.md dan input-ux-checklist.md bagian 2; ditambahkan ke tokens.css saat implementasi.
+- Keputusan pemilik (jawaban pertanyaan input): jatuh tempo 29-31 dibiarkan; zona waktu semua IANA dengan pencarian; filter Log/Riwayat jadi sheet Filter + lencana; chip nominal cepat hanya saat fokus pada form multi-kolom; "Other" diganti "Lainnya". Daftar akun dan lupa sandi diinginkan (dengan backend), menunggu kajian multi-user; batas atas token belum dijawab.
+- Aturan pohon keputusan (jenis data -> kontrol) dan jarak tombol/chip dirujuk di dokumen ceklis.
+### #146 - Multi-user: daftar, lupa sandi, atur ulang sandi
+- Keputusan pemilik: aplikasi dibuka untuk banyak akun; ada halaman Daftar dan Lupa kata sandi, dengan backend.
+- Kajian: semua tabel data sudah ber-user_id dan semua rute data di auth:sanctum, jadi data antar akun sudah terpisah; tes isolasi lintas akun ditambahkan.
+- Backend: POST /api/register (nama, email unik, sandi min 8; langsung masuk; siapkan pengaturan + kategori/kantong awal), POST /api/forgot-password (jawaban selalu sama agar email tidak bisa ditebak), POST /api/reset-password (token sekali pakai, kedaluwarsa 60 menit). Throttle 5/menit untuk daftar dan lupa, 10/menit untuk atur ulang.
+- Tautan email membuka SPA /atur-ulang?token=&email= (config app.frontend_url, env FRONTEND_URL, bawaan APP_URL). Pendaftaran dapat ditutup dengan REGISTRATION_ENABLED=false (health menampilkan flag registration).
+- Tanpa verifikasi email pada tahap ini (keputusan agar sederhana; dapat ditambah nanti). account:create kini cadangan untuk akun tambahan.
+- Frontend: halaman /daftar, /lupa, /atur-ulang (AuthPages.tsx) dan tautan dari Masuk; rute tamu di App.tsx.
+- Cadangan (unduh seluruh DB, lintas akun) disembunyikan: hanya email di BACKUP_EMAILS (.env, pisah koma) yang melihat menunya (flag can_backup di /api/me) dan rute /api/backup/* dijaga middleware can.backup (403 untuk lainnya).
+- Audit middleware: semua rute /api kecuali health/login/register/forgot/reset berada di auth:sanctum + throttle 240/menit; rute tamu berpassword ber-throttle; CSRF via statefulApi. Dijaga tes (daftar rute dipindai otomatis). Kueri controller/service dipindai: semua dibatasi user_id.
+- Batas atas token (T-I7): dibatasi (stepper berhenti di maksimum).
+
+### #147 - Revisi input: komponen dan penerapan di semua halaman
+- Dasar: development/input-ux-checklist.md (K1-K12, I01-I70). 13 token alias baru di tokens.css (--gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon, --field-gap, --stepper-btn, --grid-cell, --inline-gap).
+- Komponen baru di ui.tsx: Stepper, DayGrid, HourPicker, DateField, MonthStepper, PresetChips, FilterSheet, TimezonePicker, NoteChips; TextField bertambah maxAmount (batas Rp), fill (tombol isi cepat, mis. Pas / Semua saldo / Lunasi), reveal (mata kata sandi). Chip nominal (000, +1rb, ...) hanya muncul saat kolom difokus; tombol fill selalu tampak.
+- Diterapkan: Pengaturan (hari, jam, zona waktu, Rp, email), Notifikasi (jam, persen), Catat (stepper token, Pas, Perkiraan, Lainnya, chip catatan, tanggal), Jatah/Hitung token, Kebutuhan (grid tanggal), Tabungan (Tukar arah, Semua saldo, Lunasi, chip catatan), Tagihan (tanggal dibatasi bulan tagihan), Tutup Bulan (Semua sisa, Bagi rata), Log (sheet Filter + lencana), Riwayat (stepper bulan), Laporan (3/6/12 bln, Dari/Sampai stepper), Login/Daftar/Atur ulang (mata, enterKeyHint, autocomplete).
+- Keputusan sementara T-I7: batas atas stepper token 999 bila batas nyata tidak tersedia; Jatah memakai batas bawah dari token yang bisa dikurangi. Nilai yang dikirim ke API tidak berubah.
+- Belum diuji: pemeriksaan visual 320px/mode gelap menyeluruh dan alur email nyata. Tidak di-commit.
+
+## #148 - Konfirmasi kata sandi di daftar dan atur ulang
+
+- Keputusan: tambah kolom "Ulangi kata sandi" (ada ikon mata) di halaman Daftar dan Atur ulang; galat "Kata sandi tidak sama" muncul setelah kolom diisi dan tombol dinonaktifkan selama beda.
+- Server: aturan confirmed pada register dan reset-password (butuh password_confirmation); klien mengirimnya.
+- Uji: backend 58 lulus (ada tes konfirmasi berbeda), frontend tsc bersih, vitest 21 lulus. Tampilan field di Daftar sudah dilihat; perilaku beda-sandi di browser belum diuji.
+
+## #149 - Penjelasan tiap pengaturan, email Cadangan, label chip
+
+- Keputusan: tiap editor di Pengaturan memberi petunjuk fungsi pengaturannya (arti disesuaikan dengan perilaku backend: gaji -> pengingat catat gaji, perkiraan gaji -> patokan saldo Dompet Utama rendah, ambang Kantong Sisa -> pengingat menumpuk, email tujuan wajib agar email terkirim). Kartu daftar tetap satu baris; penjelasan hanya di sheet dan catatan grup.
+- BACKUP_EMAILS di .env lokal diisi dua email pemilik; server produksi perlu diisi sendiri.
+- Sheet Notifikasi: label chip dibedakan ("Pilihan cepat") dan ada pilihan 20%.
+
+- Sheet Kebutuhan: petunjuk untuk nilai token, Jenis, Cara bayar, dan Tekor; `Segmented` kini punya prop `hint` opsional.
+- Perbaikan dari audit UI otomatis (320/360/412 px): `.filters` satu kolom di bawah 480px (sebelumnya kolom Bulan kejadian meluber di Riwayat) dan `.monthstep` boleh membungkus; hint `Segmented` diberi jarak atas.
+- Insiden: skrip bantu saya merusak `ui.tsx` (semua `t` jadi `y`). Dipulihkan lewat pemetaan kosakata dan dicek dengan tsc, vitest 21 lulus, dan audit UI; tidak dibandingkan baris per baris dengan versi sebelumnya.
+
+## #150 - Rilis ke server
+- Keputusan: seluruh perubahan input-UX digabung ke `main` (memicu deploy GitHub Actions). Server memakai data dummy: `migrate:fresh --seed` terbatas pada folder dan database proyek ini; `.env` server hanya ditambah `BACKUP_EMAILS`.

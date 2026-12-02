@@ -21,6 +21,17 @@ export function freqStatus(n: Need) {
   return { used, times: n.freq_times, done: used >= n.freq_times, window, label: freqLabel(n.freq_times, every, n.freq_unit) }
 }
 
+/** Versi teks polos untuk baris daftar; chip hanya untuk status yang perlu menonjol (habis). */
+export function FreqNote({ need }: { need: Need }) {
+  const s = freqStatus(need)
+  if (!s) return null
+  return (
+    <span className={s.done ? 'freq-note done' : 'freq-note'}>
+      {s.done ? 'Habis' : `Sisa ${s.times - s.used}`} · {s.used}/{s.times} {s.window}
+    </span>
+  )
+}
+
 export function FreqChip({ need }: { need: Need }) {
   const s = freqStatus(need)
   if (!s) return null

@@ -43,6 +43,7 @@ it('menolak tanggal mulai di luar 1-28 dan zona waktu tidak valid', function () 
 });
 
 it('cadangan butuh login dan CSV tidak memuat kata sandi', function () {
+    config(['auth.backup_emails' => ['a@b.test']]);
     $this->getJson('/api/backup/csv')->assertUnauthorized();
     $this->getJson('/api/backup/sql')->assertUnauthorized();
 
@@ -57,11 +58,11 @@ it('cadangan butuh login dan CSV tidak memuat kata sandi', function () {
     unlink($tmp);
 });
 
-it('perintah account:create hanya untuk akun pertama', function () {
+it('perintah account:create menolak email yang sudah terdaftar', function () {
     User::query()->delete();
     $this->artisan('account:create', ['email' => 'p@q.test'])
         ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'sandi12345')->assertSuccessful();
     expect(User::first()->settings)->not->toBeNull();
 
-    $this->artisan('account:create', ['email' => 'z@q.test'])->assertFailed();
+    $this->artisan('account:create', ['email' => 'p@q.test'])->assertFailed();
 });

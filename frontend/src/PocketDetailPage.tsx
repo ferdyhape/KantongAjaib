@@ -1,23 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { fetchPocketLogs, fetchPockets } from './api'
+import { fetchPockets } from './api'
 import Icon from './Icon'
+import { PocketLogSection } from './LogList'
 import { Chip, EmptyState, ErrorState, Sheet } from './ui'
 import { rp } from './money'
-import { palet, tone } from './theme'
 import { PocketDetailSkeleton } from './Skeletons'
 import { SavingForm, TransferForm } from './TabunganPage'
-
-const when = (iso: string) => new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function PocketDetailPage() {
   const id = Number(useParams().id)
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
-  const logs = useQuery({ queryKey: ['pockets', id, 'logs'], queryFn: () => fetchPocketLogs(id) })
   const [dialog, setDialog] = useState<'edit' | 'transfer' | null>(null)
 
-  if (pockets.isPending || logs.isPending) return <PocketDetailSkeleton />
+  if (pockets.isPending) return <PocketDetailSkeleton />
   if (pockets.isError) return <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
   const p = pockets.data?.find((x) => x.id === id && x.kind === 'tabungan')
   if (!p) {
@@ -34,6 +31,7 @@ export default function PocketDetailPage() {
 
   return (
     <>
+      <h1 className="sr-only">{p.name}</h1>
       <section className="balance" aria-label={p.name}>
         <div>
           <p className="lbl">{p.name}</p>
@@ -49,33 +47,7 @@ export default function PocketDetailPage() {
         </div>
       </section>
 
-      <section aria-labelledby="h-mutasi" className="hari">
-        <div className="sec-head"><h2 id="h-mutasi">Mutasi terakhir</h2></div>
-        {logs.isError ? (
-          <ErrorState onRetry={() => logs.refetch()} retrying={logs.isFetching} title="Mutasi gagal dimuat" />
-        ) : (logs.data ?? []).length === 0 ? (
-          <EmptyState compact icon="clock" title="Belum ada mutasi" hint="Setiap dana masuk dan keluar pecahan ini tercatat di sini." />
-        ) : (
-          <ul className="rows">
-            {logs.data!.map((l, n) => {
-              const inn = l.direction === 'in'
-              const body = (
-                <>
-                  <strong>{l.reason}</strong>
-                  <small>{when(l.occurred_at)}</small>
-                </>
-              )
-              return (
-                <li key={l.id} className="row" style={tone(inn ? 'var(--good)' : palet[n % palet.length])}>
-                  <span className="tile-ic"><Icon name={inn ? 'coin' : 'up'} /></span>
-                  {l.transaction_id ? <Link to={`/riwayat/${l.transaction_id}`} className="row-main row-link">{body}</Link> : <span className="row-main">{body}</span>}
-                  <b className="row-amt">{inn ? '+' : '-'}{rp(l.amount)}</b>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
+      <PocketLogSection pocketId={id} limit={4} />
 
       {dialog === 'edit' && <Sheet title="Ubah pecahan" onClose={close}><SavingForm saving={p} onDone={close} /></Sheet>}
       {dialog === 'transfer' && <Sheet title="Pindah dana" onClose={close}><TransferForm pockets={pockets.data ?? []} from={p.id} onDone={close} /></Sheet>}

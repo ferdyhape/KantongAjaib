@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
-import PeriodeSummary from './PeriodeSummary'
+import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
 import { Amt, EmptyState, ErrorState, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
+import { palet, tone } from './theme'
 import { TutupBulanSkeleton } from './Skeletons'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -55,15 +56,16 @@ export default function TutupBulanPage() {
   return (
     <>
       <h1 className="sr-only">Tutup Bulan</h1>
-      {p.summary && <PeriodeSummary s={p.summary} />}
+      {p.summary && <PeriodeSummary s={p.summary} saldoHref="/tutup-bulan/saldo" />}
 
       <section aria-labelledby="h-sisa" className="hari">
-        <div className="sec-head"><h2 id="h-sisa">Sisa yang akan dipindah</h2></div>
+        <div className="sec-head"><h2 id="h-sisa">Sisa yang akan dipindah ke Kantong Sisa</h2></div>
         {p.leftover && p.leftover.length > 0 ? (
           <ul className="rows">
             {p.leftover.map((l) => (
-              <li key={l.pocket_id} className="row">
-                <span className="row-main"><strong>{l.name}</strong><small>Masuk ke Kantong Sisa</small></span>
+              <li key={l.pocket_id} className="row" style={tone(palet[0])}>
+                <span className="tile-ic"><Icon name="restore" /></span>
+                <span className="row-main"><strong>{l.name}</strong></span>
                 <b className="row-amt">{rp(l.amount)}</b>
               </li>
             ))}
@@ -78,8 +80,10 @@ export default function TutupBulanPage() {
           <div className="sec-head"><h2 id="h-unpaid">Tagihan token belum dibayar</h2></div>
           <ul className="rows">
             {unpaid.map((b) => (
-              <li key={b.need_id} className="row">
-                <span className="row-main"><strong>{b.name}</strong><small>Jatuh tempo {dayLabel(b.due_on)}</small></span>
+              <li key={b.need_id} className="row" style={tone(palet[2])}>
+                <span className="tile-ic"><Icon name="calendar" /></span>
+                <span className="row-main"><strong>{b.name}</strong></span>
+                <span className="row-val">{dayLabel(b.due_on)}</span>
               </li>
             ))}
           </ul>
@@ -99,10 +103,21 @@ export default function TutupBulanPage() {
             label={`Ke ${t.name}`}
             prefix="Rp"
             value={split[t.id] ?? ''}
+            maxAmount={Math.max(0, splittable - chosen + (Number(split[t.id]) || 0))}
+            fill={splittable - chosen + (Number(split[t.id]) || 0) >= 1 ? { label: 'Semua sisa', value: Math.floor(splittable - chosen + (Number(split[t.id]) || 0)) } : undefined}
             onChange={(e) => setSplit({ ...split, [t.id]: e.target.value })}
             error={over ? 'Melebihi sisa Dompet Utama.' : errors.utama_split?.[0]}
           />
         ))}
+        {(p.split_targets ?? []).length > 1 && splittable > 0 && (
+          <div className="quick-amt">
+            <button type="button" className="chip-btn" onClick={() => {
+              const ts = p.split_targets ?? []
+              const each = Math.floor(splittable / ts.length)
+              setSplit(Object.fromEntries(ts.map((t) => [t.id, String(each)])))
+            }}>Bagi rata</button>
+          </div>
+        )}
       </section>
 
       {p.sisa_suggestion && (
@@ -131,6 +146,18 @@ export default function TutupBulanPage() {
         Tutup bulan {periodLabel(p.target.period)}
       </button>
       <p className="hint">Penutupan tidak bisa dibatalkan. Koreksi dilakukan lewat entri susulan.</p>
+    </>
+  )
+}
+
+export function TutupBulanSaldo() {
+  const { data } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
+  if (!data) return <TutupBulanSkeleton />
+  return (
+    <>
+      <h1 className="sr-only">Saldo kantong</h1>
+      <div className="sec-head"><h2>Saldo kantong{data.target ? ` ${periodLabel(data.target.period)}` : ''}</h2></div>
+      {data.summary && <SaldoRows pockets={data.summary.pockets} showOpening />}
     </>
   )
 }

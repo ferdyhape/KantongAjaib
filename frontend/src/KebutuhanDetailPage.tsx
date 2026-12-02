@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { fetchBills, fetchNeeds, fetchPockets, fetchTransactionsPage } from './api'
 import Icon from './Icon'
+import { PocketLogSection } from './LogList'
 import { Chip, EmptyState, ErrorState } from './ui'
 import { TxnList } from './Riwayat'
 import { rp } from './money'
@@ -81,10 +82,12 @@ export default function KebutuhanDetailPage() {
         ) : items.length === 0 ? (
           <EmptyState compact icon="clock" title="Belum ada transaksi" hint="Transaksi untuk kebutuhan ini akan muncul di sini." />
         ) : (
-          <TxnList items={items.slice(0, 8)} />
+          <TxnList items={items.slice(0, 4)} />
         )}
         {items.length > 0 && <Link to={`/riwayat?need_id=${id}`} className="btn wide soft">Lihat semua<Icon name="chev" /></Link>}
       </section>
+
+      {pocket && <PocketLogSection pocketId={pocket.id} title="Mutasi kantong" />}
     </>
   )
 }

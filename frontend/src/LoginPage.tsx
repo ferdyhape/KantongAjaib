@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { ApiError, login } from './api'
 import { TextField } from './ui'
 
@@ -35,15 +36,18 @@ export default function LoginPage() {
             <h1>Masuk</h1>
             <p>Selamat datang kembali</p>
           </div>
-          <TextField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <TextField label="Email" type="email" autoComplete="username" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <TextField
             label="Kata sandi"
             type="password"
             autoComplete="current-password"
+            reveal
+            enterKeyHint="go"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+          <p className="auth-link"><Link to="/lupa">Lupa kata sandi?</Link></p>
           {mutation.isError && (
             <p className="error" role="alert">
               {emailError ?? mutation.error.message}
@@ -52,6 +56,9 @@ export default function LoginPage() {
           <button className="btn wide" type="submit" disabled={mutation.isPending}>
             {mutation.isPending ? 'Memeriksa...' : 'Masuk'}
           </button>
+          <p className="auth-alt">
+            Belum punya akun? <Link to="/daftar">Daftar</Link>
+          </p>
         </form>
       </div>
     </main>

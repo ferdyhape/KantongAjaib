@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pocket;
 use App\Services\AkunDefaults;
+use App\Services\LogPresenter;
 use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,9 +19,10 @@ class PocketController extends Controller
     {
         $user = $request->user();
         $pocket = $user->pockets()->findOrFail($id);
+        $names = LogPresenter::names($user);
         $rows = $user->pocketLogs()->where(fn ($q) => $q->where('from_pocket_id', $pocket->id)->orWhere('to_pocket_id', $pocket->id))
-            ->orderByDesc('id')->limit(50)->get(['id', 'event', 'from_pocket_id', 'to_pocket_id', 'amount', 'reason', 'occurred_at', 'transaction_id', 'reverses_id'])
-            ->map(fn ($l) => [...$l->toArray(), 'direction' => $l->to_pocket_id === $pocket->id ? 'in' : 'out']);
+            ->orderByDesc('occurred_at')->orderByDesc('id')->limit(30)->get(LogPresenter::COLUMNS)
+            ->map(fn ($l) => LogPresenter::row($l, $names, $pocket->id));
 
         return response()->json($rows);
     }

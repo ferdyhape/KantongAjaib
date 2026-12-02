@@ -11,10 +11,14 @@ import { ToastProvider } from './Toast'
 function backTarget(pathname: string): { to: string; label: string } | null {
   if (/^\/kebutuhan\/[^/]+/.test(pathname)) return { to: '/kantong/token', label: 'Kantong Token' }
   if (/^\/tabungan\/[^/]+/.test(pathname)) return { to: '/tabungan', label: 'Tabungan' }
+  if (/^\/laporan\/[^/]+/.test(pathname)) return { to: '/laporan', label: 'Laporan' }
+  if (/^\/log\/[^/]+/.test(pathname)) return { to: '/log', label: 'Log perpindahan' }
   if (/^\/riwayat\/[^/]+/.test(pathname)) return { to: '/riwayat', label: 'Semua riwayat' }
+  if (/^\/riwayat-periode\/[^/]+\/saldo$/.test(pathname)) return { to: pathname.replace(/\/saldo$/, ''), label: 'Periode' }
+  if (pathname === '/tutup-bulan/saldo') return { to: '/tutup-bulan', label: 'Tutup Bulan' }
   if (/^\/riwayat-periode\/[^/]+/.test(pathname)) return { to: '/riwayat-periode', label: 'Riwayat periode' }
   if (pathname.startsWith('/pengaturan/')) return { to: '/pengaturan', label: 'Pengaturan' }
-  if (/^\/(kantong|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+  if (/^\/(kantong|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
   return null
 }
 
@@ -23,7 +27,7 @@ function originLabel(path: string): string | null {
   const fixed: Record<string, string> = {
     '/': 'Beranda', '/jatah': 'Jatah', '/tabungan': 'Tabungan', '/pengaturan': 'Pengaturan',
     '/tagihan': 'Tagihan', '/tutup-bulan': 'Tutup Bulan', '/laporan': 'Laporan', '/riwayat': 'Semua riwayat',
-    '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi',
+    '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi', '/log': 'Log perpindahan',
     '/pengaturan/kebutuhan': 'Kebutuhan', '/pengaturan/notifikasi': 'Pengaturan notifikasi',
   }
   if (fixed[path]) return fixed[path]

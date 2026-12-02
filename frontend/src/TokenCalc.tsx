@@ -4,9 +4,7 @@ import { rp } from './money'
 import { daysInPeriod, tokensFor, type CalcUnit } from './calcToken'
 import type { FreqBody } from './api'
 import { freqLabel, freqOfItem, noFreq } from './FreqInfo'
-import { SelectField, Switch, TextField } from './ui'
-
-const digits = (v: string) => v.replace(/\D/g, '')
+import { Segmented, Stepper, Switch } from './ui'
 
 export default function TokenCalc({ period, tokenValue, freq, onUse }: { period: string; tokenValue: number; freq?: FreqBody; onUse: (tokens: number, freq: FreqBody) => void }) {
   const cur = freq ? freqOfItem(freq) : null
@@ -27,13 +25,9 @@ export default function TokenCalc({ period, tokenValue, freq, onUse }: { period:
       {open && (
         <div className="calc-body">
           <div className="calc-row">
-            <TextField label="Kali" inputMode="numeric" value={kali} onChange={(e) => setKali(digits(e.target.value))} />
-            <TextField label="Setiap" inputMode="numeric" value={setiap} onChange={(e) => setSetiap(digits(e.target.value))} />
-            <SelectField label="Satuan" value={unit} onChange={(e) => setUnit(e.target.value as CalcUnit)}>
-              <option value="hari">hari</option>
-              <option value="minggu">minggu</option>
-              <option value="bulan">bulan</option>
-            </SelectField>
+            <Stepper label="Kali" min={1} max={99} value={kali} onChange={setKali} />
+            <Stepper label="Setiap" min={1} max={99} value={setiap} onChange={setSetiap} />
+            <Segmented<CalcUnit> label="Satuan" value={unit} onChange={setUnit} options={[{ id: 'hari', label: 'Hari' }, { id: 'minggu', label: 'Minggu' }, { id: 'bulan', label: 'Bulan' }]} />
           </div>
           <Switch label="Jadikan pengingat" checked={remind} onChange={setRemind} />
           <p className="calc-result" role="status">

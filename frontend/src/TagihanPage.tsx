@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
-import { Amt, Chip, EmptyState, ErrorState, Sheet, TextField } from './ui'
+import { Amt, Chip, DateField, EmptyState, ErrorState, Sheet } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TagihanSkeleton } from './Skeletons'
@@ -42,7 +42,7 @@ function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
         save.mutate(date)
       }}
     >
-      <TextField label="Jatuh tempo bulan ini" type="date" value={date} onChange={(e) => setDate(e.target.value)} required error={errors.due_on?.[0]} hint="Hanya berlaku untuk periode ini." />
+      <DateField label="Jatuh tempo bulan ini" min={`${bill.due_on.slice(0, 7)}-01`} max={`${bill.due_on.slice(0, 7)}-31`} value={date} onChange={setDate} error={errors.due_on?.[0]} hint="Hanya berlaku untuk periode ini." />
       {save.error && !Object.keys(errors).length && <p className="error" role="alert">{save.error.message}</p>}
       <button className="btn wide" type="submit" disabled={save.isPending}>Simpan</button>
       {bill.overridden && (

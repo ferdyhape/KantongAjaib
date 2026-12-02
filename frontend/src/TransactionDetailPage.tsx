@@ -61,13 +61,13 @@ export default function TransactionDetailPage() {
           {Number(t.change) > 0 && (<><dt>Kembalian</dt><dd>{rp(t.change)}</dd></>)}
           {Number(t.shortfall) > 0 && (<><dt>Ditutup dari kantong lain</dt><dd>{rp(t.shortfall)}</dd></>)}
           {t.note && (<><dt>Catatan</dt><dd>{t.note}</dd></>)}
-          {need && (<><dt>Kebutuhan</dt><dd><Link to={`/riwayat?need_id=${need.id}`}>{need.name}</Link></dd></>)}
+          {need && (<><dt>Kebutuhan</dt><dd><Link to={`/kebutuhan/${need.id}`}>{need.name}</Link></dd></>)}
         </dl>
       </section>
       {cancel.error && <p className="error" role="alert">{cancel.error.message}</p>}
       <div className="detail-actions">
         <button className="btn wide soft" type="button" onClick={share}>
-          <Icon name="share" />Bagikan
+          Bagikan
         </button>
         {t.reversed_at ? (
           <p className="hint">Transaksi ini sudah dibatalkan.</p>
