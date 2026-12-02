@@ -160,6 +160,6 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 ### Notifikasi (#130)
 - Bel di topbar dengan badge angka (.bell-count, token warna bahaya); polling 60 dtk.
-- Daftar (/notifikasi): baris .link-row.notif; belum dibaca = titik .notif-dot + judul tebal; jumlah uang hanya di teks, tidak diulang di baris waktu.
+- Daftar (/notifikasi): dikelompokkan per hari (.notif-day, label Hari ini/Kemarin/tanggal) dalam satu kartu .notif-list; baris .notif-item = ikon per jenis (.tile-ic, tint --tint-warm + --bad bila penting), judul (medium, semibold bila belum dibaca) + isi maks 2 baris, jam di kanan atas + titik .notif-dot (belum dibaca). Jarak seluruhnya token (--sp-2/3/4); jumlah uang hanya di teks.
 - Pengaturan (/pengaturan/notifikasi): Segmented Mati / Di app / App + email per grup, baris per jenis membuka sheet (Mode, Penting, Jam kirim, Ambang %).
 - Tautan notifikasi /?catat=1 membuka sheet Catat.

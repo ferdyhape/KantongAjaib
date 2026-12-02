@@ -5,8 +5,45 @@ import Icon from './Icon'
 import { EmptyState, ErrorState } from './ui'
 import { NotifSkeleton } from './Skeletons'
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const ICONS: Record<string, string> = {
+  pinjaman_belum_lunas: 'loan',
+  token_sedikit: 'coin',
+  token_habis: 'coin',
+  kantong_sisa_menumpuk: 'wallet',
+  kantong_tekor_menipis: 'alert',
+  kantong_tekor_habis: 'alert',
+  sisa_menalangi_tekor: 'swap',
+  utama_rendah: 'wallet',
+  jatuh_tempo: 'calendar',
+  tutup_bulan: 'archive',
+  jatah_belum_dibuat: 'doc',
+  gaji: 'coin',
+}
+
+const dayKey = (d: Date) => d.toDateString()
+
+function dayLabel(iso: string) {
+  const d = new Date(iso)
+  const now = new Date()
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (dayKey(d) === dayKey(now)) return 'Hari ini'
+  if (dayKey(d) === dayKey(yesterday)) return 'Kemarin'
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+const clock = (iso: string) => new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+
+function groupByDay(items: Notif[]) {
+  const groups: { label: string; items: Notif[] }[] = []
+  for (const n of items) {
+    const label = dayLabel(n.created_at)
+    const last = groups[groups.length - 1]
+    if (last && last.label === label) last.items.push(n)
+    else groups.push({ label, items: [n] })
+  }
+  return groups
+}
 
 export default function NotifikasiPage() {
   const qc = useQueryClient()
@@ -25,37 +62,42 @@ export default function NotifikasiPage() {
   }
 
   return (
-    <>
+    <div className="notif-page">
       <h1 className="sr-only">Notifikasi</h1>
-      <section aria-labelledby="h-notif" className="hari">
-        <div className="sec-head">
-          <h2 id="h-notif">Notifikasi{data.unread > 0 ? ` · ${data.unread} baru` : ''}</h2>
-          {data.unread > 0 && (
-            <button type="button" className="chip-btn" onClick={() => readAll.mutate()} disabled={readAll.isPending}>
-              Tandai semua dibaca
-            </button>
-          )}
-        </div>
-        {data.items.length === 0 ? (
-          <EmptyState icon="bell" title="Belum ada notifikasi" hint="Pengingat jatuh tempo, token menipis, dan Tutup Bulan akan muncul di sini." />
-        ) : (
-          <ul className="rows">
-            {data.items.map((n) => (
-              <li key={n.id}>
-                <button type="button" className={`link-row notif${n.read_at ? '' : ' unread'}`} onClick={() => open(n)}>
-                  <span className="tile-ic sm"><Icon name="bell" /></span>
-                  <span className="row-main">
-                    <strong>{n.title}</strong>
-                    <small>{n.body}</small>
-                    <small className="notif-time">{when(n.created_at)}</small>
-                  </span>
-                  {!n.read_at && <span className="notif-dot" aria-label="Belum dibaca" />}
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div className="sec-head">
+        <h2>{data.unread > 0 ? `${data.unread} belum dibaca` : 'Semua sudah dibaca'}</h2>
+        {data.unread > 0 && (
+          <button type="button" className="chip-btn" onClick={() => readAll.mutate()} disabled={readAll.isPending}>
+            Tandai semua dibaca
+          </button>
         )}
-      </section>
-    </>
+      </div>
+      {data.items.length === 0 ? (
+        <EmptyState icon="bell" title="Belum ada notifikasi" hint="Pengingat jatuh tempo, token menipis, dan Tutup Bulan akan muncul di sini." />
+      ) : (
+        groupByDay(data.items).map((g) => (
+          <section key={g.label} aria-label={g.label} className="notif-day">
+            <h3 className="notif-day-label">{g.label}</h3>
+            <ul className="notif-list">
+              {g.items.map((n) => (
+                <li key={n.id}>
+                  <button type="button" className={`notif-item${n.read_at ? '' : ' unread'}${n.important ? ' important' : ''}`} onClick={() => open(n)}>
+                    <span className="tile-ic sm"><Icon name={ICONS[n.type_key] ?? 'bell'} /></span>
+                    <span className="notif-text">
+                      <strong>{n.title}</strong>
+                      <span>{n.body}</span>
+                    </span>
+                    <span className="notif-side">
+                      <time dateTime={n.created_at}>{clock(n.created_at)}</time>
+                      {!n.read_at && <span className="notif-dot" aria-label="Belum dibaca" />}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
   )
 }
