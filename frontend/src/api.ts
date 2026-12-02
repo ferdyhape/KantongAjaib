@@ -117,9 +117,9 @@ export async function login(email: string, password: string) {
   return request<User>('POST', '/api/login', { email, password })
 }
 
-export async function register(name: string, email: string, password: string) {
+export async function register(name: string, email: string, password: string, confirmation: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
-  return request<User>('POST', '/api/register', { name, email, password })
+  return request<User>('POST', '/api/register', { name, email, password, password_confirmation: confirmation })
 }
 
 export async function forgotPassword(email: string) {
@@ -127,9 +127,9 @@ export async function forgotPassword(email: string) {
   return request<{ status: string }>('POST', '/api/forgot-password', { email })
 }
 
-export async function resetPassword(token: string, email: string, password: string) {
+export async function resetPassword(token: string, email: string, password: string, confirmation: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
-  return request<{ status: string }>('POST', '/api/reset-password', { token, email, password })
+  return request<{ status: string }>('POST', '/api/reset-password', { token, email, password, password_confirmation: confirmation })
 }
 
 export const fetchCategories = () => request<Category[]>('GET', '/api/categories')

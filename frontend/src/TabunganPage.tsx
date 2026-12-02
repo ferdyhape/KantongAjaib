@@ -8,6 +8,7 @@ import {
   fetchCategories,
   fetchLoans,
   fetchPockets,
+  fetchTxnNotes,
   setPocketArchived,
   transfer,
   updateSaving,
@@ -17,7 +18,7 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
-import { Chip, EmptyState, ErrorState, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, EmptyState, ErrorState, NoteChips, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TabunganSkeleton } from './Skeletons'
@@ -52,9 +53,12 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
 
+  const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const from = sources.find((p) => String(p.id) === fromId)
   const targets = destinations(from, pockets)
   const toId = targets.some((p) => String(p.id) === toPref) ? toPref : String(targets[0]?.id ?? '')
+  const toPocket = sources.find((p) => String(p.id) === toId)
+  const canSwap = !!from && !!toPocket && destinations(toPocket, pockets).some((p) => p.id === from.id)
 
   const move = useReminderGate((v: Parameters<typeof transfer>[0], confirm) => transfer({ ...v, confirm_bill_reminder: confirm }), useRefresh(onDone))
   const errors = fieldErrors(move.error)
@@ -77,8 +81,12 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
           <option key={p.id} value={p.id}>{p.name}</option>
         ))}
       </SelectField>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
-      <TextField label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
+      {canSwap && (
+        <div className="quick-amt"><button type="button" className="chip-btn" onClick={() => { setFromId(toId); setToPref(fromId) }}><Icon name="swap" /> Tukar arah</button></div>
+      )}
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" fill={from && Number(from.balance) > 0 ? { label: 'Semua saldo', value: Number(from.balance) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+      <TextField label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} enterKeyHint="done" />
+      <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
       {move.error && !Object.keys(errors).length && <p className="error" role="alert">{move.error.message}</p>}
       <button className="btn wide" type="submit" disabled={move.isPending || !toId}>Pindahkan</button>
       {move.gate}
@@ -91,6 +99,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
   const [categoryId, setCategoryId] = useState('')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
+  const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const take = useMutation({
     mutationFn: (v: { category_id: number; amount: string; note?: string }) => withdrawSisa(sisa.id, v),
     onSuccess: useRefresh(onDone),
@@ -114,7 +123,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </SelectField>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Math.max(0, Number(sisa.balance))} fill={Number(sisa.balance) > 0 ? { label: 'Semua saldo', value: Number(sisa.balance) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
       <TextField
         label={chosen?.kind === null ? 'Tujuan penarikan' : 'Catatan (opsional)'}
         value={note}
@@ -123,6 +132,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
         maxLength={200}
         error={errors.note?.[0]}
       />
+      <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
       {take.error && !Object.keys(errors).length && <p className="error" role="alert">{take.error.message}</p>}
       <button className="btn wide" type="submit" disabled={take.isPending}>Tarik</button>
     </form>
@@ -144,7 +154,7 @@ function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () 
   return (
     <form className="sheet-form" onSubmit={(e) => { e.preventDefault(); repay.mutate() }}>
       <p className="hint">Uang diambil dari Dompet Utama dan dikembalikan ke {loan.name}.</p>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={`Pinjaman ${rp(loan.owed)}`} />
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Number(loan.owed)} fill={{ label: 'Lunasi', value: Number(loan.owed) }} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={`Pinjaman ${rp(loan.owed)}`} />
       {repay.error && !Object.keys(errors).length && <p className="error" role="alert">{repay.error.message}</p>}
       <button className="btn wide" type="submit" disabled={repay.isPending}>Kembalikan</button>
     </form>
@@ -179,7 +189,7 @@ export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => 
         save.mutate()
       }}
     >
-      <TextField label="Nama pecahan" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={errors.name?.[0]} />
+      <TextField label="Nama pecahan" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoFocus={!saving} autoComplete="off" enterKeyHint="next" error={errors.name?.[0]} />
       <TextField label="Target (opsional)" prefix="Rp" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} error={errors.target?.[0]} />
       <Switch label="Pecahan pinjaman bawaan" hint="Jadi saran awal saat meminjam dari tabungan." checked={isDefault} onChange={setIsDefault} />
       {(save.error || archive.error) && !Object.keys(errors).length && <p className="error" role="alert">{(save.error ?? archive.error)?.message}</p>}

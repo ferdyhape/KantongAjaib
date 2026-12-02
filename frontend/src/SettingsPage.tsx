@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings, type User } from './api'
 import Icon, { type IconName } from './Icon'
-import { ErrorState, Group, Sheet, TextField } from './ui'
+import { DayGrid, ErrorState, Group, HourPicker, Sheet, TextField, TimezonePicker } from './ui'
 import { rp } from './money'
 import { SettingsSkeleton } from './Skeletons'
 
@@ -34,7 +34,7 @@ function toSettings(f: Form): Settings {
   }
 }
 
-type FieldDef = { name: keyof Settings; label: string; type?: string; hint?: string; icon: IconName; show: (v: string) => string }
+type FieldDef = { name: keyof Settings; label: string; type?: 'day28' | 'day31' | 'hour' | 'money' | 'timezone' | 'email'; hint?: string; icon: IconName; show: (v: string) => string }
 
 const rupiah = (v: string) => rp(v)
 const tanggal = (v: string) => `Tanggal ${v}`
@@ -46,25 +46,25 @@ const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
     title: 'Periode dan zona waktu',
     icon: 'calendar',
     fields: [
-      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: tanggal, type: 'number', hint: '1 sampai 28. Berlaku mulai periode berikutnya.' },
-      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: apa, hint: 'Contoh: Asia/Jakarta' },
+      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: tanggal, type: 'day28', hint: 'Hari pertama periode anggaranmu. Jatah tiap kebutuhan dihitung per periode, biasanya tanggal gajian. Berlaku mulai periode berikutnya.' },
+      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: apa, type: 'timezone', hint: 'Menentukan kapan hari berganti dan jam kirim email. Pilih sesuai tempat tinggalmu. Perlu diisi agar email terkirim.' },
     ],
   },
   {
     title: 'Gaji',
     icon: 'wallet',
     fields: [
-      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: tanggal, type: 'number', hint: '1 sampai 31' },
-      { name: 'salary_estimate', label: 'Perkiraan nominal gaji (Rp)', icon: 'wallet', show: rupiah, type: 'number' },
+      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: tanggal, type: 'day31', hint: 'Pada tanggal ini kamu diingatkan untuk mencatat gaji supaya Dompet Utama sesuai.' },
+      { name: 'salary_estimate', label: 'Perkiraan nominal gaji', icon: 'wallet', show: rupiah, type: 'money', hint: 'Dipakai sebagai patokan: kamu diingatkan saat saldo Dompet Utama tinggal sedikit dibanding gaji ini. Tidak dicatat sebagai pemasukan.' },
     ],
   },
   {
     title: 'Pengiriman email',
     icon: 'bell',
     fields: [
-      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email' },
-      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: jam, type: 'number', hint: '0 sampai 23' },
-      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa (Rp)', icon: 'coin', show: rupiah, type: 'number' },
+      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email', hint: 'Alamat yang menerima pengingat dan ringkasan harian lewat email. Tanpa alamat ini, notifikasi hanya tampil di app.' },
+      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: jam, type: 'hour', hint: 'Jam kirim email jika sebuah notifikasi tidak punya jam sendiri.' },
+      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa', icon: 'coin', show: rupiah, type: 'money', hint: 'Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini.' },
     ],
   },
 ]
@@ -78,7 +78,8 @@ export default function SettingsPage() {
 
 function SettingsForm({ initial }: { initial: Settings }) {
   const queryClient = useQueryClient()
-  const canBackup = queryClient.getQueryData<User | null>(['me'])?.can_backup === true
+  const me = queryClient.getQueryData<User | null>(['me'])
+  const canBackup = me?.can_backup === true
   const [editing, setEditing] = useState<FieldDef | null>(null)
   const [draft, setDraft] = useState('')
 
@@ -104,6 +105,34 @@ function SettingsForm({ initial }: { initial: Settings }) {
     if (editing) mutation.mutate({ ...current, [editing.name]: draft })
   }
 
+  function renderEditor() {
+    if (!editing) return null
+    const common = { label: editing.label, hint: editing.hint, error: errors[editing.name]?.[0] }
+    switch (editing.type) {
+      case 'day28':
+        return <DayGrid {...common} value={draft} max={28} onChange={setDraft} />
+      case 'day31':
+        return <DayGrid {...common} value={draft} max={31} onChange={setDraft} />
+      case 'hour':
+        return <HourPicker {...common} value={draft} defaultLabel="Pakai jam bawaan" onChange={setDraft} />
+      case 'timezone':
+        return <TimezonePicker {...common} value={draft} onChange={setDraft} />
+      case 'money':
+        return <TextField {...common} prefix="Rp" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+      case 'email':
+        return (
+          <>
+            <TextField {...common} type="email" autoComplete="email" enterKeyHint="done" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+            {me?.email && draft !== me.email && (
+              <div className="quick-amt"><button type="button" className="chip-btn" onClick={() => setDraft(me.email)}>Pakai email akun</button></div>
+            )}
+          </>
+        )
+      default:
+        return <TextField {...common} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+    }
+  }
+
   const unset = groups.flatMap((g) => g.fields).filter((f) => current[f.name] === '').length
   return (
     <>
@@ -127,7 +156,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           ))}
         </Group>
       ))}
-      <Group title="Jenis notifikasi" list>
+      <Group title="Jenis notifikasi" list note="Atur notifikasi mana yang tampil di app atau dikirim lewat email.">
         <Link to="/pengaturan/notifikasi" className="link-row">
           <span className="tile-ic sm"><Icon name="bell" /></span>
           <span className="row-main">
@@ -136,7 +165,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Icon name="chev" />
         </Link>
       </Group>
-      <Group title="Data master" list>
+      <Group title="Data master" list note="Daftar kebutuhan yang kamu jatah tiap periode, misalnya listrik atau makan.">
         <Link to="/pengaturan/kebutuhan" className="link-row">
           <span className="tile-ic sm">          <Icon name="tag" /></span>
           <span className="row-main">
@@ -166,17 +195,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       {editing && (
         <Sheet title={editing.label} onClose={() => setEditing(null)}>
           <form className="sheet-form" onSubmit={submit}>
-            <TextField
-              label={editing.label}
-              hint={editing.hint}
-              error={errors[editing.name]?.[0]}
-              type={editing.type ?? 'text'}
-              step={editing.type === 'number' ? 'any' : undefined}
-              inputMode={editing.type === 'number' ? 'decimal' : undefined}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              autoFocus
-            />
+            {renderEditor()}
             {mutation.error && !Object.keys(errors).length && <p className="error" role="alert">{mutation.error.message}</p>}
             <button className="btn wide" type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Menyimpan...' : 'Simpan'}

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from './api'
 import Icon from './Icon'
-import { Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, DayGrid, EmptyState, ErrorState, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { tokPalet, tone } from './theme'
 import { KebutuhanSkeleton } from './Skeletons'
@@ -47,7 +47,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form className="sheet-form" onSubmit={submit}>
-      <TextField label="Nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={errors.name?.[0]} />
+      <TextField label="Nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoFocus autoComplete="off" enterKeyHint="next" error={errors.name?.[0]} />
       <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
         <option value="">Pilih kategori</option>
         {usable.map((c) => (
@@ -61,10 +61,12 @@ function NeedForm({ onDone }: { onDone: () => void }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         required
+        hint="Nominal tiap 1 token. Jatahmu dibagi dalam token dengan nilai ini."
         error={errors.token_value?.[0]}
       />
       <Segmented
         label="Jenis"
+        hint={type === 'tetap' ? 'Tagihan rutin dengan tanggal jatuh tempo, mis. listrik atau langganan.' : 'Pengeluaran sehari-hari yang jumlahnya berubah-ubah, mis. makan atau ojek.'}
         value={type}
         onChange={setType}
         options={[
@@ -76,6 +78,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
         <>
           <Segmented
             label="Cara bayar"
+            hint={payMethod === 'langsung' ? 'Dibayar langsung saat jatuh tempo, tanpa memakai token.' : 'Tagihan dibayar memakai token kebutuhan ini.'}
             value={payMethod}
             onChange={setPayMethod}
             options={[
@@ -83,15 +86,13 @@ function NeedForm({ onDone }: { onDone: () => void }) {
               { id: 'langsung', label: 'Langsung' },
             ]}
           />
-          <SelectField label="Tanggal jatuh tempo" sheet value={dueDay} onChange={(e) => setDueDay(e.target.value)} required>
-            {Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={String(i + 1)}>Tanggal {i + 1}</option>)}
-          </SelectField>
+          <DayGrid label="Tanggal jatuh tempo" value={dueDay} onChange={setDueDay} max={31} />
           {payMethod === 'langsung' && (
             <TextField label="Perkiraan nominal (opsional)" prefix="Rp" inputMode="decimal" value={estimate} onChange={(e) => setEstimate(e.target.value)} error={errors.estimate?.[0]} hint="Dipakai untuk dana tagihan." />
           )}
         </>
       ) : (
-        <Switch label="Kantong Tekor" hint="Saldonya boleh minus." checked={tekor} onChange={setTekor} />
+        <Switch label="Kantong Tekor" hint="Saldonya boleh minus bila pengeluaran melebihi token." checked={tekor} onChange={setTekor} />
       )}
       {add.error && !Object.keys(errors).length && <p className="error" role="alert">{add.error.message}</p>}
       <button className="btn wide" type="submit" disabled={add.isPending}>Simpan</button>

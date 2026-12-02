@@ -36,11 +36,13 @@ export default function LoginPage() {
             <h1>Masuk</h1>
             <p>Selamat datang kembali</p>
           </div>
-          <TextField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <TextField label="Email" type="email" autoComplete="username" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <TextField
             label="Kata sandi"
             type="password"
             autoComplete="current-password"
+            reveal
+            enterKeyHint="go"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

@@ -514,3 +514,29 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 - Cadangan (unduh seluruh DB, lintas akun) disembunyikan: hanya email di BACKUP_EMAILS (.env, pisah koma) yang melihat menunya (flag can_backup di /api/me) dan rute /api/backup/* dijaga middleware can.backup (403 untuk lainnya).
 - Audit middleware: semua rute /api kecuali health/login/register/forgot/reset berada di auth:sanctum + throttle 240/menit; rute tamu berpassword ber-throttle; CSRF via statefulApi. Dijaga tes (daftar rute dipindai otomatis). Kueri controller/service dipindai: semua dibatasi user_id.
 - Batas atas token (T-I7): dibatasi (stepper berhenti di maksimum).
+
+### #147 - Revisi input: komponen dan penerapan di semua halaman
+- Dasar: development/input-ux-checklist.md (K1-K12, I01-I70). 13 token alias baru di tokens.css (--gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon, --field-gap, --stepper-btn, --grid-cell, --inline-gap).
+- Komponen baru di ui.tsx: Stepper, DayGrid, HourPicker, DateField, MonthStepper, PresetChips, FilterSheet, TimezonePicker, NoteChips; TextField bertambah maxAmount (batas Rp), fill (tombol isi cepat, mis. Pas / Semua saldo / Lunasi), reveal (mata kata sandi). Chip nominal (000, +1rb, ...) hanya muncul saat kolom difokus; tombol fill selalu tampak.
+- Diterapkan: Pengaturan (hari, jam, zona waktu, Rp, email), Notifikasi (jam, persen), Catat (stepper token, Pas, Perkiraan, Lainnya, chip catatan, tanggal), Jatah/Hitung token, Kebutuhan (grid tanggal), Tabungan (Tukar arah, Semua saldo, Lunasi, chip catatan), Tagihan (tanggal dibatasi bulan tagihan), Tutup Bulan (Semua sisa, Bagi rata), Log (sheet Filter + lencana), Riwayat (stepper bulan), Laporan (3/6/12 bln, Dari/Sampai stepper), Login/Daftar/Atur ulang (mata, enterKeyHint, autocomplete).
+- Keputusan sementara T-I7: batas atas stepper token 999 bila batas nyata tidak tersedia; Jatah memakai batas bawah dari token yang bisa dikurangi. Nilai yang dikirim ke API tidak berubah.
+- Belum diuji: pemeriksaan visual 320px/mode gelap menyeluruh dan alur email nyata. Tidak di-commit.
+
+## #148 - Konfirmasi kata sandi di daftar dan atur ulang
+
+- Keputusan: tambah kolom "Ulangi kata sandi" (ada ikon mata) di halaman Daftar dan Atur ulang; galat "Kata sandi tidak sama" muncul setelah kolom diisi dan tombol dinonaktifkan selama beda.
+- Server: aturan confirmed pada register dan reset-password (butuh password_confirmation); klien mengirimnya.
+- Uji: backend 58 lulus (ada tes konfirmasi berbeda), frontend tsc bersih, vitest 21 lulus. Tampilan field di Daftar sudah dilihat; perilaku beda-sandi di browser belum diuji.
+
+## #149 - Penjelasan tiap pengaturan, email Cadangan, label chip
+
+- Keputusan: tiap editor di Pengaturan memberi petunjuk fungsi pengaturannya (arti disesuaikan dengan perilaku backend: gaji -> pengingat catat gaji, perkiraan gaji -> patokan saldo Dompet Utama rendah, ambang Kantong Sisa -> pengingat menumpuk, email tujuan wajib agar email terkirim). Kartu daftar tetap satu baris; penjelasan hanya di sheet dan catatan grup.
+- BACKUP_EMAILS di .env lokal diisi dua email pemilik; server produksi perlu diisi sendiri.
+- Sheet Notifikasi: label chip dibedakan ("Pilihan cepat") dan ada pilihan 20%.
+
+- Sheet Kebutuhan: petunjuk untuk nilai token, Jenis, Cara bayar, dan Tekor; `Segmented` kini punya prop `hint` opsional.
+- Perbaikan dari audit UI otomatis (320/360/412 px): `.filters` satu kolom di bawah 480px (sebelumnya kolom Bulan kejadian meluber di Riwayat) dan `.monthstep` boleh membungkus; hint `Segmented` diberi jarak atas.
+- Insiden: skrip bantu saya merusak `ui.tsx` (semua `t` jadi `y`). Dipulihkan lewat pemetaan kosakata dan dicek dengan tsc, vitest 21 lulus, dan audit UI; tidak dibandingkan baris per baris dengan versi sebelumnya.
+
+## #150 - Rilis ke server
+- Keputusan: seluruh perubahan input-UX digabung ke `main` (memicu deploy GitHub Actions). Server memakai data dummy: `migrate:fresh --seed` terbatas pada folder dan database proyek ini; `.env` server hanya ditambah `BACKUP_EMAILS`.

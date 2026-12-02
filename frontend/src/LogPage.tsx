@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { fetchLogPage, fetchPockets } from './api'
 import LogList, { eventLabel } from './LogList'
 import { KantongListSkeleton } from './Skeletons'
-import { EmptyState, ErrorState, SelectField, TextField } from './ui'
+import { EmptyState, ErrorState, FilterSheet, MonthStepper, SelectField } from './ui'
 
 
 /** Log perpindahan: seluruh mutasi antarkantong, kronologis, dengan filter kantong, jenis, dan bulan. Filter disimpan di URL. */
@@ -41,6 +41,7 @@ export default function LogPage() {
     <>
       <h1 className="sr-only">Log perpindahan</h1>
       <section className="filters log-filters" aria-label="Saring log">
+        <FilterSheet count={[pocketId !== undefined, event !== '', period !== ''].filter(Boolean).length} onReset={reset}>
         <SelectField label="Kantong" value={pocketId ?? ''} onChange={(e) => set('pocket_id', e.target.value)}>
           <option value="">Semua kantong</option>
           {(pockets.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -49,7 +50,8 @@ export default function LogPage() {
           <option value="">Semua jenis</option>
           {Object.entries(eventLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </SelectField>
-        <TextField label="Bulan" type="month" value={period} onChange={(e) => set('period', e.target.value)} />
+        <MonthStepper label="Bulan" allLabel="Semua bulan" value={period} onChange={(v) => set('period', v)} />
+        </FilterSheet>
       </section>
       {active && (
         <div className="active-filters">

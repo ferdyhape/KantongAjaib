@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { fetchNeeds, fetchTransactionsPage, type Txn } from './api'
 import Icon from './Icon'
 import { Empty, SkeletonRows, TxnList } from './Riwayat'
-import { EmptyState, ErrorState, Segmented, TextField } from './ui'
+import { EmptyState, ErrorState, MonthStepper, Segmented, TextField } from './ui'
 
 type Jenis = 'semua' | Txn['type']
 
@@ -73,7 +73,7 @@ export default function RiwayatPage() {
           onChange={(v) => { setJenis(v); setPage(1) }}
           options={[{ id: 'semua', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'keluar', label: 'Keluar' }, { id: 'masuk', label: 'Masuk' }, { id: 'pindah', label: 'Pindah' }]}
         />
-        <TextField label="Bulan kejadian" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setPage(1) }} />
+        <MonthStepper label="Bulan kejadian" allLabel="Semua bulan" value={month} onChange={(v) => { setMonth(v); setPage(1) }} />
       </section>
       {active.length > 0 && (
         <div className="active-filters" role="group" aria-label="Filter aktif">

@@ -47,8 +47,10 @@ export function RegisterPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const mismatch = confirm !== '' && confirm !== password
   const mutation = useMutation({
-    mutationFn: () => register(name.trim(), email, password),
+    mutationFn: () => register(name.trim(), email, password, confirm),
     onSuccess: (user) => {
       navigate('/', { replace: true })
       queryClient.setQueryData(['me'], user)
@@ -57,26 +59,40 @@ export function RegisterPage() {
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (confirm !== password) return
     mutation.mutate()
   }
 
   return (
     <AuthLayout title="Daftar" sub="Buat akun, gratis">
       <form className="auth-form" onSubmit={submit}>
-        <TextField label="Nama" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
-        <TextField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <TextField label="Nama" autoComplete="name" enterKeyHint="next" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+        <TextField label="Email" type="email" autoComplete="username" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <TextField
           label="Kata sandi"
           type="password"
           autoComplete="new-password"
+          reveal
+          enterKeyHint="next"
           hint="Minimal 8 karakter"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           minLength={8}
           required
         />
+        <TextField
+          label="Ulangi kata sandi"
+          type="password"
+          autoComplete="new-password"
+          reveal
+          enterKeyHint="go"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          error={mismatch ? 'Kata sandi tidak sama' : undefined}
+          required
+        />
         <FormError error={mutation.error} fields={['name', 'email', 'password']} />
-        <button className="btn wide" type="submit" disabled={mutation.isPending}>
+        <button className="btn wide" type="submit" disabled={mutation.isPending || mismatch}>
           {mutation.isPending ? 'Mendaftar...' : 'Daftar'}
         </button>
       </form>
@@ -104,7 +120,7 @@ export function ForgotPage() {
         </p>
       ) : (
         <form className="auth-form" onSubmit={submit}>
-          <TextField label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <TextField label="Email" type="email" autoComplete="username" enterKeyHint="go" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <FormError error={mutation.error} fields={['email']} />
           <button className="btn wide" type="submit" disabled={mutation.isPending}>
             {mutation.isPending ? 'Mengirim...' : 'Kirim tautan'}
@@ -124,13 +140,16 @@ export function ResetPage() {
   const token = params.get('token') ?? ''
   const email = params.get('email') ?? ''
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const mismatch = confirm !== '' && confirm !== password
   const mutation = useMutation({
-    mutationFn: () => resetPassword(token, email, password),
+    mutationFn: () => resetPassword(token, email, password, confirm),
     onSuccess: () => navigate('/', { replace: true }),
   })
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    if (confirm !== password) return
     mutation.mutate()
   }
 
@@ -151,14 +170,27 @@ export function ResetPage() {
           label="Kata sandi baru"
           type="password"
           autoComplete="new-password"
+          reveal
+          enterKeyHint="next"
           hint="Minimal 8 karakter"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           minLength={8}
           required
         />
+        <TextField
+          label="Ulangi kata sandi"
+          type="password"
+          autoComplete="new-password"
+          reveal
+          enterKeyHint="go"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          error={mismatch ? 'Kata sandi tidak sama' : undefined}
+          required
+        />
         <FormError error={mutation.error} fields={['password', 'email']} />
-        <button className="btn wide" type="submit" disabled={mutation.isPending}>
+        <button className="btn wide" type="submit" disabled={mutation.isPending || mismatch}>
           {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
         </button>
       </form>

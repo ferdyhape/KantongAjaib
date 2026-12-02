@@ -103,10 +103,21 @@ export default function TutupBulanPage() {
             label={`Ke ${t.name}`}
             prefix="Rp"
             value={split[t.id] ?? ''}
+            maxAmount={Math.max(0, splittable - chosen + (Number(split[t.id]) || 0))}
+            fill={splittable - chosen + (Number(split[t.id]) || 0) >= 1 ? { label: 'Semua sisa', value: Math.floor(splittable - chosen + (Number(split[t.id]) || 0)) } : undefined}
             onChange={(e) => setSplit({ ...split, [t.id]: e.target.value })}
             error={over ? 'Melebihi sisa Dompet Utama.' : errors.utama_split?.[0]}
           />
         ))}
+        {(p.split_targets ?? []).length > 1 && splittable > 0 && (
+          <div className="quick-amt">
+            <button type="button" className="chip-btn" onClick={() => {
+              const ts = p.split_targets ?? []
+              const each = Math.floor(splittable / ts.length)
+              setSplit(Object.fromEntries(ts.map((t) => [t.id, String(each)])))
+            }}>Bagi rata</button>
+          </div>
+        )}
       </section>
 
       {p.sisa_suggestion && (

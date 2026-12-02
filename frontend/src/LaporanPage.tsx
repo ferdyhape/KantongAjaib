@@ -9,7 +9,7 @@ import { fetchReport, type Report, type ReportCell } from './api'
 import Icon from './Icon'
 import { periodLabel, rp } from './money'
 import { palet } from './theme'
-import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Switch } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, MonthStepper, Segmented, Switch } from './ui'
 import { LaporanSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
@@ -239,6 +239,9 @@ export default function LaporanPage() {
   const [tab, setTab] = useState<Bagian>('tren')
   const { data } = v
   const options = data ? data.available_periods : []
+  const keys = options.map((p) => p.period).sort()
+  const minP = keys[0]
+  const maxP = keys[keys.length - 1]
   const more = `/laporan/${tab}?${v.params}`
 
   const pickRange = (r: Range) => {
@@ -254,16 +257,12 @@ export default function LaporanPage() {
           label="Rentang periode"
           value={v.range}
           onChange={pickRange}
-          options={[{ id: '3', label: '3' }, { id: '6', label: '6' }, { id: '12', label: '12' }, { id: 'bebas', label: 'Pilih' }]}
+          options={[{ id: '3', label: '3 bln' }, { id: '6', label: '6 bln' }, { id: '12', label: '12 bln' }, { id: 'bebas', label: 'Pilih' }]}
         />
         {v.range === 'bebas' && data && (
           <>
-            <SelectField label="Dari periode" value={v.from} onChange={(e) => v.patch({ from: e.target.value })}>
-              {options.map((p) => <option key={p.period} value={p.period}>{periodLabel(p.period)}</option>)}
-            </SelectField>
-            <SelectField label="Sampai periode" value={v.to} onChange={(e) => v.patch({ to: e.target.value })}>
-              {options.map((p) => <option key={p.period} value={p.period}>{periodLabel(p.period)}</option>)}
-            </SelectField>
+            <MonthStepper label="Dari" value={v.from} min={minP} max={v.to || maxP} onChange={(x) => v.patch({ from: x })} />
+            <MonthStepper label="Sampai" value={v.to} min={v.from || minP} max={maxP} onChange={(x) => v.patch({ to: x })} />
           </>
         )}
         <Switch label="Menurut tanggal kejadian" checked={v.byEvent} onChange={(c) => v.patch({ basis: c ? 'event' : null })} />

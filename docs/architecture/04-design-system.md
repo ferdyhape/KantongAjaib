@@ -281,3 +281,8 @@ Acuan kerja dan ceklis: docs/development/input-ux-checklist.md.
 
 **PWA (#133)**
 - `standalone`, `theme_color` `#4b4fd8`, `background_color` `#f4f5fb`, ikon biasa + maskable dari `frontend/icon-source.svg`. Perubahan warna merek harus ikut memperbarui nilai ini.
+
+
+### Komponen input dan token tambahan (#147)
+- Token: --gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon, --field-gap, --stepper-btn, --grid-cell, --inline-gap (alias skala --sp-*).
+- Komponen (ui.tsx): Stepper, DayGrid, HourPicker, DateField, MonthStepper, PresetChips, FilterSheet, TimezonePicker, NoteChips; TextField: maxAmount, fill, reveal. Ketik adalah pilihan terakhir; rincian di development/input-ux-checklist.md.

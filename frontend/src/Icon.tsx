@@ -65,6 +65,10 @@ const paths: Record<string, ReactNode> = {
   alert: <path d="M12 3L2 20h20zM12 10v5M12 18h.01" />,
   loan: <path d="M12 3a9 9 0 100 18 9 9 0 000-18zM15 9l-6 6M9 10v5h5" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
+  eye: <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z" />,
+  'eye-off': <path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 6.7A17 17 0 002 12s4 6 10 6a9.5 9.5 0 004.2-1M9.9 9.9a3 3 0 004.2 4.2" />,
+  minus: <path d="M5 12h14" />,
+  back: <path d="M15 6l-6 6 6 6" />,
 }
 
 export type IconName = keyof typeof paths

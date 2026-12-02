@@ -19,7 +19,7 @@ import {
 import { useReminderGate } from './ReminderGate'
 import { TransferForm } from './TabunganPage'
 import { freqStatus } from './FreqInfo'
-import { Segmented, SelectField, Sheet, TextField } from './ui'
+import { DateField, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
 import { useToast } from './Toast'
 
@@ -90,7 +90,8 @@ function CloseShortfall({
           key={r.pocket_id}
           label={r.name}
           prefix="Rp"
-          inputMode="decimal"
+          maxAmount={r.kind === 'tabungan' ? undefined : Math.max(0, Number(r.available))}
+          fill={Number(r.available) > 0 ? { label: 'Semua saldo', value: Number(r.available) } : undefined}
           value={amounts[r.pocket_id] ?? ''}
           onChange={(e) => setAmounts({ ...amounts, [r.pocket_id]: e.target.value })}
           hint={`Saldo ${rp(r.available)}`}
@@ -263,17 +264,17 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
               ))}
             </SelectField>
             {need && freqStatus(need) && (
-              <p className="hint" role="status">{freqStatus(need)?.done ? `Pengingat: jatah ${need.name} sudah habis (${freqStatus(need)?.label}).` : `Pengingat: ${freqStatus(need)?.label}, sudah dipakai ${freqStatus(need)?.used}× ${freqStatus(need)?.window}.`}</p>
+              <p className="hint" role="status">{freqStatus(need)?.done ? `Pengingat: jatah ${need.name} sudah habis (${freqStatus(need)?.label}).` : `Pengingat: ${freqStatus(need)?.label}, sudah dipakai ${freqStatus(need)?.used}Ãƒâ€” ${freqStatus(need)?.window}.`}</p>
             )}
-            <TextField label="Jumlah token" type="number" min={1} inputMode="numeric" value={tokens} onChange={(e) => { setTokens(e.target.value); setPaid(null) }} required error={errors.tokens?.[0]} />
-            <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />
+            <Stepper label="Jumlah token" min={1} max={999} value={tokens} onChange={(v) => { setTokens(v); setPaid(null) }} error={errors.tokens?.[0]} />
+            <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" fill={autoPaid ? { label: 'Pas', value: autoPaid } : undefined} value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />
           </>
         ) : directBill ? (
-          <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill?.estimate ? `Perkiraan ${rp(bill.estimate)}` : undefined} />
+          <TextField label="Jumlah" prefix="Rp" inputMode="decimal" fill={bill?.estimate ? { label: 'Perkiraan', value: Number(bill.estimate) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill?.estimate ? `Perkiraan ${rp(bill.estimate)}` : undefined} />
         ) : (
           <>
             <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} error={errors.category_id?.[0]}>
-              <option value="">Other (isi teks)</option>
+              <option value="">Lainnya</option>
               {catChoices.filter((c) => c.kind !== null).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -293,6 +294,13 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
               list="txn-notes"
               error={errors.note?.[0]}
             />
+            {(notes.data ?? []).filter((n) => n !== note).slice(0, 3).length > 0 && (
+              <div className="quick-amt" role="group" aria-label="Catatan sebelumnya">
+                {(notes.data ?? []).filter((n) => n !== note).slice(0, 3).map((n) => (
+                  <button key={n} type="button" className="chip-btn" onClick={() => setNote(n)}>{n}</button>
+                ))}
+              </div>
+            )}
             <datalist id="txn-notes">
               {(notes.data ?? []).map((n) => (
                 <option key={n} value={n} />
@@ -301,7 +309,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
           </>
         )}
 
-        <TextField label="Tanggal" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} error={errors.occurred_on?.[0]} />
+        <DateField label="Tanggal" max={today()} value={date} onChange={setDate} error={errors.occurred_on?.[0]} />
 
         {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
         <button className="btn wide" type="submit" disabled={busy || (kind === 'token' && !need)}>Simpan</button>

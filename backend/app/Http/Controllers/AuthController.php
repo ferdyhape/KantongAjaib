@@ -37,7 +37,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'max:128'],
+            'password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
         ], ['email.unique' => 'Email sudah terdaftar.']);
 
         $user = User::create($data);
@@ -65,7 +65,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:8', 'max:128'],
+            'password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
         ]);
 
         $status = Password::reset($data, function (User $user, string $password) {

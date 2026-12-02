@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Password;
 
 function daftar(array $over = []): array
 {
-    return $over + ['name' => 'Rina', 'email' => 'rina@example.test', 'password' => 'rahasia123'];
+    return $over + ['name' => 'Rina', 'email' => 'rina@example.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123'];
 }
 
 it('mendaftar, langsung masuk, dan menyiapkan data awal akun', function () {
@@ -27,7 +27,7 @@ it('menolak pendaftaran tidak valid atau email ganda', function () {
     User::factory()->create(['email' => 'rina@example.test']);
 
     $this->postJson('/api/register', daftar())->assertUnprocessable()->assertJsonValidationErrors('email');
-    $this->postJson('/api/register', daftar(['email' => 'baru@example.test', 'password' => 'pendek']))->assertUnprocessable()->assertJsonValidationErrors('password');
+    $this->postJson('/api/register', daftar(['email' => 'baru@example.test', 'password' => 'pendek', 'password_confirmation' => 'pendek']))->assertUnprocessable()->assertJsonValidationErrors('password');
     $this->postJson('/api/register', daftar(['name' => '', 'email' => 'x']))->assertUnprocessable()->assertJsonValidationErrors(['name', 'email']);
 });
 
@@ -67,16 +67,16 @@ it('mengatur ulang kata sandi dengan token sah dan menolak token salah', functio
     $user = User::factory()->create(['email' => 'a@b.test', 'password' => 'lama12345']);
     $token = Password::createToken($user);
 
-    $this->postJson('/api/reset-password', ['token' => 'salah', 'email' => 'a@b.test', 'password' => 'baru12345'])
+    $this->postJson('/api/reset-password', ['token' => 'salah', 'email' => 'a@b.test', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])
         ->assertUnprocessable()->assertJsonValidationErrors('email');
-    $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'pendek'])
+    $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'pendek', 'password_confirmation' => 'pendek'])
         ->assertUnprocessable()->assertJsonValidationErrors('password');
 
-    $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'baru12345'])->assertOk();
-    $this->withHeader('Referer', 'http://localhost')->postJson('/api/login', ['email' => 'a@b.test', 'password' => 'baru12345'])->assertOk();
+    $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])->assertOk();
+    $this->withHeader('Referer', 'http://localhost')->postJson('/api/login', ['email' => 'a@b.test', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])->assertOk();
 
     // Token hanya sekali pakai.
-    $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'lain12345'])->assertUnprocessable();
+    $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'lain12345', 'password_confirmation' => 'lain12345'])->assertUnprocessable();
 });
 
 it('menjaga data tiap akun tertutup dari akun lain', function () {
@@ -140,4 +140,9 @@ it('semua rute data wajib login kecuali auth dan health', function () {
         $route = collect(app('router')->getRoutes()->getRoutes())->first(fn ($r) => $r->uri() === $uri);
         $this->assertStringContainsString('throttle', implode(',', $route->gatherMiddleware()), $uri);
     }
+});
+
+
+it('pendaftaran menolak konfirmasi sandi yang berbeda', function () {
+    $this->postJson('/api/register', daftar(['password_confirmation' => 'beda12345']))->assertUnprocessable()->assertJsonValidationErrors('password');
 });

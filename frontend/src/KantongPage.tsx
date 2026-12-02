@@ -67,7 +67,7 @@ export default function KantongPage() {
       )}
 
       {kind === 'token' && list.length > 6 && (
-        <TextField label="Cari kebutuhan" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
+        <TextField label="Cari kebutuhan" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
       )}
 
       {kind === 'token' && (
