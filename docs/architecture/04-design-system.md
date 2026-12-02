@@ -28,24 +28,25 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 
 | Peran | Terang | Gelap |
 | --- | --- | --- |
-| Latar | `#F3F4F9` | `#0E0F1A` |
+| Latar | `#F4F5FB` | `#0E0F1A` |
 | Permukaan (kartu) | `#FFFFFF` | `#171829` |
-| Permukaan 2 (isian, chip) | `#ECEEF6` | `#20223A` |
+| Permukaan 2 (isian, chip) | `#F1F2F9` | `#20223A` |
 | Teks | `#14152B` | `#ECEDF8` |
 | Teks sekunder | `#565A78` | `#A3A6C2` |
-| Garis halus | `#E1E3EE` | `#2A2C47` |
+| Garis halus | `#ECEEF6` | `#2A2C47` |
 | Aksen (tombol, data utama) | `#4B4FD8` | `#6C70F0` |
 | Masuk / baik | `#12805C` | `#3FBF94` |
 | Keluar / buruk | `#C23A3A` | `#F07A7A` |
 | Peringatan | `#9A5B06` | `#E0A94A` |
 
 - **Tipografi** (semua di tokens.css, tidak ada ukuran/bobot di luar token): Poppins (bawaan), dimuat lokal. Pengguna dapat mengganti font (10 pilihan) di Pengaturan > Tampilan (Keputusan #97).
-  - Ukuran: xs 12 (label kecil), s 14 (petunjuk, label), m 16 (isi), l 20 (judul layar, judul kartu), xl 28 (judul besar), xxl 36 (angka saldo).
-  - Bobot: regular 400, medium 500, semibold 600, bold 700, extrabold 800 (hanya angka saldo dan monogram).
-  - Tinggi baris: 1,5 untuk isi, 1,15 untuk angka dan judul besar. Jarak huruf: -0,01em untuk judul, -0,02em untuk angka besar.
-  - Angka memakai 	abular-nums; judul memakai 	ext-wrap: balance.
-- **Jarak**: kelipatan 4 (4, 8, 12, 16, 24, 32, 48).
-- **Bentuk**: radius 20 untuk kartu, 14 untuk kontrol, penuh untuk chip. Satu keputusan, dipakai di mana-mana.
+  - Ukuran (`--fs-*`, rem): xs 11, s 12,5, m 14 (isi dan nilai isian), l 17, xl 24, xxl 30. Peran khusus lewat `--type-*` (page, section, row, note, amount, balance, label, field, button, nav, link, brand, crumb).
+  - Bobot (`--fw-*`): regular 400, medium 500, semibold 600, bold 700, extrabold 800 (hanya angka saldo dan monogram). Tidak ada angka bobot mentah di CSS; nilai di dalam isian dan hasil hitung memakai regular/medium, bukan tebal.
+  - Tinggi baris: `--lh-body` 1,45 untuk isi, `--lh-tight` 1,15 untuk angka dan judul besar. Jarak huruf: `--ls-snug` -0,01em untuk judul, `--ls-tight` -0,02em untuk angka besar.
+  - Angka memakai `tabular-nums`; judul memakai `text-wrap: balance`.
+- **Jarak** (`--sp-1..7`, ikut `--dens`): 4, 8, 10, 14, 20, 28, 48. Ukuran struktural: `--size-*`, `--icon-tile`, `--icon-glyph`.
+- **Bentuk**: `--r-card` 16 untuk kartu, `--r-ctl` 12 untuk kontrol, `--r-md` 14, `--r-lg` 20 untuk panel sorotan, `--r-sheet` 24, `--r-pill` untuk chip. Satu keputusan, dipakai di mana-mana.
+- **Lapisan (z-index)**: `--z-fab` 5, `--z-topbar` 6, `--z-nav` 7, `--z-sheet` 50, `--z-toast` 60, `--z-picker` 70. Dilarang memakai angka z-index mentah (kecuali 1 untuk isi dalam ornamen).
 - **Sentuhan**: target minimal 44px.
 - **Ikon**: belum diputuskan; ikon dan warna kebutuhan menyusul bersama data master (#38).
 
@@ -89,7 +90,7 @@ Disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasa
 Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diingatkan. Bila ingin menyimpang, tanyakan dulu.
 
 ### Token dan konsistensi
-- Semua warna, jarak, radius, ukuran huruf, bayangan dan z-index lewat token (`tokens.css`). Hex hanya boleh ada di `tokens.css`. Nilai literal hanya untuk struktur (garis 1px, knob switch, tinggi grafik, ornamen dekoratif).
+- Semua warna, jarak, radius, ukuran huruf, bobot huruf, bayangan dan z-index lewat token (`tokens.css`). Hex hanya boleh ada di `tokens.css`. Nilai literal hanya untuk struktur (garis 1px, inset knob switch, lebar kolom grid, offset animasi, lebar bar dinamis).
 - Satu gaya untuk satu peran: jangan membuat varian baru bila sudah ada (`.btn`, `.btn.soft`, `.chip`, `.row`, `.trx`, `.detail`, `.hari`).
 - Teks aksi pada kartu utama berukuran sedang, tidak mencolok; tombolnya yang mewakili aksi, bukan teksnya.
 
@@ -121,7 +122,7 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
 - Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: ikon + pesan di bawah field; nonaktif: redup.
 - Select dengan lebih dari 7 opsi dibuka sebagai lembar pilihan berkolom cari (SelectField/PickerSheet); daftar pendek tetap select bawaan. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
-- Kolom cari (	ype=search) punya tombol hapus isi.
+- Kolom cari (`type=search`) punya tombol hapus isi.
 
 ### Cara memeriksa (wajib sebelum menyatakan selesai)
 - Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
@@ -140,16 +141,19 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Tombol bulat (`.round`) punya area sentuh minimal `--touch-min` (44px) lewat `::after`; `:focus-visible` global memakai `--accent`.
 - Tombol hanya ikon wajib `aria-label`.
 
-### Isian (#126)
-- Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
-- Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: ikon + pesan di bawah field; nonaktif: redup.
-- Select dengan lebih dari 7 opsi dibuka sebagai lembar pilihan berkolom cari (SelectField/PickerSheet); daftar pendek tetap select bawaan. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
-- Kolom cari (	ype=search) punya tombol hapus isi.
-
 ### Teks panjang (#127)
 - Setiap teks dari pengguna (judul, catatan, nama) harus aman untuk 100+ karakter dan kata tanpa spasi: `overflow-wrap:anywhere`, `min-width:0` pada anak flex/grid (grid memakai `minmax(0,1fr)`), judul maksimal 2 baris dengan elipsis, nominal `white-space:nowrap`.
 - Tabel lebar berada dalam `.rpt-scroll`; kolom nama lengket di kiri dan boleh membungkus. Legenda grafik dengan banyak seri dipotong atau disembunyikan.
 - Uji dengan StressSeeder sebelum menyatakan halaman rapi.
 
-### Cara memeriksa
-- Lihat bagian *Cara memeriksa* di atas; berlaku untuk semua perubahan di atas.
+### Toggle / Switch (#128)
+- Satu komponen `Switch` (`ui.tsx`) untuk semua sakelar (Kebutuhan, Tabungan, Laporan, Tutup Bulan, kalkulator token). Knob dipusatkan vertikal dan bergeser penuh sampai tepi kanan; ukurannya diturunkan dari `--size-m`/`--size-xl.` Jangan membuat sakelar sendiri.
+- Teks sakelar singkat; petunjuk panjang tidak diulang bila sudah jelas dari label.
+
+### Modal "Hitung token" dan pengingat frekuensi (#128)
+- Frekuensi (mis. harian, 3× seminggu) menempel pada **butir Jatah** saat tokenisasi, bukan pada Kebutuhan, karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" (`TokenCalc`) lewat sakelar "Jadikan pengingat"; isian Kali / Setiap / Satuan dipakai bersama dengan perhitungan token.
+- Opsional dan murni informasi: tidak memengaruhi saldo atau perhitungan. Ditampilkan sebagai chip "Sisa n / Habis" di Kantong Token, baris hanya-baca di detail Kebutuhan, dan petunjuk di Catat.
+- Hasil hitung memakai bobot medium, bukan semibold; label singkat ("Kali") agar tidak terpotong di 360px.
+
+### Jarak atas halaman (#128)
+- Jarak konten pertama ke topbar = padding `.shell-main` (14px), tanpa celah tambahan. Elemen kosong pull-to-refresh (`.ptr`) dikeluarkan dari alur grid saat tidak aktif agar tidak memakan celah.

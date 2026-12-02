@@ -64,6 +64,11 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 
 - Teks panjang dan data besar (#127): `StressSeeder` (`php artisan db:seed --class=StressSeeder` setelah DemoSeeder; akun stress@kantongajaib.test / password) membuat ~600 transaksi dengan judul/catatan pendek-panjang, kata tanpa spasi, emoji, dan HTML. Perbaikan: judul transaksi dibatasi 159+… (sebelumnya 500 saat catatan 200 karakter), alasan PocketLog dibatasi 254+…, baris Riwayat/Tagihan/Laporan/detail membungkus dan memotong 2 baris, kolom nama tabel Laporan lengket dan membungkus, legenda grafik dipotong dan disembunyikan bila >8 kebutuhan, grid detail `minmax(0,1fr)`, teks mojibake di KantongPage/KebutuhanDetail dibetulkan.
 
+## #129 · Audit design token + dokumentasi keputusan desain
+
+- Audit: tidak ada hex/rgba di luar `tokens.css`; bobot huruf dan z-index sudah lewat token (`--fw-*`, `--z-*`). Literal hanya untuk struktur.
+- `04-design-system.md` dirapikan: bagian ganda dihapus, ukuran huruf dan warna disamakan dengan `tokens.css`, ditambah aturan z-index, bobot, Switch, modal Hitung token + frekuensi di Jatah, dan jarak atas halaman.
+
 ## #128 · Pengingat frekuensi token di butir Jatah (opsional) + perapian toggle
 
 - **Keputusan:** frekuensi ditempel pada butir jatah saat tokenisasi (bukan pada Kebutuhan), karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" lewat sakelar "Jadikan pengingat frekuensi"; isian Berapa kali / Setiap / Satuan dipakai bersama.
