@@ -21,7 +21,7 @@ class LogController extends Controller
     {
         $filters = $request->validate([
             'pocket_id' => ['sometimes', 'integer'],
-            'kind' => ['sometimes', 'in:utama,sisa,token,tekor,tabungan'],
+            'kind' => ['sometimes', 'in:main,leftover,token,shortfall,savings'],
             'event' => ['sometimes', 'string', 'max:30'],
             'period' => ['sometimes', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
         ]);

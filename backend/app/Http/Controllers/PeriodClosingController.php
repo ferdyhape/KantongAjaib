@@ -40,12 +40,30 @@ class PeriodClosingController extends Controller
         return response()->json($rows);
     }
 
+    /** Cuplikan lama menyimpan nilai Indonesia; terjemahkan saat dibaca tanpa mengubah angka yang tersimpan. */
+    private function modernize(?array $s): ?array
+    {
+        $kinds = ['utama' => 'main', 'tekor' => 'shortfall', 'sisa' => 'leftover', 'tabungan' => 'savings'];
+        foreach ($s['pockets'] ?? [] as $i => $p) {
+            $s['pockets'][$i]['kind'] = $kinds[$p['kind'] ?? ''] ?? ($p['kind'] ?? null);
+        }
+        foreach (['bills', 'unpaid_token_bills'] as $key) {
+            foreach ($s[$key] ?? [] as $i => $b) {
+                if (($b['pay_method'] ?? null) === 'langsung') {
+                    $s[$key][$i]['pay_method'] = 'direct';
+                }
+            }
+        }
+
+        return $s;
+    }
+
     public function show(Request $request, int $id): JsonResponse
     {
         $r = DB::table('period_closings')->where('user_id', $request->user()->id)->where('id', $id)->first();
         abort_if(! $r, 404);
 
-        return response()->json(['id' => $r->id, 'period' => $r->period, 'closed_at' => $r->closed_at, 'summary' => json_decode($r->summary, true)]);
+        return response()->json(['id' => $r->id, 'period' => $r->period, 'closed_at' => $r->closed_at, 'summary' => $this->modernize(json_decode($r->summary, true))]);
     }
 
     public function csv(Request $request, int $id): StreamedResponse

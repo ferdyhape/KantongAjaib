@@ -15,7 +15,7 @@ class LoanController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $loans = $user->pockets()->where('kind', 'tabungan')->whereNull('archived_at')->get()
+        $loans = $user->pockets()->where('kind', 'savings')->whereNull('archived_at')->get()
             ->map(fn ($p) => ['pocket_id' => $p->id, 'name' => $p->name, 'owed' => max(0.0, -PocketBalance::of($user->id, $p->id))])
             ->filter(fn ($l) => $l['owed'] > 0)
             ->map(fn ($l) => ['owed' => number_format($l['owed'], 2, '.', '')] + $l)
@@ -37,8 +37,8 @@ class LoanController extends Controller
         ]);
 
         $log = DB::transaction(function () use ($user, $data) {
-            $pocket = $user->pockets()->where('kind', 'tabungan')->whereNull('archived_at')->findOrFail($data['pocket_id']);
-            $utama = $user->pockets()->where('kind', 'utama')->firstOrFail();
+            $pocket = $user->pockets()->where('kind', 'savings')->whereNull('archived_at')->findOrFail($data['pocket_id']);
+            $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
             $owed = max(0.0, -PocketBalance::of($user->id, $pocket->id));
             $amount = round((float) $data['amount'], 2);
 

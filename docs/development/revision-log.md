@@ -768,3 +768,6 @@ Pemetaan (dulu → baru), satu migrasi data yang bisa dibalik:
 - Mode notifikasi (`notification_groups.default_mode`, `notification_types.default_mode`, `notification_prefs.mode`, `notifications.mode`): mati→off.
 
 Di luar langkah ini (langkah R3 berikutnya): `pocket_logs.event`/`flags`/`reason` (D2=A, log lama tidak diubah), kunci JSON API, nama kolom, tipe/grup notifikasi, kelas dan variabel, potret `period_closings.summary`.
+## #183 · R3a selesai (lokal)
+
+Nilai enum tersimpan kini berbahasa Inggris (migrasi `2026_12_04_100000_translate_enum_values_to_english`, idempoten dan bisa dibalik, `pocket_logs` tidak disentuh). Backend 106 tes, frontend 86 tes, `tsc` bersih; golden fixture hanya berubah di nilai. Snapshot `period_closings.summary` diterjemahkan saat dibaca. URL lama `/kantong/:kind` dinormalkan. Di MySQL 3 tes gagal (urutan key Golden, `trigger_name` di LedgerInvariant); belum diketahui apakah sudah ada sebelum R3a, perlu dicek.

@@ -16,8 +16,8 @@ export type Need = {
   category_id: number
   name: string
   token_value: string
-  type: 'tetap' | 'fleksibel'
-  pay_method: 'langsung' | 'token' | null
+  type: 'fixed' | 'flexible'
+  pay_method: 'direct' | 'token' | null
   due_day: number | null
   is_tekor: boolean
   estimate: string | null
@@ -34,15 +34,15 @@ export type NewNeed = {
   name: string
   category_id: number
   token_value: string
-  type: 'tetap' | 'fleksibel'
-  pay_method?: 'langsung' | 'token'
+  type: 'fixed' | 'flexible'
+  pay_method?: 'direct' | 'token'
   due_day?: number
   estimate?: string
   is_tekor?: boolean
 }
 export type Pocket = {
   id: number
-  kind: 'utama' | 'token' | 'tekor' | 'sisa' | 'tabungan'
+  kind: 'main' | 'token' | 'shortfall' | 'leftover' | 'savings'
   name: string
   balance: string
   archived: boolean
@@ -162,7 +162,7 @@ export const withdrawSisa = (id: number, w: { category_id: number; amount: strin
 
 export type AllotmentItem = {
   id: number
-  kind: 'token' | 'tabungan'
+  kind: 'token' | 'savings'
   need_id: number | null
   pocket_id: number | null
   name: string
@@ -180,7 +180,7 @@ export type Allotment = {
   id: number
   period: string
   status: 'draft' | 'approved'
-  source: 'nol' | 'salin' | 'template'
+  source: 'blank' | 'copy' | 'template'
   items: AllotmentItem[]
   total: string
 }
@@ -209,7 +209,7 @@ export const saveAllotmentTemplate = (id: number) => request<AllotmentState>('PO
 
 export type Txn = {
   id: number
-  type: 'token' | 'masuk' | 'keluar' | 'pindah'
+  type: 'token' | 'income' | 'expense' | 'transfer'
   title: string
   note: string | null
   amount: string
@@ -226,7 +226,7 @@ export type Txn = {
 export type SourceRow = { pocket_id: number; amount: string }
 export type PlanRow = { pocket_id: number; name: string; kind: Pocket['kind']; amount: string; available: string }
 export type NewTxn = {
-  type: 'token' | 'masuk' | 'keluar'
+  type: 'token' | 'income' | 'expense'
   need_id?: number
   tokens?: number
   paid?: string
@@ -295,7 +295,7 @@ export const repayLoan = (r: { pocket_id: number; amount: string; note?: string 
 export type Bill = {
   need_id: number
   name: string
-  pay_method: 'langsung' | 'token'
+  pay_method: 'direct' | 'token'
   due_day: number
   due_on: string
   overridden: boolean
@@ -388,7 +388,7 @@ export const fetchReport = (q: { from?: string; to?: string; last?: number; basi
   return request<Report>('GET', `/api/reports?${p}`)
 }
 
-export type NotifMode = 'mati' | 'app' | 'email'
+export type NotifMode = 'off' | 'app' | 'email'
 export type Notif = {
   id: number
   type_key: string

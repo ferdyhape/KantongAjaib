@@ -37,7 +37,7 @@ class NeedController extends Controller
             $need->is_tekor = $tekor;
             $user->needs()->save($need);
             $user->pockets()->save(new Pocket([
-                'kind' => $tekor ? 'tekor' : 'token',
+                'kind' => $tekor ? 'shortfall' : 'token',
                 'name' => $need->name,
                 'need_id' => $need->id,
             ]));
@@ -127,8 +127,8 @@ class NeedController extends Controller
     private function validated(Request $request, ?Need $current = null): array
     {
         $user = $request->user();
-        $fixed = $request->input('type') === 'tetap';
-        $direct = $fixed && $request->input('pay_method') === 'langsung';
+        $fixed = $request->input('type') === 'fixed';
+        $direct = $fixed && $request->input('pay_method') === 'direct';
         $money = ['numeric', 'gt:0', 'max:9999999999999.99'];
 
         return $request->validate([
@@ -142,11 +142,11 @@ class NeedController extends Controller
                     ->when($current === null, fn ($rule) => $rule->whereNull('archived_at')),
             ],
             'token_value' => ['required', ...$money],
-            'type' => ['required', Rule::in(['tetap', 'fleksibel'])],
-            'pay_method' => [$fixed ? 'required' : 'prohibited', Rule::in(['langsung', 'token'])],
+            'type' => ['required', Rule::in(['fixed', 'flexible'])],
+            'pay_method' => [$fixed ? 'required' : 'prohibited', Rule::in(['direct', 'token'])],
             'due_day' => [$fixed ? 'required' : 'prohibited', 'integer', 'between:1,31'],
             'estimate' => [$direct ? 'nullable' : 'prohibited', ...$money],
-            'threshold_unit' => ['nullable', 'required_with:threshold_value', Rule::in(['token', 'rupiah'])],
+            'threshold_unit' => ['nullable', 'required_with:threshold_value', Rule::in(['token', 'amount'])],
             'threshold_value' => ['nullable', 'required_with:threshold_unit', ...$money],
             'note' => ['nullable', 'string', 'max:255'],
             'color' => ['nullable', 'string', 'max:20'],

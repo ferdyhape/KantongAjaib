@@ -30,11 +30,11 @@ class BillFund
     public static function bills(User $user, ?string $period = null): array
     {
         $period ??= PeriodService::keyFor($user);
-        $needs = $user->needs()->where('type', 'tetap')->whereNull('archived_at')->orderBy('due_day')->orderBy('id')->get();
+        $needs = $user->needs()->where('type', 'fixed')->whereNull('archived_at')->orderBy('due_day')->orderBy('id')->get();
         $overrides = DB::table('bill_due_overrides')->where('user_id', $user->id)->where('period', $period)->pluck('due_on', 'need_id');
         $paid = DB::table('transactions')->where('user_id', $user->id)->where('period', $period)
             ->whereNull('reversed_at')->whereIn('need_id', $needs->pluck('id'))
-            ->whereIn('type', ['keluar', 'token'])->orderBy('id')->get()->groupBy('need_id');
+            ->whereIn('type', ['expense', 'token'])->orderBy('id')->get()->groupBy('need_id');
         $today = Carbon::today();
 
         return $needs->map(function (Need $n) use ($user, $period, $overrides, $paid, $today) {
@@ -63,7 +63,7 @@ class BillFund
     public static function fund(User $user, ?array $bills = null): array
     {
         $bills ??= self::bills($user);
-        $open = array_values(array_filter($bills, fn ($b) => $b['pay_method'] === 'langsung' && ! $b['paid'] && $b['estimate'] !== null));
+        $open = array_values(array_filter($bills, fn ($b) => $b['pay_method'] === 'direct' && ! $b['paid'] && $b['estimate'] !== null));
 
         return ['total' => round(array_sum(array_map(fn ($b) => (float) $b['estimate'], $open)), 2), 'bills' => $open];
     }
@@ -78,7 +78,7 @@ class BillFund
             return [];
         }
         $fund = self::fund($user);
-        $utamaId = $user->pockets()->where('kind', 'utama')->value('id');
+        $utamaId = $user->pockets()->where('kind', 'main')->value('id');
         $balance = $utamaId ? PocketBalance::of($user->id, $utamaId) : 0.0;
         $after = round($balance - $reduction, 2);
         if ($fund['total'] <= 0 || $after >= $fund['total'] - 0.005) {

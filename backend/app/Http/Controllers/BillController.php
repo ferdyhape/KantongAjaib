@@ -27,7 +27,7 @@ class BillController extends Controller
     public function due(Request $request, int $needId): JsonResponse
     {
         $user = $request->user();
-        $need = $user->needs()->where('type', 'tetap')->whereNull('archived_at')->findOrFail($needId);
+        $need = $user->needs()->where('type', 'fixed')->whereNull('archived_at')->findOrFail($needId);
         $data = $request->validate(['due_on' => ['nullable', 'date_format:Y-m-d']]);
         $period = PeriodService::keyFor($user);
 

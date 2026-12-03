@@ -40,9 +40,9 @@ it('PocketBalance: saldo = masuk - keluar dan terpisah per akun', function () {
     $b = User::factory()->create();
     AkunDefaults::ensure($a);
     AkunDefaults::ensure($b);
-    $utamaA = $a->pockets()->where('kind', 'utama')->first();
-    $sisaA = $a->pockets()->where('kind', 'sisa')->first();
-    $utamaB = $b->pockets()->where('kind', 'utama')->first();
+    $utamaA = $a->pockets()->where('kind', 'main')->first();
+    $sisaA = $a->pockets()->where('kind', 'leftover')->first();
+    $utamaB = $b->pockets()->where('kind', 'main')->first();
 
     expect(PocketBalance::of($a->id, $utamaA->id))->toBe(0.0);
 
@@ -60,7 +60,7 @@ it('Ledger: mengisi periode dan waktu sesuai pengaturan akun dan jam saat ini', 
     Carbon::setTestNow(Carbon::parse('2026-12-10 09:30:00', 'Asia/Jakarta'));
     $user = userWithStartDay(15);
     AkunDefaults::ensure($user);
-    $utama = $user->pockets()->where('kind', 'utama')->first();
+    $utama = $user->pockets()->where('kind', 'main')->first();
 
     $log = Ledger::record($user->id, ['reason' => 'uji', 'event' => 'masuk', 'to_pocket_id' => $utama->id, 'amount' => '1000']);
 
@@ -72,10 +72,10 @@ it('Ledger: mengisi periode dan waktu sesuai pengaturan akun dan jam saat ini', 
 it('ShortfallPlanner: urut Tekor, Sisa, Utama lalu pinjaman tabungan', function () {
     $user = User::factory()->create();
     AkunDefaults::ensure($user);
-    $utama = $user->pockets()->where('kind', 'utama')->first();
-    $sisa = $user->pockets()->where('kind', 'sisa')->first();
-    $tekor = $user->pockets()->save(new Pocket(['kind' => 'tekor', 'name' => 'Tekor Uji']));
-    $tabungan = $user->pockets()->save(new Pocket(['kind' => 'tabungan', 'name' => 'Dana Uji']));
+    $utama = $user->pockets()->where('kind', 'main')->first();
+    $sisa = $user->pockets()->where('kind', 'leftover')->first();
+    $tekor = $user->pockets()->save(new Pocket(['kind' => 'shortfall', 'name' => 'Tekor Uji']));
+    $tabungan = $user->pockets()->save(new Pocket(['kind' => 'savings', 'name' => 'Dana Uji']));
     foreach ([[$tekor, '30000'], [$sisa, '50000'], [$utama, '100000'], [$tabungan, '500000']] as [$p, $amt]) {
         Ledger::record($user->id, ['reason' => 'uji', 'event' => 'masuk', 'to_pocket_id' => $p->id, 'amount' => $amt]);
     }

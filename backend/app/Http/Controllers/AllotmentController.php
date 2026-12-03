@@ -38,7 +38,7 @@ class AllotmentController extends Controller
     {
         $user = $request->user();
         AkunDefaults::ensure($user);
-        $data = $request->validate(['source' => ['required', 'in:nol,salin,template']]);
+        $data = $request->validate(['source' => ['required', 'in:blank,copy,template']]);
         $period = PeriodService::keyFor($user);
 
         if ($user->allotments()->where('period', $period)->exists()) {
@@ -46,11 +46,11 @@ class AllotmentController extends Controller
         }
 
         $rows = match ($data['source']) {
-            'salin' => $this->previousRows($user, $period),
+            'copy' => $this->previousRows($user, $period),
             'template' => $this->templateRows($user),
             default => [],
         };
-        if ($data['source'] !== 'nol' && $rows === null) {
+        if ($data['source'] !== 'blank' && $rows === null) {
             throw ValidationException::withMessages(['source' => 'Sumber draf ini belum tersedia.']);
         }
 
@@ -95,7 +95,7 @@ class AllotmentController extends Controller
         DB::transaction(function () use ($user, $request, $allotment, $data) {
             $row = isset($data['need_id'])
                 ? ['kind' => 'token', 'need_id' => $data['need_id'], 'tokens' => $data['tokens']] + $this->freqRow($data)
-                : ['kind' => 'tabungan', 'pocket_id' => $data['pocket_id'], 'amount' => $data['amount']];
+                : ['kind' => 'savings', 'pocket_id' => $data['pocket_id'], 'amount' => $data['amount']];
             $item = $this->makeItem($user, $allotment, $row, strict: true);
             if ($allotment->status === 'approved') {
                 $this->assertEnoughUtama($user, (float) $item->amount);
@@ -201,7 +201,7 @@ class AllotmentController extends Controller
             }
 
             $total = (float) $items->sum('amount');
-            $balance = PocketBalance::of($user->id, $user->pockets()->where('kind', 'utama')->value('id'));
+            $balance = PocketBalance::of($user->id, $user->pockets()->where('kind', 'main')->value('id'));
             if ($total > $balance + 0.00001) {
                 throw ValidationException::withMessages(['items' => 'Total jatah '.$this->rp($total).' melebihi saldo Dompet Utama '.$this->rp($balance).', kelebihan '.$this->rp($total - $balance).'.']);
             }
@@ -304,7 +304,7 @@ class AllotmentController extends Controller
             $this->fillFromNeed($item, $need, (int) $row['tokens']);
             $item->fill($this->freqRow($row));
         } else {
-            $pocket = $user->pockets()->where('kind', 'tabungan')->find($row['pocket_id']);
+            $pocket = $user->pockets()->where('kind', 'savings')->find($row['pocket_id']);
             if (! $pocket) {
                 return null;
             }
@@ -367,7 +367,7 @@ class AllotmentController extends Controller
 
     private function utamaId(User $user): int
     {
-        return (int) $user->pockets()->where('kind', 'utama')->value('id');
+        return (int) $user->pockets()->where('kind', 'main')->value('id');
     }
 
     private function targetPocketId(AllotmentItem $item): int

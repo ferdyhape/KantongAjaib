@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
-import { groups } from './kantongGroups'
+import { groups, normalizeKind } from './kantongGroups'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
 import type { ClosingSummary } from './api'
@@ -21,7 +21,7 @@ export function SaldoRows({ pockets, showOpening = false }: { pockets: ClosingSu
       {pockets.map((p, n) => (
         <li key={`${p.kind}-${p.pocket}`} className="row" style={tone(palet[n % palet.length])}>
           <span className="tile-ic"><Icon name="wallet" /></span>
-          <Link to={p.kind in groups ? `/kantong/${p.kind}` : '/tabungan'} className="row-main row-link">
+          <Link to={normalizeKind(p.kind) in groups ? `/kantong/${normalizeKind(p.kind)}` : '/tabungan'} className="row-main row-link">
             <strong>{p.pocket}</strong>
             {showOpening && <small>Awal {rp(p.opening)}</small>}
           </Link>

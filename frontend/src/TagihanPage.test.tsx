@@ -12,7 +12,7 @@ afterEach(() => vi.unstubAllGlobals())
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
 
 const bill = (over: Record<string, unknown>) => ({
-  need_id: 1, name: 'Kos', pay_method: 'langsung', due_day: 20, due_on: '2027-01-20', overridden: false, estimate: '1500000.00',
+  need_id: 1, name: 'Kos', pay_method: 'direct', due_day: 20, due_on: '2027-01-20', overridden: false, estimate: '1500000.00',
   token_value: '0.00', paid: false, paid_on: null, paid_amount: null, days_left: 5, ...over,
 })
 
@@ -67,7 +67,7 @@ it('membayar tagihan langsung dengan nominal perkiraan terisi', async () => {
 
   await user.click(screen.getAllByRole('button', { name: 'Bayar' }).at(-1)!)
   const post = fetchMock.mock.calls.find(([u, i]) => u === '/api/transactions' && i?.method === 'POST')
-  expect(JSON.parse(post![1]!.body as string)).toMatchObject({ type: 'keluar', need_id: 2, amount: '1500000' })
+  expect(JSON.parse(post![1]!.body as string)).toMatchObject({ type: 'expense', need_id: 2, amount: '1500000' })
 })
 
 it('membuka sheet Bayar langsung dari tautan ?bayar= lalu membersihkan query', async () => {

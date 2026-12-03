@@ -130,8 +130,8 @@ it('menjaga data tiap akun tertutup dari akun lain', function () {
     $this->actingAs($a);
     $cat = collect($this->getJson('/api/categories')->json())->first()['id'];
     $need = $this->postJson('/api/needs', needPayload(['category_id' => $cat]))->json('id');
-    $pocket = collect($this->getJson('/api/pockets')->json())->firstWhere('kind', 'utama')['id'];
-    $tx = $a->transactions()->create(['type' => 'keluar', 'title' => 'uji', 'amount' => 1000, 'paid' => 1000, 'occurred_on' => '2026-11-05', 'period' => '2026-11'])->id;
+    $pocket = collect($this->getJson('/api/pockets')->json())->firstWhere('kind', 'main')['id'];
+    $tx = $a->transactions()->create(['type' => 'expense', 'title' => 'uji', 'amount' => 1000, 'paid' => 1000, 'occurred_on' => '2026-11-05', 'period' => '2026-11'])->id;
     $log = DB::table('pocket_logs')->insertGetId([
         'user_id' => $a->id, 'event' => 'saldo_awal', 'from_pocket_id' => null, 'to_pocket_id' => $pocket,
         'reason' => 'uji', 'amount' => '1000.00', 'period' => '2026-11', 'occurred_at' => now(), 'created_at' => now(),

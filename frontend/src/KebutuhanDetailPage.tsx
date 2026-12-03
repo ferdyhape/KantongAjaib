@@ -51,8 +51,8 @@ export default function KebutuhanDetailPage() {
       <section aria-labelledby="h-info" className="hari">
         <div className="sec-head"><h2 id="h-info">Rincian</h2></div>
         <dl className="detail">
-          <dt>Jenis</dt><dd>{need.type === 'tetap' ? 'Biaya tetap' : 'Fleksibel'}</dd>
-          {need.pay_method && (<><dt>Pembayaran</dt><dd>{need.pay_method === 'langsung' ? 'Langsung' : 'Lewat token'}</dd></>)}
+          <dt>Jenis</dt><dd>{need.type === 'fixed' ? 'Biaya tetap' : 'Fleksibel'}</dd>
+          {need.pay_method && (<><dt>Pembayaran</dt><dd>{need.pay_method === 'direct' ? 'Langsung' : 'Lewat token'}</dd></>)}
           {need.estimate && (<><dt>Perkiraan</dt><dd>{rp(need.estimate)}</dd></>)}
           {freq && (
             <>

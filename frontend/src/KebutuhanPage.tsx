@@ -17,8 +17,8 @@ function NeedForm({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [value, setValue] = useState('')
-  const [type, setType] = useState<'tetap' | 'fleksibel'>('fleksibel')
-  const [payMethod, setPayMethod] = useState<'langsung' | 'token'>('token')
+  const [type, setType] = useState<'fixed' | 'flexible'>('flexible')
+  const [payMethod, setPayMethod] = useState<'direct' | 'token'>('token')
   const [dueDay, setDueDay] = useState('1')
   const [estimate, setEstimate] = useState('')
   const [tekor, setTekor] = useState(false)
@@ -34,18 +34,18 @@ function NeedForm({ onDone }: { onDone: () => void }) {
     },
   })
 
-  const usable = (cats.data ?? []).filter((c) => !c.archived && c.kind !== 'masuk')
+  const usable = (cats.data ?? []).filter((c) => !c.archived && c.kind !== 'income')
   const errors = add.error instanceof ApiError ? add.error.errors : {}
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const body: NewNeed = { name, category_id: Number(categoryId), token_value: value, type }
-    if (type === 'tetap') {
+    if (type === 'fixed') {
       body.pay_method = payMethod
       body.due_day = Number(dueDay)
-      if (payMethod === 'langsung' && estimate) body.estimate = estimate
+      if (payMethod === 'direct' && estimate) body.estimate = estimate
     }
-    if (type === 'fleksibel' && tekor) body.is_tekor = true
+    if (type === 'flexible' && tekor) body.is_tekor = true
     add.mutate(body)
   }
 
@@ -70,28 +70,28 @@ function NeedForm({ onDone }: { onDone: () => void }) {
       />
       <Segmented
         label="Jenis"
-        hint={type === 'tetap' ? 'Tagihan rutin dengan tanggal jatuh tempo, mis. listrik atau langganan.' : 'Pengeluaran sehari-hari yang jumlahnya berubah-ubah, mis. makan atau ojek.'}
+        hint={type === 'fixed' ? 'Tagihan rutin dengan tanggal jatuh tempo, mis. listrik atau langganan.' : 'Pengeluaran sehari-hari yang jumlahnya berubah-ubah, mis. makan atau ojek.'}
         value={type}
         onChange={setType}
         options={[
-          { id: 'fleksibel', label: 'Fleksibel' },
-          { id: 'tetap', label: 'Tetap' },
+          { id: 'flexible', label: 'Fleksibel' },
+          { id: 'fixed', label: 'Tetap' },
         ]}
       />
-      {type === 'tetap' ? (
+      {type === 'fixed' ? (
         <>
           <Segmented
             label="Cara bayar"
-            hint={payMethod === 'langsung' ? 'Dibayar langsung saat jatuh tempo, tanpa memakai token.' : 'Tagihan dibayar memakai token kebutuhan ini.'}
+            hint={payMethod === 'direct' ? 'Dibayar langsung saat jatuh tempo, tanpa memakai token.' : 'Tagihan dibayar memakai token kebutuhan ini.'}
             value={payMethod}
             onChange={setPayMethod}
             options={[
               { id: 'token', label: 'Lewat token' },
-              { id: 'langsung', label: 'Langsung' },
+              { id: 'direct', label: 'Langsung' },
             ]}
           />
           <DayGrid label="Tanggal jatuh tempo" value={dueDay} onChange={setDueDay} max={31} />
-          {payMethod === 'langsung' && (
+          {payMethod === 'direct' && (
             <TextField label="Perkiraan nominal (opsional)" prefix="Rp" inputMode="decimal" value={estimate} onChange={(e) => setEstimate(e.target.value)} error={errors.estimate?.[0]} hint="Dipakai untuk dana tagihan." />
           )}
         </>
@@ -124,7 +124,7 @@ export default function KebutuhanPage() {
   const archived = needs.data?.filter((n) => n.archived) ?? []
 
   const row = (n: Need) => {
-    const quick = !n.archived && n.type === 'fleksibel' && !n.is_tekor
+    const quick = !n.archived && n.type === 'flexible' && !n.is_tekor
     const note = quick ? tokensLeftNote(n) : null
     const name = (
       <>
@@ -134,7 +134,7 @@ export default function KebutuhanPage() {
     )
     return (
     <li key={n.id} className={n.archived ? 'row arsip' : 'row'} style={tone(tokPalet[n.id % tokPalet.length])}>
-      <span className="tile-ic"><Icon name={n.type === 'tetap' ? 'calendar' : 'coin'} /></span>
+      <span className="tile-ic"><Icon name={n.type === 'fixed' ? 'calendar' : 'coin'} /></span>
       {quick ? (
         <button type="button" className="row-main row-btn" onClick={() => openCatat({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>{name}</button>
       ) : (

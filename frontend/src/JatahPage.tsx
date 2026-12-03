@@ -57,7 +57,7 @@ function useAllotmentMutation<V>(fn: (v: V, confirm: boolean) => Promise<Allotme
 function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () => void }) {
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
-  const [kind, setKind] = useState<'token' | 'tabungan'>('token')
+  const [kind, setKind] = useState<'token' | 'savings'>('token')
   const [pick, setPick] = useState('')
   const [tokens, setTokens] = useState('')
   const [freq, setFreq] = useState<FreqBody>(noFreq)
@@ -66,7 +66,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
   const usedNeeds = new Set(allotment.items.map((i) => i.need_id))
   const usedPockets = new Set(allotment.items.map((i) => i.pocket_id))
   const needOptions = (needs.data ?? []).filter((n) => !n.archived && !usedNeeds.has(n.id))
-  const pocketOptions = (pockets.data ?? []).filter((p) => p.kind === 'tabungan' && !p.archived && !usedPockets.has(p.id))
+  const pocketOptions = (pockets.data ?? []).filter((p) => p.kind === 'savings' && !p.archived && !usedPockets.has(p.id))
   const options = kind === 'token' ? needOptions : pocketOptions
   const chosen = options.some((o) => String(o.id) === pick) ? pick : String(options[0]?.id ?? '')
 
@@ -92,7 +92,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
         value={kind}
         options={[
           { id: 'token', label: 'Kebutuhan' },
-          { id: 'tabungan', label: 'Tabungan' },
+          { id: 'savings', label: 'Tabungan' },
         ]}
         onChange={setKind}
       />
@@ -186,9 +186,9 @@ function StartCard({ state }: { state: AllotmentState }) {
   const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
   const start = useAllotmentMutation(createAllotment, 'Jatah dimulai')
   const options = [
-    ...(state.can_copy ? [{ id: 'salin' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'copy' as const }] : []),
+    ...(state.can_copy ? [{ id: 'copy' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'copy' as const }] : []),
     ...(state.has_template ? [{ id: 'template' as const, title: 'Pakai template', note: 'Susunan standar yang tersimpan', icon: 'doc' as const }] : []),
-    { id: 'nol' as const, title: 'Mulai dari nol', note: 'Tambah butir satu per satu', icon: 'plus' as const },
+    { id: 'blank' as const, title: 'Mulai dari nol', note: 'Tambah butir satu per satu', icon: 'plus' as const },
   ]
 
   return (

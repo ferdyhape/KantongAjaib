@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchLogPage, fetchPockets } from './api'
+import { normalizeKind } from './kantongGroups'
 import LogList, { eventLabel } from './LogList'
 import { KantongListSkeleton } from './Skeletons'
 import { EmptyState, ErrorState, FilterSheet, MonthStepper, PageTitle, SelectField } from './ui'
@@ -12,7 +13,7 @@ export default function LogPage() {
   const [params, setParams] = useSearchParams()
   const [page, setPage] = useState(1)
   const pocketId = Number(params.get('pocket_id')) || undefined
-  const kind = params.get('kind') ?? ''
+  const kind = normalizeKind(params.get('kind') ?? '')
   const event = params.get('event') ?? ''
   const period = params.get('period') ?? ''
 

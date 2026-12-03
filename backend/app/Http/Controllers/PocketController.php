@@ -58,7 +58,7 @@ class PocketController extends Controller
         unset($data['is_default_loan']);
 
         $pocket = DB::transaction(function () use ($user, $data, $default) {
-            $pocket = new Pocket($data + ['kind' => 'tabungan']);
+            $pocket = new Pocket($data + ['kind' => 'savings']);
             $user->pockets()->save($pocket);
             if ($default) {
                 $this->markDefaultLoan($user->id, $pocket);
@@ -73,7 +73,7 @@ class PocketController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $pocket = $user->pockets()->where('kind', 'tabungan')->findOrFail($id);
+        $pocket = $user->pockets()->where('kind', 'savings')->findOrFail($id);
         $data = $this->validated($request, $pocket);
         $default = $data['is_default_loan'] ?? null;
         unset($data['is_default_loan']);
@@ -94,7 +94,7 @@ class PocketController extends Controller
     public function archive(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $pocket = $user->pockets()->where('kind', 'tabungan')->findOrFail($id);
+        $pocket = $user->pockets()->where('kind', 'savings')->findOrFail($id);
         if (abs(PocketBalance::of($user->id, $pocket->id)) > 0.004) {
             throw ValidationException::withMessages(['archive' => 'Pecahan hanya bisa diarsipkan bila saldonya nol.']);
         }
@@ -106,7 +106,7 @@ class PocketController extends Controller
     public function restore(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $pocket = $user->pockets()->where('kind', 'tabungan')->findOrFail($id);
+        $pocket = $user->pockets()->where('kind', 'savings')->findOrFail($id);
         $pocket->update(['archived_at' => null]);
 
         return response()->json($this->withBalance($pocket->refresh(), $user->id));

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 it('membuat, mengubah, dan menandai satu pecahan pinjaman bawaan', function () {
     $this->actingAs(User::factory()->create());
     $a = $this->postJson('/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])
-        ->assertCreated()->assertJson(['kind' => 'tabungan', 'is_default_loan' => true, 'balance' => '0.00'])->json();
+        ->assertCreated()->assertJson(['kind' => 'savings', 'is_default_loan' => true, 'balance' => '0.00'])->json();
     $b = $this->postJson('/api/pockets', ['name' => 'Liburan', 'is_default_loan' => true])->assertCreated()->json();
 
     $pockets = collect($this->getJson('/api/pockets')->json());

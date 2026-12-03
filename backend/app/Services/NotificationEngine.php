@@ -53,7 +53,7 @@ class NotificationEngine
 
         $emit = function (string $type, string $key, string $title, string $body, ?string $link = null, ?float $amount = null) use ($user, $cfg, $period, &$created) {
             $c = $cfg[$type];
-            if ($c['mode'] === 'mati') {
+            if ($c['mode'] === 'off') {
                 return;
             }
             $n = Notification::where(['user_id' => $user->id, 'dedupe_key' => $type.':'.$key])->first();
@@ -73,7 +73,7 @@ class NotificationEngine
 
         // Pinjaman: awal periode dan tiap 7 hari selama masih ada yang belum lunas.
         $owed = 0.0;
-        foreach ($user->pockets()->where('kind', 'tabungan')->whereNull('archived_at')->get() as $p) {
+        foreach ($user->pockets()->where('kind', 'savings')->whereNull('archived_at')->get() as $p) {
             $b = PocketBalance::of($user->id, $p->id);
             if ($b < 0) {
                 $owed += -$b;
@@ -107,7 +107,7 @@ class NotificationEngine
             $tv = (float) $need->token_value;
             $low = match ($need->threshold_unit) {
                 'token' => $tv > 0 && $bal / $tv <= (float) $need->threshold_value,
-                'rupiah' => $bal <= (float) $need->threshold_value,
+                'amount' => $bal <= (float) $need->threshold_value,
                 default => $bal / $total * 100 <= (float) ($cfg[$few]['percent'] ?? 20),
             };
             if ($low) {
@@ -116,7 +116,7 @@ class NotificationEngine
         }
 
         // Kantong Sisa menumpuk, Sisa menalangi Tekor, saldo Dompet Utama rendah.
-        $sisa = $user->pockets()->where('kind', 'sisa')->first();
+        $sisa = $user->pockets()->where('kind', 'leftover')->first();
         $threshold = (float) ($user->settings?->kantong_sisa_threshold ?? 0);
         if ($sisa && $threshold > 0 && ($sb = PocketBalance::of($user->id, $sisa->id)) > $threshold) {
             $emit('kantong_sisa_menumpuk', $period, 'Kantong Sisa menumpuk', 'Saldo Kantong Sisa '.$rp($sb).' melewati ambang '.$rp($threshold).'.', '/kantong/sisa', $sb);
@@ -129,7 +129,7 @@ class NotificationEngine
             }
         }
         $estimate = (float) ($user->settings?->salary_estimate ?? 0);
-        $utama = $user->pockets()->where('kind', 'utama')->first();
+        $utama = $user->pockets()->where('kind', 'main')->first();
         if ($utama && $estimate > 0) {
             $ub = PocketBalance::of($user->id, $utama->id);
             if ($ub < $estimate * ((float) ($cfg['utama_rendah']['percent'] ?? 10)) / 100) {
