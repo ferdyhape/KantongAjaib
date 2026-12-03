@@ -153,6 +153,26 @@ it('membatalkan transaksi lewat entri pembalik dan menolak pembatalan ganda atau
     $this->postJson("/api/transactions/{$second}/reverse")->assertUnprocessable(); // kembalian sudah dipakai
 });
 
+it('menyertakan bahan pintasan Catat: nominal tersering dan kategori terakhir per jenis', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    fundUtama($user, '500000.00');
+    $cats = collect($this->getJson('/api/categories')->json());
+    $makan = $cats->firstWhere('name', 'Makan')['id'];
+
+    expect($this->getJson('/api/transactions/hints')->json('keluar'))->toBe(['amounts' => [], 'category_id' => null]);
+
+    foreach ([10000, 10000, 25000] as $a) {
+        $this->postJson('/api/transactions', ['type' => 'keluar', 'amount' => (string) $a, 'category_id' => $makan])->assertCreated();
+    }
+    $void = $this->postJson('/api/transactions', ['type' => 'keluar', 'amount' => '99000', 'note' => 'salah'])->json('id');
+    $this->postJson("/api/transactions/{$void}/reverse")->assertOk();
+
+    $hints = $this->getJson('/api/transactions/hints')->json();
+    expect($hints['keluar']['amounts'])->toBe([10000, 25000])->and($hints['keluar']['category_id'])->toBe($makan)
+        ->and($hints['masuk']['amounts'])->toBe([]);
+});
+
 it('menyertakan bahan pintasan kebutuhan: urutan pemakaian, terakhir dipakai, sisa token', function () {
     $user = User::factory()->create();
     $this->actingAs($user);

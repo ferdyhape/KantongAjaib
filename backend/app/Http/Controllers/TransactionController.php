@@ -56,6 +56,29 @@ class TransactionController extends Controller
         return response()->json($notes);
     }
 
+    /** Bahan pintasan Catat Keluar/Masuk: nominal tersering dan kategori terakhir dari riwayat sendiri (S15, S16). */
+    public function hints(Request $request): JsonResponse
+    {
+        $out = [];
+        foreach (['keluar', 'masuk'] as $type) {
+            $rows = $request->user()->transactions()
+                ->where('type', $type)->whereNull('need_id')->whereNull('reversed_at')
+                ->orderByDesc('id')->limit(60)->get(['amount', 'category_id']);
+
+            $amounts = $rows->groupBy(fn ($r) => (string) (float) $r->amount)
+                ->map(fn ($g) => $g->count())
+                ->sortDesc()
+                ->keys()->take(4)->map(fn ($a) => (float) $a)->values();
+
+            $out[$type] = [
+                'amounts' => $amounts,
+                'category_id' => $rows->firstWhere('category_id', '!==', null)?->category_id,
+            ];
+        }
+
+        return response()->json($out);
+    }
+
     public function preview(Request $request): JsonResponse
     {
         $user = $request->user();

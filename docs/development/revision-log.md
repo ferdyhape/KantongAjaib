@@ -599,6 +599,12 @@ Pemindaian kedua (bagian 3c): S15-S23 (chip nominal, kategori terakhir, saran ca
 Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Batalkan, tampil di Beranda (maks. 3 tersering) dan halaman Kebutuhan (semua); S07 menyalin jumlah; S06 chip Lunasi dianggap input pemilik; S01 banner membuka tagihan paling lama terlambat + tautan Lihat semua; S03 jenis bawaan FAB menyesuaikan halaman; pengerjaan 4 tahap dengan uji pemilik per tahap; gagasan yang ditahan ditunda sampai tahap 1-2 selesai.
 
 
+## #163 — Tahap 2 pintasan (sebagian): S03, S15, S16
+
+- Backend: `GET /api/transactions/hints` (nominal tersering dan kategori terakhir per jenis keluar/masuk, dari riwayat sendiri, tanpa transaksi dibatalkan dan tanpa token). Diuji.
+- Frontend: FAB membuka Catat dengan jenis sesuai halaman (S03); chip nominal di bawah Jumlah (S15); kategori bawaan = terakhir dipakai, bisa diganti (S16).
+- S01 belum dikerjakan. Belum dicek di browser.
+
 ## #162 — Tahap 1 pintasan: S02, S08, S10, S23
 
 - Backend: `NeedController` menambah `uses_60d`, `last_used_on`, `tokens_left` (diuji).

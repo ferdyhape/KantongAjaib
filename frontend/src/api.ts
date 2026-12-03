@@ -271,6 +271,8 @@ export const fetchLogPage = (page: number, f: LogFilter = {}) => {
   return request<LogPage>('GET', `/api/log?${p}`)
 }
 export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
+export type TxnHints = Record<'keluar' | 'masuk', { amounts: number[]; category_id: number | null }>
+export const fetchTxnHints = () => request<TxnHints>('GET', '/api/transactions/hints')
 export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
 export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)
 export const reverseTransaction = (id: number) => request<Txn>('POST', `/api/transactions/${id}/reverse`)

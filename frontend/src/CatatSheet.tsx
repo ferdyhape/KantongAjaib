@@ -8,6 +8,7 @@ import {
   fetchCategories,
   fetchNeeds,
   fetchPockets,
+  fetchTxnHints,
   fetchTxnNotes,
   previewTransaction,
   updateAllotmentItem,
@@ -24,8 +25,8 @@ import { rp } from './money'
 import { useToast } from './Toast'
 import { recentNeed, TXN_KEYS } from './QuickToken'
 
-export type CatatPreset = { needId?: number }
 type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
+export type CatatPreset = { needId?: number; kind?: Kind }
 
 const today = () => new Date().toLocaleDateString('sv-SE')
 
@@ -140,13 +141,14 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
   const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
+  const hints = useQuery({ queryKey: ['txn-hints'], queryFn: fetchTxnHints })
   const directBill = bill?.pay_method === 'langsung'
 
-  const [kind, setKind] = useState<Kind>(directBill ? 'keluar' : 'token')
+  const [kind, setKind] = useState<Kind>(directBill ? 'keluar' : (preset?.kind ?? 'token'))
   const [needId, setNeedId] = useState(bill ? String(bill.need_id) : preset?.needId ? String(preset.needId) : '')
   const [tokens, setTokens] = useState('1')
   const [paid, setPaid] = useState<string | null>(null)
-  const [categoryId, setCategoryId] = useState('')
+  const [pickedCat, setPickedCat] = useState<string | null>(null)
   const [amount, setAmount] = useState(directBill && bill?.estimate ? String(Number(bill.estimate)) : '')
   const [note, setNote] = useState('')
   const [date, setDate] = useState(today)
@@ -159,6 +161,9 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
 
   // Other (kind kosong) boleh dipakai di Masuk maupun Keluar; teksnya wajib.
   const catChoices = (cats.data ?? []).filter((c) => !c.archived && (c.kind === kind || c.kind === null))
+  // Kategori bawaan = yang terakhir dipakai untuk jenis ini, selama masih aktif dan cocok (S16).
+  const lastCat = kind === 'keluar' || kind === 'masuk' ? hints.data?.[kind].category_id : null
+  const categoryId = pickedCat ?? (lastCat && catChoices.some((c) => c.id === lastCat && c.kind !== null) ? String(lastCat) : '')
   const chosenCat = catChoices.find((c) => String(c.id) === categoryId)
   const isOther = !directBill && (kind === 'masuk' || kind === 'keluar') && (!categoryId || chosenCat?.kind === null)
 
@@ -237,7 +242,7 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
       ]}
       onChange={(k) => {
         setKind(k)
-        setCategoryId('')
+        setPickedCat(null)
       }}
     />
   )
@@ -297,13 +302,20 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
           <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
         ) : (
           <>
-            <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} error={errors.category_id?.[0]}>
+            <SelectField label="Kategori" value={categoryId} onChange={(e) => setPickedCat(e.target.value)} error={errors.category_id?.[0]}>
               <option value="">Lainnya</option>
               {catChoices.filter((c) => c.kind !== null).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </SelectField>
             <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+            {(hints.data?.[kind as 'keluar' | 'masuk']?.amounts ?? []).length > 0 && (
+              <div className="quick-amt" role="group" aria-label="Nominal sebelumnya">
+                {hints.data![kind as 'keluar' | 'masuk'].amounts.map((a) => (
+                  <button key={a} type="button" className="chip-btn" onClick={() => setAmount(String(a))}>{rp(a)}</button>
+                ))}
+              </div>
+            )}
           </>
         )}
 

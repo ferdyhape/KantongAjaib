@@ -62,6 +62,7 @@ Route::middleware(['auth:sanctum', 'throttle:app-api'])->group(function () {
     Route::get('/transactions', [TransactionController::class, 'index']);
     Route::get('/transactions/{id}', [TransactionController::class, 'show'])->whereNumber('id');
     Route::get('/transactions/notes', [TransactionController::class, 'notes']);
+    Route::get('/transactions/hints', [TransactionController::class, 'hints']);
     Route::post('/transactions/preview', [TransactionController::class, 'preview']);
     Route::post('/transactions', [TransactionController::class, 'store']);
     Route::post('/transactions/{id}/reverse', [TransactionController::class, 'reverse']);
