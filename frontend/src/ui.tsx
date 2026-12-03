@@ -244,7 +244,10 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
   )
 }
 
-export function SelectField({ label, hint, error, children, sheet, ...rest }: Omit<FieldProps, 'prefix'> & SelectHTMLAttributes<HTMLSelectElement> & { sheet?: boolean }) {
+/** Pilihan di atas jumlah ini otomatis dapat kolom cari; searchable pada SelectField menimpa (true/false). */
+const SEARCH_MIN_OPTIONS = 7
+
+export function SelectField({ label, hint, error, children, searchable, ...rest }: Omit<FieldProps, 'prefix'> & SelectHTMLAttributes<HTMLSelectElement> & { searchable?: boolean }) {
   const [open, setOpen] = useState(false)
   const options = readOptions(children)
   const current = options.find((o) => o.value === String(rest.value ?? ''))
@@ -257,7 +260,7 @@ export function SelectField({ label, hint, error, children, sheet, ...rest }: Om
           <Icon name="chev" />
         </button>
       </FieldShell>
-      {open && <PickerSheet title={label} options={options} value={String(rest.value ?? '')} search={options.length > 7 && !sheet} onPick={pick} onClose={() => setOpen(false)} />}
+      {open && <PickerSheet title={label} options={options} value={String(rest.value ?? '')} search={searchable ?? options.length > SEARCH_MIN_OPTIONS} onPick={pick} onClose={() => setOpen(false)} />}
     </>
   )
 }
@@ -585,7 +588,7 @@ export function TimezonePicker({ label, value, onChange, hint, error }: { label:
   if (value && !zones.includes(value)) zones.push(value)
   const text = (z: string) => (WIB_WITA_WIT[z] ? `${z} (${WIB_WITA_WIT[z]})` : z.replace(/_/g, ' '))
   return (
-    <SelectField label={label} hint={hint} error={error} sheet value={value} onChange={(e) => onChange(e.target.value)}>
+    <SelectField label={label} hint={hint} error={error} value={value} onChange={(e) => onChange(e.target.value)}>
       {zones.map((z) => <option key={z} value={z}>{text(z)}</option>)}
     </SelectField>
   )

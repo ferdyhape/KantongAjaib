@@ -670,3 +670,10 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Masalah (HP): menggulir saat modal terbuka malah menggulir halaman di belakangnya.
 - Perbaikan: `useScrollLock` (dihitung, aman untuk lembar bertumpuk) mengunci `body` di `Sheet` dan `PickerSheet`; `.sheet` dan `.sheet-back` memakai `overscroll-behavior: contain`.
 - Verifikasi: tsc bersih, vitest 27 lulus, browser: body `hidden` saat terbuka dan kembali saat ditutup. HP asli belum diuji.
+
+
+## #171 - Pencarian dropdown fleksibel
+
+- Masalah: dropdown zona waktu di Pengaturan tidak punya pencarian karena prop `sheet` mematikannya (aturan lama `options.length > 7 && !sheet`).
+- Perbaikan: prop `sheet` dihapus. Pencarian otomatis muncul bila opsi lebih dari `SEARCH_MIN_OPTIONS` (7, satu tempat di `ui.tsx`); `searchable` pada `SelectField` menimpa (true/false).
+- Verifikasi: tsc bersih; ditinjau lewat kode, belum dicoba di browser/HP.

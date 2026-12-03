@@ -85,7 +85,7 @@ function TypeSheet({ t, pending, error, onClose, onSave }: {
     <Sheet title={t.label} onClose={onClose}>
       <form className="sheet-form" onSubmit={submit}>
         <p className="hint">{t.description}</p>
-        <SelectField label="Mode" sheet value={mode} onChange={(e) => setMode(e.target.value)}>
+        <SelectField label="Mode" value={mode} onChange={(e) => setMode(e.target.value)}>
           <option value="">Ikut grup</option>
           {modes.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </SelectField>
