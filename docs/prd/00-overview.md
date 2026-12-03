@@ -1,43 +1,45 @@
-# PRD: Kantong Ajaib — Ringkasan
+# PRD: Kantong Ajaib — Overview
 
-**Status:** Draft · **Sumber:** [Spesifikasi](../spec/specification.md) · **Reviewer (bila ada):** pemilik sendiri (tanpa pihak luar)
-**Lingkup rilis (bila ada):** bertahap, empat rilis (inti uang; biaya tetap dan Tutup Bulan; laporan; notifikasi), dikonfirmasi pemilik 2026-12-01. Lihat [README](README.md) dan Keputusan #75.
+**Status:** Draft · **Source:** [Specification](../spec/specification.md) · **Reviewer (if any):** the owner themself (no outside party)
+**Release scope (if any):** phased, four releases (core money; fixed bills and Period Close; reports; notifications), confirmed by the owner 2026-12-01. See [README](README.md) and Decision #75.
 
-> Bagian yang tidak berlaku ditandai `Tidak berlaku — diputuskan YYYY-MM-DD oleh <siapa>`. Jangan mengisi dari tebakan.
+> Sections that do not apply are marked `Not applicable — decided YYYY-MM-DD by <who>`. Do not fill them in from guesswork.
 
-## 1. Ringkasan
+## 1. Summary
 
-**Pernyataan Masalah:** Pemilik ingin mengendalikan pengeluaran bulanan dari satu gaji dan belajar dari riwayat pengelolaannya, tetapi belum punya cara pencatatan yang membatasi pengeluaran per kebutuhan dan menyimpan jejak lengkap setiap perpindahan uang (dikonfirmasi pemilik, #93).
+**Problem Statement:** The owner wants to control monthly spending from a single salary and learn from the history of how they manage it, but has no way of recording that limits spending per need and keeps a complete trail of every money movement (confirmed by the owner, #93).
 
-**Solusi yang Diusulkan:** App web (SPA + PWA) yang membagi gaji menjadi token bernilai tetap per kebutuhan, mencatat selisih sebagai kembalian atau tekor, memindahkan uang antar kantong dengan log yang tidak bisa diubah, dan menutup tiap bulan dengan ringkasan yang tersimpan. Lihat [Spesifikasi](../spec/specification.md) bagian 1.
+**Proposed Solution:** A web app (SPA + PWA) that splits the salary into fixed-value tokens per need, records the difference as change or shortfall, moves money between pockets with an immutable log, and closes each month with a saved summary. See [Specification](../spec/specification.md) section 1.
 
-**Metrik Keberhasilan:** belum didefinisikan. Fungsi pokok yang dinyatakan pemilik: app dipakai untuk melihat riwayat dan belajar dari pengelolaan uang sendiri (Keputusan #52). Tidak ada baseline (not baselined).
+**Success Metrics:** not yet defined. The core function stated by the owner: the app is used to review history and learn from how one manages one's own money (Decision #52). There is no baseline (not baselined).
 
-## 2. Konteks & Latar Belakang
+**Shipped since this draft (factual note):** the app is available in English and Indonesian (per-account language), accounts have a role (`user` or `admin`) with permissions, API errors use a uniform response shape with error codes, and there are system pages (not found, no access, server error, offline). See [10-accounts-and-settings.md](10-accounts-and-settings.md).
 
-- **Sumber kebutuhan:** diskusi brainstorming antara pemilik dan asisten AI pada 2026-11-29 s.d. 2026-12-01, tercatat di [catatan diskusi](../catatan-diskusi.md).
-- **Tujuan sekunder:** pemilik ingin belajar React dan TypeScript lewat proyek ini (Keputusan #60).
-- Alasan waktu dan keselarasan strategis: tidak disebutkan pemilik.
+## 2. Context & Background
 
-## 3. Aktor
+- **Source of requirements:** a brainstorming discussion between the owner and an AI assistant from 2026-11-29 to 2026-12-01, recorded in the [discussion notes](../archive/catatan-diskusi.md).
+- **Secondary goal:** the owner wants to learn React and TypeScript through this project (Decision #60).
+- Reasons for timing and strategic fit: not stated by the owner.
 
-Satu jenis pengguna: pemilik uang itu sendiri (Keputusan #51). Satu akun pada tahap awal, desain siap diperluas ke multiuser.
+## 3. Actors
 
-## 4. Lingkup
+One type of user: the money's owner (Decision #51). A single account at the start; the design is ready to extend to multiple users.
 
-**Dalam lingkup (daftar modul dikonfirmasi pemilik, lihat [README](README.md)):** data master kebutuhan dan kategori; kantong dan log perpindahan dana; jatah token bulanan; pencatatan transaksi (token, kembalian, tekor, token tambahan, Other); penutup kekurangan dan pinjaman dari tabungan; Kantong Sisa dan Kantong Tabungan; biaya tetap; Tutup Bulan dan riwayat; notifikasi (di dalam app dan email) dan pengaturannya; akun dan pengaturan (login, tanggal mulai periode, email, konfigurasi).
+## 4. Scope
 
-**Di luar lingkup (yang sudah dinyatakan):**
-- Push notifikasi ke perangkat (Keputusan #64).
-- Kerja offline penuh; tahap awal online-first (Keputusan #58).
-- Multiuser aktif; hanya disiapkan di desain data (Keputusan #51).
+**In scope (module list confirmed by the owner, see [README](README.md)):** master data for needs and categories; pockets and the money-movement log; monthly allotment tokens; transaction recording (token, change, shortfall, extra token, Other); shortfall coverage and loans from savings; the Leftover Pocket and the Savings Pocket; fixed bills; Period Close and history; notifications (in-app and email) and their settings; accounts and settings (login, period start date, email, configuration).
 
-**Laporan:** modul 11 dibangun di Rilis 3 dengan isi versi pertama tren per kebutuhan, pola selisih, dan perkembangan saldo (Keputusan #86, #89); pustaka grafik Chart.js dengan react-chartjs-2 (#91).
+**Out of scope (as already stated):**
+- Push notifications to the device (Decision #64).
+- Full offline operation; the initial stage is online-first (Decision #58).
+- Active multi-user use; only prepared for in the data design (Decision #51).
 
-**Belum diputuskan:** tidak ada pertanyaan terbuka. Lihat [pertanyaan terbuka](99-open-questions-and-assumptions.md).
+**Reports:** module 11 is built in Release 3 with a first version covering per-need trends, variance patterns, and balance development (Decisions #86, #89); chart library Chart.js with react-chartjs-2 (#91).
 
-## 5. Asumsi Lingkungan
+**Not yet decided:** there are no open questions. See [open questions](99-open-questions-and-assumptions.md).
 
-- Platform: web responsif yang nyaman dibuka dari HP, dan bisa dipasang di layar HP (PWA) (Keputusan #51).
-- Koneksi: online-first; data dibaca dari cache saat koneksi buruk, mencatat butuh koneksi (Keputusan #58).
-- Perangkat dan sistem operasi spesifik: belum disebutkan pemilik.
+## 5. Environment Assumptions
+
+- Platform: a responsive web app that is comfortable to open from a phone and can be installed on the phone's home screen (PWA) (Decision #51).
+- Connectivity: online-first; data is read from cache when the connection is poor, recording requires a connection (Decision #58).
+- Specific devices and operating systems: not stated by the owner.

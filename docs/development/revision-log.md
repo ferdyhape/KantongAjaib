@@ -1,8 +1,8 @@
 # Revision Log — Kantong Ajaib
 
-**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](work-log.md)
+**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](../archive/work-log.md)
 
-Log untuk **pernyataan, revisi konsep, atau keputusan baru** yang muncul SELAMA development — bukan kemajuan (itu di [work-log.md](work-log.md)). Melanjutkan pola Riwayat Keputusan di spesifikasi, yang mencatat keputusan sebelum coding.
+Log untuk **pernyataan, revisi konsep, atau keputusan baru** yang muncul SELAMA development — bukan kemajuan (itu di [work-log.md](../archive/work-log.md)). Melanjutkan pola Riwayat Keputusan di spesifikasi, yang mencatat keputusan sebelum coding.
 
 ## Kapan Entri Wajib
 
@@ -448,7 +448,7 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 **Konteks:** menjawab O22, detail cadangan dari Keputusan #82.
 **Pernyataan/revisi:** pemilik memilih simpan 30 hari saja, salinan luar VPS ke Google Drive atau Dropbox, unduhan manual dua format, dan email bila cadangan otomatis gagal.
 **Keputusan:** Keputusan #90. Catatan: email gagal-cadangan butuh SMTP sebelum modul 09 (Rilis 4); mekanismenya (assumed, confirm). Pilihan Google Drive atau Dropbox diputuskan di Fase 0.
-**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md), [modul 10](../prd/10-akun-dan-pengaturan.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md), [modul 10](../prd/10-accounts-and-settings.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
 **Dampak kode:** tidak ada (belum ada kode).
 
 ## 2026-12-01 — Urutan rilis diubah: laporan Rilis 3, notifikasi Rilis 4
@@ -868,3 +868,7 @@ Ditunda: Policy (tak perlu, lookup relasi sudah 404); UI admin. Risiko: produksi
 ## #204 · R8 mulai: dokumen berbahasa Inggris
 
 Keputusan: terjemahkan PRD, spesifikasi, arsitektur, development; ganti nama berkas ke Inggris, perbaiki tautan relatif dan rujukan bagian; nomor keputusan tidak berubah; ganti aturan G27/O5; perbarui AGENTS.md, CLAUDE.md, copilot-instructions, INDEX; arsipkan catatan-diskusi.md dan work-log.md. Dokumen rombak-inggris tetap Indonesia sebagai arsip proyek.
+
+## #205 · R8 completed: English documentation
+
+PRD, spec, architecture and development docs translated to English; PRD/spec files renamed (see docs/INDEX.md); stale codebase-map, git-workflow and architecture sections updated (i18n, error codes, RBAC, directory structure); catatan-diskusi and work-log archived under docs/archive; AGENTS.md, CLAUDE.md and copilot-instructions translated, rules G27/O5 replaced by English-artifacts policy (AGENTS.md section 4, items 11-14). The revision-log and docs/development/rombak-inggris stay in Indonesian as historical record; new entries are in English.

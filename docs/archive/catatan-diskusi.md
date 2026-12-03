@@ -1,4 +1,6 @@
-# Catatan Diskusi: App Keuangan Berbasis Token
+﻿> **Historical note:** this file is a historical working note written in Indonesian. It is kept for history only and is no longer maintained; the current documentation is English and starts at [../INDEX.md](../INDEX.md).
+
+ Catatan Diskusi: App Keuangan Berbasis Token
 
 Status: brainstorming (belum ada keputusan teknis, belum ada kode)
 

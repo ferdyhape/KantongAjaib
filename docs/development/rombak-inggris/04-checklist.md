@@ -14,7 +14,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R5 Frontend nama & route | ✅ (lokal) |
 | R6 i18n infrastruktur (ID) | ✅ |
 | R7 Inggris + pemilih | ⬜ |
-| R8 Dokumen | ⬜ |
+| R8 Dokumen | ✅ |
 | R9 Portfolio & rilis | ⬜ |
 | R10 Halaman sistem dan galat | ✅ |
 | R11 RBAC dan isolasi data | ✅ |

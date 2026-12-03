@@ -1,43 +1,44 @@
-# Pertanyaan Terbuka & Asumsi
+# Open Questions & Assumptions
 
-## Terjawab
+## Answered
 
-| # | Modul | Pertanyaan | Keputusan (siapa, tanggal) |
+| # | Module | Question | Decision (who, date) |
 | --- | --- | --- | --- |
-| R1 | Seluruh app | Semua pertanyaan di [catatan diskusi](../catatan-diskusi.md) (kantong, jenis transaksi, jatah, penutup kekurangan, Tutup Bulan, notifikasi, riwayat) | Pemilik, 2026-11-29 s.d. 2026-12-01; lihat Riwayat Keputusan #1–#56 di [spesifikasi](../spec/specification.md) |
-| R2 | Seluruh app | Stack, bentuk app, version control, paket dokumen | Pemilik, 2026-12-01; lihat #57–#64 dan [ADR-001](../architecture/00-tech-stack-adr.md) |
-| R3 (O7) | Penutup kekurangan | Bila satu kantong tidak cukup untuk seluruh kekurangan, dipecah ke kantong berikutnya atau seluruhnya dari kantong berikutnya? | Pemilik, 2026-12-01: dipecah, kantong dihabiskan dulu; lihat #65 |
-| R4 (O8) | Kantong | Bolehkah menabung langsung dari Dompet Utama ke Kantong Tabungan? | Pemilik, 2026-12-01: boleh lewat dua jalur sekaligus (baris tabungan di jatah bulanan, dan Pindah kapan saja di tengah bulan); lihat #66 |
-| R5 (O9) | Awal pemakaian | Bagaimana uang yang sudah ada sebelum memakai app dicatat? | Pemilik, 2026-12-01: Masuk dengan kategori Saldo Awal ke Dompet Utama, tidak dihitung pemasukan, lalu dibagi lewat jalur biasa; lihat #67 |
-| R6 (O10) | Biaya tetap dan Other | Bila pengeluaran langsung melebihi saldo Dompet Utama, apa yang terjadi? | Pemilik, 2026-12-01: dialog dengan saran urutan Kantong Tekor, Kantong Sisa, Kantong Tabungan (pinjaman); pengguna menerima sekali ketuk atau mengubah sumber dan nominal bebas; lihat #68 |
-| R7 (O11) | Penutup kekurangan | Perlukah dana untuk biaya tetap langsung dilindungi agar tidak termakan tekor? | Pemilik, 2026-12-01: tidak ditahan dan tidak dibiarkan; perkiraan nominal tagihan dicatat, dan tindakan yang membuat saldo Dompet Utama di bawah dana tagihan memunculkan reminder dulu; lihat #69 |
-| R8 (O15) | Dana tagihan | Frekuensi reminder bila tindakan yang menyentuh dana tagihan berulang? | Pemilik, 2026-12-01: sekali per hari per tagihan; lihat #70 |
-| R9 (O12) | Periode | "Bulan" itu bulan kalender atau siklus gaji, dan gaji yang dicatat sebelum bulan ditutup? | Pemilik, 2026-12-01: pengguna menentukan tanggal mulai periode (bawaan 1); gaji sebelum Tutup Bulan masuk periode baru dan dikecualikan dari sisa Dompet Utama yang dibagi; lihat #71 |
-| R10 (O13) | Pinjaman tabungan | Perlukah app menyarankan mengurangi jatah kantong yang masih bersisa sebelum meminjam dari tabungan? | Pemilik, 2026-12-01: ya, lewat dialog sebelum meminjam, dan keterangannya tampil di ringkasan Tutup Bulan; lihat #72 |
-| R11 (O14) | Kantong Tabungan | Saat ada pinjaman, angka apa yang tampil di saldo tabungan? | Pemilik, 2026-12-01: tiga angka sejajar (Seharusnya, Pinjaman dengan minus jelas, Tersedia); lihat #73 |
-| R12 (O6) | Modul dan rilis | Apakah daftar modul sudah sesuai, dan rilis tunggal atau bertahap? | Pemilik, 2026-12-01: sepuluh modul dikonfirmasi (termasuk modul baru Akun dan pengaturan), Laporan ditunda; rilis bertahap tiga tahap; lihat #74 dan #75 |
-| R13 (O16) | Akun dan pengaturan | Bagaimana metode login dan pemulihan akun? | Pemilik, 2026-12-01: email dan kata sandi; akun pertama dan pemulihan lewat perintah di server, tanpa halaman pendaftaran; lihat #76 |
-| R14 (O17) | Data master | Daftar kategori awal (seed) apa saja? | Pemilik, 2026-12-01: kategori aturan (Gaji, Saldo Awal, Nabung, Other) ditambah contoh umum Keluar (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan) yang boleh diubah atau diarsipkan; lihat #77 |
-| R15 (O18) | Penutup kekurangan | Pecahan tabungan mana yang menjadi saran awal di dialog pinjaman? | Pemilik, 2026-12-01: pecahan pinjaman bawaan yang ditandai pemilik, cadangan pecahan bersaldo tersedia terbesar; hanya saran, pemilik bebas memilih pecahan lain; lihat #78 |
-| R16 (O19) | Biaya tetap | Bagaimana tanggal jatuh tempo dipasangkan dengan periode? | Pemilik, 2026-12-01: tanggal kalender yang jatuh di dalam periode berjalan, dan boleh diubah untuk satu periode saja; lihat #79 |
-| R17 (O20) | Biaya tetap dan Tutup Bulan | Sisa token biaya tetap lewat token yang belum dibayar saat Tutup Bulan, dianggap hasil hemat? | Pemilik, 2026-12-01: peringatan sebelum menyetujui; pilih per tagihan bayar dulu atau lanjutkan konversi, yang ditandai di ringkasan; lihat #80 |
-| R18 (O21) | Notifikasi | Jam pengiriman dan zona waktu untuk ringkasan harian email dan pengingat? | Pemilik, 2026-12-01: satu zona waktu dan satu jam bawaan yang diisi pemilik di pengaturan, dengan kemungkinan mengubah jam per jenis; lihat #81 |
-| R19 (O5, bagian cadangan) | Keandalan | Bagaimana riwayat dicadangkan? | Pemilik, 2026-12-01: otomatis harian di server (di VPS dan di luar VPS) plus tombol unduh manual di app; pemulihan wajib diuji; lihat #82 |
-| R20 (O5, bagian ekspor) | Keandalan | Perlukah riwayat bisa diekspor ke luar app? | Pemilik, 2026-12-01: log ke CSV dengan rentang periode, dan ringkasan tiap periode ke CSV serta bentuk yang mudah dibaca (PDF, dugaan); lihat #83 |
-| R21 (O3) | Data master | Teks Other yang sering dipakai, bisakah dijadikan kategori tetap? | Pemilik, 2026-12-01: app menyarankan teks yang pernah dipakai dan menyediakan pintasan "Jadikan kategori" untuk entri berikutnya, entri lama tidak diubah, tanpa pengingat otomatis; lihat #84 |
-| R22 (O4) | Pemasukan | Bagaimana gaji dicatat secara rinci? | Pemilik, 2026-12-01: manual dengan tanggal dan nominal sebenarnya, ditambah pengingat dan tombol cepat "Catat gaji" dari tanggal gajian dan perkiraan nominal di pengaturan; lihat #85 |
-| R23 (O2, bagian isi) | Laporan | Laporan apa yang dibutuhkan untuk belajar dari riwayat? | Pemilik, 2026-12-01: versi pertama berisi tren per kebutuhan lintas periode, pola selisih, dan perkembangan saldo (A, C, D); pengeluaran per kategori (B) dan pola kekurangan (E) ditunda; lihat #86 |
-| R24 (O2, bagian bentuk) | Laporan | Bagaimana laporan ditampilkan? | Pemilik, 2026-12-01: tabel dan grafik; pustaka grafik dependensi baru yang belum dipilih; lihat #87 |
-| R25 (O1) | Tutup Bulan dan riwayat | Untuk catatan susulan, laporan acuan menurut tanggal kejadian atau periode pencatatan? | Pemilik, 2026-12-01: angka dasar menurut periode pencatatan (cocok dengan potret), sel susulan ditandai, dan tombol "tampilkan menurut tanggal kejadian"; lihat #88 |
-| R26 (O2, bagian rilis) | Laporan | Modul 11 dibangun di rilis mana? | Pemilik, 2026-12-01: Rilis 3, dan notifikasi (modul 09) bergeser ke Rilis 4; lihat #89 |
-| R27 (O22) | Keandalan | Detail cadangan? | Pemilik, 2026-12-01: simpan 30 hari saja; salinan luar VPS ke Google Drive atau Dropbox; unduhan manual dalam dua format (.sql.gz dan ZIP CSV); email bila cadangan otomatis gagal; lihat #90 |
-| R28 (O2) | Laporan | Pustaka grafik? | Pemilik, 2026-12-01: Chart.js dengan react-chartjs-2; lihat #91 |
-## Masih Terbuka
+| R1 | Whole app | All questions in the [discussion notes](../archive/catatan-diskusi.md) (pockets, transaction types, allotment, shortfall coverage, Period Close, notifications, history) | Owner, 2026-11-29 to 2026-12-01; see Decision History #1–#56 in the [specification](../spec/specification.md) |
+| R2 | Whole app | Stack, app form, version control, documentation package | Owner, 2026-12-01; see #57–#64 and [ADR-001](../architecture/00-tech-stack-adr.md) |
+| R3 (O7) | Shortfall coverage | When one pocket is not enough for the whole shortfall, is it split across the next pockets or taken entirely from the next pocket? | Owner, 2026-12-01: split, the pocket is used up first; see #65 |
+| R4 (O8) | Pockets | May one save directly from the Main Wallet to the Savings Pocket? | Owner, 2026-12-01: allowed through two paths at once (savings rows in the monthly allotment, and Transfer at any time mid-month); see #66 |
+| R5 (O9) | Start of use | How is money that existed before using the app recorded? | Owner, 2026-12-01: Income with the Opening Balance category into the Main Wallet, not counted as income, then distributed through the regular path; see #67 |
+| R6 (O10) | Fixed bills and Other | What happens when a direct expense exceeds the Main Wallet balance? | Owner, 2026-12-01: a dialog with a suggested order Shortfall Pocket, Leftover Pocket, Savings Pocket (loan); the user accepts with one tap or changes sources and amounts freely; see #68 |
+| R7 (O11) | Shortfall coverage | Should money for directly paid fixed bills be protected from being eaten by a shortfall? | Owner, 2026-12-01: neither held back nor left unattended; the estimated bill amount is recorded, and an action that brings the Main Wallet balance below the bill fund raises a reminder first; see #69 |
+| R8 (O15) | Bill fund | Reminder frequency when actions touching the bill fund repeat? | Owner, 2026-12-01: once per day per bill; see #70 |
+| R9 (O12) | Periods | Is a "month" a calendar month or a pay cycle, and what about salary recorded before the month closes? | Owner, 2026-12-01: the user sets the period start date (default 1); salary before Period Close goes into the new period and is excluded from the Main Wallet leftover that is split; see #71 |
+| R10 (O13) | Savings loans | Should the app suggest reducing the allotment of pockets that still have leftovers before borrowing from savings? | Owner, 2026-12-01: yes, through a dialog before borrowing, and the note appears in the Period Close summary; see #72 |
+| R11 (O14) | Savings Pocket | When there is a loan, which figures are shown in the savings balance? | Owner, 2026-12-01: three figures side by side (Expected, Loan with a clear negative, Available); see #73 |
+| R12 (O6) | Modules and releases | Is the module list correct, and is the release single or phased? | Owner, 2026-12-01: ten modules confirmed (including the new Accounts and settings module), Reports deferred; phased release in three stages; see #74 and #75 |
+| R13 (O16) | Accounts and settings | What are the login and account recovery methods? | Owner, 2026-12-01: email and password; first account and recovery through a server command, with no registration page; see #76 (later superseded by registration with email verification, #174) |
+| R14 (O17) | Master data | What are the initial categories (seed)? | Owner, 2026-12-01: the rule categories (Salary, Opening Balance, Savings Deposit, Other) plus common Expense examples (Food, Transport, Rent, Bills, Shopping, Entertainment, Health) that may be changed or archived; see #77 |
+| R15 (O18) | Shortfall coverage | Which savings bucket is the initial suggestion in the loan dialog? | Owner, 2026-12-01: the default loan bucket marked by the owner, falling back to the bucket with the largest available balance; only a suggestion, the owner is free to choose another bucket; see #78 |
+| R16 (O19) | Fixed bills | How is the due date paired with the period? | Owner, 2026-12-01: a calendar date that falls within the current period, changeable for one period only; see #79 |
+| R17 (O20) | Fixed bills and Period Close | Are leftover tokens of unpaid token-paid fixed bills at Period Close counted as thrift? | Owner, 2026-12-01: a warning before approving; choose per bill to pay first or continue with the conversion, which is flagged in the summary; see #80 |
+| R18 (O21) | Notifications | Sending hour and time zone for the email daily digest and reminders? | Owner, 2026-12-01: one time zone and one default hour entered by the owner in settings, with the option of changing the hour per type; see #81 |
+| R19 (O5, backup part) | Reliability | How is history backed up? | Owner, 2026-12-01: automatic daily on the server (on the VPS and off the VPS) plus a manual download button in the app; restoration must be tested; see #82 |
+| R20 (O5, export part) | Reliability | Should history be exportable out of the app? | Owner, 2026-12-01: the log to CSV with a period range, and each period's summary to CSV and an easy-to-read form (PDF, assumed); see #83 |
+| R21 (O3) | Master data | Can frequently used Other text be turned into a fixed category? | Owner, 2026-12-01: the app suggests previously used text and provides a "Make category" shortcut for later entries, old entries are not changed, with no automatic reminder; see #84 |
+| R22 (O4) | Income | How is salary recorded in detail? | Owner, 2026-12-01: manual with the actual date and amount, plus a reminder and a quick "Record salary" button from the payday and estimated amount in settings; see #85 |
+| R23 (O2, content part) | Reports | Which reports are needed to learn from history? | Owner, 2026-12-01: the first version has per-need trends across periods, variance patterns, and balance development (A, C, D); spending per category (B) and shortfall patterns (E) are deferred; see #86 |
+| R24 (O2, form part) | Reports | How are reports displayed? | Owner, 2026-12-01: table and chart; the chart library is a new dependency not yet chosen; see #87 |
+| R25 (O1) | Period Close and history | For backdated entries, is the reference report by event date or recording period? | Owner, 2026-12-01: base figures by recording period (matching the snapshot), backdated cells flagged, and a "show by event date" button; see #88 |
+| R26 (O2, release part) | Reports | In which release is module 11 built? | Owner, 2026-12-01: Release 3, and notifications (module 09) shift to Release 4; see #89 |
+| R27 (O22) | Reliability | Backup details? | Owner, 2026-12-01: keep 30 days only; off-VPS copy to Google Drive or Dropbox; manual download in two formats (.sql.gz and ZIP of CSVs); email if the automatic backup fails; see #90 |
+| R28 (O2) | Reports | Chart library? | Owner, 2026-12-01: Chart.js with react-chartjs-2; see #91 |
 
-Pertanyaan yang belum dijawab pemilik, dalam format klarifikasi. Pindahkan ke "Terjawab" setelah dijawab; jangan diubah menjadi asumsi.
+## Still Open
 
-_(tidak ada)_
+Questions the owner has not yet answered, in clarification format. Move them to "Answered" once answered; do not turn them into assumptions.
 
-## Asumsi (belum dikonfirmasi)
+_(none)_
 
-_(semua asumsi pada daftar ini sudah dikonfirmasi, lihat #91, #92, #93)_
+## Assumptions (not yet confirmed)
+
+_(all assumptions in this list have been confirmed, see #91, #92, #93)_

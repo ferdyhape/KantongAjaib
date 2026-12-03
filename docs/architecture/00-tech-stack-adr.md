@@ -1,54 +1,56 @@
-# ADR-001: Keputusan Teknologi — Kantong Ajaib
+# ADR-001: Technology Decision — Kantong Ajaib
 
-**Status:** Sebagian diputuskan (tertunda: hosting detail, pustaka PDF)  ·  **Tanggal:** 2026-12-01  ·  **Diputuskan oleh:** pemilik
+**Status:** Partially decided (deferred: detailed hosting, PDF library)  ·  **Date:** 2026-12-01  ·  **Decided by:** the owner
 
-## Konteks
+## Context
 
-Kantong Ajaib mengurusi perpindahan uang dan riwayat yang tidak boleh keliru, dikerjakan sendirian oleh pemilik dibantu Claude Code dan Copilot. Pemilik kuat di Laravel, belum menguasai keluarga JavaScript, dan ingin belajar React dan TypeScript lewat proyek ini (Keputusan #60). Pemilik meminta teknologi yang ringan dengan setup mudah, dan SPA penuh yang mulus. MySQL sudah terpasang di mesin lokal dan VPS pemilik.
+Kantong Ajaib handles money movements and history that must never be wrong. The owner builds it alone, assisted by Claude Code and Copilot. The owner is strong in Laravel, has not yet mastered the JavaScript family, and wants to learn React and TypeScript through this project (Decision #60). The owner asked for lightweight technology that is easy to set up, and for a smooth full SPA. MySQL is already installed on the owner's local machine and VPS.
 
-Batasan dari pemilik (bukan pilihan):
+Constraints from the owner (not choices):
 
-- Backend **Laravel** sebagai API, database **MySQL**, front-end **React + TypeScript** sebagai SPA penuh dan PWA, **online-first**.
-- Satu repo (`backend/` dan `frontend/`), satu server.
-- Seluruh aturan bisnis berada di server; SPA hanya menampilkan dan mengirim niat pengguna.
-- Notifikasi lewat email SMTP dan di dalam app; tidak ada push (Keputusan #22, #64).
-- Satu akun dulu, desain siap multiuser (Keputusan #51).
+- **Laravel** backend as an API, **MySQL** database, **React + TypeScript** front end as a full SPA and PWA, **online-first**.
+- One repo (`backend/` and `frontend/`), one server.
+- All business rules live on the server; the SPA only displays and sends the user's intent.
+- Notifications through SMTP email and in the app; no push (Decisions #22, #64).
+- A single account at first, with a design that is ready for multiple users (Decision #51).
 
-## Keputusan
+## Decision
 
-**Opsi terpilih:** Aplikasi Laravel (API) + database MySQL, melayani SPA React + TypeScript yang disajikan dari server yang sama.
+**Chosen option:** a Laravel application (API) + MySQL database, serving a React + TypeScript SPA delivered from the same server.
 
-- Pemasangan ringan: satu server menyajikan hasil build SPA dan API di `/api`.
-- Aturan kantong, urutan penutup kekurangan, Tutup Bulan, dan penguncian bulan hanya diterapkan di server dalam transaksi database atomik.
-- PWA online-first: kerangka SPA dan data baca di-cache; pencatatan butuh koneksi. Kerja offline penuh di luar lingkup awal (Keputusan #58).
-- Penjadwal dan email dijalankan oleh Laravel di server (penjadwal bawaan dan surel SMTP).
+- Lightweight deployment: one server serves the SPA build and the API under `/api`.
+- Pocket rules, the shortfall-coverage order, Close period, and month locking are applied only on the server, inside atomic database transactions.
+- Online-first PWA: the SPA shell and read data are cached; recording needs a connection. Full offline work is outside the initial scope (Decision #58).
+- The scheduler and email run on the server through Laravel (built-in scheduler and SMTP mail).
 
-## Opsi yang Dipertimbangkan
+## Options Considered
 
-Semua penilaian ini `[hunch]`, tanpa pengukuran.
+All of these assessments are `[hunch]`, with no measurements.
 
-- **Database berkas tertanam vs database server (MySQL).** Berkas tertanam paling mudah dipasang, tetapi kurang siap untuk penulisan bersamaan (penjadwal dan permintaan web) dan multiuser. Dipilih MySQL karena sudah terpasang, familiar bagi pemilik, tipe data lebih ketat, dan siap multiuser.
-- **Cara menyajikan tampilan.** Blade + Alpine.js, Livewire, Inertia + React, dan SPA penuh. Pemilik pernah merasakan Inertia kurang mulus dan ingin SPA penuh, jadi dipilih SPA React + TypeScript.
-- **Backend Node + TypeScript vs Laravel.** Node memberi satu bahasa di seluruh app, tetapi fondasi (penjadwal, email, migrasi, login) harus dirakit sendiri dan bagian paling berisiko (aturan uang) ditulis di bahasa yang belum dikuasai pemilik. Dipilih Laravel agar belajar terkonsentrasi di tampilan, tempat kesalahan murah.
-- **Dua repo terpisah dan dua deploy:** lebih berat tanpa manfaat bagi satu pengguna; tidak dipilih.
+- **Embedded file database vs. server database (MySQL).** An embedded file database is the easiest to deploy, but is less ready for concurrent writes (scheduler and web requests) and for multiple users. MySQL was chosen because it is already installed, familiar to the owner, has stricter data types, and is multiuser-ready.
+- **How to serve the UI.** Blade + Alpine.js, Livewire, Inertia + React, and a full SPA. The owner found Inertia less smooth and wants a full SPA, so a React + TypeScript SPA was chosen.
+- **Node + TypeScript backend vs. Laravel.** Node gives one language across the app, but the foundations (scheduler, email, migrations, login) would have to be assembled by hand, and the riskiest part (the money rules) would be written in a language the owner has not mastered. Laravel was chosen so that the learning concentrates in the UI, where mistakes are cheap.
+- **Two separate repos and two deploys:** heavier with no benefit for a single user; not chosen.
 
-## Pustaka / Dependensi
+## Libraries / Dependencies
 
-Dimandatkan atau dikonfirmasi pemilik: Laravel, MySQL, React, TypeScript.
+Mandated or confirmed by the owner: Laravel, MySQL, React, TypeScript.
 
-Dikonfirmasi (#94): Vite sebagai alat build front-end, pustaka pengambilan data dengan cache di sisi klien untuk pembaruan optimistik, autentikasi sesi cookie Laravel (Sanctum), plugin PWA untuk Vite.
+Confirmed (#94): Vite as the front-end build tool, a data-fetching library with client-side caching for optimistic updates, Laravel cookie-session authentication (Sanctum), and a PWA plugin for Vite.
 
-Dikonfirmasi pemilik 2026-12-01 (Keputusan #94): Laravel 13 di PHP 8.3, Composer 2.8, Node 22, MySQL 8.0; front-end Vite + React 19 + TypeScript, TanStack Query, React Router, vite-plugin-pwa; autentikasi Sanctum sesi cookie; alat uji Pest (backend) dan Vitest + React Testing Library (front-end). Versi persis tercatat di composer.lock dan package-lock.json.
+Confirmed by the owner on 2026-12-01 (Decision #94): Laravel 13 on PHP 8.3, Composer 2.8, Node 22, MySQL 8.0; front end Vite + React 19 + TypeScript, TanStack Query, React Router, vite-plugin-pwa; Sanctum cookie-session authentication; test tools Pest (backend) and Vitest + React Testing Library (front end). Exact versions are recorded in composer.lock and package-lock.json.
 
-Pustaka grafik untuk laporan (modul 11, Keputusan #87, #91): Chart.js dengan react-chartjs-2 (dipasang di Rilis 3).
+Chart library for reports (module 11, Decisions #87, #91): Chart.js with react-chartjs-2 (installed in Release 3).
 
-## Konsekuensi & Butir Tindakan
+Internationalization (Indonesian and English): `react-i18next` on the front end and Laravel's built-in `lang/` files on the backend; see [01-architecture-overview.md](01-architecture-overview.md) section 8.
 
-- Dua rantai alat kerja (PHP/Composer dan JavaScript/npm). Alur build dan uji harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.
-- Kontrak API antara SPA dan server harus dijaga; validasi input di dua tempat (SPA untuk kenyamanan, server untuk keamanan).
-- Penjadwal perlu dijalankan sebagai layanan di server dan hidup lagi otomatis bila mati.
-- **Cadangan** (Keputusan #82): cadangan otomatis harian di server (di VPS dan di luar VPS) plus tombol unduh cadangan manual di app; pemulihan wajib diuji sebelum data nyata dipakai. Detail (Keputusan #90): simpan 30 hari; salinan di luar VPS ke Google Drive atau Dropbox (dipilih di Fase 0); unduhan manual berformat .sql.gz dan ZIP CSV per tabel; email ke pemilik bila cadangan otomatis gagal.
-- **Ekspor** (Keputusan #83): log ke CSV, ringkasan periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`). Pustaka pembuat PDF ditunda sampai fase ekspor (Keputusan #94).
-- Alat uji: Pest (backend, `php artisan test`) dan Vitest (front-end, `npm test`) (Keputusan #94).
-- Kredensial SMTP dan rahasia lain disimpan di konfigurasi server (environment), tidak di repo dan tidak di database (Keputusan #24).
-- Login email dan kata sandi; pendaftaran di app dengan verifikasi email OTP dan pemulihan lewat email (Keputusan #76 diubah oleh revision log #174); `account:create` tetap ada sebagai cadangan. Perintah pembuatan akun harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.
+## Consequences & Action Items
+
+- Two toolchains (PHP/Composer and JavaScript/npm). The build and test flow must be documented in [codebase-map.md](../development/codebase-map.md) once code exists.
+- The API contract between the SPA and the server must be maintained; input is validated in two places (the SPA for convenience, the server for security).
+- The scheduler must run as a service on the server and restart automatically if it dies.
+- **Backup** (Decision #82): automatic daily backup on the server (on the VPS and off the VPS) plus a manual backup download button in the app; restoring must be tested before real data is used. Details (Decision #90): keep 30 days; the off-VPS copy goes to Google Drive or Dropbox (chosen in Phase 0); manual download as .sql.gz and a ZIP of CSVs per table; email the owner if the automatic backup fails.
+- **Export** (Decision #83): log to CSV, period summary to CSV and to an easy-to-read form (PDF `(assumed, confirm)`). The PDF generator library is deferred until the export phase (Decision #94).
+- Test tools: Pest (backend, `php artisan test`) and Vitest (front end, `npm test`) (Decision #94).
+- SMTP credentials and other secrets are kept in the server configuration (environment), not in the repo and not in the database (Decision #24).
+- Login with email and password; in-app registration with email OTP verification and recovery by email (Decision #76, amended by revision log #174); `account:create` remains as a fallback. The account-creation command must be documented in [codebase-map.md](../development/codebase-map.md) once code exists.

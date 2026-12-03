@@ -1,42 +1,46 @@
 # PRD: Kantong Ajaib
 
-> Bagian dari dokumentasi proyek, lihat [docs/INDEX.md](../INDEX.md).
+> Part of the project documentation, see [docs/INDEX.md](../INDEX.md).
 
-Kebutuhan yang diterjemahkan dari [spesifikasi](../spec/specification.md), dipecah per modul.
+Requirements translated from the [specification](../spec/specification.md), split per module.
 
-**Mulai dari sini:** [00-overview.md](00-overview.md).
+**Start here:** [00-overview.md](00-overview.md).
 
-**Status pertanyaan terbuka:** semua pertanyaan di catatan diskusi (#1–#56) terjawab; semua pertanyaan terjawab (O1 sampai O22), lihat [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
+**Open question status:** all questions in the discussion notes (#1–#56) are answered; all questions are answered (O1 to O22), see [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md).
 
-## Daftar Modul
+## Module List
 
-Daftar modul dan lingkup rilis dikonfirmasi pemilik pada 2026-12-01 (Keputusan #74 dan #75). **Draf berkas semua modul sudah dibuat** (menunggu review pemilik): modul 01 sampai 11. Modul 11 (laporan) sudah punya isi versi pertama (Keputusan #86) dan ditempatkan di Rilis 3 (Keputusan #89).
+The module list and release scope were confirmed by the owner on 2026-12-01 (Decisions #74 and #75). **Draft files for all modules have been created** (awaiting owner review): modules 01 to 11. Module 11 (reports) has first-version content (Decision #86) and is placed in Release 3 (Decision #89).
 
-| # | Berkas (rencana) | Modul | Isi | Bagian spesifikasi | Rilis |
+| # | File | Module | Contents | Specification section | Release |
 | --- | --- | --- | --- | --- | --- |
-| 00 | [00-overview.md](00-overview.md) | Ringkasan | — | — | — |
-| 99 | [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md) | Pertanyaan terbuka & asumsi | — | — | — |
-| 01 | [01-data-master.md](01-data-master.md) | Data master | Kebutuhan, kategori | 4, 5 | 1 |
-| 02 | [02-kantong-dan-log.md](02-kantong-dan-log.md) | Kantong dan log | Dompet Utama, kantong, saldo awal, log append-only | 3, 13 | 1 |
-| 03 | [03-jatah-token-bulanan.md](03-jatah-token-bulanan.md) | Jatah token bulanan | Draf, sumber draf, baris tabungan, ubah jatah | 6 | 1 |
-| 04 | [04-pencatatan-transaksi.md](04-pencatatan-transaksi.md) | Pencatatan transaksi | Token, kembalian, tekor, token tambahan, Other | 4, 7 | 1 |
-| 05 | [05-penutup-kekurangan-dan-pinjaman.md](05-penutup-kekurangan-dan-pinjaman.md) | Penutup kekurangan dan pinjaman | Urutan, dialog, pinjaman tabungan | 8 | 1 |
-| 06 | [06-kantong-sisa-dan-tabungan.md](06-kantong-sisa-dan-tabungan.md) | Kantong Sisa dan Tabungan | Pecahan, target, tarik, pindah | 9, 10 | 1 |
-| 07 | [07-biaya-tetap.md](07-biaya-tetap.md) | Biaya tetap | Cara bayar, dana tagihan, reminder | 11 | 2 |
-| 08 | [08-tutup-bulan-dan-riwayat.md](08-tutup-bulan-dan-riwayat.md) | Tutup Bulan dan riwayat | Ringkasan potret, penguncian periode | 12 | 2 |
-| 09 | [09-notifikasi.md](09-notifikasi.md) | Notifikasi dan pengaturannya | Di dalam app, email, ambang | 14 | 4 |
-| 10 | [10-akun-dan-pengaturan.md](10-akun-dan-pengaturan.md) | Akun dan pengaturan | Login, tanggal mulai periode, email, konfigurasi | 2, 12, 14 | 1 |
-| 11 | [11-laporan.md](11-laporan.md) | Laporan | Tren per kebutuhan, pola selisih, perkembangan saldo (versi pertama) | 12 | 3 |
+| 00 | [00-overview.md](00-overview.md) | Overview | — | — | — |
+| 99 | [99-open-questions-and-assumptions.md](99-open-questions-and-assumptions.md) | Open questions & assumptions | — | — | — |
+| 01 | [01-data-master.md](01-data-master.md) | Master data | Needs, categories | 4, 5 | 1 |
+| 02 | [02-pockets-and-log.md](02-pockets-and-log.md) | Pockets and log | Main Wallet, pockets, opening balance, append-only log | 3, 13 | 1 |
+| 03 | [03-monthly-allotment-tokens.md](03-monthly-allotment-tokens.md) | Monthly allotment tokens | Drafts, draft sources, savings rows, changing the allotment | 6 | 1 |
+| 04 | [04-recording-transactions.md](04-recording-transactions.md) | Recording transactions | Token, change, shortfall, extra token, Other | 4, 7 | 1 |
+| 05 | [05-shortfall-and-loans.md](05-shortfall-and-loans.md) | Shortfall coverage and loans | Order, dialogs, savings loans | 8 | 1 |
+| 06 | [06-leftover-pocket-and-savings.md](06-leftover-pocket-and-savings.md) | Leftover Pocket and Savings | Buckets, targets, withdrawals, transfers | 9, 10 | 1 |
+| 07 | [07-fixed-bills.md](07-fixed-bills.md) | Fixed bills | Pay methods, bill fund, reminder | 11 | 2 |
+| 08 | [08-period-close-and-history.md](08-period-close-and-history.md) | Period Close and history | Snapshot summary, period lock | 12 | 2 |
+| 09 | [09-notifications.md](09-notifications.md) | Notifications and their settings | In-app, email, thresholds | 14 | 4 |
+| 10 | [10-accounts-and-settings.md](10-accounts-and-settings.md) | Accounts and settings | Login, period start date, email, configuration | 2, 12, 14 | 1 |
+| 11 | [11-reports.md](11-reports.md) | Reports | Per-need trends, variance patterns, balance development (first version) | 12 | 3 |
 
-## Struktur Setiap Berkas Modul
+## Structure of Each Module File
 
-Ringkasan → Cerita Pengguna & Kriteria Penerimaan → Kebutuhan Fungsional → Kebutuhan Non-Fungsional → Dependensi → Pertanyaan Terbuka → Asumsi dan celah. Semua berkas modul dibuat dari templat modul; templat `_module.md` sudah dihapus setelah modul terakhir dibuat. Untuk modul baru, salin struktur dari salah satu berkas modul yang ada.
+Summary → User Stories & Acceptance Criteria → Functional Requirements → Non-Functional Requirements → Dependencies → Open Questions → Assumptions and gaps. All module files were created from the module template; the `_module.md` template was deleted after the last module was created. For a new module, copy the structure from one of the existing module files.
 
-## Lingkup Rilis
+## Release Scope
 
-Bertahap, empat rilis, dikonfirmasi pemilik (Keputusan #75, diubah oleh #89):
+Phased, four releases, confirmed by the owner (Decision #75, changed by #89):
 
-- **Rilis 1, inti uang:** modul 10, 01, 02, 03, 04, 05, 06. Pemilik bisa membagi gaji, mencatat pemakaian token, dan menutup kekurangan. Notifikasi belum ada.
-- **Rilis 2:** modul 07 dan 08 (biaya tetap, Tutup Bulan dan riwayat). Harus selesai sebelum periode pertama berakhir, karena jatah baru tidak bisa dibuat sebelum periode lama ditutup (Keputusan #34).
-- **Rilis 3:** modul 11 (laporan: tren per kebutuhan, pola selisih, perkembangan saldo; tabel dan grafik). Butuh beberapa periode data agar tren terlihat; dibangun sesudah Rilis 2, sehingga potret ringkasan tersedia (Keputusan #86, #89).
-- **Rilis 4:** modul 09 (notifikasi di dalam app dan email). Sebelum Rilis 4, pengingat hanya berupa penanda di layar (Keputusan #89).
+- **Release 1, core money:** modules 10, 01, 02, 03, 04, 05, 06. The owner can split the salary, record token usage, and cover shortfalls. Notifications do not exist yet.
+- **Release 2:** modules 07 and 08 (fixed bills, Period Close and history). Must be finished before the first period ends, because a new allotment cannot be created before the old period is closed (Decision #34).
+- **Release 3:** module 11 (reports: per-need trends, variance patterns, balance development; tables and charts). It needs several periods of data for trends to show; built after Release 2, so summary snapshots are available (Decisions #86, #89).
+- **Release 4:** module 09 (in-app and email notifications). Before Release 4, reminders are only on-screen markers (Decision #89).
+
+## Language and Terminology
+
+These documents use the app's English vocabulary (pocket, allotment, token, shortfall, leftover, bucket, period close). The glossary of Indonesian-to-English terms is in [docs/development/rombak-inggris/02-glosarium.md](../development/rombak-inggris/02-glosarium.md). Decision numbers (#N) and open-question numbers (O-N) are unchanged.

@@ -1,127 +1,128 @@
-# Roadmap Development — Kantong Ajaib
+# Development Roadmap — Kantong Ajaib
 
-**Status:** Draft · **Terkait:** [checklist.md](checklist.md), [git-workflow.md](git-workflow.md), [revision-log.md](revision-log.md)
+**Status:** Draft · **Related:** [checklist.md](checklist.md), [git-workflow.md](git-workflow.md), [revision-log.md](revision-log.md)
 
-Fase diurutkan berdasarkan **dependensi modul**, bukan prioritas bisnis.
+Phases are ordered by **module dependency**, not business priority.
 
-> **Aturan bagian:** fase yang belum dikonfirmasi pemilik ditandai `Status: belum dikonfirmasi`; fase yang tidak berlaku ditandai `Tidak berlaku — diputuskan …`. Isi fase hanya dari jawaban pemilik dan stack yang dikonfirmasi.
+> **Section rule:** phases the owner has not confirmed are marked `Status: not confirmed`; phases that do not apply are marked `Not applicable — decided …`. Fill in a phase only from the owner's answers and the confirmed stack.
 
-## Cara Memakai
+## How to Use
 
-- Tiap fase punya tujuan, modul PRD, dependensi, dan Definisi Selesai.
-- Pelacakan per fase di sini; rincian tugas di [checklist.md](checklist.md); keputusan ke revision log SEBELUM menulis kode; kemajuan ke work log.
+- Each phase has a goal, PRD modules, dependencies, and a Definition of Done.
+- Track per phase here; task detail lives in [checklist.md](checklist.md); decisions go to the revision log BEFORE writing code; progress goes to the work log.
 
-## Yang Sudah Dikonfirmasi dan Yang Belum
+## What Is Confirmed and What Is Not
 
-- **Dikonfirmasi pemilik (2026-12-01):** daftar modul dan pembagian empat rilis (Keputusan #74, #75, dan #89 yang menempatkan laporan di Rilis 3 dan notifikasi di Rilis 4), lihat [PRD README](../prd/README.md).
-- **Belum dikonfirmasi `(assumed, confirm)`:** pecahan fase dan urutan modul di dalam Rilis 1, yang kususun dari dependensi: Akun dan pengaturan dulu sebagai dasar, lalu data master dan kantong, lalu Kantong Sisa dan Tabungan (dibutuhkan jatah dan penutup kekurangan), lalu jatah, lalu transaksi dan penutup kekurangan.
-- **Belum diisi:** butir tugas dan Definisi Selesai tiap fase (menunggu PRD per modul).
+- **Confirmed by the owner (2026-12-01):** the module list and the split into four releases (Decisions #74, #75, and #89, which puts reports in Release 3 and notifications in Release 4); see the [PRD README](../prd/README.md).
+- **Not confirmed `(assumed, confirm)`:** the phase breakdown and the module order inside Release 1, which I derived from dependencies: Accounts and settings first as the foundation, then master data and pockets, then the Leftover Pocket and Savings (needed by the allotment and shortfall coverage), then the allotment, then transactions and shortfall coverage.
+- **Not filled in:** task items and the Definition of Done for each phase (waiting for the per-module PRDs).
 
-## Fase 0 — Setup `Status: dikonfirmasi (#94), sedang dikerjakan`
+## Phase 0 — Setup `Status: confirmed (#94), in progress`
 
-**Tujuan:** menyiapkan fondasi proyek untuk stack yang dikonfirmasi.
-- [ ] Buat `backend/` (Laravel) dan `frontend/` (React + TypeScript), koneksi ke MySQL lokal.
-- [ ] Putuskan dan catat versi serta pustaka di [ADR-001](../architecture/00-tech-stack-adr.md).
-- [ ] Buat branch `develop` dan atur remote.
-- [ ] Siapkan cadangan otomatis harian (di VPS dan di luar VPS) dan uji pemulihannya sebelum data nyata dipakai (Keputusan #82).
+**Goal:** prepare the project foundation for the confirmed stack.
+- [ ] Create `backend/` (Laravel) and `frontend/` (React + TypeScript), connected to a local MySQL.
+- [ ] Decide and record versions and libraries in [ADR-001](../architecture/00-tech-stack-adr.md).
+- [ ] Create the `develop` branch and set up the remote.
+- [ ] Set up daily automatic backups (on the VPS and off the VPS) and test restoring them before real data is used (Decision #82).
 
-**Definisi Selesai** `(assumed, confirm)`: app kosong berjalan di lokal; `backend/` melayani `/api/health` dan lolos uji Pest; `frontend/` memanggil endpoint itu lewat TanStack Query dan lolos uji Vitest; cadangan otomatis dan uji pemulihan menyusul sebelum data nyata dipakai.
+**Definition of Done** `(assumed, confirm)`: the empty app runs locally; `backend/` serves `/api/health` and passes the Pest tests; `frontend/` calls that endpoint through TanStack Query and passes the Vitest tests; automatic backup and the restore test follow before real data is used.
 
-## Rilis 1 — Inti Uang `Status: urutan fase belum dikonfirmasi`
+## Release 1 — Money Core `Status: phase order not confirmed`
 
-Rilis 1 selesai bila pemilik bisa memakai app dari gaji sampai pencatatan harian dan penutup kekurangan, tanpa notifikasi.
+Release 1 is done when the owner can use the app from salary through daily recording and shortfall coverage, without notifications.
 
-### Fase 1 — Akun dan pengaturan
-**PRD modul:** 10. **Dependensi:** Fase 0. **Definisi Selesai:** pemilik bisa login/logout, menyimpan dan membaca pengaturan (tanggal mulai 1-28, email, ambang, zona waktu, jam, gajian), tanpa login API menolak; akun dibuat lewat perintah server (assumed, confirm).
-- [x] API login/logout/me (Sanctum cookie) dan pengaturan, dengan tes Pest
-- [x] Perintah account:create dan account:reset-password (#76)
-- [x] Layar masuk dan pengaturan di SPA, dengan tes Vitest
-- [x] Tombol unduh cadangan (.sql.gz dan ZIP CSV, #90)
-- [ ] Uji manual end-to-end di browser dan konfirmasi pemilik
+### Phase 1 — Accounts and settings
+**PRD module:** 10. **Dependencies:** Phase 0. **Definition of Done:** the owner can sign in/out and save and read settings (start day 1-28, email, thresholds, time zone, time, payday); the API rejects requests without a login; accounts are created through a server command (assumed, confirm).
+- [x] Login/logout/me API (Sanctum cookie) and settings, with Pest tests
+- [x] `account:create` and `account:reset-password` commands (#76)
+- [x] Sign-in and settings screens in the SPA, with Vitest tests
+- [x] Backup download buttons (.sql.gz and CSV ZIP, #90)
+- [ ] Manual end-to-end test in the browser and owner confirmation
 
-### Fase 2 — Data master dan kantong `Status: lingkup dikonfirmasi (#98), sedang dikerjakan`
-**PRD modul:** 01, 02. **Dependensi:** Fase 1. **Definisi Selesai:** pemilik bisa membuat, mengubah, dan mengarsipkan kategori dan kebutuhan (tanpa hapus permanen); kategori awal ter-seed; tiap kebutuhan punya Kantong Token (atau Tekor); daftar kantong menampilkan saldo yang dihitung dari log; log tidak bisa diubah atau dihapus (dijaga di database); semua lolos tes Pest dan Vitest.
-- [x] Migrasi, model, dan seed (kategori, kebutuhan, kantong, log)
-- [x] API kategori, kebutuhan, kantong, log, dengan tes Pest
-- [x] Layar kelola kebutuhan dan kantong di Beranda (kategori baru lewat API; layar kategori menyusul), dengan tes Vitest
-- [ ] Uji manual dan konfirmasi pemilik
+### Phase 2 — Master data and pockets `Status: scope confirmed (#98), in progress`
+**PRD modules:** 01, 02. **Dependencies:** Phase 1. **Definition of Done:** the owner can create, edit, and archive categories and needs (no permanent delete); the initial categories are seeded; each need has a Token Pocket (or Shortfall); the pocket list shows balances computed from the log; the log cannot be edited or deleted (enforced in the database); all of it passes the Pest and Vitest tests.
+- [x] Migrations, models, and seeds (categories, needs, pockets, log)
+- [x] Category, need, pocket, and log APIs, with Pest tests
+- [x] Screens to manage needs and pockets on Home (new categories via the API; a category screen follows), with Vitest tests
+- [ ] Manual test and owner confirmation
 
-### Fase 3 — Kantong Sisa dan Tabungan Status: lingkup dikonfirmasi (#103), sedang dikerjakan`n**PRD modul:** 06. **Dependensi:** Fase 2. **Definisi Selesai:** pemilik bisa membuat, mengubah, menargetkan, dan mengarsipkan (saldo nol) pecahan tabungan; memindahkan uang Dompet Utama ke pecahan, antar pecahan, dan dari Kantong Sisa ke Dompet Utama atau pecahan; menarik Kantong Sisa untuk Keluar atau Other; semuanya atomik dan tercatat di log; tab Tabungan menampilkan pecahan dan Kantong Sisa; lolos tes Pest dan Vitest. Angka Pinjaman menyusul di Fase 5.
-- [x] Migrasi dan API pecahan tabungan
-- [x] API Pindah dan tarik Kantong Sisa, dengan tes Pest
-- [x] Tab Tabungan di SPA, dengan tes Vitest
-- [ ] Uji manual dan konfirmasi pemilik
+### Phase 3 — Leftover Pocket and Savings `Status: scope confirmed (#103), in progress`
+**PRD module:** 06. **Dependencies:** Phase 2. **Definition of Done:** the owner can create, edit, set targets for, and archive (zero balance) savings buckets; move money from the Main Wallet to a bucket, between buckets, and from the Leftover Pocket to the Main Wallet or a bucket; withdraw from the Leftover Pocket for an Expense or Other; all of it is atomic and recorded in the log; the Savings tab shows the buckets and the Leftover Pocket; passes the Pest and Vitest tests. The Loans figure follows in Phase 5.
+- [x] Migrations and savings bucket API
+- [x] Transfer and Leftover Pocket withdrawal API, with Pest tests
+- [x] Savings tab in the SPA, with Vitest tests
+- [ ] Manual test and owner confirmation
 
-### Fase 4 — Jatah token bulanan Status: lingkup dikonfirmasi (#104), sedang dikerjakan
-**PRD modul:** 03. **Dependensi:** Fase 2, 3 (baris tabungan memakai pecahan). **Definisi Selesai:** pemilik bisa menyusun draf jatah (dari nol, salin periode lalu, template), menyimpan dan melanjutkannya, menyetujui sehingga uang berpindah atomik dari Dompet Utama ke kantong kebutuhan dan pecahan (ditolak bila melebihi saldo atau periode sebelumnya belum ditutup), menyimpan template, serta menambah atau mengurangi jatah di tengah periode; layar Jatah dibuka dari Beranda; lolos tes Pest dan Vitest. Dialog pinjaman menyusul di Fase 5.
-- [x] Migrasi, periode, dan API jatah dengan tes Pest
-- [x] Halaman Jatah di SPA dengan tes Vitest
-- [ ] Uji manual dan konfirmasi pemilik
+### Phase 4 — Monthly allotment tokens `Status: scope confirmed (#104), in progress`
+**PRD module:** 03. **Dependencies:** Phase 2, 3 (savings lines use buckets). **Definition of Done:** the owner can build a draft allotment (from scratch, copy the previous period, template), save and resume it, and approve it so that money moves atomically from the Main Wallet to the need pockets and buckets (rejected if it exceeds the balance or the previous period is not closed), save a template, and add or reduce the allotment mid-period; the Allotment screen opens from Home; passes the Pest and Vitest tests. The loan dialog follows in Phase 5.
+- [x] Migrations, periods, and allotment API with Pest tests
+- [x] Allotment page in the SPA with Vitest tests
+- [ ] Manual test and owner confirmation
 
-### Fase 5 — Pencatatan transaksi dan penutup kekurangan
-**PRD modul:** 04, 05. **Dependensi:** Fase 2, 3, 4. **Definisi Selesai:** pemilik bisa mencatat pemakaian token (kembalian ke Kantong Sisa, tekor dan token tambahan lewat dialog penutup kekurangan), pengeluaran Other, transaksi susulan, mencatat dan membatalkan lewat entri pembalik; pinjaman dari tabungan tercatat minus dan bisa dikembalikan manual; semuanya atomik dan tercatat di log; lolos tes Pest dan Vitest (#105).
-- [x] Migrasi dan API transaksi, penutup kekurangan, pinjaman dengan tes Pest
-- [x] Sheet Catat transaksi, dialog penutup, Pinjaman, dan Riwayat di SPA dengan tes Vitest
-- [ ] Uji manual dan konfirmasi pemilik
+### Phase 5 — Recording transactions and shortfall coverage
+**PRD modules:** 04, 05. **Dependencies:** Phase 2, 3, 4. **Definition of Done:** the owner can record token use (change to the Leftover Pocket, shortfall and extra tokens through the shortfall coverage dialog), Other expenses, and backdated transactions, and can record and cancel through a reversing entry; a loan from savings is recorded as negative and can be repaid manually; all of it is atomic and recorded in the log; passes the Pest and Vitest tests (#105).
+- [x] Migrations and API for transactions, shortfall coverage, and loans with Pest tests
+- [x] Record transaction sheet, coverage dialog, Loans, and History in the SPA with Vitest tests
+- [ ] Manual test and owner confirmation
 
-## Rilis 2 — Biaya Tetap dan Tutup Bulan `Status: belum dikonfirmasi`
+## Release 2 — Fixed Bills and Close Period `Status: not confirmed`
 
-Harus selesai sebelum periode pertama berakhir (Keputusan #34).
+Must be done before the first period ends (Decision #34).
 
-### Fase 6 — Biaya tetap
-**PRD modul:** 07. **Dependensi:** Fase 2, 5. Pengingat jatuh tempo memakai notifikasi (Rilis 4), jadi reminder dana tagihan di dalam app dulu. **Definisi Selesai:** pemilik bisa menandai kebutuhan tetap dengan cara bayar langsung atau token, melihat daftar tagihan periode berjalan beserta status dan jatuh tempo (bisa diubah per periode), mencatat pembayaran dengan nominal bebas, dan mendapat reminder dana tagihan sekali per hari sebelum tindakan yang menurunkan Dompet Utama di bawahnya; lolos tes Pest dan Vitest (#107).
-- [x] Migrasi dan API tagihan, dana tagihan, reminder dengan tes Pest
-- [x] Layar Tagihan, dialog reminder, perkiraan nominal di form kebutuhan, dan dua butir tertunda Fase 5 di SPA dengan tes Vitest
-- [ ] Uji manual dan konfirmasi pemilik
+### Phase 6 — Fixed bills
+**PRD module:** 07. **Dependencies:** Phase 2, 5. Due-date reminders use notifications (Release 4), so for now the bill fund reminder lives inside the app. **Definition of Done:** the owner can mark fixed needs with direct payment or token, see the current period's bill list with status and due date (editable per period), record payments with a free amount, and get the bill fund reminder once per day before an action that lowers the Main Wallet below it; passes the Pest and Vitest tests (#107).
+- [x] Migrations and API for bills, the bill fund, and the reminder with Pest tests
+- [x] Bills screen, reminder dialog, estimated amount in the need form, and the two items deferred from Phase 5 in the SPA with Vitest tests
+- [ ] Manual test and owner confirmation
 
-### Fase 7 — Tutup Bulan dan riwayat
-**PRD modul:** 08. **Dependensi:** Fase 2 sampai 6. **Definisi Selesai:** Tutup Bulan manual berjalan atomik dengan potret ringkasan tersimpan, periode terkunci, riwayat dapat dibuka kembali, dan ekspor CSV (keputusan #109).
-- [x] Backend: pratinjau dan penutupan periode (sisa token dan Tekor ke Sisa, pecahan Utama, closed_at, potret) dengan tes Pest.
-- [x] Kunci periode tertutup dan peringatan tagihan token belum dibayar.
-- [x] SPA: layar Tutup Bulan, riwayat dan detail potret, penanda akhir periode di Beranda, ekspor CSV, dengan tes Vitest.
-- [x] Seeder dapat menyiapkan periode yang bisa ditutup; pemilik menguji manual.
+### Phase 7 — Close period and history
+**PRD module:** 08. **Dependencies:** Phase 2 through 6. **Definition of Done:** a manual Close period runs atomically with a stored summary snapshot, the period is locked, history can be reopened, and CSV export works (decision #109).
+- [x] Backend: preview and period close (leftover tokens and Shortfall to the Leftover Pocket, Main buckets, closed_at, snapshot) with Pest tests.
+- [x] Lock on closed periods and a warning for unpaid token bills.
+- [x] SPA: Close Period screen, history and snapshot detail, period-end marker on Home, CSV export, with Vitest tests.
+- [x] The seeder can prepare a period that can be closed; the owner tests manually.
 
-## Rilis 3 — Laporan `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
+## Release 3 — Reports `Status: release order confirmed (#89), phase contents not yet`
 
-Laporan butuh beberapa periode ditutup agar tren terlihat; dibangun sesudah Rilis 2 supaya potret ringkasan tersedia.
+Reports need several closed periods for trends to show; built after Release 2 so summary snapshots exist.
 
-### Fase 8 — Laporan lintas periode
-**PRD modul:** 11. **Dependensi:** Fase 7 (potret ringkasan), 2 sampai 6. Keputusan pustaka grafik (dependensi baru) diambil di awal fase ini (O2). **Definisi Selesai (#110):**
-- [x] Backend: laporan A (tren per kebutuhan), C (selisih), D (saldo) dari log dan potret, rentang periode, tanda susulan, mode tanggal kejadian, periode berjalan sementara; tidak mengubah data
-- [x] SPA: layar Laporan (tabel dan grafik Chart.js, pilihan cepat dan bebas, responsif HP)
-- [x] Seeder demo punya cukup periode tertutup untuk melihat tren (DemoSeeder: 5 bulan, 4 ditutup)
-- [x] Tes Pest dan Vitest lulus
+### Phase 8 — Cross-period reports
+**PRD module:** 11. **Dependencies:** Phase 7 (summary snapshots), 2 through 6. The chart library decision (a new dependency) is made at the start of this phase (O2). **Definition of Done (#110):**
+- [x] Backend: report A (trend per need), C (variance), D (balance) from the log and snapshots, period range, backdated flag, event-date mode, provisional current period; does not change data
+- [x] SPA: Reports screen (tables and Chart.js charts, quick and custom ranges, mobile responsive)
+- [x] The demo seeder has enough closed periods to show trends (DemoSeeder: 5 months, 4 closed)
+- [x] Pest and Vitest tests pass
 
-## Rilis 4 — Notifikasi `Status: urutan rilis dikonfirmasi (#89), isi fase belum`
+## Release 4 — Notifications `Status: release order confirmed (#89), phase contents not yet`
 
-Sebelum Rilis 4, pengingat (Tutup Bulan, jatuh tempo, gaji, pinjaman) hanya berupa penanda di layar.
+Before Release 4, reminders (Close period, due dates, salary, loans) are only on-screen markers.
 
-### Fase 9 — Notifikasi di dalam app dan email
-**PRD modul:** 09. **Dependensi:** Fase 1 dan modul yang memicunya (3, 6, 7, 8). **Definisi Selesai:** notifikasi dalam app + email SMTP (penting langsung, sisanya ringkasan harian) dengan pengaturan per grup dan per jenis (#130).
-- [x] 12 jenis notifikasi, dedupe, mesin pemicu, bel + daftar, halaman pengaturan.
-- [ ] Uji manual pemilik; cron/schedule:work dan MAIL_* di VPS.
+### Phase 9 — In-app notifications and email
+**PRD module:** 09. **Dependencies:** Phase 1 and the modules that trigger them (3, 6, 7, 8). **Definition of Done:** in-app notifications + SMTP email (important ones immediately, the rest as a daily digest) with settings per group and per type (#130).
+- [x] 12 notification types, dedupe, trigger engine, bell + list, settings page.
+- [ ] Owner manual test; cron/schedule:work and MAIL_* on the VPS.
 
-## Fase Terakhir — Rilis atau Serah-Terima
+## Final Phase — Release or Handoff
 
-<!-- FILL: belum dibahas; app dipakai pribadi di VPS pemilik. Tentukan apakah ada langkah rilis. -->
+<!-- FILL: not discussed yet; the app is used personally on the owner's VPS. Decide whether there is a release step. -->
 
-Keputusan pemilik (sesi 2026-12-02):
+Owner decisions (session 2026-12-02):
 
-- **Hosting:** VPS sendiri dengan **aaPanel** (Nginx, PHP 8.3, MySQL 8, dikelola lewat panel).
-- **Akses:** satu domain `kantong-ajaib.ferdyhape.com` untuk SPA dan API (`APP_URL=https://kantong-ajaib.ferdyhape.com`, `SANCTUM_STATEFUL_DOMAINS=kantong-ajaib.ferdyhape.com`, `SESSION_DOMAIN=kantong-ajaib.ferdyhape.com`), HTTPS lewat Cloudflare (DNS dikelola Cloudflare). Nginx menyajikan build SPA dan meneruskan `/api` ke Laravel.
-- **Deploy:** GitHub Actions otomatis lewat SSH saat merge ke `main` (build frontend, `composer install --no-dev`, `php artisan migrate --force`, cache config/route, reload PHP-FPM).
-- **Backup:** `mysqldump` harian lewat cron, hanya di VPS.
-- **Email:** SMTP yang sama dengan dev, diisi di `.env` server (`MAIL_*`).
+- **Hosting:** own VPS with **aaPanel** (Nginx, PHP 8.3, MySQL 8, managed through the panel).
+- **Access:** one domain `kantong-ajaib.ferdyhape.com` for the SPA and API (`APP_URL=https://kantong-ajaib.ferdyhape.com`, `SANCTUM_STATEFUL_DOMAINS=kantong-ajaib.ferdyhape.com`, `SESSION_DOMAIN=kantong-ajaib.ferdyhape.com`), HTTPS through Cloudflare (DNS managed by Cloudflare). Nginx serves the SPA build and forwards `/api` to Laravel.
+- **Deploy:** GitHub Actions over SSH (originally planned to run automatically on merge to `main`; it is now started manually with `workflow_dispatch`, mode `auto`/`frontend`/`full`) (build the frontend, `composer install --no-dev`, `php artisan migrate --force`, cache config/route, reload PHP-FPM).
+- **Backup:** daily `mysqldump` through cron, on the VPS only.
+- **Email:** the same SMTP as dev, filled in the server's `.env` (`MAIL_*`).
 
-Tugas (A = aksi pemilik di aaPanel/GitHub, C = saya kerjakan di repo):
+Tasks (A = owner action in aaPanel/GitHub, C = I do in the repo):
 
-- [ ] A: aaPanel, App Store: pasang Nginx, MySQL 8, PHP 8.3 (aktifkan ekstensi `fileinfo`, `opcache`, `redis` tidak wajib; buka fungsi `proc_open`, `exec`, `putenv` yang diblokir default).
-- [ ] A: aaPanel, Website: buat situs untuk domain, root = `public` folder Laravel, pasang rewrite Laravel + `try_files` untuk SPA; HTTPS lewat Cloudflare (mode SSL Full).
-- [ ] A: aaPanel, Database: buat DB + user `kantong_ajaib`.
-- [ ] A: buat SSH key khusus deploy; simpan `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY` di GitHub Secrets.
-- [ ] A: isi `.env` produksi di server (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, `MAIL_*`), lalu `php artisan key:generate`.
-- [ ] A: aaPanel, Cron: `php artisan schedule:run` tiap menit dan backup database harian (tipe Backup Database, simpan 14 hari).
-- [ ] C: `deploy.yml` (GitHub Actions) + `deploy.sh` di server: build frontend, `composer install --no-dev`, `migrate --force`, cache config/route.
-- [ ] C: contoh konfigurasi Nginx untuk aaPanel + panduan langkah A di `docs`.
-- [ ] C: panduan pemulihan backup.
-- [x] C: PWA (manifest, ikon, service worker online-first) #133. Uji pasang di HP setelah deploy HTTPS.
+- [ ] A: aaPanel, App Store: install Nginx, MySQL 8, PHP 8.3 (enable the `fileinfo` and `opcache` extensions, `redis` is optional; unblock the functions `proc_open`, `exec`, `putenv`, which are blocked by default).
+- [ ] A: aaPanel, Website: create a site for the domain, root = Laravel's `public` folder, add the Laravel rewrite + `try_files` for the SPA; HTTPS through Cloudflare (SSL mode Full).
+- [ ] A: aaPanel, Database: create the DB + user `kantong_ajaib`.
+- [ ] A: create a dedicated SSH key for deploys; store `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY` in GitHub Secrets.
+- [ ] A: fill in the production `.env` on the server (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `DB_*`, `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, `MAIL_*`), then `php artisan key:generate`.
+- [ ] A: aaPanel, Cron: `php artisan schedule:run` every minute and a daily database backup (type Backup Database, keep 14 days).
+- [ ] C: `deploy.yml` (GitHub Actions) + `deploy.sh` on the server: build the frontend, `composer install --no-dev`, `migrate --force`, cache config/route.
+- [ ] C: a sample Nginx configuration for aaPanel + a guide for the A steps in `docs`.
+- [ ] C: a backup restore guide.
+- [x] C: PWA (manifest, icons, online-first service worker) #133. Test installing on a phone after the HTTPS deploy.

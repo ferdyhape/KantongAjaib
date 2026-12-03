@@ -1,8 +1,10 @@
-# Work Log — Kantong Ajaib
+> **Historical note:** this file is a historical working note written in Indonesian. It is kept for history only and is no longer maintained; the current documentation is English and starts at [../INDEX.md](../INDEX.md).
 
-**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md)
+ Work Log — Kantong Ajaib
 
-Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](checklist.md)).
+**Status:** Dokumen hidup · **Terkait:** [roadmap.md](../development/roadmap.md), [checklist.md](../development/checklist.md)
+
+Catatan kemajuan kronologis: "apa yang dikerjakan", bukan "apa yang diputuskan" (itu di [revision-log.md](../development/revision-log.md)). Tambahkan entri baru setelah setiap sesi kerja, **terbaru di ATAS**. Jangan menghapus entri lama; ini riwayat, bukan status terkini (status terkini ada di tracker [checklist.md](../development/checklist.md)).
 
 ## 2026-12-03 - Agen - Fase 9 Notifikasi (#130)
 
