@@ -251,8 +251,29 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
     )
   }
 
+  if (bill) {
+    const amountText = directBill ? null : rp(bill.token_value)
+    return (
+      <Sheet title={`Bayar ${bill.name}`} onClose={onClose}>
+        <form className="sheet-form" onSubmit={submit}>
+          <dl className="kv">
+            <div><dt>Tagihan</dt><dd>{bill.name}</dd></div>
+            <div><dt>Tanggal bayar</dt><dd>{new Date(date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
+            {amountText && <div><dt>Nominal</dt><dd>{amountText}</dd></div>}
+          </dl>
+          {directBill && (
+            <TextField label="Nominal" prefix="Rp" inputMode="decimal" fill={bill.estimate ? { label: 'Perkiraan', value: Number(bill.estimate) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill.estimate ? `Perkiraan ${rp(bill.estimate)}` : undefined} />
+          )}
+          {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
+          <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || (!directBill && !need)}>Bayar</button>
+          {save.gate}
+        </form>
+      </Sheet>
+    )
+  }
+
   return (
-    <Sheet title={bill ? `Bayar ${bill.name}` : 'Catat transaksi'} onClose={onClose}>
+    <Sheet title="Catat transaksi" onClose={onClose}>
       <form className="sheet-form" onSubmit={submit}>
         {picker}
 

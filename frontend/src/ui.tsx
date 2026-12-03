@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useRef, useState, type ChangeEvent
 import { createPortal } from 'react-dom'
 import Icon, { type IconName } from './Icon'
 import { rp, rpShort } from './money'
+import { MOCK_EVENT, currentMockHeight } from './KeyboardMock'
 
 type FieldProps = {
   label: string
@@ -133,6 +134,7 @@ function readOptions(children: ReactNode): Opt[] {
 function PickerSheet({ title, options, value, search, onPick, onClose }: { title: string; options: Opt[]; value: string; search: boolean; onPick: (v: string) => void; onClose: () => void }) {
   const [q, setQ] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
+  const backRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     // Capture di window agar Escape hanya menutup lembar ini, bukan lembar di bawahnya.
     const onKey = (e: KeyboardEvent) => {
@@ -145,20 +147,30 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
+  useEffect(() => {
+    // Keyboard layar: angkat lembar sebesar bagian layar yang tertutup agar kolom cari tetap terlihat.
+    const vv = window.visualViewport
+    const sync = () => {
+      const real = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0
+      const kb = Math.max(real, currentMockHeight())
+      backRef.current?.style.setProperty('--kb', `${kb}px`)
+      backRef.current?.toggleAttribute('data-kb', kb > 0)
+    }
+    sync()
+    vv?.addEventListener('resize', sync)
+    vv?.addEventListener('scroll', sync)
+    window.addEventListener(MOCK_EVENT, sync)
+    return () => { vv?.removeEventListener('resize', sync); vv?.removeEventListener('scroll', sync); window.removeEventListener(MOCK_EVENT, sync) }
+  }, [])
+
   const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
   return createPortal(
-    <div className="sheet-back picker-back" onClick={onClose}>
-      <div className="sheet picker" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+    <div className="sheet-back picker-back" ref={backRef} onClick={onClose}>
+      <div className={`sheet picker${search ? ' has-search' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="round small" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
+          {!search && <button type="button" className="round small" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>}
         </div>
-        {search && (
-          <div className="picker-search">
-            <Icon name="search" />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label={`Cari ${title}`} autoFocus />
-          </div>
-        )}
         <ul className="picker-list" role="listbox" aria-label={title} ref={listRef}>
           {shown.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === value}>
@@ -170,6 +182,15 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
           ))}
           {shown.length === 0 && <li className="picker-empty">Tidak ada yang cocok.</li>}
         </ul>
+        {search && (
+          <div className="picker-foot">
+            <div className="picker-search">
+              <Icon name="search" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label={`Cari ${title}`} autoFocus />
+            </div>
+            <button type="button" className="round" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
+          </div>
+        )}
       </div>
     </div>,
     document.body,

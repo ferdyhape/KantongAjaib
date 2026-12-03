@@ -48,6 +48,7 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 - **Bentuk**: `--r-card` 16 untuk kartu, `--r-ctl` 12 untuk kontrol, `--r-md` 14, `--r-lg` 20 untuk panel sorotan, `--r-sheet` 24, `--r-pill` untuk chip. Satu keputusan, dipakai di mana-mana.
 - **Lapisan (z-index)**: `--z-fab` 5, `--z-topbar` 6, `--z-nav` 7, `--z-sheet` 50, `--z-toast` 60, `--z-picker` 70. Dilarang memakai angka z-index mentah (kecuali 1 untuk isi dalam ornamen).
 - **Sentuhan**: target minimal 44px.
+- **Zona jempol**: kontrol yang disentuh saat mengetik atau memilih (kolom cari, tombol tutup, aksi utama sheet) ditaruh di bagian bawah, bukan di atas. Pemilih bercari memakai tinggi tetap `--picker-h`, daftar di atas, kolom cari dan tombol tutup di bawah.
 - **Ikon**: belum diputuskan; ikon dan warna kebutuhan menyusul bersama data master (#38).
 
 ## 4. Komponen Inti

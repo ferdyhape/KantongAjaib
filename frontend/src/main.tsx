@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
+import KeyboardMock, { mockKeyboardEnabled } from './KeyboardMock.tsx'
 
 const queryClient = new QueryClient()
 
@@ -14,5 +15,6 @@ createRoot(document.getElementById('root')!).render(
         <App />
       </BrowserRouter>
     </QueryClientProvider>
+    {import.meta.env.DEV && mockKeyboardEnabled() && <KeyboardMock />}
   </StrictMode>,
 )

@@ -579,3 +579,11 @@ Tanda kali dan titik tengah di Jatah dan pengingat Catat tertulis sebagai karakt
 ## #158 - Nav: Kebutuhan menggantikan Tabungan
 
 Nav bawah kini Beranda, Jatah, (+), Kebutuhan, Pengaturan. Kebutuhan dipindah ke rute /kebutuhan (rute lama /pengaturan/kebutuhan dialihkan). Tabungan diakses lewat Beranda (Kantong Tabungan dan Pindah) dan memakai tombol kembali ke Beranda.
+
+## #159 - Pemilih bertinggi tetap dan sheet Bayar ringkas
+
+Pemilih dengan kolom cari kini bertinggi tetap (.picker.has-search) sehingga lembar tidak menyusut dan turun saat hasil menyempit. Tombol Bayar di Tagihan membuka sheet ringkas (nama, tanggal, nominal, tombol Bayar) tanpa dropdown kebutuhan dan token; tagihan langsung tetap bisa mengisi nominal.
+
+## #160 - Pemilih zona jempol, keyboard-aware, dan mockup keyboard dev
+
+Pemilih bercari: kolom cari dan tombol tutup di bawah, tinggi tetap (--picker-h), naik mengikuti keyboard lewat visualViewport (--kb). Alat dev: tambahkan ?kb=1 pada alamat (hanya build dev, disimpan di sessionStorage; ?kb=0 mematikan) untuk menampilkan mockup keyboard Android (KeyboardMock.tsx, token --kb-mock-h) saat input teks fokus. Aturan zona jempol dicatat di 04-design-system.md. Saat keyboard terbuka, tinggi pemilih mengikuti isi (height: auto, max-height: 100% dari ruang di atas keyboard): hasil menyempit membuat sheet mengecil, tetapi dasarnya tetap di atas keyboard.

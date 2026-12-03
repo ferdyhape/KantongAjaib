@@ -1918,12 +1918,30 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .error.with-icon svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); margin-top: 1px; }
 .fld:has(input:disabled, select:disabled, .fld-pick:disabled) { opacity: .55; cursor: not-allowed; }
 .fld:has(input:read-only:not([type='date'])) { background: transparent; border-color: var(--line); }
-.picker-back { z-index: var(--z-picker); }
+.picker-back { z-index: var(--z-picker); padding-bottom: var(--kb, 0px); }
 .picker { max-height: 80vh; display: flex; flex-direction: column; }
+/* Dengan kolom cari, tinggi pemilih tetap (--picker-h): hasil menyempit tidak menggeser apa pun */
+.picker.has-search { height: min(var(--picker-h), 100%); }
+/* Keyboard terbuka: lembar lebih ringkas (proporsi dari ruang tersisa), tetap tepat di atas keyboard */
+.picker-back[data-kb] .picker.has-search { height: auto; max-height: 100%; }
+/* Mockup keyboard Android (alat dev, ?kb=1) */
+.kb-mock { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-kb-mock); height: var(--kb-mock-h); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-1); background: var(--ink); color: var(--surface); user-select: none; }
+.kb-mock-bar { text-align: center; font-size: var(--fs-s); opacity: .6; }
+.kb-mock-row { flex: 1; display: flex; justify-content: center; gap: var(--sp-1); }
+.kb-mock kbd { flex: 1; max-width: 9%; display: flex; align-items: center; justify-content: center; border-radius: var(--r-ctl); background: var(--ink-2); font: var(--fw-regular) var(--fs-m) var(--font); }
+.kb-mock kbd.wide { flex: 2; max-width: none; }
+.kb-mock kbd.space { flex: 5; max-width: none; }
+.picker-foot { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
+.picker-foot .picker-search { flex: 1; min-width: 0; margin-bottom: 0; }
+/* Ringkasan baca-saja (mis. sheet Bayar tagihan) */
+.kv { margin: 0; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-ctl); background: var(--surface-2); }
+.kv > div { display: flex; justify-content: space-between; gap: var(--sp-3); min-width: 0; }
+.kv dt { color: var(--ink-2); font-size: var(--fs-s); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; font-weight: var(--fw-semibold); }
 .picker-search { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-4); min-height: var(--ctl-h); margin-bottom: var(--sp-2); border-radius: var(--r-ctl); background: var(--surface-2); color: var(--ink-2); }
 .picker-search svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); }
 .picker-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: var(--fw-regular) var(--fs-m) var(--font); }
-.picker-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; }
+.picker-list { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .picker-list button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: var(--touch-min); padding: var(--sp-2) var(--sp-2); border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--ink); font: var(--fw-regular) var(--fs-m) var(--font); text-align: left; cursor: pointer; }
 .picker-list button:active { background: var(--surface-2); }
 .picker-list [aria-selected='true'] button { color: var(--accent-text); font-weight: var(--fw-semibold); }
