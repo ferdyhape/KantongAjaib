@@ -136,7 +136,7 @@ class TransactionController extends Controller
 
             foreach ($logs as $log) {
                 Ledger::record($user->id, [
-                    'event' => 'pembalik',
+                    'event' => 'reversal',
                     'from_pocket_id' => $log->to_pocket_id,
                     'to_pocket_id' => $log->from_pocket_id,
                     'amount' => $log->amount,
@@ -146,7 +146,7 @@ class TransactionController extends Controller
                     'need_id' => $log->need_id,
                     'reverses_id' => $log->id,
                     'transaction_id' => $tx->id,
-                    'flags' => ['pembalik' => true],
+                    'flags' => ['reversal' => true],
                 ]);
             }
             $tx->reversed_at = now();
@@ -375,7 +375,7 @@ class TransactionController extends Controller
         $tx->save();
 
         $base = ['transaction_id' => $tx->id, 'need_id' => $c['need']?->id];
-        $flags = $backdated ? ['susulan' => true, 'tanggal_asli' => $on->toDateString()] : [];
+        $flags = $backdated ? ['backdated' => true, 'original_date' => $on->toDateString()] : [];
         $flags += $c['bill_flags'] ?? [];
         $log = fn (array $a, array $extra = []) => Ledger::record($user->id, $a + $base + ['flags' => ($flags + $extra) ?: null]);
 
@@ -383,43 +383,43 @@ class TransactionController extends Controller
             case 'token':
                 $paidFromJatah = min($c['from_jatah'], $c['paid']);
                 if ($paidFromJatah > 0) {
-                    $log(['event' => 'pakai_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromJatah,
+                    $log(['event' => 'use_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromJatah,
                         'reason' => 'Pakai token', 'reason_detail' => $tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
                 }
                 if ($c['change'] > 0) {
                     $sisa = $user->pockets()->where('kind', 'leftover')->firstOrFail();
-                    $log(['event' => 'kembalian', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $sisa->id, 'amount' => $c['change'],
+                    $log(['event' => 'change', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $sisa->id, 'amount' => $c['change'],
                         'reason' => 'Kembalian', 'reason_detail' => $tx->title, 'reference' => $c['need']->name]);
                 }
                 break;
             case 'income':
-                $log(['event' => 'masuk', 'from_pocket_id' => null, 'to_pocket_id' => $c['pocket']->id, 'amount' => $c['amount'],
+                $log(['event' => 'income', 'from_pocket_id' => null, 'to_pocket_id' => $c['pocket']->id, 'amount' => $c['amount'],
                     ...$this->reason($c), 'reference' => $c['category']->name]);
                 break;
             case 'expense':
                 if ($c['from_utama'] > 0) {
-                    $log(['event' => 'keluar', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_utama'],
+                    $log(['event' => 'expense', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_utama'],
                         ...$this->reason($c), 'reference' => $c['category']->name]);
                 }
                 break;
             default:
-                $log(['event' => 'pindah', 'from_pocket_id' => $c['from']->id, 'to_pocket_id' => $c['to']->id, 'amount' => $c['amount'],
+                $log(['event' => 'transfer', 'from_pocket_id' => $c['from']->id, 'to_pocket_id' => $c['to']->id, 'amount' => $c['amount'],
                     ...$this->reason($c), 'reference' => $c['category']->name]);
         }
 
         foreach ($sources as $s) {
             $pocket = $s['pocket'];
-            $extra = ['saran' => $s['saran'] ? 'diterima' : 'dipilih_sendiri'];
+            $extra = ['suggestion' => $s['saran'] ? 'accepted' : 'self_selected'];
             if ($c['extra_tokens'] > 0) {
-                $extra += ['token_tambahan' => $c['extra_tokens'], 'bukan_dari_jatah' => true];
+                $extra += ['extra_token' => $c['extra_tokens'], 'not_from_allotment' => true];
             }
             if ($pocket->kind === 'savings') {
-                $extra += ['pinjaman' => true, 'minus' => $s['balance'] - $s['amount'] < 0];
+                $extra += ['loan' => true, 'negative' => $s['balance'] - $s['amount'] < 0];
             }
             if ($pocket->kind === 'leftover') {
-                $extra += ['talangan' => true];
+                $extra += ['covered' => true];
             }
-            $log(['event' => 'tutup_kekurangan', 'from_pocket_id' => $pocket->id, 'to_pocket_id' => null, 'amount' => $s['amount'],
+            $log(['event' => 'shortfall_close', 'from_pocket_id' => $pocket->id, 'to_pocket_id' => null, 'amount' => $s['amount'],
                 'reason' => 'Tutup kekurangan', 'reason_detail' => $tx->title.' dari '.$pocket->name, 'reference' => $c['need']?->name ?? $c['category']?->name], $extra);
         }
 

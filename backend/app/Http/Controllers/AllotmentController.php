@@ -392,7 +392,7 @@ class AllotmentController extends Controller
         $isToken = $item->kind === 'token';
         $detail = $isToken && $tokens ? $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value) : $item->name;
         Ledger::record($user->id, [
-            'event' => $isToken ? 'jatah' : 'pindah',
+            'event' => $isToken ? 'allotment' : 'transfer',
             'from_pocket_id' => $this->utamaId($user),
             'to_pocket_id' => $this->targetPocketId($item),
             'amount' => round($amount, 2),
@@ -412,7 +412,7 @@ class AllotmentController extends Controller
             throw ValidationException::withMessages(['tokens' => 'Paling banyak bisa dikurangi '.$max.' token; sisanya sudah terpakai.']);
         }
         Ledger::record($user->id, [
-            'event' => 'jatah',
+            'event' => 'allotment',
             'from_pocket_id' => $this->targetPocketId($item),
             'to_pocket_id' => $this->utamaId($user),
             'amount' => round($tokens * (float) $item->token_value, 2),

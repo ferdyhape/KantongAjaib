@@ -43,7 +43,7 @@ class TransferController extends Controller
             $flags = BillFund::guard($user, $request, $from->kind === 'main' ? (float) $data['amount'] : 0.0);
 
             return Ledger::record($user->id, [
-                'event' => 'pindah',
+                'event' => 'transfer',
                 'from_pocket_id' => $from->id,
                 'to_pocket_id' => $to->id,
                 'amount' => $data['amount'],
@@ -80,7 +80,7 @@ class TransferController extends Controller
             $this->assertEnough($user->id, $sisa, (float) $data['amount']);
 
             return Ledger::record($user->id, [
-                'event' => 'keluar',
+                'event' => 'expense',
                 'from_pocket_id' => $sisa->id,
                 'to_pocket_id' => null,
                 'amount' => $data['amount'],

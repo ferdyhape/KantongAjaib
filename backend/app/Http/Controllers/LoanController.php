@@ -55,14 +55,14 @@ class LoanController extends Controller
             $note = trim((string) ($data['note'] ?? ''));
 
             return Ledger::record($user->id, [
-                'event' => 'pengembalian',
+                'event' => 'repayment',
                 'from_pocket_id' => $utama->id,
                 'to_pocket_id' => $pocket->id,
                 'amount' => $amount,
                 'reason' => 'Kembalikan pinjaman ke '.$pocket->name,
                 'reason_detail' => $note === '' ? null : $note,
                 'reference' => 'pinjaman',
-                'flags' => ['pengembalian' => true],
+                'flags' => ['repayment' => true],
             ]);
         });
 

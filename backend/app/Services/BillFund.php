@@ -111,6 +111,6 @@ class BillFund
             ]);
         }
 
-        return ['reminder_tagihan' => true];
+        return ['bill_reminder' => true];
     }
 }

@@ -775,3 +775,7 @@ Nilai enum tersimpan kini berbahasa Inggris (migrasi `2026_12_04_100000_translat
 ## #184 · R3b: event/flags pocket_logs berbahasa Inggris (D2=A)
 
 Baris `pocket_logs` baru ditulis dengan event dan kunci flags berbahasa Inggris. Baris lama tidak diubah (trigger append-only). Semua pembaca log (LogPresenter, Report, query ledger, frontend LogList) memakai satu lapisan pemetaan baca legacy->baru, sehingga log lama dan baru terbaca sama. Daftar dan pemetaan mengikuti glosarium; angka laporan tidak boleh berubah.
+
+## #185 · R3b selesai (lokal)
+
+Event dan flags `pocket_logs` baru berbahasa Inggris lewat `PocketLogVocab` (pemetaan baca legacy->baru, baris lama tidak diubah). Event/flag di luar glosarium ditambahkan ke glosarium (masuk, pakai_token, pengembalian, pembalik, tutup_bulan). Backend 108 tes, frontend 86 tes, `tsc` bersih, angka laporan tidak berubah.

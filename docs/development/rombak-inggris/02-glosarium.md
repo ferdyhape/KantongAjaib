@@ -54,8 +54,8 @@
 
 | Sumber | Dulu → Usulan |
 | --- | --- |
-| `pocket_logs.event` | saldo_awal→`opening_balance`, pindah→`transfer`, kembalian→`change`, keluar→`expense`, jatah→`allotment`, tutup_kekurangan→`shortfall_close`, pembalik→`reversal` (daftar penuh di audit B) |
-| `flags` kunci | saran→`suggestion` (diterima→`accepted`, dipilih_sendiri→`self_selected`), talangan→`covered`, bukan_dari_jatah→`not_from_allotment`, token_tambahan→`extra_token`, pinjaman→`loan`, minus→`negative`, susulan→`backdated`, tanggal_asli→`original_date`, reminder_tagihan→`bill_reminder` |
+| `pocket_logs.event` | saldo_awal→`opening_balance`, pindah→`transfer`, kembalian→`change`, keluar→`expense`, jatah→`allotment`, tutup_kekurangan→`shortfall_close`, pembalik→`reversal`, masuk→`income`, pakai_token→`use_token`, pengembalian→`repayment` (pemetaan baca tunggal: `App\Services\PocketLogVocab`; baris lama tidak diubah, D2=A) |
+| `flags` kunci | saran→`suggestion` (diterima→`accepted`, dipilih_sendiri→`self_selected`), talangan→`covered`, bukan_dari_jatah→`not_from_allotment`, token_tambahan→`extra_token`, pinjaman→`loan`, minus→`negative`, susulan→`backdated`, tanggal_asli→`original_date`, reminder_tagihan→`bill_reminder`, pengembalian→`repayment`, pembalik→`reversal`, tutup_bulan→`period_close` |
 | `needs.freq_unit` | hari/minggu/bulan → `day`/`week`/`month` |
 | Verdict laporan | hemat/boros/pas → `under_budget`/`over_budget`/`on_budget` |
 | Notifikasi | `token_habis`→`token_depleted`; grup `biaya_tetap`→`fixed_costs` |

@@ -9,19 +9,27 @@ import { palet, tone } from './theme'
 import { EmptyState, ErrorState } from './ui'
 
 export const eventLabel: Record<string, string> = {
-  saldo_awal: 'Saldo awal',
-  pindah: 'Pindah dana',
-  jatah: 'Jatah bulanan',
-  pakai_token: 'Pakai token',
-  kembalian: 'Kembalian',
-  masuk: 'Pemasukan',
-  keluar: 'Pengeluaran',
-  tutup_kekurangan: 'Tutup kekurangan',
-  pengembalian: 'Pengembalian pinjaman',
-  pembalik: 'Pembatalan',
+  opening_balance: 'Saldo awal',
+  transfer: 'Pindah dana',
+  allotment: 'Jatah bulanan',
+  use_token: 'Pakai token',
+  change: 'Kembalian',
+  income: 'Pemasukan',
+  expense: 'Pengeluaran',
+  shortfall_close: 'Tutup kekurangan',
+  repayment: 'Pengembalian pinjaman',
+  reversal: 'Pembatalan',
 }
 
-const eventIcon: Record<string, IconName> = { pindah: 'swap', masuk: 'coin', keluar: 'up', pembalik: 'swap' }
+/** API sudah menormalkan event; peta ini hanya jaring pengaman bila ada nilai lama (D2=A) yang lolos. */
+const legacyEvent: Record<string, string> = {
+  saldo_awal: 'opening_balance', pindah: 'transfer', jatah: 'allotment', pakai_token: 'use_token', kembalian: 'change',
+  masuk: 'income', keluar: 'expense', tutup_kekurangan: 'shortfall_close', pengembalian: 'repayment', pembalik: 'reversal',
+}
+
+export const normalizeEvent = (e: string) => legacyEvent[e] ?? e
+
+const eventIcon: Record<string, IconName> = { transfer: 'swap', income: 'coin', expense: 'up', reversal: 'swap' }
 
 /** Bagian "Mutasi terakhir" satu kantong, dengan tautan ke Log lengkap yang sudah tersaring. */
 export function PocketLogSection({ pocketId, kind, limit = 3, title = 'Mutasi terakhir' }: { pocketId?: number; kind?: string; limit?: number; title?: string }) {
@@ -69,11 +77,11 @@ export default function LogList({ items, grouped = true }: { items: PocketLogRow
         const inn = l.direction === 'in'
         const day = dayOf(l.occurred_at)
         const newDay = grouped && (n === 0 || dayOf(items[n - 1].occurred_at) !== day)
-        const route = l.from_name && l.to_name ? `${l.from_name} → ${l.to_name}` : l.to_name ? `Ke ${l.to_name}` : l.from_name ? `Dari ${l.from_name}` : eventLabel[l.event] ?? l.event
+        const route = l.from_name && l.to_name ? `${l.from_name} → ${l.to_name}` : l.to_name ? `Ke ${l.to_name}` : l.from_name ? `Dari ${l.from_name}` : eventLabel[normalizeEvent(l.event)] ?? l.event
         const color = l.direction ? (inn ? 'var(--good)' : palet[n % palet.length]) : 'var(--accent)'
         const body = (
           <>
-            <span className="ic"><Icon name={eventIcon[l.event] ?? (inn ? 'coin' : 'up')} /></span>
+            <span className="ic"><Icon name={eventIcon[normalizeEvent(l.event)] ?? (inn ? 'coin' : 'up')} /></span>
             <span className="ket">
               <span className="ket-title">{route}</span>
               <small>{hour(l.occurred_at)}</small>
