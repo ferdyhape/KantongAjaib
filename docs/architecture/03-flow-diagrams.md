@@ -1,104 +1,104 @@
-# Diagram Alur — Kantong Ajaib
+# Flow Diagrams — Kantong Ajaib
 
 **Status:** Draft
 
-> Dokumen opsional: hanya untuk alur yang kompleks atau rawan salah paham. Hanya alur yang dikonfirmasi pemilik yang digambar.
+> Optional document: only for flows that are complex or easy to misunderstand. Only flows confirmed by the owner are drawn.
 
-## 1. Penutup Kekurangan Uang
-
-```mermaid
-flowchart TD
-    A["Butuh uang: tekor transaksi atau token tambahan"] --> B["Server menyusun saran pembagian menurut urutan: Kantong Tekor, Kantong Sisa, Dompet Utama, Kantong Tabungan; kantong dihabiskan dulu, sisanya ke kantong berikutnya"]
-    B --> C{"Saran menyentuh Kantong Tabungan?"}
-    C -- ya --> C1["Dialog ditambah: akan meminjam dari tabungan dan saran mengurangi jatah kantong yang masih bersisa"]
-    C -- tidak --> D
-    C1 --> D["Dialog menampilkan kekurangan dan saran pembagian"]
-    D --> E{"Pengguna menerima saran atau mengubah sumber dan nominal?"}
-    E -- terima --> F["Pindah dari sumber saran, tiap bagian entri log (ditandai saran diterima; Kantong Sisa ditandai penalangan; tabungan ditandai pinjaman minus dengan keterangan kantong yang bersisa)"]
-    E -- ubah --> G["Pindah dari sumber pilihan sendiri, total pas dengan kekurangan (ditandai dipilih sendiri)"]
-```
-
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #18, #19, #3, #65, #68, #72, #92.
-**Catatan implementasi:** dialog dan saran dihitung di server; pembagian yang disetujui dijalankan dalam satu transaksi database. Bila satu kantong tidak cukup untuk seluruh kebutuhan, kebutuhan **dipecah**, tiap bagian jadi entri log sendiri (Keputusan #65). "Cukup" dibaca sebagai "ada saldo". Dialog yang sama dipakai oleh diagram 5.
-
-## 2. Pembuatan dan Perubahan Jatah Bulanan
+## 1. Covering a Shortfall
 
 ```mermaid
 flowchart TD
-    A["Pilih sumber draf: dari nol, salin bulan lalu, template"] --> B["Susun draf: token per kebutuhan dan baris tabungan (bisa disimpan dan dilanjutkan)"]
-    B --> C{"Bulan lalu sudah ditutup?"}
-    C -- tidak --> X["Tidak bisa disetujui: tutup bulan lalu dulu"]
-    C -- ya --> D{"Ada pinjaman tabungan belum lunas?"}
-    D -- ya --> D1["Dialog: kembalikan sekarang atau nanti (boleh nanti)"]
-    D -- tidak --> E
-    D1 --> E{"Total jatah <= saldo Dompet Utama?"}
-    E -- tidak --> X2["Tidak bisa disetujui: kurangi jatah"]
-    E -- ya --> F["Setujui: salin nilai ke butir jatah, Pindah Dompet Utama ke kantong tiap kebutuhan dan ke pecahan tabungan (dicatat)"]
-    F --> G["Di tengah bulan: tambah token (Pindah dari Dompet Utama) atau kurangi token belum terpakai (Pindah ke Dompet Utama)"]
+    A["Money needed: transaction shortfall or extra tokens"] --> B["Server builds a suggested split in this order: Shortfall Pocket, Leftover Pocket, Main Wallet, Savings Pocket; each pocket is used up first, the remainder goes to the next pocket"]
+    B --> C{"Does the suggestion touch the Savings Pocket?"}
+    C -- yes --> C1["Dialog adds: will borrow from savings, and the suggestion reduces the allotment of pockets that still have a balance"]
+    C -- no --> D
+    C1 --> D["Dialog shows the shortfall and the suggested split"]
+    D --> E{"Does the user accept the suggestion or change the sources and amounts?"}
+    E -- accept --> F["Transfer from the suggested sources, each part a log entry (flagged suggestion accepted; Leftover Pocket flagged covered; savings flagged negative loan, noting the pockets that still have a balance)"]
+    E -- change --> G["Transfer from the self-selected sources, total exactly equal to the shortfall (flagged self-selected)"]
 ```
 
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 6, Keputusan #16, #20, #31, #32, #34, #40.
+**Requirement source:** [Specification](../spec/specification.md) section 8, Decisions #18, #19, #3, #65, #68, #72, #92.
+**Implementation note:** the dialog and the suggestion are computed on the server; the approved split runs in a single database transaction. If one pocket cannot cover the whole need, the need is **split**, and each part becomes its own log entry (Decision #65). "Enough" is read as "has a balance". The same dialog is used by diagram 5.
 
-## 3. Tutup Bulan
+## 2. Creating and Changing the Monthly Allotment
 
 ```mermaid
 flowchart TD
-    A["Notifikasi pengingat akhir bulan"] --> B["Pengguna membuka Tutup Bulan"]
-    B --> C["Tampilkan ringkasan lengkap, saran Kantong Sisa menumpuk (bila di atas ambang), dan peringatan tagihan lewat token yang belum dibayar (bayar dulu atau lanjutkan konversi)"]
-    C --> D["Pengguna mengisi pembagian sisa Dompet Utama: terbawa, Kantong Sisa, Kantong Tabungan"]
-    D --> E{"Pengguna menyetujui?"}
-    E -- tidak --> C
-    E -- ya --> F["Sisa token ke Kantong Sisa, sisa Kantong Tekor ke Kantong Sisa, pembagian Dompet Utama (semua Pindah, dicatat)"]
-    F --> G["Simpan ringkasan sebagai potret, kunci bulan"]
+    A["Choose the draft source: blank, copy last month, template"] --> B["Build the draft: tokens per need and savings rows (can be saved and resumed)"]
+    B --> C{"Is last month already closed?"}
+    C -- no --> X["Cannot be approved: close last month first"]
+    C -- yes --> D{"Is there an outstanding savings loan?"}
+    D -- yes --> D1["Dialog: repay now or later (later is allowed)"]
+    D -- no --> E
+    D1 --> E{"Total allotment <= Main Wallet balance?"}
+    E -- no --> X2["Cannot be approved: reduce the allotment"]
+    E -- yes --> F["Approve: copy the values into allotment items, Transfer from the Main Wallet to each need's pocket and to the savings buckets (logged)"]
+    F --> G["Mid-month: add tokens (Transfer from the Main Wallet) or reduce unused tokens (Transfer to the Main Wallet)"]
 ```
 
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 12, Keputusan #34, #35, #37, #44, #54.
+**Requirement source:** [Specification](../spec/specification.md) section 6, Decisions #16, #20, #31, #32, #34, #40.
 
-## 4. Pinjaman dari Kantong Tabungan dan Pengembalian
+## 3. Close Period
+
+```mermaid
+flowchart TD
+    A["End-of-month reminder notification"] --> B["User opens Close period"]
+    B --> C["Show the full summary, the accumulating Leftover Pocket suggestion (if above the threshold), and the warning about unpaid token-paid bills (pay first, or continue with the conversion)"]
+    C --> D["User fills in how to split the remaining Main Wallet balance: carried over, Leftover Pocket, Savings Pocket"]
+    D --> E{"Does the user approve?"}
+    E -- no --> C
+    E -- yes --> F["Leftover tokens to the Leftover Pocket, leftover Shortfall Pocket to the Leftover Pocket, Main Wallet split (all Transfers, logged)"]
+    F --> G["Save the summary as a snapshot, lock the month"]
+```
+
+**Requirement source:** [Specification](../spec/specification.md) section 12, Decisions #34, #35, #37, #44, #54.
+
+## 4. Loan from the Savings Pocket and Repayment
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Berjalan: Pindah dari pecahan tabungan (ditandai minus)
-    Berjalan --> Berjalan: Pengembalian sebagian (input pengguna)
-    Berjalan --> Lunas: Pengembalian penuh (input pengguna)
-    Berjalan --> Berjalan: Pengingat awal bulan dan tiap 7 hari (boleh ditunda 7 hari)
-    Lunas --> [*]
+    [*] --> Outstanding: Transfer from a savings bucket (flagged negative)
+    Outstanding --> Outstanding: Partial repayment (user input)
+    Outstanding --> Repaid: Full repayment (user input)
+    Outstanding --> Outstanding: Reminder at the start of the month and every 7 days (can be snoozed for 7 days)
+    Repaid --> [*]
 ```
 
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #19, #42, #45.
-**Catatan implementasi:** pengembalian selalu manual berbasis input pengguna; tiga pola (sebelum jatah, sesudah jatah, dicicil) hanyalah pilihan pengguna kapan dan berapa.
+**Requirement source:** [Specification](../spec/specification.md) section 8, Decisions #19, #42, #45.
+**Implementation note:** repayment is always manual and based on user input; the three patterns (before the allotment, after the allotment, in installments) are only choices for the user about when and how much.
 
-## 5. Pengeluaran Langsung yang Melebihi Saldo Dompet Utama
+## 5. Direct Expense That Exceeds the Main Wallet Balance
 
 ```mermaid
 flowchart TD
-    A["Catat pengeluaran langsung (biaya tetap atau Other Keluar)"] --> B{"Saldo Dompet Utama cukup?"}
-    B -- ya --> B1["Keluar dari Dompet Utama (dicatat)"]
-    B -- tidak --> C["Dompet Utama dipakai sampai habis, lalu dialog menampilkan kekurangan dan saran: Kantong Tekor, Kantong Sisa, Kantong Tabungan (pinjaman)"]
-    C --> D{"Pengguna menerima saran atau mengubah sumber dan nominal?"}
-    D -- terima --> E["Pindah dari sumber saran, lalu Keluar (ditandai saran diterima)"]
-    D -- ubah --> F["Pindah dari sumber pilihan sendiri, total pas dengan kekurangan, lalu Keluar (ditandai dipilih sendiri)"]
+    A["Record a direct expense (fixed bill or Other expense)"] --> B{"Is the Main Wallet balance enough?"}
+    B -- yes --> B1["Expense from the Main Wallet (logged)"]
+    B -- no --> C["The Main Wallet is used until empty, then the dialog shows the shortfall and the suggestion: Shortfall Pocket, Leftover Pocket, Savings Pocket (loan)"]
+    C --> D{"Does the user accept the suggestion or change the sources and amounts?"}
+    D -- accept --> E["Transfer from the suggested sources, then Expense (flagged suggestion accepted)"]
+    D -- change --> F["Transfer from the self-selected sources, total exactly equal to the shortfall, then Expense (flagged self-selected)"]
 ```
 
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 8, Keputusan #68.
-**Catatan implementasi:** tidak ada penolakan; pembayaran nyata selalu bisa dicatat. Tekor per transaksi dan token tambahan juga memakai dialog ini (Keputusan #92, diagram 1).
+**Requirement source:** [Specification](../spec/specification.md) section 8, Decision #68.
+**Implementation note:** there is no rejection; a real payment can always be recorded. A per-transaction shortfall and extra tokens also use this dialog (Decision #92, diagram 1).
 
-## 6. Reminder Dana Tagihan
+## 6. Bill Fund Reminder
 
 ```mermaid
 flowchart TD
-    A["Tindakan yang mengurangi Dompet Utama (Pindah, tambah jatah, Other Keluar, tekor atau token tambahan)"] --> B{"Saldo Dompet Utama sesudah tindakan < dana tagihan?"}
-    B -- tidak --> Z["Jalankan tindakan (dicatat)"]
-    B -- ya --> C["Reminder: tagihan belum dibayar, besar dana tagihan, saldo sesudah tindakan"]
-    C --> D{"Pengguna memilih"}
-    D -- lanjut --> E["Jalankan tindakan, log ditandai: dilanjutkan setelah reminder tagihan"]
-    D -- ubah --> F["Kembali ke tindakan: pilih sumber lain atau kurangi nominal"]
+    A["Action that reduces the Main Wallet (Transfer, add allotment, Other expense, shortfall or extra tokens)"] --> B{"Main Wallet balance after the action < bill fund?"}
+    B -- no --> Z["Run the action (logged)"]
+    B -- yes --> C["Reminder: unpaid bills, size of the bill fund, balance after the action"]
+    C --> D{"User chooses"}
+    D -- continue --> E["Run the action, log flagged: continued after bill reminder"]
+    D -- change --> F["Back to the action: choose another source or reduce the amount"]
 ```
 
-**Sumber kebutuhan:** [Spesifikasi](../spec/specification.md) bagian 11, Keputusan #69. Dana tagihan = jumlah perkiraan nominal biaya tetap langsung bulan berjalan yang belum dibayar. Uang tidak ditahan.
-**Catatan implementasi:** pemeriksaan dilakukan di server (batasan keras 1 di AGENTS.md); reminder untuk tagihan yang sama muncul sekali per hari (Keputusan #70); tindakan berikutnya di hari yang sama dijalankan tanpa dialog dan tetap di-log dengan penanda.
+**Requirement source:** [Specification](../spec/specification.md) section 11, Decision #69. Bill fund = the sum of the estimated amounts of this period's unpaid direct fixed bills. The money is not held back.
+**Implementation note:** the check is done on the server (hard constraint 1 in AGENTS.md); a reminder for the same bill appears once per day (Decision #70); later actions on the same day run without a dialog and are still logged with a flag.
 
-## Pertanyaan Terbuka untuk Alur
+## Open Questions for the Flows
 
-- **O7 (terjawab 2026-12-01):** dipecah, kantong dihabiskan dulu (Keputusan #65).
-- **O10, O11, O13:** pengeluaran langsung saat Dompet Utama kurang, Dompet Utama dimakan tekor sebelum biaya tetap jatuh tempo, dan saran sebelum meminjam dari tabungan. Alur yang terdampak (diagram 1) diperbarui setelah dijawab. Lihat [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+- **O7 (answered 2026-12-01):** split, using up each pocket first (Decision #65).
+- **O10, O11, O13:** a direct expense when the Main Wallet is short, the Main Wallet being eaten by a shortfall before fixed bills fall due, and the suggestion before borrowing from savings. The affected flow (diagram 1) is updated once these are answered. See the [open questions](../prd/99-open-questions-and-assumptions.md).

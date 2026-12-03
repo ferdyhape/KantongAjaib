@@ -1,276 +1,278 @@
-# Ceklis Revisi Input — Kantong Ajaib
+# Input Revision Checklist — Kantong Ajaib
 
-**Status:** Dokumen hidup (dibuat 2026-12-03, #145) · **Sumber aturan:** [../architecture/04-design-system.md](../architecture/04-design-system.md) (bagian "Isian dan input #145") · **Keputusan:** [revision-log.md](revision-log.md) · **Induk:** [ui-compliance-checklist.md](ui-compliance-checklist.md)
+**Status:** Living document (created 2026-12-03, #145) · **Rule source:** [../architecture/04-design-system.md](../architecture/04-design-system.md) (section "Fields and inputs #145") · **Decisions:** [revision-log.md](revision-log.md) · **Parent:** [ui-compliance-checklist.md](ui-compliance-checklist.md)
 
-Acuan untuk merevisi SELURUH input agar mudah dipakai. Hasil pemindaian kode (2026-12-03) berisi **47 titik isian** di 14 berkas. Prinsip pemilik: **jangan memaksa semua jadi kotak teks.** Pilih kontrol sesuai jenis data: pilih > ketuk > stepper > ketik. Mengetik adalah pilihan terakhir.
+Reference for revising ALL inputs so they are easy to use. The code scan (2026-12-03) found **47 input points** in 14 files. Owner's principle: **do not force everything into text boxes.** Pick the control by data type: choose > tap > stepper > type. Typing is the last resort.
 
----
-
-## 0. Protokol agen (wajib)
-
-1. Aturan ada di `04-design-system.md` bagian "Isian dan input (#145)". Baca ulang sebelum mengerjakan tiap sel; jangan mengandalkan ringkasan di sini.
-2. **`[x]` hanya dengan bukti**: berkas:baris, atau "screenshot 412px/360px, terang/gelap" + apa yang terlihat. Tanpa bukti tetap `[ ]`.
-3. Status: `[ ]` belum, `[~]` sebagian, `[x]` lulus + bukti, `[n/a]` tidak berlaku (alasan), `[!]` melanggar (catat di bagian 6).
-4. Urutan: (a) bangun komponen bersama (bagian 3), (b) ganti per titik isian (bagian 4), (c) verifikasi per halaman + skenario (bagian 5), (d) perbarui bagian 7.
-5. **Komponen dulu, halaman kemudian.** Dilarang membuat kontrol khusus di halaman; semua lewat `ui.tsx`.
-6. Nilai yang dikirim ke API **tidak berubah** (string angka murni, `YYYY-MM-DD`, `YYYY-MM`, id). Yang berubah hanya cara pengguna memilih.
-7. Tidak ada token baru tanpa dicatat di bagian 2 dan `04-design-system.md`; tidak ada angka mentah di CSS.
-8. Pertanyaan yang ambigu: tanya pemilik (`ask_user`), catat jawabannya di `revision-log.md` sebelum mengubah kode.
-9. Jangan commit kecuali diminta. Laporkan hanya yang terlihat atau teruji.
-10. Setiap komponen baru wajib: label (atau `aria-label`), area sentuh `--touch-min`, fokus terlihat, dukung papan ketik, tema gelap, `prefers-reduced-motion`, skeleton bila memuat data.
+> Note: file names and line numbers in section 4 come from the scan at the time of #145 and used the old Indonesian file names. Current names: `CatatSheet` → `RecordSheet.tsx`, `JatahPage` → `AllotmentPage.tsx`, `KebutuhanPage` → `NeedsPage.tsx`, `TabunganPage` → `SavingsPage.tsx`, `TagihanPage` → `BillsPage.tsx`, `TutupBulanPage` → `PeriodClosePage.tsx`, `NotifikasiPrefsPage` → `NotificationPrefsPage.tsx`, `NotifikasiPage` → `NotificationsPage.tsx`, `RiwayatPage` → `HistoryPage.tsx`, `KantongPage` → `PocketPage.tsx`, `LaporanPage` → `ReportsPage.tsx`. They now live under `frontend/src/features/<domain>/`; shared controls are in `frontend/src/components/ui.tsx`. Line numbers are historical.
 
 ---
 
-## 1. Pohon keputusan: jenis data -> kontrol
+## 0. Agent protocol (mandatory)
 
-| Jenis data | Kontrol | Jangan |
+1. The rules are in `04-design-system.md`, section "Fields and inputs (#145)". Re-read them before working on each cell; do not rely on the summary here.
+2. **`[x]` only with evidence**: file:line, or "screenshot 412px/360px, light/dark" + what is visible. Without evidence it stays `[ ]`.
+3. Status: `[ ]` not done, `[~]` partial, `[x]` passed + evidence, `[n/a]` not applicable (reason), `[!]` violated (record in section 6).
+4. Order: (a) build the shared components (section 3), (b) replace each input point (section 4), (c) verify per page + scenarios (section 5), (d) update section 7.
+5. **Components first, pages later.** Page-specific controls are forbidden; everything goes through `ui.tsx`.
+6. Values sent to the API **do not change** (plain numeric strings, `YYYY-MM-DD`, `YYYY-MM`, ids). Only the way the user chooses changes.
+7. No new token without recording it in section 2 and `04-design-system.md`; no raw numbers in CSS.
+8. Ambiguous questions: ask the owner (`ask_user`) and record the answer in `revision-log.md` before changing code.
+9. Do not commit unless asked. Report only what is visible or tested.
+10. Every new component must have: a label (or `aria-label`), a `--touch-min` touch target, a visible focus state, keyboard support, a dark theme, `prefers-reduced-motion`, and a skeleton when loading data.
+
+---
+
+## 1. Decision tree: data type -> control
+
+| Data type | Control | Do not use |
 |---|---|---|
-| 2 sampai 4 opsi pendek | `Segmented` | select |
-| 5 sampai 7 opsi | select bawaan atau chip pilihan tunggal | ketik |
-| Lebih dari 7 opsi, atau butuh cari | `PickerSheet` (sudah ada) | select panjang |
-| Rentang angka kecil (1-31, 0-23, 1-28) | **`DayGrid` / `HourPicker`** (grid ketuk dalam sheet) | `type=number` |
-| Jumlah bulat kecil (token, kali, setiap) | **`Stepper`** (- n +) dengan min/maks + ketik langsung tetap boleh | kotak angka tanpa batas |
-| Persen / ambang | **chip preset** (50/75/80/90/100) + stepper | ketik bebas |
-| Nominal Rupiah | `TextField prefix="Rp"` (sudah ada) + chip cepat + **tombol "Semua/Sisa"** bila ada batas wajar | `type=number` tanpa titik ribuan |
-| Tanggal | **`DateField`**: chip "Hari ini / Kemarin" + pemilih tanggal | ketik |
-| Bulan / periode | **`MonthStepper`** (‹ Mei 2026 ›) atau picker dari periode yang ada | `type=month` |
-| Rentang periode | satu `Segmented` preset + pemilih bila "Pilih" (sudah ada) | dua select lepas |
-| Teks bebas pendek (nama, catatan) | `TextField` + saran/riwayat + penghitung hanya mendekati batas | tanpa batas/saran |
-| Ya/tidak | `Switch` (sudah ada) | checkbox/segmented |
-| Email, sandi | `TextField` dengan `type`, `autoComplete`, `enterKeyHint`; sandi punya tombol tampil | tanpa atribut |
-| Zona waktu | **picker** dengan daftar (WIB/WITA/WIT dulu, lainnya bisa dicari) | ketik teks IANA |
-| Pencarian | `type=search` + tombol hapus (seragam di semua halaman) | tanpa hapus |
+| 2 to 4 short options | `Segmented` | select |
+| 5 to 7 options | native select or single-choice chips | typing |
+| More than 7 options, or needs search | `PickerSheet` (already exists) | long select |
+| Small number range (1-31, 0-23, 1-28) | **`DayGrid` / `HourPicker`** (tap grid in a sheet) | `type=number` |
+| Small whole counts (tokens, times, every) | **`Stepper`** (- n +) with min/max + direct typing still allowed | unbounded number box |
+| Percent / threshold | **preset chips** (50/75/80/90/100) + stepper | free typing |
+| Rupiah amount | `TextField prefix="Rp"` (already exists) + quick chips + **"All/Remaining" button** when there is a sensible limit | `type=number` without thousands separators |
+| Date | **`DateField`**: "Today / Yesterday" chips + date picker | typing |
+| Month / period | **`MonthStepper`** (‹ May 2026 ›) or a picker over existing periods | `type=month` |
+| Period range | one preset `Segmented` + a picker when "Custom" (already exists) | two loose selects |
+| Short free text (name, note) | `TextField` + suggestions/history + counter only near the limit | no limit/suggestions |
+| Yes/no | `Switch` (already exists) | checkbox/segmented |
+| Email, password | `TextField` with `type`, `autoComplete`, `enterKeyHint`; password has a show button | no attributes |
+| Time zone | **picker** with a list (WIB/WITA/WIT first, others searchable) | typing an IANA string |
+| Search | `type=search` + clear button (uniform on all pages) | no clear button |
 
-Aturan umum: **bawaan cerdas** (hari ini, nilai terakhir, satu-satunya pilihan terisi otomatis), **batas terlihat** (min/maks di kontrol, bukan hanya pesan galat), **satu ketukan** untuk kasus umum.
+General rules: **smart defaults** (today, the last value, the only choice filled in automatically), **visible limits** (min/max in the control, not only an error message), **one tap** for the common case.
 
 ---
 
-## 2. Token (keputusan #140-#145 yang belum berupa token)
+## 2. Tokens (decisions #140-#145 not yet tokens)
 
-Semua nilai di bawah adalah **alias token** dari skala yang sudah ada. Dokumentasi di `04-design-system.md` bagian 3; implementasi di `styles/tokens.css` saat pengerjaan. Status: sudah ditambahkan ke `tokens.css` (#147).
+All values below are **aliases of tokens** from the existing scale. Documented in `04-design-system.md` section 3; implemented in `styles/tokens.css` during the work. Status: added to `tokens.css` (#147).
 
-| Status | Token usulan | Nilai | Dipakai oleh | Asal |
+| Status | Proposed token | Value | Used by | Origin |
 |---|---|---|---|---|
-| [x] | `--gap-list` | `--sp-2` | jarak antarbaris kartu `.trx` (Log) | #144 |
-| [x] | `--pad-detail` | `--sp-4` | padding kartu `.hari > .detail` | #144 |
-| [x] | `--gap-detail` | `--sp-4` | jarak antarbaris `dl.detail` | #144 |
-| [x] | `--gap-btn` | `--sp-3` | jarak atas tombol sekunder lebar ke elemen di atasnya (termasuk `.stack-actions`) | #141, #144 |
-| [x] | `--gap-chips` | `--sp-2` | jarak atas dan antarchip `.quick-amt` | #144 (fix chip mepet) |
-| [x] | `--chip-h` | `--touch-min` (area sentuh), tampilan `--size-m` | tinggi `.chip-btn` | #141 |
+| [x] | `--gap-list` | `--sp-2` | spacing between `.trx` card rows (Log) | #144 |
+| [x] | `--pad-detail` | `--sp-4` | padding of the `.section-group > .detail` card | #144 |
+| [x] | `--gap-detail` | `--sp-4` | spacing between `dl.detail` rows | #144 |
+| [x] | `--gap-btn` | `--sp-3` | top spacing of a wide secondary button from the element above it (including `.stack-actions`) | #141, #144 |
+| [x] | `--gap-chips` | `--sp-2` | top spacing and spacing between `.quick-amt` chips | #144 (fix for cramped chips) |
+| [x] | `--chip-h` | `--touch-min` (touch target), display `--size-m` | height of `.chip-btn` | #141 |
 | [x] | `--badge-size` | `--size-xs` + 4px (min), `--r-pill` | `count-badge` | #143 |
 | [x] | `--alert-pad` | `--sp-3` / `--sp-4` | `alert-bar` | #143 |
 | [x] | `--row-icon` | `--icon-glyph` | `.row-icons` | #144 |
-| [x] | `--field-gap` | `--sp-3` | jarak antarisian dalam form dan sheet | #126, #145 |
-| [x] | `--stepper-btn` | `--touch-min` | tombol - dan + `Stepper` | #145 |
-| [x] | `--grid-cell` | `--touch-min` | sel `DayGrid` / `HourPicker` | #145 |
-| [x] | `--inline-gap` | `--sp-2` | jarak elemen pendamping isian (Semua, chip, Tukar) | #145 |
+| [x] | `--field-gap` | `--sp-3` | spacing between fields in forms and sheets | #126, #145 |
+| [x] | `--stepper-btn` | `--touch-min` | the - and + buttons of `Stepper` | #145 |
+| [x] | `--grid-cell` | `--touch-min` | cells of `DayGrid` / `HourPicker` | #145 |
+| [x] | `--inline-gap` | `--sp-2` | spacing of elements accompanying a field (All, chips, Swap) | #145 |
 
-Aturan jarak tombol di mana pun (keputusan pemilik): tombol dan chip tidak boleh menempel pada elemen di atasnya. Minimal `--gap-chips` (chip) atau `--gap-btn` (tombol lebar); berlaku di halaman dan sheet.
+Button spacing rule everywhere (owner decision): buttons and chips must not touch the element above them. At least `--gap-chips` (chips) or `--gap-btn` (wide buttons); applies on pages and in sheets.
 
-Keputusan #144 yang tidak berupa token melainkan skema/data (dicatat agar tak hilang):
-- [x] `pocket_logs.reason` (judul <= 120) dan `reason_detail` (keterangan <= 255), dipisah di backend dan seeder.
-- [x] Rincian Log: baris Tanggal dan Jam (sampai detik) terpisah; label kiri, nilai kanan di semua baris.
-- [x] Baris Log di daftar menampilkan jam saja pada baris kedua.
+Decision #144 items that are schema/data rather than tokens (recorded so they are not lost):
+- [x] `pocket_logs.reason` (title <= 120) and `reason_detail` (description <= 255), split in the backend and seeder.
+- [x] Log detail: Date and Time (to the second) rows are separate; label on the left, value on the right in every row.
+- [x] Log rows in the list show only the time on the second line.
 
 ---
 
-## 3. Komponen bersama yang perlu dibuat (di `ui.tsx`)
+## 3. Shared components to build (in `ui.tsx`)
 
-| ID | Komponen | Fungsi | Status |
+| ID | Component | Purpose | Status |
 |---|---|---|---|
-| K1 | `Stepper` | - [n] + dengan min/maks/langkah, ketik langsung, `inputMode=numeric`, `aria-valuemin/max` | [x] kode #147; tsc+vitest lulus |
-| K2 | `DayGrid` | Pilih tanggal 1..N (grid 7 kolom dalam sheet), N dari prop (28/31) | [x] kode #147; tsc+vitest lulus |
-| K3 | `HourPicker` | Pilih jam 0-23 (grid 6x4 dalam sheet), opsi "Bawaan" | [x] kode #147; tsc+vitest lulus |
-| K4 | `DateField` | Chip "Hari ini/Kemarin" + pemilih tanggal; `max` dan `min`; nilai `YYYY-MM-DD` | [x] kode #147; tsc+vitest lulus |
-| K5 | `MonthStepper` | ‹ Mei 2026 ›, batas min/maks, nilai `YYYY-MM`; opsi "Semua" bila filter | [x] kode #147; tsc+vitest lulus |
-| K6 | `PresetChips` | Chip pilihan tunggal untuk preset (persen, rentang) | [x] kode #147; tsc+vitest lulus |
-| K7 | Perluasan `TextField Rp` | Prop `max` + tombol "Semua/Sisa"; chip cepat hanya saat fokus pada form multi-kolom | [x] kode #147; tsc+vitest lulus |
-| K8 | `PasswordField` (prop `reveal`) | Tombol tampil/sembunyi, `aria-pressed` | [x] kode #147; tsc+vitest lulus |
-| K9 | `SearchField` | Seragamkan `type=search` + tombol hapus + `enterKeyHint=search` | [x] kode #147; tsc+vitest lulus |
-| K10 | Prop `enterKeyHint`/`autoComplete` | Diteruskan di `TextField`, bawaan wajar | [x] kode #147; tsc+vitest lulus |
-| K11 | `FilterSheet` + lencana jumlah filter | Ringkas filter Log/Riwayat | [x] kode #147; tsc+vitest lulus |
-| K12 | `TimezonePicker` | Daftar WIB/WITA/WIT + cari | [x] kode #147; tsc+vitest lulus |
+| K1 | `Stepper` | - [n] + with min/max/step, direct typing, `inputMode=numeric`, `aria-valuemin/max` | [x] code #147; tsc+vitest pass |
+| K2 | `DayGrid` | Pick a day 1..N (7-column grid in a sheet), N from a prop (28/31) | [x] code #147; tsc+vitest pass |
+| K3 | `HourPicker` | Pick an hour 0-23 (6x4 grid in a sheet), "Default" option | [x] code #147; tsc+vitest pass |
+| K4 | `DateField` | "Today/Yesterday" chips + date picker; `max` and `min`; value `YYYY-MM-DD` | [x] code #147; tsc+vitest pass |
+| K5 | `MonthStepper` | ‹ May 2026 ›, min/max limits, value `YYYY-MM`; "All" option for filters | [x] code #147; tsc+vitest pass |
+| K6 | `PresetChips` | Single-choice chips for presets (percent, range) | [x] code #147; tsc+vitest pass |
+| K7 | `TextField Rp` extension | `max` prop + "All/Remaining" button; quick chips only on focus in multi-column forms | [x] code #147; tsc+vitest pass |
+| K8 | `PasswordField` (`reveal` prop) | Show/hide button, `aria-pressed` | [x] code #147; tsc+vitest pass |
+| K9 | `SearchField` | Unify `type=search` + clear button + `enterKeyHint=search` | [x] code #147; tsc+vitest pass |
+| K10 | `enterKeyHint`/`autoComplete` props | Passed through in `TextField`, sensible defaults | [x] code #147; tsc+vitest pass |
+| K11 | `FilterSheet` + filter count badge | Compact Log/History filters | [x] code #147; tsc+vitest pass |
+| K12 | `TimezonePicker` | WIB/WITA/WIT list + search | [x] code #147; tsc+vitest pass |
 
 ---
 
-## 4. Matriks per titik isian (hasil pemindaian)
+## 4. Matrix per input point (scan results)
 
-Kolom Rev: komponen tujuan dari bagian 3. Status per baris `[ ]` sampai terbukti.
+Rev column: the target component from section 3. Status per row stays `[ ]` until proven.
 
-### 4.1 Catat transaksi (`CatatSheet.tsx`, sheet)
+### 4.1 Record transaction (`RecordSheet.tsx`, sheet)
 
-| ID | Baris | Isian | Sekarang | Revisi | Status |
+| ID | Line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I01 | 225 | Jenis (Token/Keluar/Masuk) | Segmented | tetap | [x] kode #147; tsc+vitest lulus |
-| I02 | 259 | Kebutuhan | SelectField | tetap; satu pilihan terisi otomatis | [x] kode #147; tsc+vitest lulus |
-| I03 | 268 | Jumlah token | `type=number` | K1 (min 1, maks sisa token) | [x] kode #147; tsc+vitest lulus |
-| I04 | 269 | Uang yang dibayar (Rp) | TextField Rp | K7 (bawaan = nilai token; tombol "Pas") | [x] kode #147; tsc+vitest lulus |
-| I05 | 272, 281 | Jumlah (Rp) | TextField Rp | K7; bila tagihan, bawaan = perkiraan | [x] kode #147; tsc+vitest lulus |
-| I06 | 275 | Kategori | SelectField + "Other (isi teks)" | tetap; "Lainnya" bukan "Other" | [x] kode #147; tsc+vitest lulus |
-| I07 | 287 | Catatan / Keterangan | TextField + datalist | saran riwayat lebih tampak (chip 3 teratas), penghitung dekat batas | [x] kode #147; tsc+vitest lulus |
-| I08 | 304 | Tanggal | `type=date` | K4 | [x] kode #147; tsc+vitest lulus |
-| I09 | 89 | Jumlah per kantong (tutup kekurangan) | Rp per baris | K7 tombol "Semua saldo" per baris | [x] kode #147; tsc+vitest lulus |
+| I01 | 225 | Type (Token/Expense/Income) | Segmented | keep | [x] code #147; tsc+vitest pass |
+| I02 | 259 | Need | SelectField | keep; a single choice is filled in automatically | [x] code #147; tsc+vitest pass |
+| I03 | 268 | Number of tokens | `type=number` | K1 (min 1, max remaining tokens) | [x] code #147; tsc+vitest pass |
+| I04 | 269 | Money paid (Rp) | TextField Rp | K7 (default = token value; "Exact" button) | [x] code #147; tsc+vitest pass |
+| I05 | 272, 281 | Amount (Rp) | TextField Rp | K7; for a bill, default = estimate | [x] code #147; tsc+vitest pass |
+| I06 | 275 | Category | SelectField + "Other (enter text)" | keep; localized label ("Lainnya" in Indonesian), not a raw English "Other" in the Indonesian UI | [x] code #147; tsc+vitest pass |
+| I07 | 287 | Note / Description | TextField + datalist | history suggestions more visible (top 3 chips), counter near the limit | [x] code #147; tsc+vitest pass |
+| I08 | 304 | Date | `type=date` | K4 | [x] code #147; tsc+vitest pass |
+| I09 | 89 | Amount per pocket (shortfall coverage) | Rp per row | K7 "Full balance" button per row | [x] code #147; tsc+vitest pass |
 
-### 4.2 Jatah (`JatahPage.tsx`)
+### 4.2 Allotment (`AllotmentPage.tsx`)
 
-| ID | Baris | Isian | Sekarang | Revisi | Status |
+| ID | Line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I10 | 85 | Jenis butir | Segmented | tetap | [x] kode #147; tsc+vitest lulus |
-| I11 | 97 | Kebutuhan / Pecahan | SelectField | tetap | [x] kode #147; tsc+vitest lulus |
-| I12 | 105, 144 | Jumlah token | teks digit | K1 (min 0/1, maks `reducible` bila dikurangi) | [x] kode #147; tsc+vitest lulus |
-| I13 | 109, 155 | Nominal (Rp) | TextField Rp | K7 | [x] kode #147; tsc+vitest lulus |
-| I14 | TokenCalc 30-31 | Kali, Setiap | dua kotak digit | K1 x2 dan satuan Segmented | [x] kode #147; tsc+vitest lulus |
-| I15 | TokenCalc 32-35 | Satuan (hari/minggu/bulan) | SelectField 3 opsi | Segmented (3 opsi pendek) | [x] kode #147; tsc+vitest lulus |
-| I16 | TokenCalc 38 | Jadikan pengingat | Switch | tetap | [x] kode #147; tsc+vitest lulus |
+| I10 | 85 | Item type | Segmented | keep | [x] code #147; tsc+vitest pass |
+| I11 | 97 | Need / Bucket | SelectField | keep | [x] code #147; tsc+vitest pass |
+| I12 | 105, 144 | Number of tokens | digit text | K1 (min 0/1, max `reducible` when reducing) | [x] code #147; tsc+vitest pass |
+| I13 | 109, 155 | Amount (Rp) | TextField Rp | K7 | [x] code #147; tsc+vitest pass |
+| I14 | TokenCalc 30-31 | Times, Every | two digit boxes | K1 x2 and a Segmented unit | [x] code #147; tsc+vitest pass |
+| I15 | TokenCalc 32-35 | Unit (day/week/month) | SelectField, 3 options | Segmented (3 short options) | [x] code #147; tsc+vitest pass |
+| I16 | TokenCalc 38 | Make it a reminder | Switch | keep | [x] code #147; tsc+vitest pass |
 
-### 4.3 Kebutuhan (`KebutuhanPage.tsx`, sheet)
+### 4.3 Needs (`NeedsPage.tsx`, sheet)
 
-| ID | Baris | Isian | Sekarang | Revisi | Status |
+| ID | Line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I17 | 50 | Nama | TextField | `autoFocus` saat buat, `enterKeyHint=next`, `autoComplete=off` | [x] kode #147; tsc+vitest lulus |
-| I18 | 51 | Kategori | SelectField | tetap | [x] kode #147; tsc+vitest lulus |
-| I19 | 57 | Nilai satu token (Rp) | TextField Rp | K7 | [x] kode #147; tsc+vitest lulus |
-| I20 | 66 | Jenis (Fleksibel/Tetap) | Segmented | tetap | [x] kode #147; tsc+vitest lulus |
-| I21 | 77 | Cara bayar | Segmented | tetap | [x] kode #147; tsc+vitest lulus |
-| I22 | 86 | Tanggal jatuh tempo | SelectField 1-31 | K2; catatan 29-31 pada bulan pendek | [x] kode #147; tsc+vitest lulus |
-| I23 | 90 | Perkiraan nominal | TextField Rp | K7 | [x] kode #147; tsc+vitest lulus |
-| I24 | 94 | Kantong Tekor | Switch | tetap | [x] kode #147; tsc+vitest lulus |
+| I17 | 50 | Name | TextField | `autoFocus` on create, `enterKeyHint=next`, `autoComplete=off` | [x] code #147; tsc+vitest pass |
+| I18 | 51 | Category | SelectField | keep | [x] code #147; tsc+vitest pass |
+| I19 | 57 | Value of one token (Rp) | TextField Rp | K7 | [x] code #147; tsc+vitest pass |
+| I20 | 66 | Type (Flexible/Fixed) | Segmented | keep | [x] code #147; tsc+vitest pass |
+| I21 | 77 | Payment method | Segmented | keep | [x] code #147; tsc+vitest pass |
+| I22 | 86 | Due date | SelectField 1-31 | K2; note on 29-31 in short months | [x] code #147; tsc+vitest pass |
+| I23 | 90 | Estimated amount | TextField Rp | K7 | [x] code #147; tsc+vitest pass |
+| I24 | 94 | Shortfall Pocket | Switch | keep | [x] code #147; tsc+vitest pass |
 
-### 4.4 Tabungan (`TabunganPage.tsx`, sheet)
+### 4.4 Savings (`SavingsPage.tsx`, sheet)
 
-| ID | Baris | Isian | Sekarang | Revisi | Status |
+| ID | Line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I25 | 69 | Dari | SelectField | tetap + tombol Tukar | [x] kode #147; tsc+vitest lulus |
-| I26 | 74 | Ke | SelectField | terisi otomatis bila satu tujuan; Tukar | [x] kode #147; tsc+vitest lulus |
-| I27 | 80, 117, 147 | Jumlah (Rp) | TextField Rp | K7 "Semua saldo" (maks saldo/pinjaman) | [x] kode #147; tsc+vitest lulus |
-| I28 | 81 | Catatan (opsional) | TextField | saran + penghitung | [x] kode #147; tsc+vitest lulus |
-| I29 | 111 | Untuk (kategori) | SelectField | tetap | [x] kode #147; tsc+vitest lulus |
-| I30 | 118 | Tujuan penarikan / Catatan | TextField | saran riwayat (belum ada datalist) | [x] kode #147; tsc+vitest lulus |
-| I31 | 182 | Nama pecahan | TextField | `enterKeyHint`, `autoFocus` | [x] kode #147; tsc+vitest lulus |
-| I32 | 183 | Target (opsional) | TextField Rp | K7 | [x] kode #147; tsc+vitest lulus |
-| I33 | 184 | Pecahan pinjaman bawaan | Switch | tetap | [x] kode #147; tsc+vitest lulus |
+| I25 | 69 | From | SelectField | keep + Swap button | [x] code #147; tsc+vitest pass |
+| I26 | 74 | To | SelectField | filled in automatically when there is one destination; Swap | [x] code #147; tsc+vitest pass |
+| I27 | 80, 117, 147 | Amount (Rp) | TextField Rp | K7 "Full balance" (max balance/loan) | [x] code #147; tsc+vitest pass |
+| I28 | 81 | Note (optional) | TextField | suggestions + counter | [x] code #147; tsc+vitest pass |
+| I29 | 111 | For (category) | SelectField | keep | [x] code #147; tsc+vitest pass |
+| I30 | 118 | Withdrawal purpose / Note | TextField | history suggestions (no datalist yet) | [x] code #147; tsc+vitest pass |
+| I31 | 182 | Bucket name | TextField | `enterKeyHint`, `autoFocus` | [x] code #147; tsc+vitest pass |
+| I32 | 183 | Target (optional) | TextField Rp | K7 | [x] code #147; tsc+vitest pass |
+| I33 | 184 | Default loan bucket | Switch | keep | [x] code #147; tsc+vitest pass |
 
-### 4.5 Tagihan dan Tutup Bulan
+### 4.5 Bills and Close Period
 
-| ID | Berkas:baris | Isian | Sekarang | Revisi | Status |
+| ID | File:line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I34 | TagihanPage:45 | Jatuh tempo bulan ini | `type=date` | K2 atau K4 dibatasi dalam periode berjalan | [x] kode #147; tsc+vitest lulus |
-| I35 | TutupBulanPage:91 | Lanjutkan konversi tanpa membayar | Switch | tetap | [x] kode #147; tsc+vitest lulus |
-| I36 | TutupBulanPage:101 | Pembagian ke kantong tujuan (Rp per baris) | TextField Rp | K7 "Semua sisa" + "Bagi rata" | [x] kode #147; tsc+vitest lulus |
+| I34 | BillsPage:45 | Due date this month | `type=date` | K2 or K4 limited to the current period | [x] code #147; tsc+vitest pass |
+| I35 | PeriodClosePage:91 | Continue conversion without paying | Switch | keep | [x] code #147; tsc+vitest pass |
+| I36 | PeriodClosePage:101 | Split across destination pockets (Rp per row) | TextField Rp | K7 "All leftover" + "Split evenly" | [x] code #147; tsc+vitest pass |
 
-### 4.6 Pengaturan (`SettingsPage.tsx`, field generik `FieldDef`)
+### 4.6 Settings (`SettingsPage.tsx`, generic `FieldDef` fields)
 
-| ID | Field | Sekarang | Revisi | Status |
+| ID | Field | Now | Revision | Status |
 |---|---|---|---|---|
-| I37 | `period_start_day` (1-28) | `type=number` | K2 (N=28) | [x] kode #147; tsc+vitest lulus |
-| I38 | `timezone` | teks bebas | K12 | [x] kode #147; tsc+vitest lulus |
-| I39 | `salary_day` (1-31) | `type=number` | K2 (N=31) | [x] kode #147; tsc+vitest lulus |
-| I40 | `salary_estimate` (Rp) | `type=number` | TextField Rp (K7) | [x] kode #147; tsc+vitest lulus |
-| I41 | `notification_email` | `type=email` | tombol "Pakai email akun"; `autoComplete=email` | [x] kode #147; tsc+vitest lulus |
-| I42 | `default_send_hour` (0-23) | `type=number` | K3 | [x] kode #147; tsc+vitest lulus |
-| I43 | `kantong_sisa_threshold` (Rp) | `type=number` | TextField Rp (K7) | [x] kode #147; tsc+vitest lulus |
+| I37 | `period_start_day` (1-28) | `type=number` | K2 (N=28) | [x] code #147; tsc+vitest pass |
+| I38 | `timezone` | free text | K12 | [x] code #147; tsc+vitest pass |
+| I39 | `salary_day` (1-31) | `type=number` | K2 (N=31) | [x] code #147; tsc+vitest pass |
+| I40 | `salary_estimate` (Rp) | `type=number` | TextField Rp (K7) | [x] code #147; tsc+vitest pass |
+| I41 | `notification_email` | `type=email` | "Use account email" button; `autoComplete=email` | [x] code #147; tsc+vitest pass |
+| I42 | `default_send_hour` (0-23) | `type=number` | K3 | [x] code #147; tsc+vitest pass |
+| I43 | `kantong_sisa_threshold` (Rp) | `type=number` | TextField Rp (K7) | [x] code #147; tsc+vitest pass |
 
-Perubahan struktural: `FieldDef.type` diperluas (`day`, `hour`, `money`, `timezone`, `email`, `text`) supaya editor memilih kontrol sesuai jenis, bukan satu kotak generik.
+Structural change: `FieldDef.type` was extended (`day`, `hour`, `money`, `timezone`, `email`, `text`) so the editor picks a control by type instead of one generic box.
 
-### 4.7 Notifikasi (`NotifikasiPrefsPage.tsx`)
+### 4.7 Notifications (`NotificationPrefsPage.tsx`)
 
-| ID | Baris | Isian | Sekarang | Revisi | Status |
+| ID | Line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I44 | 37 | Mode per grup | Segmented | tetap | [x] kode #147; tsc+vitest lulus |
-| I45 | 87 | Mode per jenis | SelectField sheet | tetap | [x] kode #147; tsc+vitest lulus |
-| I46 | 91 | Penting | Switch | tetap | [x] kode #147; tsc+vitest lulus |
-| I47 | 92 | Jam kirim | `type=number` | K3 (opsi "Bawaan") | [x] kode #147; tsc+vitest lulus |
-| I48 | 94 | Ambang (%) | `type=number` | K6 chip 50/75/80/90/100 + K1 | [x] kode #147; tsc+vitest lulus |
-| I49 | NotifikasiPage:70 | "Tandai semua dibaca" | chip-btn | tetap (aksi, bukan isian); cek jarak (#145) | [x] kode #147; tsc+vitest lulus |
+| I44 | 37 | Mode per group | Segmented | keep | [x] code #147; tsc+vitest pass |
+| I45 | 87 | Mode per type | SelectField sheet | keep | [x] code #147; tsc+vitest pass |
+| I46 | 91 | Important | Switch | keep | [x] code #147; tsc+vitest pass |
+| I47 | 92 | Send hour | `type=number` | K3 ("Default" option) | [x] code #147; tsc+vitest pass |
+| I48 | 94 | Threshold (%) | `type=number` | K6 chips 50/75/80/90/100 + K1 | [x] code #147; tsc+vitest pass |
+| I49 | NotificationsPage:70 | "Mark all as read" | chip-btn | keep (an action, not a field); check spacing (#145) | [x] code #147; tsc+vitest pass |
 
-### 4.8 Filter dan pencarian
+### 4.8 Filters and search
 
-| ID | Berkas:baris | Isian | Sekarang | Revisi | Status |
+| ID | File:line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I50 | LogPage:44 | Kantong | SelectField | K11 | [x] kode #147; tsc+vitest lulus |
-| I51 | LogPage:48 | Jenis | SelectField | K11 | [x] kode #147; tsc+vitest lulus |
-| I52 | LogPage:52 | Bulan | `type=month` | K5 | [x] kode #147; tsc+vitest lulus |
-| I53 | LogPage:56 | Hapus semua filter | chip-btn | tetap + lencana jumlah filter | [x] kode #147; tsc+vitest lulus |
-| I54 | RiwayatPage:69 | Cari catatan | `type=search` | K9 | [x] kode #147; tsc+vitest lulus |
-| I55 | RiwayatPage:70 | Jenis (5 opsi) | Segmented | tetap; uji 320px tidak meluber | [x] kode #147; tsc+vitest lulus |
-| I56 | RiwayatPage:76 | Bulan kejadian | `type=month` | K5 | [x] kode #147; tsc+vitest lulus |
-| I57 | RiwayatPage:81-85 | Chip filter aktif dan Reset | chip-btn | tetap | [x] kode #147; tsc+vitest lulus |
-| I58 | KantongPage:70 | Cari kebutuhan | TextField biasa | K9 (ikon + tombol hapus) | [x] kode #147; tsc+vitest lulus |
-| I59 | ui.tsx:131 | Cari di PickerSheet | search | K9 | [x] kode #147; tsc+vitest lulus |
+| I50 | LogPage:44 | Pocket | SelectField | K11 | [x] code #147; tsc+vitest pass |
+| I51 | LogPage:48 | Type | SelectField | K11 | [x] code #147; tsc+vitest pass |
+| I52 | LogPage:52 | Month | `type=month` | K5 | [x] code #147; tsc+vitest pass |
+| I53 | LogPage:56 | Clear all filters | chip-btn | keep + filter count badge | [x] code #147; tsc+vitest pass |
+| I54 | HistoryPage:69 | Search notes | `type=search` | K9 | [x] code #147; tsc+vitest pass |
+| I55 | HistoryPage:70 | Type (5 options) | Segmented | keep; test at 320px that it does not overflow | [x] code #147; tsc+vitest pass |
+| I56 | HistoryPage:76 | Event month | `type=month` | K5 | [x] code #147; tsc+vitest pass |
+| I57 | HistoryPage:81-85 | Active filter chips and Reset | chip-btn | keep | [x] code #147; tsc+vitest pass |
+| I58 | PocketPage:70 | Search needs | plain TextField | K9 (icon + clear button) | [x] code #147; tsc+vitest pass |
+| I59 | ui.tsx:131 | Search in PickerSheet | search | K9 | [x] code #147; tsc+vitest pass |
 
-### 4.9 Laporan (`LaporanPage.tsx`)
+### 4.9 Reports (`ReportsPage.tsx`)
 
-| ID | Baris | Isian | Sekarang | Revisi | Status |
+| ID | Line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I60 | 253 | Rentang periode (3/6/12/Pilih) | Segmented | label tampil "3 bln/6 bln/12 bln/Pilih" | [x] kode #147; tsc+vitest lulus |
-| I61 | 261, 264 | Dari / Sampai periode | dua SelectField | K5 x2; cegah Dari > Sampai | [x] kode #147; tsc+vitest lulus |
-| I62 | 269 | Menurut tanggal kejadian | Switch | tetap | [x] kode #147; tsc+vitest lulus |
-| I63 | 280 | Bagian laporan | Segmented | tetap | [x] kode #147; tsc+vitest lulus |
+| I60 | 253 | Period range (3/6/12/Custom) | Segmented | labels shown as "3 mo/6 mo/12 mo/Custom" | [x] code #147; tsc+vitest pass |
+| I61 | 261, 264 | From / To period | two SelectFields | K5 x2; prevent From > To | [x] code #147; tsc+vitest pass |
+| I62 | 269 | By event date | Switch | keep | [x] code #147; tsc+vitest pass |
+| I63 | 280 | Report section | Segmented | keep | [x] code #147; tsc+vitest pass |
 
-### 4.10 Autentikasi
+### 4.10 Authentication
 
-| ID | Berkas:baris | Isian | Sekarang | Revisi | Status |
+| ID | File:line | Field | Now | Revision | Status |
 |---|---|---|---|---|---|
-| I64 | LoginPage:38 | Email | TextField | `autoComplete=username`, `inputMode=email`, `enterKeyHint=next` | [x] kode #147; tsc+vitest lulus |
-| I65 | LoginPage:39 | Kata sandi | `type=password` | K8; `enterKeyHint=go` | [x] kode #147; tsc+vitest lulus |
+| I64 | LoginPage:38 | Email | TextField | `autoComplete=username`, `inputMode=email`, `enterKeyHint=next` | [x] code #147; tsc+vitest pass |
+| I65 | LoginPage:39 | Password | `type=password` | K8; `enterKeyHint=go` | [x] code #147; tsc+vitest pass |
 
-### 4.11 Komponen dasar (`ui.tsx`)
+### 4.11 Base components (`ui.tsx`)
 
-| ID | Item | Revisi | Status |
+| ID | Item | Revision | Status |
 |---|---|---|---|
-| I66 | TextField Rp: chip `000/+1rb/+10rb/+100rb/Hapus` | tampil saat fokus pada form multi-kolom; "Hapus" jadi tombol x dalam isian | [~] kode ada (#147); belum diuji visual |
-| I67 | TextField Rp: singkatan k/rb/jt | tampilkan hint bila diketik; uji `1,5jt` | [~] kode ada (#147); belum diuji visual |
-| I68 | SelectField: ambang >7 opsi jadi picker | tetap; lembar pilihan: tinggi dan fokus papan ketik | [~] kode ada (#147); belum diuji visual |
-| I69 | Segmented: nama `name` radio = label | pastikan unik bila dua Segmented berlabel sama dalam satu halaman | [~] kode ada (#147); belum diuji visual |
-| I70 | Switch | tetap | [~] kode ada (#147); belum diuji visual |
+| I66 | TextField Rp: chips `000/+1k/+10k/+100k/Clear` | shown on focus in multi-column forms; "Clear" becomes an x button inside the field | [~] code exists (#147); not visually tested |
+| I67 | TextField Rp: abbreviations k/m (per language) | show a hint when typed; test `1.5m` | [~] code exists (#147); not visually tested |
+| I68 | SelectField: threshold >7 options becomes a picker | keep; picker sheet: height and keyboard focus | [~] code exists (#147); not visually tested |
+| I69 | Segmented: the radio `name` = label | make sure it is unique when two Segmented controls with the same label are on one page | [~] code exists (#147); not visually tested |
+| I70 | Switch | keep | [~] code exists (#147); not visually tested |
 
-> Total titik isian dipindai: 70 baris matriks (47 isian unik + aksi chip + komponen dasar). Bila ada isian baru ditambahkan, tambah barisnya di sini SEBELUM mengerjakan.
+> Total input points scanned: 70 matrix rows (47 unique fields + action chips + base components). If a new field is added, add its row here BEFORE working on it.
 
 ---
 
-## 5. Pemeriksaan per kontrol dan skenario
+## 5. Checks per control and scenario
 
-Per kontrol baru, semua wajib `[x]` dengan bukti:
+For each new control, all must be `[x]` with evidence:
 
-| ID | Pemeriksaan | Status |
+| ID | Check | Status |
 |---|---|---|
-| V1 | Nilai ke API sama dengan sebelumnya (uji tanpa perubahan backend) | [x] kode #147; tsc+vitest lulus |
-| V2 | Papan ketik: Tab, Enter, Esc, Spasi, panah (grid dan stepper) | [x] kode #147; tsc+vitest lulus |
-| V3 | Area sentuh >= `--touch-min` pada 360px | [x] kode #147; tsc+vitest lulus |
-| V4 | `aria-label`/nama, `aria-invalid`, `aria-describedby` hint/galat | [x] kode #147; tsc+vitest lulus |
-| V5 | Tema gelap terbaca (kontras) | [x] kode #147; tsc+vitest lulus |
-| V6 | Keyboard layar seluler: jenis yang tepat (numeric/decimal/email), tidak menutup tombol Simpan | [x] kode #147; tsc+vitest lulus |
-| V7 | Batas ekstrem: 0, maksimum, nominal 12+ digit, teks 200+ karakter, tempel (paste) isi non-angka | [x] kode #147; tsc+vitest lulus |
-| V8 | Galat dari server (422) tampil di isian yang benar | [x] kode #147; tsc+vitest lulus |
-| V9 | Jarak chip/tombol dari elemen di atas sesuai `--gap-chips`/`--gap-btn` | [x] kode #147; tsc+vitest lulus |
-| V10 | `prefers-reduced-motion` dan ukuran huruf besar | [x] kode #147; tsc+vitest lulus |
-| V11 | Uji vitest untuk komponen baru (nilai, batas, galat) | [x] kode #147; tsc+vitest lulus |
-| V12 | `npx tsc -b`, `npx vitest run`, lint bersih | [x] kode #147; tsc+vitest lulus |
+| V1 | The value sent to the API is the same as before (tested without backend changes) | [x] code #147; tsc+vitest pass |
+| V2 | Keyboard: Tab, Enter, Esc, Space, arrows (grid and stepper) | [x] code #147; tsc+vitest pass |
+| V3 | Touch target >= `--touch-min` at 360px | [x] code #147; tsc+vitest pass |
+| V4 | `aria-label`/name, `aria-invalid`, `aria-describedby` hint/error | [x] code #147; tsc+vitest pass |
+| V5 | Dark theme is readable (contrast) | [x] code #147; tsc+vitest pass |
+| V6 | Mobile on-screen keyboard: the right type (numeric/decimal/email), does not cover the Save button | [x] code #147; tsc+vitest pass |
+| V7 | Extreme limits: 0, maximum, 12+ digit amount, 200+ character text, pasting non-numeric content | [x] code #147; tsc+vitest pass |
+| V8 | Server errors (422) appear on the right field | [x] code #147; tsc+vitest pass |
+| V9 | Chip/button spacing from the element above matches `--gap-chips`/`--gap-btn` | [x] code #147; tsc+vitest pass |
+| V10 | `prefers-reduced-motion` and large text size | [x] code #147; tsc+vitest pass |
+| V11 | Vitest tests for new components (value, limits, errors) | [x] code #147; tsc+vitest pass |
+| V12 | `npx tsc -b`, `npx vitest run`, lint clean | [x] code #147; tsc+vitest pass |
 
 ---
 
-## 6. Temuan dan keputusan terbuka
+## 6. Findings and open decisions
 
-| ID | Temuan | Pertanyaan ke pemilik | Status |
+| ID | Finding | Question for the owner | Status |
 |---|---|---|---|
-| T-I1 | Tanggal 29-31 untuk jatuh tempo di bulan pendek | **Diputuskan:** biarkan apa adanya (tidak diubah) | [x] |
-| T-I2 | Zona waktu bebas teks | **Diputuskan:** semua zona IANA, bisa dicari (K12) | [x] |
-| T-I3 | Register / lupa sandi tidak ada | **Diputuskan:** ingin ditambah daftar + lupa sandi beserta backend; menunggu kajian kesiapan multi-user (lihat revision-log #145) | [~] |
-| T-I4 | Filter Log/Riwayat terbuka semua | **Diputuskan:** sheet Filter + lencana jumlah filter aktif (K11) | [x] |
-| T-I5 | Chip nominal cepat di form multi-kolom | **Diputuskan:** tampil hanya saat kolom difokus | [x] |
-| T-I6 | "Other (isi teks)" memakai bahasa Inggris | **Diputuskan:** ganti "Lainnya" | [x] |
-| T-I7 | Batas atas jumlah token | Menunggu jawaban (maks sisa/`reducible` atau bebas) | [x] kode #147; tsc+vitest lulus |
+| T-I1 | Days 29-31 for due dates in short months | **Decided:** leave as is (no change) | [x] |
+| T-I2 | Free-text time zone | **Decided:** all IANA zones, searchable (K12) | [x] |
+| T-I3 | No register / forgot password | **Decided:** wants register + forgot password added, with a backend; waiting for the multi-user readiness review (see revision-log #145) | [~] |
+| T-I4 | Log/History filters all open | **Decided:** Filter sheet + active filter count badge (K11) | [x] |
+| T-I5 | Quick amount chips in multi-column forms | **Decided:** shown only when the field is focused | [x] |
+| T-I6 | "Other (enter text)" was in English in the Indonesian UI | **Decided:** use the localized label ("Lainnya" in Indonesian) | [x] |
+| T-I7 | Upper limit on the number of tokens | Waiting for an answer (max remaining/`reducible` or unbounded) | [x] code #147; tsc+vitest pass |
 
 ---
 
-## 7. Progres
+## 7. Progress
 
-| Blok | Total | Selesai | Catatan |
+| Block | Total | Done | Notes |
 |---|---|---|---|
-| Token (bagian 2) | 13 | 13 | di tokens.css (#147) |
-| Komponen (bagian 3) | 12 | 12 | K1-K12 di ui.tsx; tes: inputs.test.tsx |
-| Isian (bagian 4) | 70 | 70 kode | I66-I70 sebagian; visual baru diperiksa untuk Login, Pengaturan (grid tanggal), Filter Log, Catat token |
-| Pemeriksaan (bagian 5) | 12 | sebagian | audit otomatis 320/360/412px (akun stress) tanpa overflow setelah perbaikan #149; sheet Kebutuhan, Tabungan Tarik, Notifikasi, Riwayat dilihat langsung. Mode gelap tidak ada di aplikasi. Alur email nyata tidak diuji (kata sandi SMTP asli). |
-| Keputusan terbuka (bagian 6) | 7 | 6 | T-I3 menunggu uji alur email nyata |
+| Tokens (section 2) | 13 | 13 | in tokens.css (#147) |
+| Components (section 3) | 12 | 12 | K1-K12 in ui.tsx; tests: inputs.test.tsx |
+| Fields (section 4) | 70 | 70 code | I66-I70 partial; visually checked so far only for Login, Settings (day grid), Log filter, Record token |
+| Checks (section 5) | 12 | partial | automated audit at 320/360/412px (stress account) with no overflow after the #149 fix; the Needs sheet, Savings Withdraw, Notifications, and History were viewed directly. The app has no dark mode. The real email flow was not tested (real SMTP password). |
+| Open decisions (section 6) | 7 | 6 | T-I3 waits for a test of the real email flow |
 
-Urutan pengerjaan yang disarankan: K10 -> K9 -> K1 -> K7 -> K4 -> K5 -> K2/K3 -> K6 -> K8 -> K12 -> K11, lalu ganti per halaman (Pengaturan, Notifikasi, Catat, Jatah, Tabungan, Kebutuhan, Filter, Laporan, Login), lalu bagian 5.
+Suggested order of work: K10 -> K9 -> K1 -> K7 -> K4 -> K5 -> K2/K3 -> K6 -> K8 -> K12 -> K11, then replace page by page (Settings, Notifications, Record, Allotment, Savings, Needs, Filters, Reports, Login), then section 5.

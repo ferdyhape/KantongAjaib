@@ -1,42 +1,58 @@
-# Indeks Dokumentasi — Kantong Ajaib
+# Documentation Index — Kantong Ajaib
 
-Satu pintu masuk ke seluruh dokumentasi proyek (lihat [AGENTS.md](../AGENTS.md) untuk instruksi agen).
+A single entry point to all project documentation (see [AGENTS.md](../AGENTS.md) for agent instructions).
 
-> **Aturan bagian:** dokumen atau bagian yang tidak berlaku ditandai `Tidak berlaku — diputuskan YYYY-MM-DD oleh <siapa>` dan dicatat di [revision-log.md](development/revision-log.md); tidak pernah dihapus diam-diam.
+> **Section rule:** a document or section that does not apply is marked `Not applicable — decided YYYY-MM-DD by <who>` and recorded in [revision-log.md](development/revision-log.md); never deleted silently.
 
-## Struktur
+**Language:** all current documentation is English. Historical items (the archive, the revision-log entries written so far, and `development/rombak-inggris/`) are Indonesian and kept as-is for history.
+
+## Structure
 
 ```
 docs/
-├── catatan-diskusi.md   arsip sumber: catatan brainstorming awal (tidak diubah lagi)
-├── spec/                sumber kebenaran aturan domain & bisnis
-├── prd/                 kebutuhan per modul
-├── architecture/        keputusan teknis
-└── development/         proses kerja: roadmap, checklist, git workflow, log
+├── spec/                source of truth for domain & business rules
+├── prd/                 requirements per module
+├── architecture/        technical decisions
+├── development/         working process: roadmap, checklist, git workflow, logs
+│   └── rombak-inggris/  project-history docs of the English/i18n overhaul (Indonesian)
+└── archive/             historical Indonesian working notes (kept for history)
 ```
 
-**Alur baca:** Spesifikasi (apa & mengapa) → PRD (detail modul) → Arsitektur (cara membangun) → Development (cara bekerja).
+**Reading flow:** Specification (what & why) → PRD (module detail) → Architecture (how to build) → Development (how to work).
 
-## Dokumen inti
+## Core documents
 
-- [spec/specification.md](spec/specification.md), [spec/simulasi-satu-bulan.md](spec/simulasi-satu-bulan.md) (simulasi ilustrasi untuk menguji aturan)
-- [prd/README.md](prd/README.md), [prd/00-overview.md](prd/00-overview.md), [prd/99-open-questions-and-assumptions.md](prd/99-open-questions-and-assumptions.md)
-- [architecture/README.md](architecture/README.md), [00-tech-stack-adr.md](architecture/00-tech-stack-adr.md), [01-architecture-overview.md](architecture/01-architecture-overview.md)
-- [development/roadmap.md](development/roadmap.md), [checklist.md](development/checklist.md), [git-workflow.md](development/git-workflow.md), [codebase-map.md](development/codebase-map.md), [work-log.md](development/work-log.md), [revision-log.md](development/revision-log.md), [shortcut-checklist.md](development/shortcut-checklist.md), [rombak-inggris/](development/rombak-inggris/README.md) (rencana rombak Inggris + i18n)
+- Specification: [spec/specification.md](spec/specification.md); [spec/one-month-simulation.md](spec/one-month-simulation.md) (illustrative simulation to test the rules)
+- PRD: [prd/README.md](prd/README.md), [prd/00-overview.md](prd/00-overview.md), [prd/99-open-questions-and-assumptions.md](prd/99-open-questions-and-assumptions.md)
+  - [01-data-master.md](prd/01-data-master.md)
+  - [02-pockets-and-log.md](prd/02-pockets-and-log.md)
+  - [03-monthly-allotment-tokens.md](prd/03-monthly-allotment-tokens.md)
+  - [04-recording-transactions.md](prd/04-recording-transactions.md)
+  - [05-shortfall-and-loans.md](prd/05-shortfall-and-loans.md)
+  - [06-leftover-pocket-and-savings.md](prd/06-leftover-pocket-and-savings.md)
+  - [07-fixed-bills.md](prd/07-fixed-bills.md)
+  - [08-period-close-and-history.md](prd/08-period-close-and-history.md)
+  - [09-notifications.md](prd/09-notifications.md)
+  - [10-accounts-and-settings.md](prd/10-accounts-and-settings.md)
+  - [11-reports.md](prd/11-reports.md)
+- Architecture: [architecture/README.md](architecture/README.md), [00-tech-stack-adr.md](architecture/00-tech-stack-adr.md), [01-architecture-overview.md](architecture/01-architecture-overview.md)
+- Development: [roadmap.md](development/roadmap.md), [checklist.md](development/checklist.md), [git-workflow.md](development/git-workflow.md), [codebase-map.md](development/codebase-map.md), [revision-log.md](development/revision-log.md), [shortcut-checklist.md](development/shortcut-checklist.md)
+- Project history (Indonesian): [development/rombak-inggris/](development/rombak-inggris/README.md) — plan, audit and decisions of the English + i18n overhaul
 
-## Dokumen opsional (hanya yang dipilih pemilik)
+## Optional documents (only those chosen by the owner)
 
-<!-- scaffold:optional-docs  (marker yang dipakai scaffold.sh; pertahankan, jangan diterjemahkan. Tautan paket yang dipilih ditambahkan tepat di bawah.) -->
+<!-- scaffold:optional-docs  (marker used by scaffold.sh; keep it, do not translate. Links for the chosen packages are added right below.) -->
 - [architecture/04-design-system.md](architecture/04-design-system.md) — design system
-- [architecture/03-flow-diagrams.md](architecture/03-flow-diagrams.md) — diagram alur
-- [architecture/02-data-model.md](architecture/02-data-model.md) — model data
+- [architecture/03-flow-diagrams.md](architecture/03-flow-diagrams.md) — flow diagrams
+- [architecture/02-data-model.md](architecture/02-data-model.md) — data model
 
-## Arsip sumber
+## Archive (historical, Indonesian)
 
-- [catatan-diskusi.md](catatan-diskusi.md) — catatan brainstorming 2026-11-29 s.d. 2026-12-01 yang menjadi sumber [spesifikasi](spec/specification.md) (Keputusan #1–#56). Dibiarkan apa adanya sebagai arsip; sumber kebenaran sekarang adalah spesifikasi.
+- [archive/catatan-diskusi.md](archive/catatan-diskusi.md) — brainstorming notes 2026-11-29 to 2026-12-01 that became the source of the [specification](spec/specification.md) (Decisions #1–#56). Kept as-is; the source of truth is now the specification.
+- [archive/work-log.md](archive/work-log.md) — the historical work log from the Indonesian-language period of the project.
 
-## Menjaga Dokumentasi Tetap Sinkron
+## Keeping Documentation in Sync
 
-1. **Satu sumber kebenaran untuk tiap jenis informasi.** Jangan menduplikasi informasi yang sama di dua tempat.
-2. **Perubahan kebutuhan berlaku dua arah:** perbarui PRD, Riwayat Keputusan di spesifikasi, dan dokumen arsitektur yang terpengaruh dalam perubahan yang sama, lalu catat di revision log.
-3. **Jangan berasumsi bila ambigu:** tanyakan dulu dengan contoh konkret.
+1. **One source of truth for each kind of information.** Do not duplicate the same information in two places.
+2. **A change in requirements applies both ways:** update the PRD, the Decision History in the specification, and the affected architecture docs in the same change, then record it in the revision log.
+3. **Do not assume when ambiguous:** ask first with a concrete example.
