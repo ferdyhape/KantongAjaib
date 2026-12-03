@@ -23,6 +23,7 @@ class UpdateSettingsRequest extends FormRequest
             'default_send_hour' => ['nullable', 'integer', 'between:0,23'],
             'salary_day' => ['nullable', 'integer', 'between:1,31'],
             'salary_estimate' => ['nullable', 'numeric', 'gt:0', 'max:9999999999999.99'],
+            'locale' => ['sometimes', 'required', Rule::in(config('locales.supported'))],
         ];
     }
 }

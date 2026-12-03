@@ -49,12 +49,12 @@ class NotificationController extends Controller
 
         $groups = DB::table('notification_groups')->orderBy('sort_order')->get()->map(fn ($g) => [
             'key' => $g->key,
-            'label' => NotificationText::label('group', $g->key) ?? $g->label,
+            'label' => NotificationText::label('group', $g->key) ?? $g->key,
             'mode' => $own['group'][$g->key]->mode ?? $g->default_mode,
             'types' => collect($cfg)->filter(fn ($c) => $c['type']->group_key === $g->key)->map(fn ($c) => [
                 'key' => $c['type']->key,
-                'label' => NotificationText::label('type', $c['type']->key, 'label') ?? $c['type']->label,
-                'description' => NotificationText::label('type', $c['type']->key, 'description') ?? $c['type']->description,
+                'label' => NotificationText::label('type', $c['type']->key, 'label') ?? $c['type']->key,
+                'description' => NotificationText::label('type', $c['type']->key, 'description') ?? '',
                 'mode' => $c['mode'],
                 'custom_mode' => $own['type'][$c['type']->key]->mode ?? null,
                 'important' => $c['important'],

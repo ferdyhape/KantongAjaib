@@ -12,8 +12,8 @@ export default defineConfig({
       manifest: {
         name: 'Kantong Ajaib',
         short_name: 'Kantong Ajaib',
-        description: 'Gaji dibagi jadi token per kebutuhan.',
-        lang: 'id',
+        description: 'Split your salary into tokens per need.',
+        lang: 'en',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -27,8 +27,8 @@ export default defineConfig({
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Catat token', short_name: 'Catat token', description: 'Catat pemakaian token', url: '/?record=token', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Tagihan', short_name: 'Tagihan', url: '/bills', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Log token', short_name: 'Log token', description: 'Log token usage', url: '/?record=token', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Bills', short_name: 'Bills', url: '/bills', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {

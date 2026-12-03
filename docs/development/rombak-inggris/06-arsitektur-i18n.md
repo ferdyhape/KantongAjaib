@@ -14,7 +14,7 @@
 ## Backend
 - **Kode error, bukan kalimat:** respons error berbentuk `{ "code": "pocket.insufficient_balance", "params": {...} }`; frontend memetakan ke teks. Validasi Laravel memakai `lang/` (en, id) sebagai cadangan.
 - `user_settings.locale` (`id`|`en`); middleware menetapkan `App::setLocale` dari pengguna (atau header `Accept-Language` untuk pra-login).
-- **Email** (`VerificationCode`, notifikasi, ringkasan harian): templat Blade per locale di `resources/views/mail/{id,en}`; subjek dari `lang/`.
+- **Email** (`VerificationCode`, notifikasi, ringkasan harian): satu templat Blade per surel di `resources/views/mail/` (bukan direktori per locale); teks dan subjek dari `lang/{id,en}/mail.php` lewat `__()` dengan locale penerima (`Mailable::locale`).
 - Mata uang dan zona waktu: tidak berubah.
 
 ## Data tersimpan

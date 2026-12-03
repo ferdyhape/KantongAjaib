@@ -10,7 +10,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R1 Jaring pengaman uji | ✅ |
 | R2 Pembersihan pra-rombak | ✅ (kecuali CSS yatim, opsional) |
 | R3 Backend nama & nilai | ✅ (R3a–R3d, lokal) |
-| R4 Teks tersimpan → kunci | ✅ (lokal; sisa surel/kolom label ke R7) |
+| R4 Teks tersimpan → kunci | ✅ (sisa surel/kolom label/note snapshot selesai di R7 backend) |
 | R5 Frontend nama & route | ✅ (lokal) |
 | R6 i18n infrastruktur (ID) | ✅ |
 | R7 Inggris + pemilih | ⬜ |
@@ -67,8 +67,8 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] Kode error API menggantikan ±55 pesan (`lang/en/errors.php` + `frontend/src/api/errorMessages.ts` sementara sampai R6; tes kontrak)
 - [x] Format `Rp` (`Support\Money::rp`) dan label/nama berkas CSV (`lang/{id,en}/csv.php`)
 - [x] Migrasi notifikasi lama (turunkan params, idempoten); log lama append-only tidak diubah (D2=A, dibaca apa adanya)
-- [ ] Label/deskripsi notifikasi keluar dari DB — API sudah membaca dari `lang/`, tetapi kolom DB belum dihapus (ditunda ke R7)
-- [ ] Teks surel (kode verifikasi, reset kata sandi, notifikasi) dan `unpaid_token_bills[].note` di snapshot tutup bulan — ditunda ke R7 (snapshot terkunci golden)
+- [x] Label/deskripsi notifikasi keluar dari DB — migrasi baru `2026_12_06_110000_drop_notification_label_columns` menghapus `notification_groups.label` dan `notification_types.label/description` (R7 backend)
+- [x] Teks surel (kode verifikasi, reset kata sandi, notifikasi, ringkasan harian) dan `unpaid_token_bills[].note` di snapshot tutup bulan — selesai di R7 backend (snapshot baru menyimpan `note_key`; snapshot lama tetap terbaca lewat `SnapshotVocab`)
 - [x] T7 tautan lama (hijau di kode; salinan DB produksi belum, butuh akses)
 
 ## R5 Frontend nama & route
@@ -90,12 +90,14 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] T11, T12, T13 hijau; tampilan identik (T15)
 
 ## R7 Inggris + pemilih
-- [ ] `en.json` lengkap
-- [ ] `user_settings.locale`; pemilih di Pengaturan; bawaan sesuai D3
-- [ ] Email 2 bahasa; ringkasan harian; T14
-- [ ] Kategori/nama bawaan bilingual
-- [ ] Manifest PWA per bahasa; `.env` server diatur manual
-- [ ] Audit layout teks Inggris (nav 5 tab, `.detail dt`, tabel `.rpt`, FAB, chip)
+- [x] `en.json` lengkap (paritas kunci/variabel dengan `id.json` diuji di `locale.test.ts`)
+- [x] Sisi frontend: pemilih ID/EN di Pengaturan (tersimpan lewat API settings `locale`) dan di halaman auth (localStorage); urutan bahasa akun > localStorage > `navigator.language`, bawaan en (D3). Kolom `user_settings.locale` = sisi backend (sudah ada, lihat di bawah)
+- [x] Backend: `user_settings.locale` (migrasi `2026_12_06_100000`, default `id` untuk akun lama; `config/locales.php`); GET/PUT `/api/settings`, `/api/me`, login, verifikasi email, dan register (`locale` opsional) memakai `locale`; middleware `SetLocale` (pengguna > Accept-Language > en); pesan galat API diterjemahkan (`lang/{id,en}/errors.php`)
+- [x] Email 2 bahasa (kode verifikasi, reset kata sandi, notifikasi, ringkasan harian) lewat Mailable + Blade `resources/views/mail/*` dan `lang/{id,en}/mail.php`; ringkasan harian; T14 (`tests/Feature/Safety/LocaleTest.php`: paritas kunci id/en, validasi locale, roundtrip settings, Accept-Language, galat terjemahan, render email per bahasa)
+- [x] Kategori/nama bawaan bilingual — disemai saat daftar sesuai locale pengguna; mengganti bahasa kemudian tidak mengubah nama yang sudah tersemai
+- [ ] Sisa backend yang sengaja tidak diubah: teks CLI/seeder (perintah konsol, `DemoSeeder`, `StressSeeder`) tetap Indonesia karena untuk operator; pesan validasi bawaan Laravel belum punya `lang/id/validation.php` (locale id memakai teks Inggris bawaan)
+- [x] Manifest PWA: berkas statis berbahasa Inggris sebagai cadangan; manifest per bahasa dibuat saat runtime (blob, hanya produksi) termasuk judul shortcut. `.env` server diatur manual (belum)
+- [x] Audit layout teks Inggris (nav 5 tab, `.detail dt`, tabel `.rpt`, FAB, chip) — CSS dibuat aman untuk teks panjang (blok R7 di `index.css`); verifikasi visual manual belum
 - [ ] Uji manual penuh EN dan ID
 
 ## R8 Dokumen

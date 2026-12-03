@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError, fetchMe } from '@/api/api'
+import { currentLocale, isSupported, setLocale } from '@/i18n'
 import HomePage from '@/features/home/HomePage'
 import HistoryPage from '@/features/transactions/HistoryPage'
 import AllotmentPage from '@/features/allotment/AllotmentPage'
@@ -50,6 +51,12 @@ export default function App() {
     if (user) localStorage.setItem(AUTH_HINT, '1')
     else if (user === null) localStorage.removeItem(AUTH_HINT)
   }, [user])
+
+  // Bahasa tersimpan di akun mengalahkan localStorage dan bahasa browser.
+  const userLocale = user?.locale
+  useEffect(() => {
+    if (userLocale && isSupported(userLocale) && userLocale !== currentLocale()) void setLocale(userLocale)
+  }, [userLocale])
 
   if (isPending && !localStorage.getItem(AUTH_HINT)) return <AuthSkeleton />
   if (isPending)

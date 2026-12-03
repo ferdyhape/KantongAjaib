@@ -62,5 +62,5 @@ it('meminta persetujuan bila ada tagihan token belum dibayar dan menandainya di 
     Carbon::setTestNow('2027-02-02 09:00:00');
     $this->postJson('/api/period/close', [])->assertStatus(422)->assertJsonValidationErrors('accept_unpaid');
     $res = $this->postJson('/api/period/close', ['accept_unpaid' => true])->assertCreated()->json();
-    expect($res['summary']['unpaid_token_bills'][0]['note'])->toContain('belum dibayar');
+    expect($res['summary']['unpaid_token_bills'][0]['note_key'])->toBe('unpaid_when_closed');
 });

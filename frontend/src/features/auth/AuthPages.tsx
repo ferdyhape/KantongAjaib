@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError, forgotPassword, register, resendCode, resetPassword, verifyEmail } from '@/api/api'
+import LanguageSwitch from '@/components/LanguageSwitch'
 import { TextField } from '@/components/ui'
 
 export function AuthLayout({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
@@ -14,6 +15,7 @@ export function AuthLayout({ title, sub, children }: { title: string; sub: strin
           <div className="auth-brand">
             <span className="mark" aria-hidden="true">K</span>
             <span className="brand-name">{t('app.name')}</span>
+            <LanguageSwitch />
           </div>
           <p className="auth-tag"><Trans i18nKey="auth.tagline" components={{ br: <br /> }} /></p>
         </section>

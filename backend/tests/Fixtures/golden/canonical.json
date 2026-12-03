@@ -5,7 +5,8 @@
             "id": 1,
             "name": "Golden",
             "email": "golden@example.test",
-            "can_backup": false
+            "can_backup": false,
+            "locale": "id"
         }
     },
     "/api/settings": {
@@ -17,7 +18,8 @@
             "timezone": null,
             "default_send_hour": null,
             "salary_day": null,
-            "salary_estimate": null
+            "salary_estimate": null,
+            "locale": "id"
         }
     },
     "/api/categories": {

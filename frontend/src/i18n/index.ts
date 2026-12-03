@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next, useTranslation } from 'react-i18next'
 import { reverseDate } from '@/lib/format'
 import { rp, rpShort } from '@/lib/money'
+import { localizeManifest } from './manifest'
 
 type Catalog = Record<string, unknown>
 
@@ -12,23 +13,29 @@ export const resources: Record<string, { translation: Catalog }> = Object.fromEn
   Object.entries(files).map(([path, mod]) => [path.replace(/^.*\/([\w-]+)\.json$/, '$1'), { translation: mod.default }]),
 )
 
-export const DEFAULT_LOCALE = 'id'
+/** Cadangan bila bahasa browser bukan Indonesia (D3). */
+export const DEFAULT_LOCALE = 'en'
 export const LOCALE_STORAGE_KEY = 'kantong-locale'
 export const supportedLocales = Object.keys(resources)
 
-const isSupported = (code: string | null | undefined): code is string => !!code && supportedLocales.includes(code)
+export const isSupported = (code: string | null | undefined): code is string => !!code && supportedLocales.includes(code)
 
-/** Bahasa awal: pilihan tersimpan, lalu bahasa browser, lalu bawaan. */
-function detectLocale(): string {
+/** Bahasa browser: `id*` jadi `id`, kode lain yang didukung dipakai, sisanya bahasa cadangan. */
+export function browserLocale(): string {
+  const nav = (typeof navigator === 'undefined' ? '' : navigator.language ?? '').slice(0, 2).toLowerCase()
+  return isSupported(nav) ? nav : DEFAULT_LOCALE
+}
+
+/** Urutan: bahasa tersimpan di akun, lalu localStorage, lalu bahasa browser. */
+export function detectLocale(userLocale?: string | null): string {
+  if (isSupported(userLocale)) return userLocale
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
     if (isSupported(stored)) return stored
-    const nav = navigator.language?.slice(0, 2).toLowerCase()
-    if (isSupported(nav)) return nav
   } catch {
-    // penyimpanan tidak tersedia: pakai bawaan
+    // penyimpanan tidak tersedia: lanjut ke bahasa browser
   }
-  return DEFAULT_LOCALE
+  return browserLocale()
 }
 
 void i18n.use(initReactI18next).init({
@@ -54,6 +61,13 @@ export function useLocale(): string {
   return instance.resolvedLanguage ?? instance.language ?? DEFAULT_LOCALE
 }
 
+/** Menyelaraskan <html lang>, deskripsi meta, dan manifest PWA dengan bahasa aktif. */
+function syncDocument(code: string) {
+  document.documentElement.lang = code
+  document.querySelector('meta[name="description"]')?.setAttribute('content', i18n.t('manifest.description', { lng: code }))
+  void localizeManifest(code)
+}
+
 export async function setLocale(code: string): Promise<void> {
   if (!isSupported(code)) return
   await i18n.changeLanguage(code)
@@ -62,7 +76,9 @@ export async function setLocale(code: string): Promise<void> {
   } catch {
     // diabaikan
   }
-  document.documentElement.lang = code
+  syncDocument(code)
 }
+
+syncDocument(currentLocale())
 
 export default i18n

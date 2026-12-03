@@ -110,4 +110,8 @@ Migrasi `perbarui_tautan_notifikasi_lama` tidak diganti namanya (nama berkas ter
 | Label CSV tutup bulan | `backend/lang/{id,en}/csv.php` |
 | Format rupiah sisi server | `App\Support\Money::rp($v, $locale = 'id')` |
 
+| Bahasa akun | `user_settings.locale` (`id`/`en`; akun lama `id`); daftar di `config/locales.php` |
+| Kunci catatan tagihan token belum dibayar | `unpaid_token_bills[].note_key` = `unpaid_when_closed` (`note` lama tetap ada pada snapshot lama) |
+| Teks surel | `backend/lang/{id,en}/mail.php` + Blade `resources/views/mail/*` |
+
 Baris `pocket_logs` lama tidak diubah (append-only); `reason_key` NULL berarti tampilkan `reason` apa adanya.

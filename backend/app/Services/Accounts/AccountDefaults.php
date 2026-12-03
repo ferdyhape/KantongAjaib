@@ -12,9 +12,6 @@ class AccountDefaults
     /** Kunci kategori bawaan yang diisi saat dibuat. */
     public const DEFAULT_KEYS = ['food', 'transport', 'rent', 'bills', 'shopping', 'entertainment', 'health'];
 
-    /** Bahasa nama bawaan; mengikuti bahasa akun setelah R7. */
-    public const LOCALE = 'id';
-
     private const CATEGORIES = [
         ['income', 'salary', false],
         ['income', 'opening_balance', true],
@@ -29,21 +26,24 @@ class AccountDefaults
         ['expense', 'health', false],
     ];
 
-    public static function ensure(User $user): void
+    /** Nama bawaan ditulis dalam bahasa akun (atau $locale) saat dibuat; setelah itu menjadi data biasa yang bisa diganti nama. */
+    public static function ensure(User $user, ?string $locale = null): void
     {
         if ($user->pockets()->exists()) {
             return;
         }
 
+        $locale ??= $user->preferredLocale();
+
         foreach (self::CATEGORIES as [$kind, $key, $excluded]) {
-            $category = new Category(['name' => trans('defaults.categories.'.$key, [], self::LOCALE), 'kind' => $kind]);
+            $category = new Category(['name' => trans('defaults.categories.'.$key, [], $locale), 'kind' => $kind]);
             $category->system_key = $key;
             $category->excluded_from_income = $excluded;
             $user->categories()->save($category);
         }
 
         foreach (['main', 'leftover'] as $kind) {
-            $user->pockets()->save(new Pocket(['kind' => $kind, 'name' => trans('defaults.pockets.'.$kind, [], self::LOCALE)]));
+            $user->pockets()->save(new Pocket(['kind' => $kind, 'name' => trans('defaults.pockets.'.$kind, [], $locale)]));
         }
     }
 }

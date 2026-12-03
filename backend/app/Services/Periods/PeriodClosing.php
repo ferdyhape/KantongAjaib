@@ -96,7 +96,7 @@ class PeriodClosing
             }
 
             $summary = self::summary($user, $a->period);
-            $summary['unpaid_token_bills'] = array_map(fn ($b) => $b + ['note' => 'belum dibayar saat periode ditutup'], $unpaid);
+            $summary['unpaid_token_bills'] = array_map(fn ($b) => $b + ['note_key' => SnapshotVocab::UNPAID_NOTE_KEY], $unpaid);
 
             $leftoverPocket = $user->pockets()->where('kind', 'leftover')->firstOrFail();
             $main = $user->pockets()->where('kind', 'main')->firstOrFail();
