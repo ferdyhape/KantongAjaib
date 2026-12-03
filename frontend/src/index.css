@@ -1663,9 +1663,20 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
   color: var(--surface);
   box-shadow: var(--shadow-float);
   font-size: var(--type-label);
+  animation: rise-s 0.2s ease-out;
+}
+.btn[aria-busy='true'] { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); opacity: 0.8; cursor: progress; }
+.btn[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
 }
 .toast-act {
-  border: 0;
   background: none;
   color: inherit;
   font: inherit;

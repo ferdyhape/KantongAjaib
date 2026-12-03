@@ -21,6 +21,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
   const [tekor, setTekor] = useState(false)
 
   const add = useMutation({
+    meta: { success: 'Kebutuhan ditambahkan' },
     mutationFn: createNeed,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['needs'] })
@@ -95,7 +96,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
         <Switch label="Kantong Tekor" hint="Saldonya boleh minus bila pengeluaran melebihi token." checked={tekor} onChange={setTekor} />
       )}
       {add.error && !Object.keys(errors).length && <p className="error" role="alert">{add.error.message}</p>}
-      <button className="btn wide" type="submit" disabled={add.isPending}>Simpan</button>
+      <button className="btn wide" type="submit" aria-busy={add.isPending} disabled={add.isPending}>Simpan</button>
     </form>
   )
 }
@@ -105,6 +106,7 @@ export default function KebutuhanPage() {
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const [open, setOpen] = useState(false)
   const archive = useMutation({
+    meta: { success: 'Kebutuhan diperbarui' },
     mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['needs'] })

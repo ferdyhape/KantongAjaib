@@ -26,6 +26,7 @@ function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
   const qc = useQueryClient()
   const [date, setDate] = useState(bill.due_on)
   const save = useMutation({
+    meta: { success: 'Jatuh tempo disimpan' },
     mutationFn: (due: string | null) => setBillDue(bill.need_id, due),
     onSuccess: (data) => {
       qc.setQueryData(['bills'], data)
@@ -44,9 +45,9 @@ function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
     >
       <DateField label="Jatuh tempo bulan ini" min={`${bill.due_on.slice(0, 7)}-01`} max={`${bill.due_on.slice(0, 7)}-31`} value={date} onChange={setDate} error={errors.due_on?.[0]} hint="Hanya berlaku untuk periode ini." />
       {save.error && !Object.keys(errors).length && <p className="error" role="alert">{save.error.message}</p>}
-      <button className="btn wide" type="submit" disabled={save.isPending}>Simpan</button>
+      <button className="btn wide" type="submit" aria-busy={save.isPending} disabled={save.isPending}>Simpan</button>
       {bill.overridden && (
-        <button className="btn wide soft" type="button" disabled={save.isPending} onClick={() => save.mutate(null)}>
+        <button className="btn wide soft" type="button" aria-busy={save.isPending} disabled={save.isPending} onClick={() => save.mutate(null)}>
           Kembalikan ke tanggal {bill.due_day}
         </button>
       )}

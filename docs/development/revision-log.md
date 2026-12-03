@@ -567,3 +567,7 @@ Trigger push ke main dihapus dari deploy.yml; deploy dipicu manual (workflow_dis
 ## #155 - Deploy bertingkat
 
 Deploy punya input mode (auto, frontend, full). Mode auto membandingkan HEAD dengan SHA rilis terakhir di server (.deployed-sha): hanya frontend yang berubah berarti tanpa PHP/composer, tanpa maintenance mode, dan tanpa migrate; hanya backend berarti tanpa build frontend; perubahan dokumen saja berarti tidak ada yang dikerjakan.
+
+## #156 - Umpan balik setelah simpan/ubah/hapus
+
+Sebelumnya hanya Catat transaksi dan Pindah saldo yang memberi toast. Kini setiap mutasi di sheet dan halaman (Jatah, Tabungan, Kebutuhan, Tagihan, Notifikasi, Pengaturan, Detail transaksi, Tutup bulan) menyertakan meta.success; ToastProvider berlangganan MutationCache dan menampilkan toast otomatis saat berhasil. Tombol .btn berstatus aria-busy menampilkan spinner (token --icon-glyph). Toast masuk dengan animasi rise-s.

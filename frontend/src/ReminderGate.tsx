@@ -33,7 +33,7 @@ function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder;
             </li>
           ))}
         </ul>
-        <button type="button" className="btn wide" disabled={busy} onClick={onGo}>Lanjutkan</button>
+        <button type="button" className="btn wide" aria-busy={busy} disabled={busy} onClick={onGo}>Lanjutkan</button>
         <button type="button" className="btn wide soft" onClick={onCancel}>Ubah tindakan</button>
       </div>
     </Sheet>
@@ -41,9 +41,10 @@ function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder;
 }
 
 /** Menjalankan tindakan; bila server minta konfirmasi reminder tagihan (409), tampilkan dialog lalu ulangi dengan konfirmasi. */
-export function useReminderGate<V, R>(run: (v: V, confirm: boolean) => Promise<R>, onSuccess: (data: R) => void) {
+export function useReminderGate<V, R>(run: (v: V, confirm: boolean) => Promise<R>, onSuccess: (data: R) => void, success?: string) {
   const [held, setHeld] = useState<{ v: V; reminder: Reminder } | null>(null)
   const m = useMutation({
+    meta: { success },
     mutationFn: ({ v, confirm }: { v: V; confirm: boolean }) => run(v, confirm),
     onSuccess: (data) => {
       setHeld(null)

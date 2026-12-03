@@ -84,6 +84,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [draft, setDraft] = useState('')
 
   const mutation = useMutation({
+    meta: { success: 'Pengaturan disimpan' },
     mutationFn: (f: Form) => saveSettings(toSettings(f)),
     onSuccess: (saved) => {
       queryClient.setQueryData(['settings'], saved)
@@ -197,7 +198,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <form className="sheet-form" onSubmit={submit}>
             {renderEditor()}
             {mutation.error && !Object.keys(errors).length && <p className="error" role="alert">{mutation.error.message}</p>}
-            <button className="btn wide" type="submit" disabled={mutation.isPending}>
+            <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending}>
               {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
             </button>
           </form>

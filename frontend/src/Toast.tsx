@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 type ToastInput = { text: string; action?: { label: string; run: () => void } }
@@ -17,6 +18,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => setToast(null), LIFETIME_MS)
     return () => clearTimeout(t)
   }, [toast])
+
+  // Mutasi yang menyertakan meta.success otomatis memunculkan toast saat berhasil.
+  const cache = useQueryClient().getMutationCache()
+  useEffect(
+    () =>
+      cache.subscribe((event) => {
+        const text = event.mutation?.meta?.success
+        if (event.type === 'updated' && event.action.type === 'success' && typeof text === 'string') show({ text })
+      }),
+    [cache, show],
+  )
 
   const value = useMemo(() => show, [show])
 

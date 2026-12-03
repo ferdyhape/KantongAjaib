@@ -19,6 +19,7 @@ export default function TutupBulanPage() {
   const [accept, setAccept] = useState(false)
 
   const done = useMutation({
+    meta: { success: 'Periode ditutup' },
     mutationFn: closePeriod,
     onSuccess: () => {
       qc.invalidateQueries()
@@ -135,6 +136,7 @@ export default function TutupBulanPage() {
       <button
         className="btn wide"
         type="button"
+        aria-busy={done.isPending}
         disabled={blocked || done.isPending}
         onClick={() =>
           done.mutate({

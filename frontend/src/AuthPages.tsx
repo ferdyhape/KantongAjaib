@@ -92,7 +92,7 @@ export function RegisterPage() {
           required
         />
         <FormError error={mutation.error} fields={['name', 'email', 'password']} />
-        <button className="btn wide" type="submit" disabled={mutation.isPending || mismatch}>
+        <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending || mismatch}>
           {mutation.isPending ? 'Mendaftar...' : 'Daftar'}
         </button>
       </form>
@@ -122,7 +122,7 @@ export function ForgotPage() {
         <form className="auth-form" onSubmit={submit}>
           <TextField label="Email" type="email" autoComplete="username" enterKeyHint="go" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <FormError error={mutation.error} fields={['email']} />
-          <button className="btn wide" type="submit" disabled={mutation.isPending}>
+          <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending}>
             {mutation.isPending ? 'Mengirim...' : 'Kirim tautan'}
           </button>
         </form>
@@ -190,7 +190,7 @@ export function ResetPage() {
           required
         />
         <FormError error={mutation.error} fields={['password', 'email']} />
-        <button className="btn wide" type="submit" disabled={mutation.isPending || mismatch}>
+        <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending || mismatch}>
           {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
         </button>
       </form>

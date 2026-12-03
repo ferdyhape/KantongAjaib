@@ -17,6 +17,7 @@ export default function NotifikasiPrefsPage() {
   const qc = useQueryClient()
   const [editing, setEditing] = useState<NotifType | null>(null)
   const save = useMutation({
+    meta: { success: 'Pengaturan notifikasi disimpan' },
     mutationFn: saveNotifPrefs,
     onSuccess: (d) => {
       qc.setQueryData(['notif-prefs'], d)
@@ -97,7 +98,7 @@ function TypeSheet({ t, pending, error, onClose, onSave }: {
           </>
         )}
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn wide" type="submit" disabled={pending}>{pending ? 'Menyimpan...' : 'Simpan'}</button>
+        <button className="btn wide" type="submit" aria-busy={pending} disabled={pending}>{pending ? 'Menyimpan...' : 'Simpan'}</button>
       </form>
     </Sheet>
   )

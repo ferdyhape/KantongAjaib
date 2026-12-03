@@ -67,7 +67,7 @@ export default function NotifikasiPage() {
       <div className="sec-head">
         <h2>{data.unread > 0 ? `${data.unread} belum dibaca` : 'Semua sudah dibaca'}</h2>
         {data.unread > 0 && (
-          <button type="button" className="chip-btn" onClick={() => readAll.mutate()} disabled={readAll.isPending}>
+          <button type="button" className="chip-btn" onClick={() => readAll.mutate()} aria-busy={readAll.isPending} disabled={readAll.isPending}>
             Tandai semua dibaca
           </button>
         )}

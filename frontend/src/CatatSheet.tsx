@@ -50,6 +50,7 @@ function CloseShortfall({
   const qc = useQueryClient()
   const allotment = useQuery({ queryKey: ['allotment'], queryFn: fetchAllotment })
   const reduce = useMutation({
+    meta: { success: 'Token dikurangi' },
     mutationFn: (v: { allotment: number; item: number; tokens: number }) => updateAllotmentItem(v.allotment, v.item, { tokens: v.tokens }),
     onSuccess: (state) => {
       qc.setQueryData(['allotment'], state)
@@ -115,7 +116,7 @@ function CloseShortfall({
                 key={i.id}
                 type="button"
                 className="btn soft"
-                disabled={reduce.isPending}
+                aria-busy={reduce.isPending} disabled={reduce.isPending}
                 onClick={() => reduce.mutate({ allotment: allotment.data!.allotment!.id, item: i.id, tokens: (i.tokens ?? 0) - 1 })}
               >
                 Kurangi 1 token {i.name} ({rp(i.token_value ?? 0)})
@@ -125,7 +126,7 @@ function CloseShortfall({
       )}
       {reduce.error && <p className="error" role="alert">{reduce.error.message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn wide" type="submit" disabled={busy || !exact}>Simpan transaksi</button>
+      <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || !exact}>Simpan transaksi</button>
       <button className="btn wide soft" type="button" onClick={onBack}>Ubah isian</button>
     </form>
   )
@@ -306,7 +307,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
         <DateField label="Tanggal" max={today()} value={date} onChange={setDate} error={errors.occurred_on?.[0]} />
 
         {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
-        <button className="btn wide" type="submit" disabled={busy || (kind === 'token' && !need)}>Simpan</button>
+        <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || (kind === 'token' && !need)}>Simpan</button>
         {save.gate}
       </form>
     </Sheet>

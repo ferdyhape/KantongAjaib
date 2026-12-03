@@ -60,7 +60,7 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
   const toPocket = sources.find((p) => String(p.id) === toId)
   const canSwap = !!from && !!toPocket && destinations(toPocket, pockets).some((p) => p.id === from.id)
 
-  const move = useReminderGate((v: Parameters<typeof transfer>[0], confirm) => transfer({ ...v, confirm_bill_reminder: confirm }), useRefresh(onDone))
+  const move = useReminderGate((v: Parameters<typeof transfer>[0], confirm) => transfer({ ...v, confirm_bill_reminder: confirm }), useRefresh(onDone), 'Saldo dipindahkan')
   const errors = fieldErrors(move.error)
 
   const submit = (e: FormEvent) => {
@@ -88,7 +88,7 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
       <TextField label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} enterKeyHint="done" />
       <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
       {move.error && !Object.keys(errors).length && <p className="error" role="alert">{move.error.message}</p>}
-      <button className="btn wide" type="submit" disabled={move.isPending || !toId}>Pindahkan</button>
+      <button className="btn wide" type="submit" aria-busy={move.isPending} disabled={move.isPending || !toId}>Pindahkan</button>
       {move.gate}
     </form>
   )
@@ -101,6 +101,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
   const [note, setNote] = useState('')
   const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const take = useMutation({
+    meta: { success: 'Sisa ditarik' },
     mutationFn: (v: { category_id: number; amount: string; note?: string }) => withdrawSisa(sisa.id, v),
     onSuccess: useRefresh(onDone),
   })
@@ -134,7 +135,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
       />
       <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
       {take.error && !Object.keys(errors).length && <p className="error" role="alert">{take.error.message}</p>}
-      <button className="btn wide" type="submit" disabled={take.isPending}>Tarik</button>
+      <button className="btn wide" type="submit" aria-busy={take.isPending} disabled={take.isPending}>Tarik</button>
     </form>
   )
 }
@@ -143,6 +144,7 @@ function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () 
   const qc = useQueryClient()
   const [amount, setAmount] = useState(String(Number(loan.owed)))
   const repay = useMutation({
+    meta: { success: 'Pinjaman dikembalikan' },
     mutationFn: () => repayLoan({ pocket_id: loan.pocket_id, amount }),
     onSuccess: () => {
       for (const key of ['pockets', 'loans', 'transactions']) qc.invalidateQueries({ queryKey: [key] })
@@ -156,7 +158,7 @@ function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () 
       <p className="hint">Uang diambil dari Dompet Utama dan dikembalikan ke {loan.name}.</p>
       <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Number(loan.owed)} fill={{ label: 'Lunasi', value: Number(loan.owed) }} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={`Pinjaman ${rp(loan.owed)}`} />
       {repay.error && !Object.keys(errors).length && <p className="error" role="alert">{repay.error.message}</p>}
-      <button className="btn wide" type="submit" disabled={repay.isPending}>Kembalikan</button>
+      <button className="btn wide" type="submit" aria-busy={repay.isPending} disabled={repay.isPending}>Kembalikan</button>
     </form>
   )
 }
@@ -168,6 +170,7 @@ export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => 
   const refresh = useRefresh(onDone)
 
   const save = useMutation({
+    meta: { success: saving ? 'Tabungan diperbarui' : 'Tabungan dibuat' },
     mutationFn: () => {
       const body = { name, target: target || null, is_default_loan: isDefault }
       return saving ? updateSaving(saving.id, body) : createSaving(body)
@@ -175,6 +178,7 @@ export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => 
     onSuccess: refresh,
   })
   const archive = useMutation({
+    meta: { success: saving?.archived ? 'Tabungan dipulihkan' : 'Tabungan diarsipkan' },
     mutationFn: () => setPocketArchived(saving!.id, !saving!.archived),
     onSuccess: refresh,
   })
@@ -194,7 +198,7 @@ export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => 
       <Switch label="Pecahan pinjaman bawaan" hint="Jadi saran awal saat meminjam dari tabungan." checked={isDefault} onChange={setIsDefault} />
       {(save.error || archive.error) && !Object.keys(errors).length && <p className="error" role="alert">{(save.error ?? archive.error)?.message}</p>}
       {errors.archive && <p className="error" role="alert">{errors.archive[0]}</p>}
-      <button className="btn wide" type="submit" disabled={save.isPending}>Simpan</button>
+      <button className="btn wide" type="submit" aria-busy={save.isPending} disabled={save.isPending}>Simpan</button>
       {saving && (
         <button className="btn wide soft" type="button" disabled={!canArchive || archive.isPending} onClick={() => archive.mutate()}>
           {saving.archived ? 'Pulihkan' : 'Arsipkan'}

@@ -53,7 +53,7 @@ export default function LoginPage() {
               {emailError ?? mutation.error.message}
             </p>
           )}
-          <button className="btn wide" type="submit" disabled={mutation.isPending}>
+          <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending}>
             {mutation.isPending ? 'Memeriksa...' : 'Masuk'}
           </button>
           <p className="auth-alt">

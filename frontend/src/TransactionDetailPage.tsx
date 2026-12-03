@@ -17,6 +17,7 @@ export default function TransactionDetailPage() {
   const tx = useQuery({ queryKey: ['transactions', 'one', id], queryFn: () => fetchTransaction(id) })
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cancel = useMutation({
+    meta: { success: 'Transaksi dibatalkan' },
     mutationFn: () => reverseTransaction(id),
     onSuccess: () => {
       for (const key of ['pockets', 'transactions', 'loans', 'bills']) qc.invalidateQueries({ queryKey: [key] })
@@ -72,7 +73,7 @@ export default function TransactionDetailPage() {
         {t.reversed_at ? (
           <p className="hint">Transaksi ini sudah dibatalkan.</p>
         ) : (
-          <button className="btn wide soft" type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+          <button className="btn wide soft" type="button" aria-busy={cancel.isPending} disabled={cancel.isPending} onClick={() => cancel.mutate()}>
             Batalkan transaksi
           </button>
         )}

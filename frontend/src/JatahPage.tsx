@@ -41,13 +41,17 @@ function messageOf(error: unknown) {
 }
 
 /** Semua perubahan jatah mengembalikan keadaan terbaru; simpan ke cache dan segarkan saldo kantong. */
-function useAllotmentMutation<V>(fn: (v: V, confirm: boolean) => Promise<AllotmentState>, onDone?: () => void) {
+function useAllotmentMutation<V>(fn: (v: V, confirm: boolean) => Promise<AllotmentState>, success: string, onDone?: () => void) {
   const qc = useQueryClient()
-  return useReminderGate(fn, (state) => {
-    qc.setQueryData(['allotment'], state)
-    qc.invalidateQueries({ queryKey: ['pockets'] })
-    onDone?.()
-  })
+  return useReminderGate(
+    fn,
+    (state) => {
+      qc.setQueryData(['allotment'], state)
+      qc.invalidateQueries({ queryKey: ['pockets'] })
+      onDone?.()
+    },
+    success,
+  )
 }
 
 function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () => void }) {
@@ -72,6 +76,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
         ...(kind === 'token' ? { need_id: Number(chosen), tokens: Number(tokens), ...freq } : { pocket_id: Number(chosen), amount }),
         confirm_bill_reminder: confirm,
       }),
+    'Butir ditambahkan',
     onDone,
   )
 
@@ -110,7 +115,7 @@ function AddItemForm({ allotment, onDone }: { allotment: Allotment; onDone: () =
       )}
       {add.error && <p className="error" role="alert">{messageOf(add.error)}</p>}
       {add.gate}
-      <button className="btn wide" type="submit" disabled={add.isPending || options.length === 0}>Tambah</button>
+      <button className="btn wide" type="submit" aria-busy={add.isPending} disabled={add.isPending || options.length === 0}>Tambah</button>
     </form>
   )
 }
@@ -125,9 +130,10 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
   const save = useAllotmentMutation(
     (_: void, confirm) =>
       updateAllotmentItem(allotment.id, item.id, { ...(isToken ? { tokens: Number(tokens), ...freq } : { amount }), confirm_bill_reminder: confirm }),
+    'Butir disimpan',
     onDone,
   )
-  const remove = useAllotmentMutation(() => removeAllotmentItem(allotment.id, item.id), onDone)
+  const remove = useAllotmentMutation(() => removeAllotmentItem(allotment.id, item.id), 'Butir dihapus', onDone)
   const canRemove = !approved || (isToken && (item.reducible ?? 0) >= (item.tokens ?? 0))
   const error = messageOf(save.error) ?? messageOf(remove.error)
 
@@ -163,9 +169,9 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
         />
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn wide" type="submit" disabled={save.isPending}>Simpan</button>
+      <button className="btn wide" type="submit" aria-busy={save.isPending} disabled={save.isPending}>Simpan</button>
       {canRemove ? (
-        <button className="btn wide soft" type="button" disabled={remove.isPending} onClick={() => remove.mutate(undefined)}>
+        <button className="btn wide soft" type="button" aria-busy={remove.isPending} disabled={remove.isPending} onClick={() => remove.mutate(undefined)}>
           {approved ? 'Kembalikan semua ke Dompet Utama' : 'Buang dari jatah'}
         </button>
       ) : (
@@ -178,7 +184,7 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
 
 function StartCard({ state }: { state: AllotmentState }) {
   const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
-  const start = useAllotmentMutation(createAllotment)
+  const start = useAllotmentMutation(createAllotment, 'Jatah dimulai')
   const options = [
     ...(state.can_copy ? [{ id: 'salin' as const, title: 'Salin periode lalu', note: `Dari ${periodLabel(state.previous_period ?? state.period)}`, icon: 'copy' as const }] : []),
     ...(state.has_template ? [{ id: 'template' as const, title: 'Pakai template', note: 'Susunan standar yang tersimpan', icon: 'doc' as const }] : []),
@@ -202,7 +208,7 @@ function StartCard({ state }: { state: AllotmentState }) {
         {options.map((o, i) => (
           <li key={o.id} className="row" style={tone(palet[i % palet.length])}>
             <span className="tile-ic"><Icon name={o.icon} /></span>
-            <button type="button" className="row-main row-btn" disabled={start.isPending} onClick={() => start.mutate(o.id)}>
+            <button type="button" className="row-main row-btn" aria-busy={start.isPending} disabled={start.isPending} onClick={() => start.mutate(o.id)}>
               <strong>{o.title}</strong>
               <small>{o.note}</small>
             </button>
@@ -220,9 +226,9 @@ export default function JatahPage() {
   const [dialog, setDialog] = useState<{ kind: 'add' } | { kind: 'edit'; id: number } | null>(null)
   const close = () => setDialog(null)
 
-  const approve = useAllotmentMutation((id: number, confirm) => approveAllotment(id, { confirm_bill_reminder: confirm }))
-  const discard = useAllotmentMutation((id: number) => discardAllotment(id))
-  const template = useAllotmentMutation((id: number) => saveAllotmentTemplate(id))
+  const approve = useAllotmentMutation((id: number, confirm) => approveAllotment(id, { confirm_bill_reminder: confirm }), 'Jatah disetujui')
+  const discard = useAllotmentMutation((id: number) => discardAllotment(id), 'Draf dibuang')
+  const template = useAllotmentMutation((id: number) => saveAllotmentTemplate(id), 'Template disimpan')
   const [note, setNote] = useState<string | null>(null)
 
   const state = query.data
@@ -285,20 +291,20 @@ export default function JatahPage() {
             {error && <p className="error" role="alert">{error}</p>}
             {note && <p className="hint" role="status">{note}</p>}
             {draft && (
-              <button type="button" className="btn wide" disabled={approve.isPending || a.items.length === 0} onClick={() => approve.mutate(a.id)}>
+              <button type="button" className="btn wide" aria-busy={approve.isPending} disabled={approve.isPending || a.items.length === 0} onClick={() => approve.mutate(a.id)}>
                 Setujui jatah
               </button>
             )}
             <button
               type="button"
               className="btn wide soft"
-              disabled={template.isPending || a.items.length === 0}
+              aria-busy={template.isPending} disabled={template.isPending || a.items.length === 0}
               onClick={() => template.mutate(a.id, { onSuccess: () => setNote('Template tersimpan.') })}
             >
               Simpan sebagai template
             </button>
             {draft && (
-              <button type="button" className="btn wide soft" disabled={discard.isPending} onClick={() => discard.mutate(a.id, { onSuccess: () => setNote(null) })}>
+              <button type="button" className="btn wide soft" aria-busy={discard.isPending} disabled={discard.isPending} onClick={() => discard.mutate(a.id, { onSuccess: () => setNote(null) })}>
                 Buang draf
               </button>
             )}
