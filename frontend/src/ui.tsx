@@ -147,7 +147,7 @@ function readOptions(children: ReactNode): Opt[] {
 }
 
 /** Keyboard layar: angkat lembar sebesar bagian layar yang tertutup, dan gulir kolom yang difokus ke tengah. */
-function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>) {
+function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>, centerFocus = true) {
   useEffect(() => {
     const vv = window.visualViewport
     let t: number | undefined
@@ -166,9 +166,11 @@ function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>) {
       const kb = Math.max(real, currentMockHeight())
       backRef.current?.style.setProperty('--kb', `${kb}px`)
       backRef.current?.toggleAttribute('data-kb', kb > 0)
+      backRef.current?.style.setProperty('--vv-top', `${vv && real > 0 ? vv.offsetTop : 0}px`)
+      backRef.current?.style.setProperty('--vv-h', real > 0 && vv ? `${vv.height}px` : `${window.innerHeight - kb}px`)
       markFull()
       const el = document.activeElement
-      if (kb > 0 && el instanceof HTMLElement && backRef.current?.contains(el) && el.matches('input, textarea')) {
+      if (centerFocus && kb > 0 && el instanceof HTMLElement && backRef.current?.contains(el) && el.matches('input, textarea')) {
         window.clearTimeout(t)
         t = window.setTimeout(() => el.scrollIntoView({ block: 'center' }), 50)
       }
@@ -198,7 +200,7 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
-  useKeyboardInset(backRef)
+  useKeyboardInset(backRef, false)
 
   const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
   return createPortal(

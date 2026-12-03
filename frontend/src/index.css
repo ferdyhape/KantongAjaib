@@ -1930,6 +1930,10 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .picker.has-search { height: 100%; max-height: 100%; }
 /* Keyboard terbuka: lembar lebih ringkas (proporsi dari ruang tersisa), tetap tepat di atas keyboard */
 .picker-back[data-kb] .picker.has-search { height: auto; max-height: 100%; }
+/* Keyboard terbuka: pemilih mengikuti viewport visual (bukan layout) agar tidak terdorong keluar layar; hasil menempel ke kolom cari */
+.picker-back[data-kb] { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); padding-bottom: 0; }
+.picker.floating { justify-content: flex-end; }
+.picker.floating .picker-list { flex: 0 1 auto; }
 /* Mockup keyboard Android (alat dev, ?kb=1) */
 .kb-mock { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-kb-mock); height: var(--kb-mock-h); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-1); background: var(--ink); color: var(--surface); user-select: none; }
 .kb-mock-bar { position: relative; text-align: center; font-size: var(--fs-s); opacity: .6; }

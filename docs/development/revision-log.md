@@ -655,3 +655,11 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - S11: manifest PWA punya pintasan Catat token (`/?catat=token`) dan Tagihan. Perlu pasang ulang PWA agar pintasan muncul.
 - S17: saran catatan di Catat memakai `NoteChips`; saat mengetik, saran difilter yang memuat teks itu.
 - Verifikasi: tsc bersih, vitest 27 lulus; browser: /cari, chip Bulan ini. S09 dan S11 belum dicoba di browser/HP (S09 membuat transaksi pada data pemilik).
+
+
+## #169 - Pemilih dengan kolom cari di atas keyboard HP
+
+- Masalah (HP): saat keyboard terbuka, daftar hasil terdorong keluar layar dan hanya kolom cari terlihat.
+- Perbaikan: `picker-back` mengikuti viewport visual (`--vv-top`, `--vv-h`) saat keyboard terbuka, sehingga tingginya fleksibel mengikuti layar. Pemilih tidak lagi memicu gulir-ke-tengah pada kolom cari.
+- Daftar, judul, dan kolom cari menempel ke bawah (`justify-content: flex-end`), dengan atau tanpa keyboard.
+- Verifikasi: tsc bersih, vitest 27 lulus, browser dengan keyboard tiruan; HP asli belum diuji.
