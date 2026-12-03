@@ -51,4 +51,4 @@ Pustaka grafik untuk laporan (modul 11, Keputusan #87, #91): Chart.js dengan rea
 - **Ekspor** (Keputusan #83): log ke CSV, ringkasan periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`). Pustaka pembuat PDF ditunda sampai fase ekspor (Keputusan #94).
 - Alat uji: Pest (backend, `php artisan test`) dan Vitest (front-end, `npm test`) (Keputusan #94).
 - Kredensial SMTP dan rahasia lain disimpan di konfigurasi server (environment), tidak di repo dan tidak di database (Keputusan #24).
-- Login email dan kata sandi; akun pertama dan pemulihan lewat perintah di server, tanpa halaman pendaftaran (Keputusan #76). Perintah pembuatan akun harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.
+- Login email dan kata sandi; pendaftaran di app dengan verifikasi email OTP dan pemulihan lewat email (Keputusan #76 diubah oleh revision log #174); `account:create` tetap ada sebagai cadangan. Perintah pembuatan akun harus didokumentasikan di [codebase-map.md](../development/codebase-map.md) setelah ada kode.

@@ -23,7 +23,7 @@ Satu jenis pengguna: pemilik uang itu sendiri. **Tidak ada peran** (Keputusan #5
 - Satu akun pada tahap awal.
 - Desain harus memungkinkan perluasan ke multiuser: setiap data punya pemilik sejak awal (Keputusan #51).
 - Tidak ada pihak luar (klien atau pereview) yang membaca atau menyetujui (Keputusan #61).
-- **Login dengan email dan kata sandi.** Akun pertama dibuat lewat perintah di server; tidak ada halaman pendaftaran di app. Lupa kata sandi dipulihkan lewat perintah di server. Pengaturan ulang lewat email dapat ditambahkan di Rilis 4 bila diinginkan (Keputusan #76).
+- **Login dengan email dan kata sandi.** Pendaftaran tersedia di app dan wajib verifikasi email dengan kode OTP 6 digit; lupa kata sandi dipulihkan lewat email (awalnya Keputusan #76: tanpa halaman pendaftaran dan pemulihan lewat perintah di server; diubah di revision log #174).
 
 ## 3. Kantong dan Aliran Uang
 

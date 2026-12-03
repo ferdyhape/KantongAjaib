@@ -17,8 +17,13 @@ Sebagai pemilik uang (satu jenis pengguna, tanpa peran), saya ingin masuk dengan
 - [ ] Setiap data yang dibuat memiliki pemilik (akun) sejak awal, agar bisa diperluas ke multiuser (#51).
 - [ ] Tanpa login, tidak ada data yang bisa dibaca maupun diubah lewat API.
 - [ ] Login dengan email dan kata sandi (resolved 2026-12-01, #76).
-- [ ] Akun pertama dibuat lewat perintah di server; app tidak menyediakan halaman pendaftaran, sehingga tidak ada pintu yang bisa disalahgunakan sebelum pemilik membuat akun (#76).
-- [ ] Lupa kata sandi dipulihkan lewat perintah di server; pengaturan ulang lewat email baru dipertimbangkan di Rilis 4 (#76).
+- [ ] Pendaftaran tersedia di app (#174, menggantikan aturan awal #76 "tanpa halaman pendaftaran"). Pendaftar wajib memverifikasi email dengan kode OTP 6 digit sebelum masuk.
+- [ ] Setelah daftar, pengguna belum login dan diarahkan ke layar kode; masuk ke app hanya setelah kode benar (#174).
+- [ ] Kode berlaku 10 menit, maksimal 5 kali salah, kirim ulang dengan jeda 60 detik (#174, keputusan saya, bisa diubah).
+- [ ] Login akun yang belum terverifikasi mengirim kode baru dan mengarahkan ke layar kode. Mendaftar dengan email akun yang belum terverifikasi menimpa akun kosong itu (#174).
+- [ ] Akun yang ada sebelum fitur ini ditandai terverifikasi otomatis (#174).
+- [ ] Lupa kata sandi dipulihkan lewat email (pengaturan ulang kata sandi); pengaturan ulang yang berhasil juga menandai email terverifikasi (#174).
+- [ ] Pengiriman kode butuh kredensial SMTP (`MAIL_*`) di `.env` server; tanpa itu pendaftar baru tidak menerima kode.
 - [ ] Kata sandi disimpan dalam bentuk hash, tidak pernah dalam teks asli `(assumed, confirm: praktik standar, belum dinyatakan pemilik)`.
 
 **US2 — Menentukan tanggal mulai periode**
