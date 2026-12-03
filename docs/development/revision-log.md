@@ -620,3 +620,19 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati uth-card dihapus. Aturan ditambah ke  4-design-system.md.
 - Perbaikan: tombol di .row-acts (mis. Bayar di Tagihan) tertutup lapisan ketuk-seluruh-baris (#142) sehingga membuka detail kebutuhan. .row-acts kini position: relative; z-index: 1.
 - Perbaikan lanjutan: baris yang tautan judulnya adalah `.row-main` sendiri (Tagihan) kini juga menjadi acuan posisi lapisan ketuk-baris (`.row:has(> a.row-link)`); sebelumnya lapisan melebar ke seluruh kartu. Diperiksa otomatis di 14 rute: 0 elemen tertutup.
+
+## #165 — Tahap 3 pintasan S04–S07
+
+- S04/S05/S06: Tabungan membaca `?pindah=<id kantong>`, `?tarik=1`, `?kembalikan=1`, membuka sheet terkait, lalu menghapus parameter. Kantong Utama/Sisa memakai tautan ini; Kantong Sisa mendapat tombol Tarik. Tautan pinjaman di Jatah dan notifikasi `pinjaman_belum_lunas` kini ke `/tabungan?kembalikan=1` (pinjaman terbesar dulu).
+- S06: jumlah Kembalikan kini kosong; chip "Lunasi" yang mengisi (input pemilik).
+- S07: tombol "Catat lagi" di detail transaksi (token: kebutuhan+token+catatan; masuk/keluar: jumlah+kategori+catatan; tanggal hari ini). Belum ada di baris daftar Riwayat (hindari tumpang tindih lapisan ketuk-baris).
+- Verifikasi browser: `?pindah=2` (Dari = Kantong Sisa), `?tarik=1`, dan Catat lagi terisi benar. `?kembalikan` belum diuji (belum ada pinjaman). Menunggu uji pemilik.
+
+
+## #166 - Sheet, keyboard, dan pesan validasi
+
+- Banner tagihan telat di Beranda diberi jarak (padding link dan margin sub) agar tidak sesak.
+- Semua Sheet kini naik di atas keyboard layar lewat hook bersama `useKeyboardInset` (visualViewport, `--kb`), dan kolom aktif di-scroll ke tengah. Uji tanpa HP: buka `?kb=1` (keyboard tiruan).
+- Sheet yang isinya sampai menyentuh tepi atas menjadi layar penuh (lebar penuh, sudut siku, `data-full`); sheet pendek tetap bulat menempel bawah.
+- Pesan validasi input tanpa ikon, hanya teks merah (FieldShell dan Stepper).
+- Verifikasi: tsc bersih; tampilan dicek di browser dengan keyboard tiruan.

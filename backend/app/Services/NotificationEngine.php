@@ -81,7 +81,7 @@ class NotificationEngine
         }
         if ($owed > 0) {
             $week = intdiv(max(0, (int) $periodStart->diffInDays($today, false)), 7);
-            $emit('pinjaman_belum_lunas', "$period:w$week", 'Pinjaman belum lunas', 'Masih ada pinjaman antar kantong '.$rp($owed).'.', '/tabungan', $owed);
+            $emit('pinjaman_belum_lunas', "$period:w$week", 'Pinjaman belum lunas', 'Masih ada pinjaman antar kantong '.$rp($owed).'.', '/tabungan?kembalikan=1', $owed);
         }
 
         // Token dan Kantong Tekor, per kebutuhan.

@@ -1,17 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
-import { ApiError, fetchNeeds, fetchTransaction, reverseTransaction } from './api'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { ApiError, fetchNeeds, fetchTransaction, reverseTransaction, type Txn } from './api'
+import type { ShellContext } from './Shell'
+import type { CatatPreset } from './CatatSheet'
 import Icon from './Icon'
 import { useToast } from './Toast'
 import { Chip, EmptyState, ErrorState } from './ui'
 import { rp } from './money'
 import { TransactionDetailSkeleton } from './Skeletons'
 
+/** Bahan sheet Catat untuk "Catat lagi" (S07): jenis, kebutuhan/kategori, jumlah, catatan; tanggal selalu hari ini. */
+function again(t: Txn): CatatPreset | null {
+  if (t.reversed_at) return null
+  const note = t.note ?? undefined
+  if (t.type === 'token' && t.need_id) return { kind: 'token', needId: t.need_id, tokens: t.tokens || 1, note }
+  if ((t.type === 'masuk' || t.type === 'keluar') && !t.need_id) {
+    return { kind: t.type, amount: String(Number(t.amount)), categoryId: t.category_id ?? undefined, note }
+  }
+  return null
+}
+
 const dateLabel = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 export default function TransactionDetailPage() {
   const id = Number(useParams().id)
+  const { openCatat } = useOutletContext<ShellContext>()
   const qc = useQueryClient()
   const toast = useToast()
   const tx = useQuery({ queryKey: ['transactions', 'one', id], queryFn: () => fetchTransaction(id) })
@@ -67,6 +81,11 @@ export default function TransactionDetailPage() {
       </section>
       {cancel.error && <p className="error" role="alert">{cancel.error.message}</p>}
       <div className="detail-actions">
+        {again(t) && (
+          <button className="btn wide" type="button" onClick={() => openCatat(again(t)!)}>
+            Catat lagi
+          </button>
+        )}
         <button className="btn wide soft" type="button" onClick={share}>
           Bagikan
         </button>

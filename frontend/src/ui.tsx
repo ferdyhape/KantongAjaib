@@ -1,4 +1,4 @@
-import { Children, isValidElement, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { Children, isValidElement, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type RefObject, type SelectHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import Icon, { type IconName } from './Icon'
 import { rp, rpShort } from './money'
@@ -24,7 +24,7 @@ function FieldShell({ label, hint, error, prefix, children }: FieldProps) {
         </span>
       </label>
       {hint && !error && <p className="hint">{hint}</p>}
-      {error && <p className="error with-icon" role="alert"><Icon name="alert" />{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   )
 }
@@ -130,6 +130,41 @@ function readOptions(children: ReactNode): Opt[] {
   return out
 }
 
+/** Keyboard layar: angkat lembar sebesar bagian layar yang tertutup, dan gulir kolom yang difokus ke tengah. */
+function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const vv = window.visualViewport
+    let t: number | undefined
+    const sheet = backRef.current?.querySelector<HTMLElement>('.sheet')
+    // Sheet yang sudah menyentuh tepi atas layar tidak dibulatkan.
+    const markFull = () => {
+      const back = backRef.current
+      if (!back || !sheet) return
+      const kb = Number.parseFloat(back.style.getPropertyValue('--kb')) || 0
+      sheet.toggleAttribute('data-full', sheet.offsetHeight >= back.clientHeight - kb - 1)
+    }
+    const ro = sheet && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(markFull) : null
+    if (sheet) ro?.observe(sheet)
+    const sync = () => {
+      const real = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0
+      const kb = Math.max(real, currentMockHeight())
+      backRef.current?.style.setProperty('--kb', `${kb}px`)
+      backRef.current?.toggleAttribute('data-kb', kb > 0)
+      markFull()
+      const el = document.activeElement
+      if (kb > 0 && el instanceof HTMLElement && backRef.current?.contains(el) && el.matches('input, textarea')) {
+        window.clearTimeout(t)
+        t = window.setTimeout(() => el.scrollIntoView({ block: 'center' }), 50)
+      }
+    }
+    sync()
+    vv?.addEventListener('resize', sync)
+    vv?.addEventListener('scroll', sync)
+    window.addEventListener(MOCK_EVENT, sync)
+    return () => { ro?.disconnect(); window.clearTimeout(t); vv?.removeEventListener('resize', sync); vv?.removeEventListener('scroll', sync); window.removeEventListener(MOCK_EVENT, sync) }
+  }, [backRef])
+}
+
 /** Daftar pilihan dalam lembar bawah. Kolom cari muncul bila opsinya banyak. */
 function PickerSheet({ title, options, value, search, onPick, onClose }: { title: string; options: Opt[]; value: string; search: boolean; onPick: (v: string) => void; onClose: () => void }) {
   const [q, setQ] = useState('')
@@ -147,21 +182,7 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
-  useEffect(() => {
-    // Keyboard layar: angkat lembar sebesar bagian layar yang tertutup agar kolom cari tetap terlihat.
-    const vv = window.visualViewport
-    const sync = () => {
-      const real = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0
-      const kb = Math.max(real, currentMockHeight())
-      backRef.current?.style.setProperty('--kb', `${kb}px`)
-      backRef.current?.toggleAttribute('data-kb', kb > 0)
-    }
-    sync()
-    vv?.addEventListener('resize', sync)
-    vv?.addEventListener('scroll', sync)
-    window.addEventListener(MOCK_EVENT, sync)
-    return () => { vv?.removeEventListener('resize', sync); vv?.removeEventListener('scroll', sync); window.removeEventListener(MOCK_EVENT, sync) }
-  }, [])
+  useKeyboardInset(backRef)
 
   const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
   return createPortal(
@@ -260,9 +281,11 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
+  const backRef = useRef<HTMLDivElement>(null)
+  useKeyboardInset(backRef)
 
   return (
-    <div className="sheet-back" onClick={onClose}>
+    <div className="sheet-back" ref={backRef} onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
@@ -353,7 +376,7 @@ export function Stepper({ label, value, onChange, min = 0, max, step = 1, hint, 
         {unit && <span className="stepper-unit">{unit}</span>}
       </div>
       {hint && !error && <p className="hint">{hint}</p>}
-      {error && <p className="error with-icon" role="alert"><Icon name="alert" />{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   )
 }

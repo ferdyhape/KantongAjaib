@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ApiError,
   createSaving,
@@ -142,7 +142,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
 
 function RepayForm({ loan, onDone }: { loan: Loans['loans'][number]; onDone: () => void }) {
   const qc = useQueryClient()
-  const [amount, setAmount] = useState(String(Number(loan.owed)))
+  const [amount, setAmount] = useState('')
   const repay = useMutation({
     meta: { success: 'Pinjaman dikembalikan' },
     mutationFn: () => repayLoan({ pocket_id: loan.pocket_id, amount }),
@@ -216,6 +216,20 @@ export default function TabunganPage() {
   const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
   const [dialog, setDialog] = useState<Dialog>(null)
   const close = () => setDialog(null)
+  const [params, setParams] = useSearchParams()
+
+  // Pintasan dari halaman lain: ?pindah=<id kantong>, ?tarik=1, ?kembalikan=1 (pinjaman terbesar dulu).
+  useEffect(() => {
+    if (!pockets.data || !loans.data) return
+    const from = Number(params.get('pindah'))
+    if (from) setDialog({ kind: 'transfer', from })
+    else if (params.get('tarik')) setDialog({ kind: 'withdraw' })
+    else if (params.get('kembalikan')) {
+      const biggest = [...loans.data.loans].sort((a, b) => Number(b.owed) - Number(a.owed))[0]
+      if (biggest) setDialog({ kind: 'repay', loan: biggest })
+    }
+    if (params.has('pindah') || params.has('tarik') || params.has('kembalikan')) setParams({}, { replace: true })
+  }, [pockets.data, loans.data, params, setParams])
 
   const all = pockets.data ?? []
   const sisa = all.find((p) => p.kind === 'sisa')

@@ -195,7 +195,7 @@ function StartCard({ state }: { state: AllotmentState }) {
     <section aria-labelledby="h-mulai" className="hari">
       <div className="sec-head"><h2 id="h-mulai">Buat jatah {periodLabel(state.period)}</h2></div>
       {loans.data && Number(loans.data.total_owed) > 0 && (
-        <Link to="/tabungan" className="link-row" role="status">
+        <Link to="/tabungan?kembalikan=1" className="link-row" role="status">
           <span className="tile-ic sm"><Icon name="bag" /></span>
           <span className="row-main">
             <strong>Ada pinjaman tabungan {rp(loans.data.total_owed)}</strong>

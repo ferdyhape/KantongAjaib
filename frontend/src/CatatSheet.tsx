@@ -26,7 +26,7 @@ import { useToast } from './Toast'
 import { recentNeed, TXN_KEYS } from './QuickToken'
 
 type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
-export type CatatPreset = { needId?: number; kind?: Kind }
+export type CatatPreset = { needId?: number; kind?: Kind; tokens?: number; categoryId?: number; amount?: string; note?: string }
 
 const today = () => new Date().toLocaleDateString('sv-SE')
 
@@ -146,11 +146,11 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
 
   const [kind, setKind] = useState<Kind>(directBill ? 'keluar' : (preset?.kind ?? 'token'))
   const [needId, setNeedId] = useState(bill ? String(bill.need_id) : preset?.needId ? String(preset.needId) : '')
-  const [tokens, setTokens] = useState('1')
+  const [tokens, setTokens] = useState(preset?.tokens ? String(preset.tokens) : '1')
   const [paid, setPaid] = useState<string | null>(null)
-  const [pickedCat, setPickedCat] = useState<string | null>(null)
-  const [amount, setAmount] = useState(directBill && bill?.estimate ? String(Number(bill.estimate)) : '')
-  const [note, setNote] = useState('')
+  const [pickedCat, setPickedCat] = useState<string | null>(preset?.categoryId ? String(preset.categoryId) : null)
+  const [amount, setAmount] = useState(directBill && bill?.estimate ? String(Number(bill.estimate)) : (preset?.amount ?? ''))
+  const [note, setNote] = useState(preset?.note ?? '')
   const [date, setDate] = useState(today)
   const [preview, setPreview] = useState<{ body: NewTxn; data: TxnPreview } | null>(null)
 

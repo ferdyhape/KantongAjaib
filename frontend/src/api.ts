@@ -210,6 +210,8 @@ export type Txn = {
   backdated: boolean
   reversed_at: string | null
   need_id: number | null
+  tokens?: number | null
+  category_id?: number | null
 }
 export type SourceRow = { pocket_id: number; amount: string }
 export type PlanRow = { pocket_id: number; name: string; kind: Pocket['kind']; amount: string; available: string }

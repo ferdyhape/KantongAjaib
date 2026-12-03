@@ -57,7 +57,8 @@ export default function KantongPage() {
         <div className="acts">
           {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
           {kind === 'token' && <Link to="/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
-          {(kind === 'utama' || kind === 'sisa') && <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+          {(kind === 'utama' || kind === 'sisa') && <Link to={`/tabungan?pindah=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+          {kind === 'sisa' && <Link to="/tabungan?tarik=1" className="act"><i><Icon name="coin" /></i>Tarik</Link>}
           {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
         </div>
       </section>
