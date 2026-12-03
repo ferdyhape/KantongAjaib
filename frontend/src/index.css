@@ -2049,7 +2049,7 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 /* Seluruh baris yang berisi tautan judul bisa diketuk (#142) */
 .row:has(> .row-main .row-link) { position: relative; }
 .row-link::after { content: ''; position: absolute; inset: 0; }
-.row > .btn, .row > button, .row > a:not(.row-link) { position: relative; }
+.row > .btn, .row > button, .row > a:not(.row-link), .row > .row-acts { position: relative; z-index: 1; }
 
 /* Peringatan terlambat di Beranda dan lencana jumlah (#143) */
 .alert-bar { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-2) 0 var(--sp-4); border-radius: var(--r-card); background: var(--tint-warm); color: var(--ink); }
