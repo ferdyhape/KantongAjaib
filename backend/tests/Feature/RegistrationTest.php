@@ -1,8 +1,8 @@
 <?php
 
+use App\Mail\VerificationCode;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
-use App\Mail\VerificationCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -187,7 +187,6 @@ it('semua rute data wajib login kecuali auth dan health', function () {
         $this->assertStringContainsString('throttle', implode(',', $route->gatherMiddleware()), $uri);
     }
 });
-
 
 it('pendaftaran menolak konfirmasi sandi yang berbeda', function () {
     $this->postJson('/api/register', registrationPayload(['password_confirmation' => 'beda12345']))->assertUnprocessable()->assertJsonValidationErrors('password');

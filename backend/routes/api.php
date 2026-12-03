@@ -11,6 +11,7 @@ use App\Http\Controllers\NeedController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PeriodClosingController;
 use App\Http\Controllers\PocketController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
@@ -72,7 +73,7 @@ Route::middleware(['auth:sanctum', 'throttle:app-api'])->group(function () {
     Route::put('/bills/{needId}/due', [BillController::class, 'due']);
     Route::get('/loans', [LoanController::class, 'index']);
     Route::post('/loans/repay', [LoanController::class, 'repay']);
-    Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'show']);
+    Route::get('/reports', [ReportController::class, 'show']);
     Route::get('/period/close', [PeriodClosingController::class, 'preview']);
     Route::post('/period/close', [PeriodClosingController::class, 'close']);
     Route::get('/period/closings', [PeriodClosingController::class, 'index']);

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AllotmentItem extends Model
 {
@@ -10,7 +11,7 @@ class AllotmentItem extends Model
 
     protected $hidden = ['allotment_id'];
 
-    public function allotment(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function allotment(): BelongsTo
     {
         return $this->belongsTo(Allotment::class);
     }

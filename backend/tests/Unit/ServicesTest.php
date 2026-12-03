@@ -2,7 +2,6 @@
 
 use App\Models\Pocket;
 use App\Models\User;
-use App\Models\UserSetting;
 use App\Services\AccountDefaults;
 use App\Services\Ledger;
 use App\Services\PeriodService;

@@ -102,6 +102,7 @@ class NotificationEngine
             $few = $shortfall ? 'shortfall_pocket_low' : 'token_low';
             if ($bal <= 0.005) {
                 $emit($none, "{$need->id}:$period", $shortfall ? "Kantong Tekor {$need->name} habis" : "Token {$need->name} habis", 'Jatah periode ini sudah terpakai semua.', $link);
+
                 continue;
             }
             $tv = (float) $need->token_value;

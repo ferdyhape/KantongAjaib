@@ -7,12 +7,15 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\BillFund;
 use App\Services\Ledger;
+use App\Services\PeriodClosing;
+use App\Services\PeriodService;
 use App\Services\PocketBalance;
 use App\Services\ShortfallPlanner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** Pencatatan transaksi (modul 04) dan penutup kekurangan (modul 05). */
@@ -113,7 +116,7 @@ class TransactionController extends Controller
             if ($tx->reversed_at !== null) {
                 throw ValidationException::withMessages(['transaction' => 'Transaksi ini sudah dibatalkan.']);
             }
-            if (\App\Services\PeriodClosing::isClosed($user, $tx->period)) {
+            if (PeriodClosing::isClosed($user, $tx->period)) {
                 throw ValidationException::withMessages(['transaction' => 'Periode '.$tx->period.' sudah ditutup; koreksi lewat entri susulan.']);
             }
 
@@ -280,7 +283,7 @@ class TransactionController extends Controller
             return $c['tokens'].' token '.$c['need']->name;
         }
 
-        return \Illuminate\Support\Str::limit($c['note'] ?? $c['category']->name, 159, '…');
+        return Str::limit($c['note'] ?? $c['category']->name, 159, '…');
     }
 
     private function summary(User $user, array $c): array
@@ -369,7 +372,7 @@ class TransactionController extends Controller
             'shortfall' => $c['shortfall'],
             'occurred_on' => $on->toDateString(),
             'backdated' => $backdated,
-            'period' => \App\Services\PeriodService::keyFor($user, now()),
+            'period' => PeriodService::keyFor($user, now()),
         ]);
         $tx->user_id = $user->id;
         $tx->save();
@@ -430,6 +433,7 @@ class TransactionController extends Controller
     private function mainReduction(array $c, array $sources): float
     {
         $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'main')->sum('amount');
+
         return match ($c['type']) {
             'token' => (float) $fromSources,
             'expense' => $c['need'] ? 0.0 : (float) $c['from_main'],
