@@ -571,3 +571,7 @@ Deploy punya input mode (auto, frontend, full). Mode auto membandingkan HEAD den
 ## #156 - Umpan balik setelah simpan/ubah/hapus
 
 Sebelumnya hanya Catat transaksi dan Pindah saldo yang memberi toast. Kini setiap mutasi di sheet dan halaman (Jatah, Tabungan, Kebutuhan, Tagihan, Notifikasi, Pengaturan, Detail transaksi, Tutup bulan) menyertakan meta.success; ToastProvider berlangganan MutationCache dan menampilkan toast otomatis saat berhasil. Tombol .btn berstatus aria-busy menampilkan spinner (token --icon-glyph). Toast masuk dengan animasi rise-s.
+
+## #157 - Perbaiki teks rusak (mojibake)
+
+Tanda kali dan titik tengah di Jatah dan pengingat Catat tertulis sebagai karakter rusak sejak commit 9829d0c; dikembalikan menjadi x dan titik tengah yang benar.

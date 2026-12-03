@@ -265,7 +265,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
               ))}
             </SelectField>
             {need && freqStatus(need) && (
-              <p className="hint" role="status">{freqStatus(need)?.done ? `Pengingat: jatah ${need.name} sudah habis (${freqStatus(need)?.label}).` : `Pengingat: ${freqStatus(need)?.label}, sudah dipakai ${freqStatus(need)?.used}Ãƒâ€” ${freqStatus(need)?.window}.`}</p>
+              <p className="hint" role="status">{freqStatus(need)?.done ? `Pengingat: jatah ${need.name} sudah habis (${freqStatus(need)?.label}).` : `Pengingat: ${freqStatus(need)?.label}, sudah dipakai ${freqStatus(need)?.used}× ${freqStatus(need)?.window}.`}</p>
             )}
             <Stepper label="Jumlah token" min={1} max={999} value={tokens} onChange={(v) => { setTokens(v); setPaid(null) }} error={errors.tokens?.[0]} />
             <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" fill={autoPaid ? { label: 'Pas', value: autoPaid } : undefined} value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />

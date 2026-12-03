@@ -153,7 +153,7 @@ function EditItemForm({ allotment, item, onDone }: { allotment: Allotment; item:
             max={999}
             value={tokens}
             onChange={setTokens}
-            hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` Â· bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
+            hint={`1 token = ${rp(item.token_value ?? 0)}${approved ? ` · bisa dikurangi sampai ${item.reducible ?? 0} token` : ''}`}
           />
           <TokenCalc period={allotment.period} tokenValue={Number(item.token_value ?? 0)} freq={freq} onUse={(n, f) => { setTokens(String(n)); setFreq(f) }} />
         </>
@@ -278,7 +278,7 @@ export default function JatahPage() {
                     <span className="tile-ic"><Icon name={i.kind === 'token' ? 'tag' : 'bag'} /></span>
                     <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'edit', id: i.id })} aria-label={`Ubah ${i.name}`}>
                       <strong>{i.name} {i.inactive && <Chip tone="bad">Nonaktif</Chip>}</strong>
-                      {i.kind === 'token' && <small>{i.tokens} token Ã— {rp(i.token_value ?? 0)}</small>}
+                      {i.kind === 'token' && <small>{i.tokens} token × {rp(i.token_value ?? 0)}</small>}
                     </button>
                     <b className="row-amt">{rp(i.amount)}</b>
                   </li>
