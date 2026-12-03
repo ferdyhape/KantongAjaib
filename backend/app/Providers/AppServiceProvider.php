@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -36,14 +37,15 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::toMailUsing(function (object $user, string $token) {
             $url = rtrim(config('app.frontend_url'), '/').'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
             $minutes = config('auth.passwords.users.expire');
+            $locale = $user instanceof User ? $user->preferredLocale() : app()->getLocale();
 
             return (new MailMessage)
-                ->subject('Atur ulang kata sandi Kantong Ajaib')
-                ->greeting('Halo!')
-                ->line('Kami menerima permintaan mengatur ulang kata sandi akunmu.')
-                ->action('Atur ulang kata sandi', $url)
-                ->line("Tautan berlaku {$minutes} menit. Bila bukan kamu yang meminta, abaikan email ini.")
-                ->salutation('Kantong Ajaib');
+                ->subject(__('mail.reset.subject', [], $locale))
+                ->greeting(__('mail.reset.greeting', [], $locale))
+                ->line(__('mail.reset.intro', [], $locale))
+                ->action(__('mail.reset.action', [], $locale), $url)
+                ->line(__('mail.reset.validity', ['minutes' => $minutes], $locale))
+                ->salutation(__('mail.reset.salutation', [], $locale));
         });
     }
 }

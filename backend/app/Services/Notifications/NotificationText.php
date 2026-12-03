@@ -9,10 +9,10 @@ class NotificationText
 {
     private const MONEY = ['owed', 'balance', 'threshold', 'amount', 'estimate'];
 
-    /** Bahasa tampilan; berganti dengan pengaturan bahasa di R6/R7. */
+    /** Bahasa tampilan: bahasa permintaan (SetLocale) atau bahasa penerima saat surel dikirim. */
     public static function displayLocale(): string
     {
-        return config('app.notification_locale', Money::DEFAULT_LOCALE);
+        return app()->getLocale();
     }
 
     public static function render(string $type, ?array $params, string $field, ?string $locale = null): ?string

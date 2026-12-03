@@ -44,9 +44,10 @@ it('setiap kode galat punya teks Indonesia sementara di frontend (errorMessages.
 
 it('galat validasi memuat message Inggris, code, params, dan errors', function () {
     $user = User::factory()->create();
+    $user->settings()->create(['locale' => 'en']);
     $this->actingAs($user);
     fundMain($user, '100000.00');
-    $meals = makeNeed('Makan', '20000');
+    $meals = makeNeed('Makan', '20000', 'Food');
     $a = $this->postJson('/api/allotments', ['source' => 'blank'])->json('allotment');
     $this->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $meals, 'tokens' => 8])->assertOk();
 

@@ -2,6 +2,8 @@
 
 namespace App\Services\Notifications;
 
+use App\Mail\DailySummary;
+use App\Mail\NotificationMail;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\Carbon;
@@ -10,7 +12,21 @@ use Illuminate\Support\Facades\Mail;
 /** Mengirim email: jenis penting langsung pada jam kirim, sisanya satu ringkasan harian. Tanpa timezone tidak ada email (#R18). */
 class NotificationMailer
 {
+    /** Teks dirender dalam bahasa penerima (user_settings.locale), bukan bahasa proses yang menjalankannya. */
     public static function send(User $user, ?Carbon $now = null): int
+    {
+        $locale = $user->preferredLocale();
+
+        $previous = app()->getLocale();
+        app()->setLocale($locale);
+        try {
+            return self::dispatch($user, $locale, $now);
+        } finally {
+            app()->setLocale($previous);
+        }
+    }
+
+    private static function dispatch(User $user, string $locale, ?Carbon $now): int
     {
         $now ??= now();
         $s = $user->settings;
@@ -26,7 +42,7 @@ class NotificationMailer
         foreach ($pending as $n) {
             if ($n->important) {
                 if ($hour >= ($cfg[$n->type_key]['hour'] ?? 8)) {
-                    self::mail($s->notification_email, $n->title, self::line($n)."\n".self::url($n));
+                    Mail::to($s->notification_email)->send(new NotificationMail($n->title, self::line($n), self::url($n), $locale));
                     $n->update(['emailed_at' => $now]);
                     $sent++;
                 }
@@ -36,8 +52,8 @@ class NotificationMailer
         }
 
         if ($rest->isNotEmpty() && $hour === (int) ($s->default_send_hour ?? 8)) {
-            $text = "Ringkasan Kantong Ajaib\n\n".$rest->map(fn ($n) => '- '.self::line($n).' '.self::url($n))->implode("\n");
-            self::mail($s->notification_email, 'Ringkasan harian ('.$rest->count().')', $text);
+            $items = $rest->map(fn ($n) => ['line' => self::line($n), 'url' => self::url($n)])->all();
+            Mail::to($s->notification_email)->send(new DailySummary($items, $locale));
             Notification::whereIn('id', $rest->pluck('id'))->update(['emailed_at' => $now]);
             $sent++;
         }
@@ -53,10 +69,5 @@ class NotificationMailer
     private static function url(Notification $n): string
     {
         return rtrim((string) config('app.frontend_url'), '/').($n->link ?? '/');
-    }
-
-    private static function mail(string $to, string $subject, string $text): void
-    {
-        Mail::raw($text, fn ($m) => $m->to($to)->subject($subject));
     }
 }

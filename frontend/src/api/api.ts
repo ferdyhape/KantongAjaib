@@ -1,8 +1,9 @@
-import i18n from '@/i18n'
+import i18n, { currentLocale } from '@/i18n'
 import { errorText } from '@/i18n/apiText'
 
 export type Health = { status: string }
-export type User = { id: number; name: string; email: string; can_backup: boolean }
+export type Locale = 'id' | 'en'
+export type User = { id: number; name: string; email: string; can_backup: boolean; locale?: Locale }
 export type Settings = {
   period_start_day: number
   notification_email: string | null
@@ -11,6 +12,7 @@ export type Settings = {
   default_send_hour: number | null
   salary_day: number | null
   salary_estimate: string | null
+  locale?: Locale
 }
 
 export type Category = { id: number; name: string; kind: string | null; archived: boolean; locked: boolean }
@@ -97,7 +99,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   const hold = method === 'GET' && !url.startsWith('/api/me') ? loadingHold() : 0
   if (hold === Infinity) await new Promise<never>(() => {})
   else if (hold > 0) await new Promise((r) => setTimeout(r, hold))
-  const headers: Record<string, string> = { Accept: 'application/json' }
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': currentLocale() }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') headers['X-XSRF-TOKEN'] = xsrfToken()
 
@@ -131,7 +133,7 @@ export async function login(email: string, password: string) {
 
 export async function register(name: string, email: string, password: string, confirmation: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
-  return request<{ status: string; email: string }>('POST', '/api/register', { name, email, password, password_confirmation: confirmation })
+  return request<{ status: string; email: string }>('POST', '/api/register', { name, email, password, password_confirmation: confirmation, locale: currentLocale() })
 }
 
 export async function verifyEmail(email: string, code: string) {

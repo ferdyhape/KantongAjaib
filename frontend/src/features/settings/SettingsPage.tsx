@@ -3,9 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { ApiError, fetchSettings, saveSettings, type Settings, type User } from '@/api/api'
+import { ApiError, fetchSettings, saveSettings, type Locale, type Settings, type User } from '@/api/api'
 import Icon, { type IconName } from '@/components/Icon'
-import { DayGrid, ErrorState, Group, HourPicker, PageTitle, Sheet, TextField, TimezonePicker } from '@/components/ui'
+import { LOCALE_CHOICES } from '@/components/LanguageSwitch'
+import { DayGrid, ErrorState, Group, HourPicker, PageTitle, Segmented, Sheet, TextField, TimezonePicker } from '@/components/ui'
+import { setLocale, useLocale } from '@/i18n'
 import { rp } from '@/lib/money'
 import { SettingsSkeleton } from '@/components/Skeletons'
 
@@ -19,6 +21,7 @@ const toForm = (s: Settings): Form => ({
   default_send_hour: s.default_send_hour === null ? '' : String(s.default_send_hour),
   salary_day: s.salary_day === null ? '' : String(s.salary_day),
   salary_estimate: s.salary_estimate ?? '',
+  locale: s.locale ?? '',
 })
 
 const orNull = (v: string) => (v.trim() === '' ? null : v.trim())
@@ -33,6 +36,7 @@ function toSettings(f: Form): Settings {
     default_send_hour: orNullNum(f.default_send_hour),
     salary_day: orNullNum(f.salary_day),
     salary_estimate: orNull(f.salary_estimate),
+    ...(f.locale && { locale: f.locale as Locale }),
   }
 }
 
@@ -97,6 +101,19 @@ function SettingsForm({ initial }: { initial: Settings }) {
   })
 
   const current = toForm(initial)
+  const locale = useLocale()
+  const languageMutation = useMutation({
+    mutationFn: (code: Locale) => saveSettings({ ...toSettings(current), locale: code }),
+    onSuccess: (saved, code) => {
+      queryClient.setQueryData(['settings'], saved)
+      queryClient.setQueryData<User | null>(['me'], (u) => (u ? { ...u, locale: code } : u))
+    },
+  })
+  // Bahasa berganti seketika di layar; penyimpanan ke akun menyusul lewat API.
+  function pickLocale(code: Locale) {
+    void setLocale(code)
+    languageMutation.mutate(code)
+  }
   const errors = mutation.error instanceof ApiError ? mutation.error.errors : {}
 
   function open(f: FieldDef) {
@@ -161,6 +178,9 @@ function SettingsForm({ initial }: { initial: Settings }) {
           ))}
         </Group>
       ))}
+      <Group title={t('settings.language.title')} note={t('settings.language.note')}>
+        <Segmented<Locale> label={t('settings.language.label')} value={locale as Locale} onChange={pickLocale} options={LOCALE_CHOICES.map((id) => ({ id, label: t(`settings.language.${id}`) }))} />
+      </Group>
       <Group title={t('settings.notifTypes')} list note={t('settings.notifTypesNote')}>
         <Link to="/settings/notifications" className="link-row">
           <span className="tile-ic sm"><Icon name="bell" /></span>

@@ -4,7 +4,7 @@ namespace App\Support\Errors;
 
 use App\Support\Money;
 
-/** Teks bawaan (Inggris) sebuah kode galat dari lang/en/errors.php; UI memetakan kode ke teksnya sendiri. */
+/** Teks sebuah kode galat dari lang/{locale}/errors.php dalam bahasa permintaan (SetLocale); UI boleh memetakan kode ke teksnya sendiri. */
 class ErrorMessage
 {
     /** Parameter bernilai rupiah: dikirim mentah di `params`, diformat saat membuat teks bawaan. */
@@ -12,11 +12,12 @@ class ErrorMessage
 
     public static function text(string $code, array $params = []): string
     {
+        $locale = app()->getLocale();
         $replace = [];
         foreach ($params as $key => $value) {
-            $replace[$key] = in_array($key, self::MONEY_PARAMS, true) ? Money::rp($value, 'en') : (string) $value;
+            $replace[$key] = in_array($key, self::MONEY_PARAMS, true) ? Money::rp($value, $locale) : (string) $value;
         }
-        $line = trans('errors.'.$code, $replace, 'en');
+        $line = trans('errors.'.$code, $replace, $locale);
 
         return $line === 'errors.'.$code ? $code : $line;
     }

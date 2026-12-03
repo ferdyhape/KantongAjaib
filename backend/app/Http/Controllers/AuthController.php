@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -51,7 +52,10 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
+            'locale' => ['sometimes', 'nullable', Rule::in(config('locales.supported'))],
         ]);
+        $locale = $data['locale'] ?? app()->getLocale();
+        unset($data['locale']);
 
         $existing = User::where('email', $data['email'])->first();
         if ($existing?->email_verified_at) {
@@ -61,14 +65,15 @@ class AuthController extends Controller
         // Akun yang belum diverifikasi belum punya data; ditimpa agar pemilik email asli tidak terkunci.
         if ($existing) {
             $existing->forceFill(['name' => $data['name'], 'password' => $data['password']])->save();
+            $existing->settings()->updateOrCreate([], ['locale' => $locale]);
             $user = $existing;
         } else {
             $user = User::create($data);
-            $user->settings()->create();
+            $user->settings()->create(['locale' => $locale]);
             AccountDefaults::ensure($user);
         }
 
-        EmailVerification::send($user);
+        EmailVerification::send($user->load('settings'));
 
         return response()->json(['status' => 'verify', 'email' => $user->email], 202);
     }
@@ -152,6 +157,6 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'can_backup' => $user->canBackup()];
+        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'can_backup' => $user->canBackup(), 'locale' => $user->preferredLocale()];
     }
 }

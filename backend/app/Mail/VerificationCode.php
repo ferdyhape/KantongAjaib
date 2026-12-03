@@ -8,17 +8,18 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class VerificationCode extends Mailable
 {
-    public function __construct(public string $code, public int $minutes) {}
+    public function __construct(public string $code, public int $minutes, string $locale = 'en')
+    {
+        $this->locale($locale);
+    }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Kode verifikasi Kantong Ajaib: {$this->code}");
+        return new Envelope(subject: __('mail.verification.subject', ['code' => $this->code], $this->locale));
     }
 
     public function content(): Content
     {
-        return new Content(htmlString: '<p>Kode verifikasi emailmu:</p>'
-            .'<p style="font-size:28px;font-weight:700;letter-spacing:6px">'.e($this->code).'</p>'
-            ."<p>Kode berlaku {$this->minutes} menit. Abaikan email ini bila kamu tidak mendaftar.</p>");
+        return new Content(view: 'mail.verification-code');
     }
 }

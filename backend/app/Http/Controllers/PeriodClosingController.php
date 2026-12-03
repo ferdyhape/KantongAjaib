@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Services\Periods\PeriodClosing;
 use App\Services\Periods\SnapshotVocab;
-use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -61,14 +60,14 @@ class PeriodClosingController extends Controller
         $r = DB::table('period_closings')->where('user_id', $request->user()->id)->where('id', $id)->first();
         abort_if(! $r, 404);
         $s = $this->modernize(json_decode($r->summary, true));
-        $locale = Money::DEFAULT_LOCALE;
+        $locale = app()->getLocale();
         $t = fn (string $key, array $replace = []) => trans('csv.period_close.'.$key, $replace, $locale);
 
-        return response()->streamDownload(function () use ($s, $t) {
+        return response()->streamDownload(function () use ($s, $t, $locale) {
             $out = fopen('php://output', 'w');
             fputcsv($out, $t('header'));
             fputcsv($out, [$t('section.summary'), $t('period'), $s['period'], '']);
-            foreach (array_keys(trans('csv.period_close.summary', [], Money::DEFAULT_LOCALE)) as $k) {
+            foreach (array_keys(trans('csv.period_close.summary', [], $locale)) as $k) {
                 fputcsv($out, [$t('section.summary'), $t('summary.'.$k), $s[$k] ?? '', '']);
             }
             foreach ($s['spending_by_category'] ?? [] as $c) {

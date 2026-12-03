@@ -2162,3 +2162,20 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 
 /* #168 S20: saldo Beranda bisa diketuk, menggulir ke daftar kantong */
 .balance .jump { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+
+/* R7: teks Inggris lebih panjang; kolom boleh menyusut dan label memotong rapi, bukan melebar */
+.nav { grid-template-columns: repeat(2, minmax(0, 1fr)) 72px repeat(2, minmax(0, 1fr)); }
+.nav a { min-width: 0; }
+.nav a > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile { min-width: 0; overflow-wrap: anywhere; }
+.detail { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.detail dt { min-width: 0; overflow-wrap: anywhere; }
+.section-group > .detail dt { white-space: normal; }
+.chip-btn { max-width: 100%; }
+.btn { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Pemilih bahasa ringkas (ID | EN) di halaman masuk */
+.lang-switch { display: inline-flex; gap: var(--sp-1); margin-left: auto; padding: var(--sp-1); border-radius: var(--r-pill); background: var(--glass-on-accent); }
+.lang-switch button { min-width: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--sp-3); border: 0; border-radius: var(--r-pill); background: transparent; color: var(--on-accent); font: var(--fw-semibold) var(--fs-s) var(--font); cursor: pointer; }
+.lang-switch button[aria-pressed='true'] { background: var(--on-accent); color: var(--accent-text); }

@@ -2,11 +2,11 @@
 
 return [
     'groups' => [
-        'pinjaman' => 'Loans',
+        'loans' => 'Loans',
         'token' => 'Tokens',
-        'kantong' => 'Pockets',
-        'biaya_tetap' => 'Fixed Bills',
-        'jadwal' => 'Schedule',
+        'pockets' => 'Pockets',
+        'fixed_costs' => 'Fixed Bills',
+        'schedule' => 'Schedule',
     ],
 
     'types' => [

@@ -52,7 +52,7 @@ it('mendaftar lalu berpindah ke verifikasi dengan email di query', async () => {
   expect(await screen.findByRole('heading', { name: 'Verifikasi email' })).toBeInTheDocument()
   expect(screen.getByText('Kode 6 digit dikirim ke a@b.test')).toBeInTheDocument()
   expect(bodyOf(fetchMock, 'POST /api/register')).toEqual({
-    name: 'Budi', email: 'a@b.test', password: 'rahasia123', password_confirmation: 'rahasia123',
+    name: 'Budi', email: 'a@b.test', password: 'rahasia123',     password_confirmation: 'rahasia123', locale: 'id',
   })
 })
 
@@ -128,4 +128,16 @@ it('atur ulang: mengirim token, email, dan kata sandi lalu kembali ke Masuk', as
   expect(bodyOf(fetchMock, 'POST /api/reset-password')).toEqual({
     token: 'tok123', email: 'a@b.test', password: 'rahasia456', password_confirmation: 'rahasia456',
   })
+})
+
+it('pemilih bahasa di halaman daftar mengganti teks ke Inggris dan menyertakan locale', async () => {
+  const user = userEvent.setup()
+  const fetchMock = mockApi({ 'POST /api/register': () => json({ status: 'ok', email: 'a@b.test' }, 201) })
+  renderAt('/register')
+  await user.click(await screen.findByRole('button', { name: 'English' }))
+  await user.type(await screen.findByLabelText('Name'), 'Budi')
+  await user.type(screen.getByLabelText('Email'), 'a@b.test')
+  expect(localStorage.getItem('kantong-locale')).toBe('en')
+  expect(screen.getByRole('button', { name: 'Sign up' })).toBeInTheDocument()
+  expect(fetchMock).not.toHaveBeenCalledWith('/api/register', expect.anything())
 })

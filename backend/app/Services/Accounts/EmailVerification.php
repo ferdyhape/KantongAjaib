@@ -35,7 +35,7 @@ class EmailVerification
         ]], ['user_id'], ['code_hash', 'attempts', 'expires_at', 'sent_at']);
 
         try {
-            Mail::to($user->email)->send(new VerificationCode($code, self::MINUTES_VALID));
+            Mail::to($user->email)->send(new VerificationCode($code, self::MINUTES_VALID, $user->preferredLocale()));
         } catch (\Throwable $e) {
             // Pengguna masih bisa minta kirim ulang; kegagalan SMTP tercatat di log.
             report($e);

@@ -72,6 +72,7 @@ it('membaca potret periode lama dengan kunci Indonesia sebagai kunci Inggris', f
         ->and($new['closing']['leftover_moved'])->toHaveCount(1)
         ->and($new['closing']['main_carried'])->toBe('800000.00')
         ->and($new['unpaid_token_bills'][0]['note'])->toBe('belum dibayar')
+        ->and($new['unpaid_token_bills'][0])->not->toHaveKey('note_key')
         ->and($new)->not->toHaveKeys(['kembalian', 'tekor_used', 'penutupan'])
         ->and(SnapshotVocab::modernize($new))->toBe($new);
 

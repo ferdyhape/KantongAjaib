@@ -20,6 +20,12 @@ class SnapshotVocab
     /** legacy => baru, nilai pockets[].kind */
     public const KINDS = ['utama' => 'main', 'tekor' => 'shortfall', 'sisa' => 'leftover', 'tabungan' => 'savings'];
 
+    /** Kunci teks catatan tagihan token belum dibayar; potret lama menyimpan kalimat Indonesia di
+ote. */
+    public const UNPAID_NOTE_KEY = 'unpaid_when_closed';
+
+    private const LEGACY_UNPAID_NOTE = 'belum dibayar saat periode ditutup';
+
     public static function modernize(?array $s): ?array
     {
         if ($s === null) {
@@ -40,7 +46,11 @@ class SnapshotVocab
             }
         }
         foreach ($s['unpaid_token_bills'] ?? [] as $i => $b) {
-            $s['unpaid_token_bills'][$i] = self::rename($b, ['catatan' => 'note']);
+            $b = self::rename($b, ['catatan' => 'note']);
+            if (! isset($b['note_key']) && ($b['note'] ?? null) === self::LEGACY_UNPAID_NOTE) {
+                $b['note_key'] = self::UNPAID_NOTE_KEY;
+            }
+            $s['unpaid_token_bills'][$i] = $b;
         }
 
         return $s;

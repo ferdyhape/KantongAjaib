@@ -73,6 +73,13 @@
     "name": "Kantong Ajaib",
     "serverUnreachable": "Server tidak terjangkau: {{message}}"
   },
+  "manifest": {
+    "description": "Gaji dibagi jadi token per kebutuhan.",
+    "shortcuts": {
+      "0": { "name": "Catat token", "description": "Catat pemakaian token" },
+      "1": { "name": "Tagihan", "description": "Lihat tagihan bulan ini" }
+    }
+  },
   "nav": {
     "home": "Beranda",
     "allotment": "Jatah",
@@ -799,6 +806,13 @@
         "label": "Ambang saran Kantong Sisa",
         "hint": "Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini."
       }
+    },
+    "language": {
+      "title": "Bahasa",
+      "label": "Bahasa aplikasi",
+      "note": "Perubahan berlaku seketika dan tersimpan di akunmu.",
+      "id": "Bahasa Indonesia",
+      "en": "English"
     },
     "notifTypes": "Jenis notifikasi",
     "notifTypesNote": "Atur notifikasi mana yang tampil di app atau dikirim lewat email.",
