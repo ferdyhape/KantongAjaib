@@ -9,7 +9,6 @@ use Illuminate\Database\Seeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Laravel\Sanctum\Sanctum;
 
 /**
  * Data uji untuk pengembangan: akun, saldo, kebutuhan, tabungan, jatah bulan ini, dan beberapa transaksi.
@@ -23,6 +22,8 @@ class DemoSeeder extends Seeder
     protected string $nama = 'Pemilik Demo';
 
     protected bool $bolehDiProduksi = false;
+
+    private ?string $token = null;
 
     /** DEMO_TUTUP_BULAN=1 menyiapkan data di bulan lalu sehingga periodenya sudah bisa ditutup. */
     public function run(): void
@@ -46,17 +47,30 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        if (User::where('email', $this->email)->exists()) {
-            $this->command?->warn("Akun {$this->email} sudah ada; tidak ditimpa.");
+        $user = User::where('email', $this->email)->first();
+        if ($user && DB::table('pocket_logs')->where('user_id', $user->id)->exists()) {
+            $this->command?->warn("Akun {$this->email} sudah berisi data; tidak ditimpa.");
 
             return;
         }
 
         Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
-        $user = User::create(['name' => $this->nama, 'email' => $this->email, 'password' => 'password']);
-        $user->settings()->create();
+        // Akun setengah jadi dari percobaan gagal (tanpa data) dipakai ulang, bukan dibuat ganda.
+        $user ??= User::create(['name' => $this->nama, 'email' => $this->email, 'password' => 'password']);
+        $user->settings()->firstOrCreate([]);
         AkunDefaults::ensure($user);
-        Sanctum::actingAs($user);
+        // Token asli, bukan Sanctum::actingAs (butuh Mockery, dev dependency yang tidak ada di produksi).
+        $this->token = $user->createToken('seeder')->plainTextToken;
+        try {
+            $this->isi($user, $end);
+        } finally {
+            $user->tokens()->delete();
+            $this->token = null;
+        }
+    }
+
+    private function isi(User $user, Carbon $end): void
+    {
 
         $pockets = collect($this->api('GET', '/api/pockets'));
         $utama = $pockets->firstWhere('kind', 'utama')['id'];
@@ -183,9 +197,10 @@ class DemoSeeder extends Seeder
     /** Memanggil endpoint API di dalam proses sebagai akun yang sedang login. */
     protected function api(string $method, string $uri, array $data = []): array
     {
-        $request = Request::create($uri, $method, [], [], [], [
+        $request = Request::create($uri, $method, [], [], [], array_filter([
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
-        ], $data ? json_encode($data) : null);
+            'HTTP_AUTHORIZATION' => $this->token ? "Bearer {$this->token}" : null,
+        ]), $data ? json_encode($data) : null);
         $response = app(Kernel::class)->handle($request);
 
         if ($response->getStatusCode() >= 400) {

@@ -685,3 +685,4 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - `DemoSeeder` diparameterkan (email, nama, `bolehDiProduksi`); `AkunNormalSeeder` memakai data 5 bulan yang sama (gaji, token harian, sewa, internet, tabungan, tutup periode) dan boleh jalan di produksi karena berhenti bila akunnya sudah ada.
 - Workflow Deploy punya opsi `seed` yang menjalankannya sekali di server.
 - Verifikasi: seeder jalan lokal (214 transaksi), php artisan test 62 lulus. Uji di HP belum.
+- Deploy pertama gagal (Sanctum::actingAs butuh Mockery, tidak ada di produksi). Seeder kini memakai token Sanctum asli (dihapus setelah selesai), memakai ulang akun setengah jadi tanpa data, dan dilewati bila akun sudah berisi data. Diuji di sqlite sementara: 214 transaksi, jalan kedua dilewati.
