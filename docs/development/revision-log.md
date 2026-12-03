@@ -595,3 +595,12 @@ Pemindaian proses yang bisa dibuat pintasan menghasilkan development/shortcut-ch
 Tambahan: bagian 3b pintasan pencatatan token (S08 Token cepat +1 satu ketukan dengan Batalkan, S09 tambah 1 lagi, S10 kebutuhan terakhir diingat, S11 pintasan ikon PWA, S12 pola berulang, S13 catat dari notifikasi, S14 geser +1) dan pertanyaan Q5-Q6. Keputusan: tujuan awal aplikasi adalah kemudahan mencatat token, jadi bukan halaman baru melainkan satu ketukan di Beranda dan halaman Kebutuhan; urutan kerja diubah agar S02, S08, S10 lebih dulu.
 
 Pemindaian kedua (bagian 3c): S15-S23 (chip nominal, kategori terakhir, saran catatan, kalkulator nominal, tempel nominal, kartu Beranda diketuk, pencarian cepat, lompat ke bulan ini, lencana sisa token), semuanya hanya mengisi atau menavigasi. Ditahan karena belum ada di PRD atau melanggar aturan: tombol Koreksi (alur belum dibahas), tagihan berulang otomatis, pengingat harian baru, catat otomatis dari SMS.
+
+Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Batalkan, tampil di Beranda (maks. 3 tersering) dan halaman Kebutuhan (semua); S07 menyalin jumlah; S06 chip Lunasi dianggap input pemilik; S01 banner membuka tagihan paling lama terlambat + tautan Lihat semua; S03 jenis bawaan FAB menyesuaikan halaman; pengerjaan 4 tahap dengan uji pemilik per tahap; gagasan yang ditahan ditunda sampai tahap 1-2 selesai.
+
+
+## #162 — Tahap 1 pintasan: S02, S08, S10, S23
+
+- Backend: `NeedController` menambah `uses_60d`, `last_used_on`, `tokens_left` (diuji).
+- Frontend: `QuickToken.tsx` (+1 satu ketukan: pratinjau dulu; bila kurang, form Catat dibuka; bila cukup, tersimpan dengan Batalkan). Beranda (maks 3 kebutuhan terpakai), halaman Kebutuhan (semua fleksibel). Nama kebutuhan membuka Catat terisi (S02). Catat memilih kebutuhan terakhir dipakai (S10). Subjudul "Sisa N token" (S23).
+- Verifikasi: `tsc -b` bersih, vitest 21 lulus, test backend lulus. Belum diuji di browser/HP oleh pemilik.

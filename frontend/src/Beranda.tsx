@@ -8,7 +8,8 @@ import { BerandaKantongSkeleton, SkRows } from './Skeletons'
 import { rp as fmt } from './money'
 import { groups } from './kantongGroups'
 import Riwayat from './Riwayat'
-import { palet, tone } from './theme'
+import { palet, tokPalet, tone } from './theme'
+import { QuickTokenButton, quickNeeds, tokensLeftNote, useQuickToken } from './QuickToken'
 import type { ShellContext } from './Shell'
 
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
@@ -24,6 +25,8 @@ export default function Beranda() {
   const closing = closingQ.data
   const isPending = pocketsQ.isPending || needsQ.isPending || billsQ.isPending || closingQ.isPending
   const { openCatat } = useOutletContext<ShellContext>()
+  const quickToken = useQuickToken(openCatat)
+  const quick = quickNeeds(needs)
 
   const unpaid = bills?.bills?.filter((b) => !b.paid).length ?? 0
   const late = bills?.bills?.filter((b) => !b.paid && b.days_left < 0).length ?? 0
@@ -60,11 +63,32 @@ export default function Beranda() {
           {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pocketsQ.isError ? '—' : rp(total)}</p>}
         </div>
         <div className="acts">
-          <button type="button" className="act" onClick={openCatat}><i><Icon name="pencil" /></i>Catat</button>
+          <button type="button" className="act" onClick={() => openCatat()}><i><Icon name="pencil" /></i>Catat</button>
           <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>
           <Link to="/riwayat" className="act"><i><Icon name="clock" /></i>Riwayat</Link>
         </div>
       </section>
+
+      {!isPending && quick.length > 0 && (
+        <section aria-labelledby="h-cepat" className="hari">
+          <div className="sec-head">
+            <h2 id="h-cepat">Catat token cepat</h2>
+          </div>
+          <ul className="rows">
+            {quick.slice(0, 3).map((n) => (
+              <li key={n.id} className="row" style={tone(tokPalet[n.id % tokPalet.length])}>
+                <span className="tile-ic"><Icon name="coin" /></span>
+                <button type="button" className="row-main row-btn" onClick={() => openCatat({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>
+                  <strong>{n.name}</strong>
+                  <small>{[`${rp(Number(n.token_value))}/token`, tokensLeftNote(n)].filter(Boolean).join(' · ')}</small>
+                </button>
+                <QuickTokenButton need={n} run={quickToken.run} busy={quickToken.busyId === n.id} />
+              </li>
+            ))}
+          </ul>
+          {quickToken.gate}
+        </section>
+      )}
 
       {isPending ? <SkRows n={3} link /> : <div className="rows">
         <Link to="/jatah" className="link-row">

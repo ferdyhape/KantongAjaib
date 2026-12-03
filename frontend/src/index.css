@@ -2103,3 +2103,7 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 .calc-body .stepper-btn { background: var(--surface-2); }
 
 .fld-wrap > .quick-amt { margin-top: var(--gap-btn); }
+/* Pintasan: +1 token satu ketukan (#162). Memakai gaya .round.small, hanya teksnya. */
+.round.small.quick-token { flex: none; font: inherit; font-size: var(--fs-s); font-weight: var(--fw-semibold); background: var(--tint, var(--surface-2)); color: var(--tone, var(--accent-text)); }
+.quick-token:disabled { opacity: .5; cursor: progress; }
+.row-main small { font-size: var(--shortcut-note); }

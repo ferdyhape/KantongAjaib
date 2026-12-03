@@ -7,6 +7,7 @@ use App\Models\AllotmentItem;
 use App\Models\Pocket;
 use App\Models\Transaction;
 use App\Services\AkunDefaults;
+use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -87,6 +88,21 @@ class NeedController extends Controller
         $out += ['freq_times' => null, 'freq_every' => null, 'freq_unit' => null, 'freq_used' => null];
 
         $today = Carbon::parse($request->query('today', now()->toDateString()))->startOfDay();
+
+        // Bahan pintasan: urutan pemakaian (60 hari), pemakaian terakhir, dan sisa token (#161).
+        $recent = Transaction::where('user_id', $need->user_id)
+            ->where('type', 'token')
+            ->where('need_id', $need->id)
+            ->whereNull('reversed_at');
+        $out['uses_60d'] = (int) (clone $recent)
+            ->whereBetween('occurred_on', [$today->copy()->subDays(59)->toDateString(), $today->toDateString()])
+            ->count();
+        $out['last_used_on'] = (clone $recent)->max('occurred_on');
+        $pocket = $need->pocket;
+        $value = (float) $need->token_value;
+        $out['tokens_left'] = $pocket && ! $need->is_tekor && $value > 0
+            ? max(0, (int) floor(PocketBalance::of($need->user_id, $pocket->id) / $value))
+            : null;
         $item = AllotmentItem::where('need_id', $need->id)
             ->whereNotNull('freq_times')
             ->whereHas('allotment', fn ($q) => $q->where('user_id', $need->user_id)->where('period', $today->format('Y-m')))

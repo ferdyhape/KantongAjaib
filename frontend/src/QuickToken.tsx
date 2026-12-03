@@ -1,0 +1,85 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState, useEffect, type ReactNode } from 'react'
+import { createTransaction, previewTransaction, reverseTransaction, type NewTxn, type Need, type Txn } from './api'
+import { useReminderGate } from './ReminderGate'
+import { useToast } from './Toast'
+import type { CatatPreset } from './CatatSheet'
+
+export const TXN_KEYS = ['pockets', 'needs', 'transactions', 'loans', 'txn-notes', 'bills']
+
+const today = () => new Date().toLocaleDateString('sv-SE')
+
+/** Kebutuhan terakhir dipakai; bila belum pernah, yang pertama (S10). */
+export function recentNeed(needs: Need[]): Need | undefined {
+  return needs.reduce<Need | undefined>((best, n) => (n.last_used_on && (!best?.last_used_on || n.last_used_on > best.last_used_on) ? n : best), undefined) ?? needs[0]
+}
+
+/** Kebutuhan fleksibel yang bisa dicatat satu ketukan, yang sering dipakai di atas (S08). */
+export function quickNeeds(needs: Need[]): Need[] {
+  return needs
+    .filter((n) => n.type === 'fleksibel' && !n.archived && !n.is_tekor)
+    .map((n, i) => ({ n, i }))
+    .sort((a, b) => b.n.uses_60d - a.n.uses_60d || (b.n.last_used_on ?? '').localeCompare(a.n.last_used_on ?? '') || a.i - b.i)
+    .map((x) => x.n)
+}
+
+export const tokensLeftNote = (n: Need) => (n.tokens_left === null ? null : `Sisa ${n.tokens_left} token`)
+
+export function QuickTokenButton({ need, run, busy }: { need: Need; run: (n: Need) => void; busy: boolean }) {
+  return (
+    <button type="button" className="round small quick-token" aria-busy={busy} disabled={busy} aria-label={`Catat 1 token ${need.name}`} title={`Catat 1 token ${need.name}`} onClick={() => run(need)}>
+      +1
+    </button>
+  )
+}
+
+/**
+ * +1 token satu ketukan (S08). Jumlah 1, dibayar pas, tanggal hari ini. Bila server menghitung
+ * ada kekurangan, tidak disimpan: form Catat dibuka agar pemilik menutupnya sendiri.
+ */
+export function useQuickToken(openCatat: (preset?: CatatPreset) => void): { run: (need: Need) => void; busyId: number | null; gate: ReactNode } {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const refresh = () => TXN_KEYS.forEach((key) => qc.invalidateQueries({ queryKey: [key] }))
+
+  const save = useReminderGate(
+    (b: NewTxn, confirm) => createTransaction({ ...b, confirm_bill_reminder: confirm }),
+    (tx: Txn) => {
+      refresh()
+      toast({
+        text: 'Transaksi tersimpan',
+        action: { label: 'Batalkan', run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: 'Transaksi dibatalkan' }) }, () => toast({ text: 'Gagal membatalkan' })) },
+      })
+    },
+  )
+
+  useEffect(() => {
+    if (save.error) {
+      toast({ text: save.error.message || 'Gagal mencatat' })
+      save.reset()
+    }
+  }, [save, toast])
+
+  const check = useMutation({
+    mutationFn: (need: Need) => {
+      const body: NewTxn = { type: 'token', need_id: need.id, tokens: 1, paid: need.token_value, occurred_on: today() }
+      return previewTransaction(body).then((data) => ({ need, body, data }))
+    },
+    onSuccess: ({ need, body, data }) => {
+      if (Number(data.shortfall) > 0) openCatat({ needId: need.id })
+      else save.mutate(body)
+    },
+    onError: (err) => toast({ text: err.message || 'Gagal mencatat' }),
+  })
+
+  return {
+    run: (need) => {
+      setBusyId(need.id)
+      check.mutate(need)
+    },
+    busyId: check.isPending || save.isPending ? busyId : null,
+    gate: save.gate,
+  }
+}
+

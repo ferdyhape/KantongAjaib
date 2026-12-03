@@ -5,6 +5,9 @@ import Icon from './Icon'
 import { Chip, DayGrid, EmptyState, ErrorState, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { tokPalet, tone } from './theme'
+import { useOutletContext } from 'react-router-dom'
+import type { ShellContext } from './Shell'
+import { QuickTokenButton, tokensLeftNote, useQuickToken } from './QuickToken'
 import { KebutuhanSkeleton } from './Skeletons'
 
 
@@ -105,6 +108,8 @@ export default function KebutuhanPage() {
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const [open, setOpen] = useState(false)
+  const { openCatat } = useOutletContext<ShellContext>()
+  const quickToken = useQuickToken(openCatat)
   const archive = useMutation({
     meta: { success: 'Kebutuhan diperbarui' },
     mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
@@ -118,13 +123,25 @@ export default function KebutuhanPage() {
   const active = needs.data?.filter((n) => !n.archived) ?? []
   const archived = needs.data?.filter((n) => n.archived) ?? []
 
-  const row = (n: Need) => (
+  const row = (n: Need) => {
+    const quick = !n.archived && n.type === 'fleksibel' && !n.is_tekor
+    const note = quick ? tokensLeftNote(n) : null
+    const name = (
+      <>
+        <strong>{n.name}</strong>
+        {note && <small>{note}</small>}
+      </>
+    )
+    return (
     <li key={n.id} className={n.archived ? 'row arsip' : 'row'} style={tone(tokPalet[n.id % tokPalet.length])}>
       <span className="tile-ic"><Icon name={n.type === 'tetap' ? 'calendar' : 'coin'} /></span>
-      <span className="row-main">
-        <strong>{n.name}</strong>
-      </span>
+      {quick ? (
+        <button type="button" className="row-main row-btn" onClick={() => openCatat({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>{name}</button>
+      ) : (
+        <span className="row-main">{name}</span>
+      )}
       <b className="row-amt">{rp(n.token_value)}</b>
+      {quick && <QuickTokenButton need={n} run={quickToken.run} busy={quickToken.busyId === n.id} />}
       <button
         type="button"
         className="round small"
@@ -135,7 +152,8 @@ export default function KebutuhanPage() {
         <Icon name={n.archived ? 'restore' : 'archive'} />
       </button>
     </li>
-  )
+    )
+  }
 
   if (needs.isPending) return <KebutuhanSkeleton />
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
@@ -155,6 +173,7 @@ export default function KebutuhanPage() {
       )}
 
       {active.length > 0 && <ul className="rows">{active.map(row)}</ul>}
+      {quickToken.gate}
 
       {archived.length > 0 && (
         <details className="fold">

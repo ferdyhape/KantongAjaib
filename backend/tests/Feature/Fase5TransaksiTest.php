@@ -153,6 +153,21 @@ it('membatalkan transaksi lewat entri pembalik dan menolak pembatalan ganda atau
     $this->postJson("/api/transactions/{$second}/reverse")->assertUnprocessable(); // kembalian sudah dipakai
 });
 
+it('menyertakan bahan pintasan kebutuhan: urutan pemakaian, terakhir dipakai, sisa token', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [, , $makan] = jatahSiap($user);
+    $find = fn () => collect($this->getJson('/api/needs?today='.now()->toDateString())->json())->firstWhere('id', $makan);
+
+    expect($find()['uses_60d'])->toBe(0)->and($find()['last_used_on'])->toBeNull()->and($find()['tokens_left'])->toBe(5);
+
+    $id = $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 2, 'paid' => '40000'])->assertCreated()->json('id');
+    expect($find()['uses_60d'])->toBe(1)->and($find()['last_used_on'])->toBe(now()->toDateString())->and($find()['tokens_left'])->toBe(3);
+
+    $this->postJson("/api/transactions/{$id}/reverse")->assertOk();
+    expect($find()['uses_60d'])->toBe(0)->and($find()['tokens_left'])->toBe(5);
+});
+
 it('menandai pemakaian token sesuai frekuensi pengingat di butir jatah (opsional)', function () {
     $user = User::factory()->create();
     $this->actingAs($user);

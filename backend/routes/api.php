@@ -23,7 +23,7 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 
-Route::middleware(['auth:sanctum', 'throttle:240,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:app-api'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/settings', [SettingsController::class, 'show']);

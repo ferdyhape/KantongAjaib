@@ -26,6 +26,9 @@ export type Need = {
   freq_every: number | null
   freq_unit: 'hari' | 'minggu' | 'bulan' | null
   freq_used: number | null
+  uses_60d: number
+  last_used_on: string | null
+  tokens_left: number | null
 }
 export type NewNeed = {
   name: string

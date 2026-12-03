@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PullToRefresh } from './PullToRefresh'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { fetchNotifications, logout } from './api'
-import CatatSheet from './CatatSheet'
+import CatatSheet, { type CatatPreset } from './CatatSheet'
 import Icon from './Icon'
 import { ToastProvider } from './Toast'
 
@@ -35,7 +35,7 @@ function originLabel(path: string): string | null {
   if (path.startsWith('/kantong/')) return 'Kantong'
   return null
 }
-export type ShellContext = { openCatat: () => void }
+export type ShellContext = { openCatat: (preset?: CatatPreset) => void }
 
 export default function Shell() {
   const queryClient = useQueryClient()
@@ -51,13 +51,13 @@ export default function Shell() {
   const back = parent && from && fromLabel ? { to: from, label: fromLabel } : parent
   const { data: notif } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 60_000 })
   const unread = notif?.unread ?? 0
-  const [catat, setCatat] = useState(false)
+  const [catat, setCatat] = useState<CatatPreset | false>(false)
   const { search } = useLocation()
   const navigate = useNavigate()
   // Tautan dari notifikasi (/?catat=1) membuka sheet Catat lalu membersihkan alamat.
   useEffect(() => {
     if (new URLSearchParams(search).get('catat')) {
-      setCatat(true)
+      setCatat({})
       navigate(pathname, { replace: true })
     }
   }, [search, pathname, navigate])
@@ -93,7 +93,7 @@ export default function Shell() {
           <Icon name="wallet" />
           <span>Jatah</span>
         </NavLink>
-        <button type="button" className="fab" onClick={() => setCatat(true)} aria-label="Catat transaksi" title="Catat transaksi">
+        <button type="button" className="fab" onClick={() => setCatat({})} aria-label="Catat transaksi" title="Catat transaksi">
           <Icon name="plus" />
         </button>
         <NavLink to="/kebutuhan">
@@ -110,10 +110,10 @@ export default function Shell() {
         {back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
         <div key={pathname} className="page-in">
         <PullToRefresh onRefresh={refresh} />
-        <Outlet context={{ openCatat: () => setCatat(true) } satisfies ShellContext} />
+        <Outlet context={{ openCatat: (preset) => setCatat(preset ?? {}) } satisfies ShellContext} />
         </div>
       </main>
-      {catat && <CatatSheet onClose={() => setCatat(false)} />}
+      {catat && <CatatSheet preset={catat} onClose={() => setCatat(false)} />}
     </div>
     </ToastProvider>
   )

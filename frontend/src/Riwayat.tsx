@@ -52,7 +52,7 @@ export function Empty() {
   const { openCatat } = useOutletContext<ShellContext>()
   return (
     <EmptyState icon="clock" title="Belum ada transaksi" hint="Catat pemasukan atau pengeluaran pertamamu.">
-      <button type="button" className="btn" onClick={openCatat}>Catat transaksi</button>
+      <button type="button" className="btn" onClick={() => openCatat()}>Catat transaksi</button>
     </EmptyState>
   )
 }

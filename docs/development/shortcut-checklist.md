@@ -61,22 +61,23 @@ Kolom Terisi = yang diisi pintasan. Kolom Tetap dari pemilik = yang tidak boleh 
 | ID | Pintasan | Dari | Sekarang | Setelah | Terisi | Tetap dari pemilik | Penjaga | Prioritas | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | S01 | **Bayar tagihan** langsung | Banner "N tagihan terlambat", notifikasi tagihan, baris Tagihan di Beranda, tautan tagihan di detail kebutuhan | Mengarah ke halaman Tagihan, ketuk lagi | Membuka sheet Bayar tagihan yang dimaksud (yang terlambat/terdekat dulu) | Tagihan, tanggal bayar (hari ini), nominal (perkiraan atau nilai token) | Nominal tagihan langsung (boleh diubah); konfirmasi | Reminder gate, tutup kekurangan bila tekor | P1 | [ ] |
-| S02 | **Catat token** terarah | Baris kebutuhan, detail kebutuhan, Kantong Token | Buka Catat, pilih Jenis, pilih Kebutuhan | Sheet Catat terbuka dengan Jenis = Token dan Kebutuhan terpilih | Jenis, Kebutuhan, Jumlah token = 1, Uang dibayar = nilai token, Tanggal = hari ini | Jumlah token dan uang yang dibayar tetap bisa diubah | Hitung kembalian/tekor di server, dialog tutup kekurangan | P1 | [ ] |
+| S02 | **Catat token** terarah | Baris kebutuhan, detail kebutuhan, Kantong Token | Buka Catat, pilih Jenis, pilih Kebutuhan | Sheet Catat terbuka dengan Jenis = Token dan Kebutuhan terpilih | Jenis, Kebutuhan, Jumlah token = 1, Uang dibayar = nilai token, Tanggal = hari ini | Jumlah token dan uang yang dibayar tetap bisa diubah | Hitung kembalian/tekor di server, dialog tutup kekurangan | P1 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
 | S03 | **Tombol Catat sesuai halaman** (FAB) | Halaman Kebutuhan, Kantong Token, Tabungan | Form kosong dari mana pun | Jenis bawaan menyesuaikan halaman (Kebutuhan/Kantong Token = Token; Tabungan = Pindah) | Jenis saja | Semua isian lain | Sama seperti Catat biasa | P1 | [ ] |
 | S04 | **Pindah** dari kantong | Kantong Utama, Kantong Sisa, detail pecahan tabungan | Membuka halaman Tabungan | Sheet Pindah terbuka dengan "dari" terisi | Dari, tanggal | Tujuan dan jumlah | Perpindahan atomik + log append-only | P2 | [ ] |
 | S05 | **Tarik dari Kantong Sisa** | Halaman Kantong Sisa | Tombol hanya di Tabungan | Tombol yang sama di Kantong Sisa | Sumber = Kantong Sisa | Jumlah dan tujuan | Log, tidak melebihi saldo | P2 | [ ] |
 | S06 | **Kembalikan pinjaman** | Banner pinjaman, Kantong Tabungan, notifikasi pengingat pinjaman | Hanya di Tabungan | Sheet Kembalikan terbuka dengan pecahan pinjaman terisi (terbesar dulu, #78) | Pecahan, sumber = Dompet Utama | **Jumlah.** Chip "Lunasi" dan "Cicil" hanya memilih nilai atas ketukan pemilik | Atas input pemilik (aturan keras 8); tidak melebihi pinjaman | P2 | [ ] |
 | S07 | **Catat lagi** | Detail transaksi, daftar Riwayat | Tidak ada | Sheet Catat terbuka berisi salinan transaksi (jenis, kebutuhan/kategori, jumlah, catatan) | Jenis, kebutuhan atau kategori, jumlah, catatan | Tanggal = hari ini (P5); konfirmasi | Transaksi baru biasa; tidak menyalin tanda "susulan" | P3 | [ ] |
-
+
+
 ### 3b. Pintasan pencatatan token (prioritas tertinggi)
 
 Tujuan awal aplikasi: mencatat pengeluaran berbasis token harus semudah mungkin. Alur sekarang di FAB: buka → pilih kebutuhan → atur jumlah → "Pas" → Simpan (4–5 ketukan). Keputusan: **tidak membuat halaman baru** (menambah navigasi) dan **bukan sekadar tombol baru**; pencatatan token dijadikan **satu ketukan** dari tempat yang sudah sering dibuka, dengan Batalkan sebagai pengaman.
 
 | ID | Pintasan | Dari | Setelah | Terisi | Tetap dari pemilik | Penjaga | Prioritas | Status |
 |---|---|---|---|---|---|---|---|---|
-| S08 | **Token cepat +1** | Baris kebutuhan berbasis token di Beranda dan halaman Kebutuhan (tombol +1) | Satu ketukan menyimpan 1 token; toast "Transaksi tersimpan" + Batalkan. Ketuk-tahan atau tombol "ubah" membuka form (S02) untuk jumlah lain atau bayar tidak pas | Jenis = Token, Kebutuhan, jumlah 1, uang dibayar = nilai token (pas), tanggal = hari ini | Ketukan itu sendiri (input pemilik); jumlah lain lewat form | Server tetap menghitung; kekurangan atau token habis memicu dialog tutup kekurangan, tidak dilewati; Batalkan = entri pembalik | P1 | [ ] |
+| S08 | **Token cepat +1** | Baris kebutuhan berbasis token di Beranda dan halaman Kebutuhan (tombol +1) | Satu ketukan menyimpan 1 token; toast "Transaksi tersimpan" + Batalkan. Ketuk-tahan atau tombol "ubah" membuka form (S02) untuk jumlah lain atau bayar tidak pas | Jenis = Token, Kebutuhan, jumlah 1, uang dibayar = nilai token (pas), tanggal = hari ini | Ketukan itu sendiri (input pemilik); jumlah lain lewat form | Server tetap menghitung; kekurangan atau token habis memicu dialog tutup kekurangan, tidak dilewati; Batalkan = entri pembalik | P1 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
 | S09 | **Tambah 1 lagi** | Toast setelah S08 | Toast menawarkan "+1 lagi" untuk token beruntun | Sama dengan S08 | Ketukan | Sama dengan S08 | P2 | [ ] |
-| S10 | **Kebutuhan terakhir diingat** | FAB, jenis Token | Kebutuhan bawaan = yang terakhir dicatat (S08 mengurutkan kebutuhan tersering ke atas) | Kebutuhan | Semua isian lain | Sama dengan Catat biasa | P1 | [ ] |
+| S10 | **Kebutuhan terakhir diingat** | FAB, jenis Token | Kebutuhan bawaan = yang terakhir dicatat (S08 mengurutkan kebutuhan tersering ke atas) | Kebutuhan | Semua isian lain | Sama dengan Catat biasa | P1 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
 | S11 | **Pintasan ikon PWA** | Tekan lama ikon aplikasi | "Catat token" membuka Catat berjenis Token | Jenis | Semua isian lain | Perlu login; sama dengan Catat biasa | P2 | [ ] |
 | S12 | **Pengeluaran umum berulang** | Beranda, chip pola yang sering (kategori + nominal biasa) | Ketuk chip membuka Catat terisi; konfirmasi Simpan | Jenis, kategori, nominal | Konfirmasi Simpan | Sama dengan Catat biasa | P3 | [ ] |
 | S13 | **Catat dari notifikasi pengingat** | Notifikasi/pengingat | Tombol "Catat" membuka form terisi | Jenis, kebutuhan | Jumlah, konfirmasi | Reminder gate tetap | P3 | [ ] |
@@ -98,7 +99,7 @@ Uji tiap butir: hanya mengisi atau menavigasi; tidak menyimpan tanpa ketukan pem
 | S20 | **Kartu Beranda bisa diketuk** | Kartu saldo, jatah, tagihan di Beranda | Membuka halaman terkait | Navigasi saja | Ketukan | Baca saja | P2 | [ ] |
 | S21 | **Pencarian cepat** | Ikon cari di Riwayat (kemudian global) | Satu kolom cari untuk transaksi, kebutuhan, tagihan | Daftar tersaring | Memilih hasil | Baca saja; menghormati kunci bulan tertutup | P2 | [ ] |
 | S22 | **Lompat ke bulan ini** | Riwayat dan Laporan saat melihat bulan lama | Tombol kembali ke bulan berjalan | Navigasi saja | Ketukan | Baca saja | P3 | [ ] |
-| S23 | **Lencana sisa token** | Baris kebutuhan di Beranda dan Kebutuhan | Sisa token tampil di baris tanpa membuka halaman | Tampilan saja | - | Angka dari server | P2 | [ ] |
+| S23 | **Lencana sisa token** | Baris kebutuhan di Beranda dan Kebutuhan | Sisa token tampil di baris tanpa membuka halaman | Tampilan saja | - | Angka dari server | P2 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
 
 #### Ditahan: butuh keputusan pemilik atau belum dibahas PRD (tidak dibangun dulu)
 
@@ -165,12 +166,15 @@ Aturan M1-M5: prasetel hanya nilai awal; pengguna bisa mengubahnya; server memva
 
 | ID | Pertanyaan untuk pemilik | Usulan | Jawaban |
 |---|---|---|---|
-| Q1 | "Catat lagi" (S07): boleh menyalin **jumlah**, atau hanya jenis dan kebutuhan? | Menyalin jumlah; pemilik tetap menekan Simpan | belum dijawab |
-| Q2 | S06: apakah chip "Lunasi" (mengisi jumlah = seluruh pinjaman) dianggap input pemilik karena diketuk? | Ya, karena diketuk dan terlihat sebelum Simpan | belum dijawab |
-| Q3 | S01: bila beberapa tagihan terlambat, banner membuka tagihan yang mana? | Yang paling lama terlambat; sheet punya tautan "Lihat semua tagihan" | belum dijawab |
-| Q4 | S03: apakah FAB berubah jenis bawaan di halaman tertentu mengejutkan? | Cukup jenis bawaan; terlihat jelas di Segmented | belum dijawab |
-| Q5 | S08: boleh +1 tersimpan satu ketukan **tanpa konfirmasi**? | Ya; ada toast Batalkan dan entri pembalik | belum dijawab |
-| Q6 | S08: +1 muncul di Beranda, halaman Kebutuhan, atau keduanya? | Keduanya; hanya kebutuhan berbasis token | belum dijawab |
+| Q1 | "Catat lagi" (S07): boleh menyalin **jumlah**, atau hanya jenis dan kebutuhan? | Menyalin jumlah; pemilik tetap menekan Simpan | **Salin jumlah** (2026-12-03) |
+| Q2 | S06: apakah chip "Lunasi" (mengisi jumlah = seluruh pinjaman) dianggap input pemilik karena diketuk? | Ya, karena diketuk dan terlihat sebelum Simpan | **Ya, chip Lunasi boleh** (2026-12-03) |
+| Q3 | S01: bila beberapa tagihan terlambat, banner membuka tagihan yang mana? | Yang paling lama terlambat; sheet punya tautan "Lihat semua tagihan" | **Paling lama terlambat langsung terbuka + tautan Lihat semua** (2026-12-03) |
+| Q4 | S03: apakah FAB berubah jenis bawaan di halaman tertentu mengejutkan? | Cukup jenis bawaan; terlihat jelas di Segmented | **Ya, menyesuaikan halaman** (2026-12-03) |
+
+| Q5 | S08: boleh +1 tersimpan satu ketukan **tanpa konfirmasi**? | Ya; ada toast Batalkan dan entri pembalik | **Simpan langsung + Batalkan, 1 ketukan** (2026-12-03) |
+| Q6 | S08: +1 muncul di Beranda, halaman Kebutuhan, atau keduanya? | Keduanya; hanya kebutuhan berbasis token | **Keduanya: Beranda maks. 3 tersering, halaman Kebutuhan semua** (2026-12-03) |
+
+Keputusan lain (2026-12-03): urutan 4 tahap, tiap tahap dicoba pemilik sebelum lanjut (tahap 1: S02, S08, S10, S23; tahap 2: S01, S03, S15-S16; tahap 3: S04-S07; tahap 4: S18-S22, lalu S09, S11, S17). Gagasan yang ditahan (Koreksi, tagihan berulang, pengingat harian) ditunda sampai tahap 1-2 selesai.
 
 Pelanggaran `[!]`: belum ada.
 

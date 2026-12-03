@@ -22,7 +22,9 @@ import { freqStatus } from './FreqInfo'
 import { DateField, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
 import { useToast } from './Toast'
+import { recentNeed, TXN_KEYS } from './QuickToken'
 
+export type CatatPreset = { needId?: number }
 type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
 
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -132,7 +134,7 @@ function CloseShortfall({
   )
 }
 
-export default function CatatSheet({ onClose, bill }: { onClose: () => void; bill?: Bill }) {
+export default function CatatSheet({ onClose, bill, preset }: { onClose: () => void; bill?: Bill; preset?: CatatPreset }) {
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
@@ -141,7 +143,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
   const directBill = bill?.pay_method === 'langsung'
 
   const [kind, setKind] = useState<Kind>(directBill ? 'keluar' : 'token')
-  const [needId, setNeedId] = useState(bill ? String(bill.need_id) : '')
+  const [needId, setNeedId] = useState(bill ? String(bill.need_id) : preset?.needId ? String(preset.needId) : '')
   const [tokens, setTokens] = useState('1')
   const [paid, setPaid] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState('')
@@ -151,7 +153,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
   const [preview, setPreview] = useState<{ body: NewTxn; data: TxnPreview } | null>(null)
 
   const usableNeeds = (needs.data ?? []).filter((n) => !n.archived && !n.is_tekor)
-  const need = usableNeeds.find((n) => String(n.id) === needId) ?? usableNeeds[0]
+  const need = usableNeeds.find((n) => String(n.id) === needId) ?? recentNeed(usableNeeds)
   const autoPaid = need ? String(Number(need.token_value) * (Number(tokens) || 0)) : ''
   const paidValue = paid ?? autoPaid
 
@@ -162,7 +164,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
 
   const toast = useToast()
   const refresh = () => {
-    for (const key of ['pockets', 'needs', 'transactions', 'loans', 'txn-notes', 'bills']) qc.invalidateQueries({ queryKey: [key] })
+    for (const key of TXN_KEYS) qc.invalidateQueries({ queryKey: [key] })
   }
   const done = (tx: Txn) => {
     refresh()
