@@ -287,3 +287,8 @@ Acuan kerja dan ceklis: docs/development/input-ux-checklist.md.
 ### Komponen input dan token tambahan (#147)
 - Token: --gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon, --field-gap, --stepper-btn, --grid-cell, --inline-gap (alias skala --sp-*).
 - Komponen (ui.tsx): Stepper, DayGrid, HourPicker, DateField, MonthStepper, PresetChips, FilterSheet, TimezonePicker, NoteChips; TextField: maxAmount, fill, reveal. Ketik adalah pilihan terakhir; rincian di development/input-ux-checklist.md.
+
+### Pintasan (#161)
+- Pintasan = jalan pendek ke aksi yang hampir pasti dimaksud; hanya mengisi nilai awal dan membuka sheet yang sudah ada. Jumlah dan keputusan uang tetap dari pemilik; server tetap penjaga aturan; selalu ada konfirmasi; tanggal bawaan hari ini; satu pintasan kontekstual per kartu.
+- Tidak dijadikan pintasan: menjalankan Tutup Bulan, pengembalian pinjaman otomatis, persetujuan jatah otomatis, melewati dialog tutup kekurangan/pinjaman, hapus, bayar massal.
+- Token: --shortcut-h, --shortcut-gap, --shortcut-pad, --shortcut-icon, --shortcut-note (alias skala yang ada). Daftar pintasan, mekanisme dan skenario uji di development/shortcut-checklist.md.

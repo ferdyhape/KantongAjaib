@@ -138,4 +138,10 @@
   --stepper-btn: var(--touch-min);
   --grid-cell: var(--touch-min);
   --inline-gap: var(--sp-2);
+  /* Pintasan (#161, development/shortcut-checklist.md bagian 4) */
+  --shortcut-h: var(--touch-min);
+  --shortcut-gap: var(--sp-2);
+  --shortcut-pad: var(--sp-3);
+  --shortcut-icon: var(--icon-glyph);
+  --shortcut-note: var(--fs-s);
 }
