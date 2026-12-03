@@ -11,11 +11,11 @@ use ZipArchive;
 
 class BackupController extends Controller
 {
-    /** Tabel bawaan framework yang bukan data pemilik. */
+    /** Framework tables that are not the owner's data. */
     private const SKIP = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
         'password_reset_tokens', 'personal_access_tokens', 'migrations', 'email_verifications'];
 
-    /** Kolom rahasia tidak ikut diekspor. */
+    /** Secret columns are not included in the export. */
     private const SECRET_COLUMNS = ['password', 'remember_token'];
 
     public function sql(): StreamedResponse

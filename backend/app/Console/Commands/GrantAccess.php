@@ -7,8 +7,8 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('access:grant {email : Email akun} {--role= : Peran (user|admin)} {--permission= : Izin bernama, mis. backup.export}')]
-#[Description('Memberi peran atau izin ke akun (hanya operator lewat CLI)')]
+#[Signature('access:grant {email : Account email} {--role= : Role (user|admin)} {--permission= : Named permission, e.g. backup.export}')]
+#[Description('Grant a role or permission to an account (operators only, via CLI)')]
 class GrantAccess extends Command
 {
     public function handle(): int

@@ -6,7 +6,7 @@ use App\Models\Pocket;
 use App\Models\User;
 use App\Services\Ledger\PocketBalance;
 
-/** Urutan saran penutup kekurangan (modul 05): Kantong Tekor, Kantong Sisa, Dompet Utama, lalu pinjaman tabungan. */
+/** Suggested order for covering a shortfall (module 05): Shortfall Pocket, Leftover Pocket, Main Wallet, then a savings loan. */
 class ShortfallPlanner
 {
     /** @return array{plan: array<int, array>, uncovered: float, options: array<int, array>} */

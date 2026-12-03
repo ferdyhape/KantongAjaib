@@ -4,7 +4,7 @@ import type { Locale } from '@/api/api'
 
 export const LOCALE_CHOICES: Locale[] = ['id', 'en']
 
-/** Pemilih bahasa ringkas (ID | EN) untuk halaman tanpa sesi; pilihan disimpan di localStorage. */
+/** Compact language picker (ID | EN) for pages without a session; the choice is stored in localStorage. */
 export default function LanguageSwitch() {
   const { t } = useTranslation()
   const current = useLocale()

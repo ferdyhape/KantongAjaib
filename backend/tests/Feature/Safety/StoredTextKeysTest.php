@@ -7,7 +7,7 @@ use App\Support\Errors\ApiErrorRenderer;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-/** R4: kode galat, kunci alasan log, dan parameter notifikasi adalah kontrak; teks hanya cadangan atau dirender di sisi tampilan. */
+/** R4: error codes, log reason keys, and notification parameters are the contract; text is only a fallback or rendered on the display side. */
 function backendErrorCodes(): array
 {
     $codes = [];

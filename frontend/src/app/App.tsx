@@ -38,7 +38,7 @@ import OfflinePage from '@/features/system/OfflinePage'
 import ServerErrorPage from '@/features/system/ServerErrorPage'
 import SystemListener from '@/features/system/SystemListener'
 
-/** Petunjuk sesi sebelumnya: menentukan kerangka mana (konten atau masuk) yang ditampilkan saat status login belum diketahui. */
+/** Hint of the previous session: decides which shell (content or login) is shown while the login state is unknown. */
 const AUTH_HINT = 'kantong-authed'
 
 export default function App() {
@@ -66,7 +66,7 @@ function AppRoutes() {
     else if (user === null) localStorage.removeItem(AUTH_HINT)
   }, [user])
 
-  // Bahasa tersimpan di akun mengalahkan localStorage dan bahasa browser.
+  // The language saved on the account beats localStorage and the browser language.
   const userLocale = user?.locale
   useEffect(() => {
     if (userLocale && isSupported(userLocale) && userLocale !== currentLocale()) void setLocale(userLocale)

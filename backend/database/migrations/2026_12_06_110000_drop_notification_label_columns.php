@@ -5,8 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * R7: label/deskripsi jenis dan grup notifikasi kini hanya di lang/{id,en}/notifications.php (API membacanya dari sana).
- * Kolom DB lama dibuang; down() mengembalikannya kosong (teks aslinya ada di migrasi pembuat tabel dan lang/id).
+ * R7: labels/descriptions of notification types and groups now live only in lang/{id,en}/notifications.php (the API reads them from there).
+ * The old DB columns are dropped; down() restores them empty (the original text is in the table-creating migration and lang/id).
  */
 return new class extends Migration
 {

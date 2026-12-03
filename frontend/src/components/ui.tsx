@@ -15,7 +15,7 @@ type FieldProps = {
   children: ReactNode
 }
 
-/** Kotak isian bergaya referensi: label kecil di dalam kotak, nilai di bawahnya. */
+/** Reference-styled input box: small label inside the box, the value below it. */
 function FieldShell({ label, hint, error, prefix, children }: FieldProps) {
   return (
     <div className="fld-wrap">
@@ -36,11 +36,11 @@ const groupThousands = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/
 
 type TextFieldProps = Omit<FieldProps, 'children'> &
   InputHTMLAttributes<HTMLInputElement> & {
-    /** Hanya prefix="Rp": batas atas nominal (dibatasi, tidak bisa melebihi). */
+    /** Only prefix="Rp": upper bound of the amount (capped, cannot exceed). */
     maxAmount?: number
-    /** Hanya prefix="Rp": tombol isi cepat, mis. "Semua" atau "Pas". */
+    /** Only prefix="Rp": quick-fill buttons, e.g. "All" or "Exact". */
     fill?: { label: string; value: string | number }
-    /** Hanya type="password": tombol tampil/sembunyi. */
+    /** Only type="password": show/hide button. */
     reveal?: boolean
   }
 
@@ -50,7 +50,7 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
   const [shown, setShown] = useState(false)
   const [expr, setExpr] = useState<string | null>(null)
   if (prefix === 'Rp') {
-    // Nominal rupiah: tampil dengan titik ribuan, nilai ke pemanggil tetap angka murni.
+    // Rupiah amount: shown with thousands separators, the value passed to the caller stays a plain number.
     const { value, onChange, ...others } = rest
     const raw = String(value ?? '').split('.')[0].replace(/\D/g, '')
     const emit = (digits: string) => {
@@ -150,7 +150,7 @@ function readOptions(children: ReactNode): Opt[] {
   return out
 }
 
-/** Kunci gulir halaman di belakang lembar yang terbuka (dihitung, karena lembar bisa bertumpuk). */
+/** Locks page scrolling behind an open sheet (counted, because sheets can stack). */
 let scrollLocks = 0
 function useScrollLock() {
   useEffect(() => {
@@ -158,13 +158,13 @@ function useScrollLock() {
     return () => { if (--scrollLocks === 0) document.body.style.overflow = '' }
   }, [])
 }
-/** Keyboard layar: angkat lembar sebesar bagian layar yang tertutup, dan gulir kolom yang difokus ke tengah. */
+/** On-screen keyboard: lifts the sheet by the covered part of the screen, and scrolls the focused field to the middle. */
 function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>, centerFocus = true) {
   useEffect(() => {
     const vv = window.visualViewport
     let t: number | undefined
     const sheet = backRef.current?.querySelector<HTMLElement>('.sheet')
-    // Sheet yang sudah menyentuh tepi atas layar tidak dibulatkan.
+    // A sheet that already touches the top edge of the screen is not rounded.
     const markFull = () => {
       const back = backRef.current
       if (!back || !sheet) return
@@ -195,14 +195,14 @@ function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>, centerFocus
   }, [backRef])
 }
 
-/** Daftar pilihan dalam lembar bawah. Kolom cari muncul bila opsinya banyak. */
+/** List of choices in a bottom sheet. A search field appears when there are many options. */
 function PickerSheet({ title, options, value, search, onPick, onClose }: { title: string; options: Opt[]; value: string; search: boolean; onPick: (v: string) => void; onClose: () => void }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
   const backRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    // Capture di window agar Escape hanya menutup lembar ini, bukan lembar di bawahnya.
+    // Capture on window so Escape only closes this sheet, not the one below it.
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
@@ -249,7 +249,7 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
   )
 }
 
-/** Pilihan di atas jumlah ini otomatis dapat kolom cari; searchable pada SelectField menimpa (true/false). */
+/** Choices above this count automatically get a search field; searchable on SelectField overrides (true/false). */
 const SEARCH_MIN_OPTIONS = 7
 
 export function SelectField({ label, hint, error, children, searchable, ...rest }: Omit<FieldProps, 'prefix'> & SelectHTMLAttributes<HTMLSelectElement> & { searchable?: boolean }) {
@@ -278,7 +278,7 @@ type SegmentedProps<T extends string> = {
   onChange: (v: T) => void
 }
 
-/** Pilihan tunggal berbentuk kapsul; dipakai untuk 2 sampai 4 opsi pendek. */
+/** Single choice as a pill; used for 2 to 4 short options. */
 export function Segmented<T extends string>({ label, hint, value, options, onChange }: SegmentedProps<T>) {
   return (
     <fieldset className="seg-group">
@@ -309,7 +309,7 @@ export function Switch({ label, hint, checked, onChange }: { label: string; hint
   )
 }
 
-/** Lembar dari bawah (seperti "Add Money" di referensi). Escape dan ketukan latar menutup. */
+/** Sheet from the bottom (like "Add Money" in the reference). Escape and a tap on the backdrop close it. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const { t } = useTranslation()
   useEffect(() => {
@@ -336,7 +336,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   )
 }
 
-/** Satu kelompok berjudul kecil di atas, isinya satu kartu. */
+/** One group with a small title on top, its content in a single card. */
 export function Group({ title, icon, note, list, children }: { title: string; icon?: IconName; note?: string; list?: boolean; children: ReactNode }) {
   return (
     <section className="group" aria-label={title}>
@@ -350,7 +350,7 @@ export function Group({ title, icon, note, list, children }: { title: string; ic
   )
 }
 
-/** Nominal sekunder yang diringkas. Nominal lengkap selalu ada di title/aria-label; `tap` membuatnya bisa diketuk untuk membuka angka exact. */
+/** Abbreviated secondary amount. The full amount is always in title/aria-label; `tap` makes it tappable to reveal the exact number. */
 export function Amt({ v, tap = false }: { v: string | number | null | undefined; tap?: boolean }) {
   const [exact, setExact] = useState(false)
   const full = rp(v)
@@ -366,8 +366,8 @@ export function Chip({ tone = 'neutral', children }: { tone?: 'neutral' | 'accen
   return <span className={`chip chip-${tone}`}>{children}</span>
 }
 
-/** Keadaan kosong seragam: ikon, judul, penjelasan, dan satu aksi bila ada. `compact` untuk di dalam bagian kecil. */
-/** Judul halaman yang terlihat: satu `h1` per halaman, dengan keterangan singkat di bawahnya. */
+/** Uniform empty state: icon, title, explanation, and one action if any. `compact` for inside a small section. */
+/** Visible page title: one `h1` per page, with a short caption below it. */
 export function PageTitle({ title, hint }: { title: string; hint?: ReactNode }) {
   return (
     <header className="page-title">
@@ -392,7 +392,7 @@ export function EmptyState({ icon, title, hint, compact = false, children }: { i
 
 const clamp = (n: number, min?: number, max?: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n))
 
-/** K1: jumlah bulat kecil. Tombol - dan +, ketik langsung tetap boleh; nilai dibatasi min/maks. */
+/** K1: small whole-number count. - and + buttons, typing directly is still allowed; the value is clamped to min/max. */
 export function Stepper({ label, value, onChange, min = 0, max, step = 1, hint, error, unit }: { label: string; value: string; onChange: (v: string) => void; min?: number; max?: number; step?: number; hint?: string; error?: string; unit?: string }) {
   const { t } = useTranslation()
   const n = value === '' ? null : Number(value)
@@ -504,7 +504,7 @@ export function HourPicker({ label, value, onChange, defaultLabel, hint, error }
 
 const todayLocal = () => new Date().toLocaleDateString('sv-SE')
 
-/** K4: tanggal dengan chip Hari ini / Kemarin. Nilai YYYY-MM-DD. */
+/** K4: date with Today / Yesterday chips. Value is YYYY-MM-DD. */
 export function DateField({ label, value, onChange, min, max, hint, error }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string; hint?: string; error?: string }) {
   const { t } = useTranslation()
   const day = (offset: number) => {
@@ -571,7 +571,7 @@ export function PresetChips({ label, value, options, onChange }: { label: string
   )
 }
 
-/** K11: tombol Filter dengan lencana jumlah filter aktif, membuka lembar berisi kontrol filter. */
+/** K11: Filter button with a badge showing the number of active filters, opens a sheet with the filter controls. */
 export function FilterSheet({ count, onReset, children }: { count: number; onReset: () => void; children: ReactNode }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -596,7 +596,7 @@ export function FilterSheet({ count, onReset, children }: { count: number; onRes
 
 const WIB_WITA_WIT: Record<string, string> = { 'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' }
 
-/** K12: zona waktu IANA; WIB/WITA/WIT di atas, sisanya bisa dicari. */
+/** K12: IANA time zone; WIB/WITA/WIT on top, the rest searchable. */
 export function TimezonePicker({ label, value, onChange, hint, error }: { label: string; value: string; onChange: (v: string) => void; hint?: string; error?: string }) {
   const all = (() => {
     try {
@@ -616,7 +616,7 @@ export function TimezonePicker({ label, value, onChange, hint, error }: { label:
   )
 }
 
-/** Saran catatan dari riwayat: tiga teratas; saat mengetik, yang memuat teks itu (S17). Satu ketukan mengisi. */
+/** Note suggestions from history: the top three; while typing, those containing the text (S17). One tap fills. */
 export function NoteChips({ notes, current, onPick }: { notes: string[]; current: string; onPick: (v: string) => void }) {
   const { t } = useTranslation()
   const typed = current.trim().toLowerCase()
@@ -629,7 +629,7 @@ export function NoteChips({ notes, current, onPick }: { notes: string[]; current
   )
 }
 
-/** Keadaan gagal memuat dengan tombol coba lagi. */
+/** Failed-to-load state with a retry button. */
 export function ErrorState({ onRetry, retrying = false, title, hint }: { onRetry: () => void; retrying?: boolean; title?: string; hint?: string }) {
   const { t } = useTranslation()
   return (

@@ -5,7 +5,7 @@ export const daysInPeriod = (period: string) => {
   return new Date(y, m, 0).getDate()
 }
 
-/** Token sebulan dari "kali" pemakaian tiap "setiap" satuan, dibulatkan ke atas. */
+/** Tokens per month from "times" of use per "every" unit, rounded up. */
 export function tokensFor(times: number, every: number, unit: CalcUnit, days: number) {
   if (!(times > 0) || !(every > 0) || !(days > 0)) return 0
   const span = every * (unit === 'day' ? 1 : unit === 'week' ? 7 : days)

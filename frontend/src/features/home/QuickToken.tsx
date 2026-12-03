@@ -11,12 +11,12 @@ export const TXN_KEYS = ['pockets', 'needs', 'transactions', 'loans', 'txn-notes
 
 const today = () => new Date().toLocaleDateString('sv-SE')
 
-/** Kebutuhan terakhir dipakai; bila belum pernah, yang pertama (S10). */
+/** The need used last; if never used, the first one (S10). */
 export function recentNeed(needs: Need[]): Need | undefined {
   return needs.reduce<Need | undefined>((best, n) => (n.last_used_on && (!best?.last_used_on || n.last_used_on > best.last_used_on) ? n : best), undefined) ?? needs[0]
 }
 
-/** Kebutuhan fleksibel yang bisa dicatat satu ketukan, yang sering dipakai di atas (S08). */
+/** Flexible needs that can be recorded with one tap, the frequently used ones on top (S08). */
 export function quickNeeds(needs: Need[]): Need[] {
   return needs
     .filter((n) => n.type === 'flexible' && !n.archived && !n.is_shortfall)
@@ -37,8 +37,8 @@ export function QuickTokenButton({ need, run, busy }: { need: Need; run: (n: Nee
 }
 
 /**
- * +1 token satu ketukan (S08). Jumlah 1, dibayar pas, tanggal hari ini. Bila server menghitung
- * ada kekurangan, tidak disimpan: form Catat dibuka agar pemilik menutupnya sendiri.
+ * +1 token with one tap (S08). Quantity 1, paid exactly, today's date. If the server calculates
+  * a shortfall, it is not saved: the Record form opens so the owner covers it themselves.
  */
 export function useQuickToken(openRecord: (preset?: RecordPreset) => void): { run: (need: Need) => void; busyId: number | null; gate: ReactNode } {
   const qc = useQueryClient()

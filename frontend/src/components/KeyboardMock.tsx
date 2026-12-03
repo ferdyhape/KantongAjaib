@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// Mockup keyboard Android untuk pengembangan. Aktif hanya di build dev dan bila alamat memuat ?kb=1
-// (disimpan di sessionStorage selama tab terbuka; ?kb=0 mematikannya). Tidak pernah ikut ke produksi.
+// Android keyboard mockup for development. Active only in dev builds and when the address contains ?kb=1
+// (kept in sessionStorage while the tab is open; ?kb=0 turns it off). Never ships to production.
 const STORE = 'kb-mock'
 export const MOCK_EVENT = 'kb-mock-change'
 

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->timestamp('sent_at');
         });
 
-        // Akun yang sudah ada sebelum fitur ini dianggap terverifikasi.
+        // Accounts that existed before this feature are treated as verified.
         DB::table('users')->whereNull('email_verified_at')->update(['email_verified_at' => now()]);
     }
 

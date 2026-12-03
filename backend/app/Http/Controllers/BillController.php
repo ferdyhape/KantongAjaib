@@ -23,7 +23,7 @@ class BillController extends Controller
         ]);
     }
 
-    /** Ubah jatuh tempo untuk periode berjalan saja; kosongkan untuk kembali ke tanggal tetap (#79). */
+    /** Change the due date for the current period only; clear it to go back to the fixed date (#79). */
     public function due(Request $request, int $needId): JsonResponse
     {
         $user = $request->user();

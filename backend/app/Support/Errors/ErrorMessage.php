@@ -4,10 +4,10 @@ namespace App\Support\Errors;
 
 use App\Support\Money;
 
-/** Teks sebuah kode galat dari lang/{locale}/errors.php dalam bahasa permintaan (SetLocale); UI boleh memetakan kode ke teksnya sendiri. */
+/** The text of an error code from lang/{locale}/errors.php in the request language (SetLocale); the UI may map codes to its own text. */
 class ErrorMessage
 {
-    /** Parameter bernilai rupiah: dikirim mentah di `params`, diformat saat membuat teks bawaan. */
+    /** Rupiah-valued parameters: sent raw in `params`, formatted when building the default text. */
     public const MONEY_PARAMS = ['amount', 'balance', 'total', 'excess', 'owed', 'shortfall', 'splittable'];
 
     public static function text(string $code, array $params = []): string

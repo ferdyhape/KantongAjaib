@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 type Props = { code: string; title: string; text: string; children?: ReactNode; testId?: string }
 
-/** Kerangka tunggal untuk halaman sistem (404, 403, 500, offline) agar tampilannya seragam. */
+/** A single shell for system pages (404, 403, 500, offline) so they look uniform. */
 export default function SystemPage({ code, title, text, children, testId }: Props) {
   return (
     <section className="system-page" data-testid={testId}>

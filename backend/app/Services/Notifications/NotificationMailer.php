@@ -9,10 +9,10 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 
-/** Mengirim email: jenis penting langsung pada jam kirim, sisanya satu ringkasan harian. Tanpa timezone tidak ada email (#R18). */
+/** Sends email: important types immediately at the send hour, the rest as one daily digest. Without a timezone there is no email (#R18). */
 class NotificationMailer
 {
-    /** Teks dirender dalam bahasa penerima (user_settings.locale), bukan bahasa proses yang menjalankannya. */
+    /** The text is rendered in the recipient's language (user_settings.locale), not the language of the running process. */
     public static function send(User $user, ?Carbon $now = null): int
     {
         $locale = $user->preferredLocale();

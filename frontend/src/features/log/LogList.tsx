@@ -15,10 +15,10 @@ export const EVENT_KEYS = [
   'opening_balance', 'transfer', 'allotment', 'use_token', 'change', 'income', 'expense', 'shortfall_close', 'repayment', 'reversal',
 ] as const
 
-/** Nama jenis peristiwa dari katalog (`log.events.<jenis>`); nilai tak dikenal ditampilkan apa adanya. */
+/** Event type name from the catalog (`log.events.<type>`); unknown values are shown as-is. */
 export const eventName = (t: TFunction, e: string) => t(`log.events.${normalizeEvent(e)}`, { defaultValue: e })
 
-/** API sudah menormalkan event; peta ini hanya jaring pengaman bila ada nilai lama (D2=A) yang lolos. */
+/** The API already normalizes events; this map is only a safety net if an old value (D2=A) slips through. */
 const legacyEvent: Record<string, string> = {
   saldo_awal: 'opening_balance', pindah: 'transfer', jatah: 'allotment', pakai_token: 'use_token', kembalian: 'change',
   masuk: 'income', keluar: 'expense', tutup_kekurangan: 'shortfall_close', pengembalian: 'repayment', pembalik: 'reversal',
@@ -28,7 +28,7 @@ export const normalizeEvent = (e: string) => legacyEvent[e] ?? e
 
 const eventIcon: Record<string, IconName> = { transfer: 'swap', income: 'coin', expense: 'up', reversal: 'swap' }
 
-/** Bagian "Mutasi terakhir" satu kantong, dengan tautan ke Log lengkap yang sudah tersaring. */
+/** The "Latest movements" section of one pocket, linking to the full filtered Log. */
 export function PocketLogSection({ pocketId, kind, limit = 3, title }: { pocketId?: number; kind?: string; limit?: number; title?: string }) {
   const { t } = useTranslation()
   const byKind = kind !== undefined
@@ -67,7 +67,7 @@ const dayHead = (t: TFunction, d: string) => {
 }
 const hour = (iso: string) => clock(iso).replace('.', ':')
 
-/** Mutasi kantong per hari. Judul = arah perpindahan; dilihat dari satu kantong, nominal diberi tanda + atau -. */
+/** Pocket movements per day. Title = direction of the move; seen from one pocket, amounts get a + or - sign. */
 export default function LogList({ items, grouped = true }: { items: PocketLogRow[]; grouped?: boolean }) {
   const { t } = useTranslation()
   return (

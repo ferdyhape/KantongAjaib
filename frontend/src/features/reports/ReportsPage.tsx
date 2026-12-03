@@ -214,10 +214,10 @@ function Balance({ r, table, more }: SectionProps) {
 
 type Section = 'trend' | 'variance' | 'balance'
 const sectionList: Section[] = ['trend', 'variance', 'balance']
-// Nilai bagian lama di URL (/laporan/tren) dipetakan ke nilai baru.
+// Old section values in the URL (/laporan/tren) are mapped to the new values.
 const LEGACY_SECTION: Record<string, Section> = { tren: 'trend', selisih: 'variance', saldo: 'balance' }
 
-/** Pilihan tampilan disimpan di URL agar halaman rincian memuat data yang sama dengan induknya. */
+/** The view choice is kept in the URL so the detail page loads the same data as its parent. */
 function useReportView() {
   const [params, setParams] = useSearchParams()
   const r = params.get('r')
@@ -303,7 +303,7 @@ export default function ReportsPage() {
   )
 }
 
-/** Halaman rincian: tabel lengkap satu bagian laporan, dengan pilihan tampilan dari halaman induk. */
+/** Detail page: the full table of one report section, with the view choice from the parent page. */
 export function ReportDetailPage() {
   const { t } = useTranslation()
   const raw = useParams().section ?? ''

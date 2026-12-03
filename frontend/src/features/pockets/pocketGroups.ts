@@ -1,10 +1,10 @@
 import type { IconName } from '@/components/Icon'
 
-/** URL lama /kantong/:kind memakai istilah Indonesia; petakan ke nilai baru agar tautan tersimpan tetap jalan. */
+/** The old URL /kantong/:kind uses Indonesian terms; map them to the new values so saved links keep working. */
 const LEGACY_KIND: Record<string, string> = { utama: 'main', sisa: 'leftover', tekor: 'shortfall' }
 export const normalizeKind = (kind: string) => LEGACY_KIND[kind] ?? kind
 
-/** Judul dan catatan tiap kelompok ada di katalog: `pockets.groups.<kelompok>.title|note`. */
+/** The title and note of each group are in the catalog: `pockets.groups.<group>.title|note`. */
 export const groups = {
   main: { icon: 'wallet' },
   token: { icon: 'tag' },

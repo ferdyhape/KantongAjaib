@@ -13,7 +13,7 @@ use App\Support\Errors\ValidationError;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/** Tutup Bulan manual (modul 08, #109): pratinjau, penutupan atomik, dan potret ringkasan tidak berubah. */
+/** Manual Close Month (module 08, #109): preview, atomic close, and an unchanging summary snapshot. */
 class PeriodClosing
 {
     public static function startOf(User $user, string $period): Carbon
@@ -160,7 +160,7 @@ class PeriodClosing
         return array_values(array_filter(BillFund::bills($user, $period), fn ($b) => $b['pay_method'] === 'token' && ! $b['paid']));
     }
 
-    /** Pemasukan bertanggal periode baru bukan bagian sisa periode lama (#71). */
+    /** Income dated in the new period is not part of the old period's leftover (#71). */
     private static function newPeriodIncome(User $user, Carbon $nextStart): float
     {
         return round((float) DB::table('transactions')->join('categories', 'categories.id', '=', 'transactions.category_id')

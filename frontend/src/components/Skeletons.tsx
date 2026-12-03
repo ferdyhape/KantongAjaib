@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import Icon from './Icon'
 
-/* Kerangka pemuatan: memakai kelas layout asli tiap halaman supaya bentuknya sama persis dengan konten. */
+/* Loading skeletons: use each page's real layout classes so the shape matches the content exactly. */
 
 const Bar = ({ w = 60, thin = false }: { w?: 20 | 30 | 40 | 60 | 70 | 90; thin?: boolean }) => (
   <span className={`skel-bar w${w}${thin ? ' thin' : ''}`} />
@@ -17,7 +17,7 @@ function Root({ label, children }: { label?: string; children: ReactNode }) {
   )
 }
 
-/** Kartu hero ungu (.balance): label, nominal, dan tombol aksi bulat. */
+/** Purple hero card (.balance): label, amount, and round action buttons. */
 export function SkHero({ acts = 0, foot = false }: { acts?: number; foot?: boolean }) {
   return (
     <section className="balance" aria-hidden="true">
@@ -43,7 +43,7 @@ export function SkHead() {
 
 type RowOpts = { n?: number; icon?: boolean; sub?: boolean; amount?: boolean; acts?: number; btn?: boolean; link?: boolean; stack?: boolean }
 
-/** Daftar baris (.rows). `link` meniru baris tautan Beranda; `acts` meniru tombol bulat kecil di ujung. */
+/** List of rows (.rows). `link` mimics the Home link row; `acts` mimics the small round button at the end. */
 export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 0, btn = false, link = false, stack = false }: RowOpts) {
   return (
     <ul className="rows" aria-hidden="true">
@@ -64,7 +64,7 @@ export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 
   )
 }
 
-/** Satu bagian: judul + daftar baris. */
+/** One section: title + list of rows. */
 export function SkSection(props: RowOpts) {
   return (
     <section className="section-group" aria-hidden="true">
@@ -94,7 +94,7 @@ export function SkTrx({ days = [3, 4, 3] }: { days?: number[] }) {
   )
 }
 
-/** Daftar rincian (.detail): label di kiri, nilai di kanan. */
+/** Detail list (.detail): label on the left, value on the right. */
 export function SkDetail({ n = 3 }: { n?: number }) {
   return (
     <section className="section-group" aria-hidden="true">
@@ -257,7 +257,7 @@ export function TxnListSkeleton() {
   return <Root><SkTrx /></Root>
 }
 
-/** Halaman masuk: merek di tengah, lalu kartu form (judul, dua kolom, tombol). */
+/** Login page: brand in the middle, then the form card (title, two fields, button). */
 export function AuthSkeleton() {
   const { t } = useTranslation()
   return (

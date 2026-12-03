@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# Kantong Ajaib web app (frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript single-page app and online-first PWA for [Kantong Ajaib](../README.md), built with Vite. It only displays data and sends user intent; all business rules are enforced by the [backend](../backend/README.md).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+TanStack Query, react-router, Chart.js (lazy loaded), i18next / react-i18next (English and Indonesian), vite-plugin-pwa, Vitest + Testing Library, oxlint, Playwright (UI audit scripts in `e2e/`).
 
-## React Compiler
+## Layout
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/api/        API client, types, ApiError (with stable error codes)
+src/app/        bootstrap, routes, shell, legacy route redirects
+src/components/ shared UI
+src/features/   screens per domain (allotment, bills, home, log, period, pockets, reports, ...)
+src/i18n/       i18next setup and locales/{en,id}.json (keys must match across both)
+src/lib/        pure helpers (money, formatting, amount input)
+src/styles/     design tokens (light/dark) and base styles
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Scripts
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173, proxies /api to 127.0.0.1:8000
+npm run lint       # oxlint
+npx tsc -b         # type check
+npm test           # vitest run
+npm run build      # tsc -b + vite build
+```
+
+Every user-facing string goes through `t()`; add keys to both `en.json` and `id.json`. Fonts: Poppins via `@fontsource/poppins`.

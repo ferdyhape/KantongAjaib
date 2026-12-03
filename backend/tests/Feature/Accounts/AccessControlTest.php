@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
-/** R11: peran, izin bernama, middleware `permission:`, migrasi dari BACKUP_EMAILS, dan anti-eskalasi diri. */
+/** R11: roles, named permissions, the `permission:` middleware, migration from BACKUP_EMAILS, and self-escalation prevention. */
 it('backup: tamu 401, akun biasa 403, izin per akun atau peran admin 200', function () {
     $user = User::factory()->create();
     $this->getJson('/api/backup/csv')->assertUnauthorized();

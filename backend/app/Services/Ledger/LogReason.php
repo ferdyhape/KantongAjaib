@@ -2,7 +2,7 @@
 
 namespace App\Services\Ledger;
 
-/** Alasan baris log baru: kunci + parameter (fakta), plus teks bawaan Inggris di kolom `reason` agar kolom lama tetap terisi. */
+/** Reason of a new log row: key + parameters (facts), plus the default English text in the `reason` column so the old column stays filled. */
 class LogReason
 {
     /** @return array{reason: string, reason_key: string, reason_params: ?array, reason_detail: ?string} */

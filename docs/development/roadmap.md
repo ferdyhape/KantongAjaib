@@ -109,7 +109,7 @@ Before Release 4, reminders (Close period, due dates, salary, loans) are only on
 Owner decisions (session 2026-12-02):
 
 - **Hosting:** own VPS with **aaPanel** (Nginx, PHP 8.3, MySQL 8, managed through the panel).
-- **Access:** one domain `kantong-ajaib.ferdyhape.com` for the SPA and API (`APP_URL=https://kantong-ajaib.ferdyhape.com`, `SANCTUM_STATEFUL_DOMAINS=kantong-ajaib.ferdyhape.com`, `SESSION_DOMAIN=kantong-ajaib.ferdyhape.com`), HTTPS through Cloudflare (DNS managed by Cloudflare). Nginx serves the SPA build and forwards `/api` to Laravel.
+- **Access:** one domain `app.example.com` for the SPA and API (`APP_URL=https://app.example.com`, `SANCTUM_STATEFUL_DOMAINS=app.example.com`, `SESSION_DOMAIN=app.example.com`), HTTPS through Cloudflare (DNS managed by Cloudflare). Nginx serves the SPA build and forwards `/api` to Laravel.
 - **Deploy:** GitHub Actions over SSH (originally planned to run automatically on merge to `main`; it is now started manually with `workflow_dispatch`, mode `auto`/`frontend`/`full`) (build the frontend, `composer install --no-dev`, `php artisan migrate --force`, cache config/route, reload PHP-FPM).
 - **Backup:** daily `mysqldump` through cron, on the VPS only.
 - **Email:** the same SMTP as dev, filled in the server's `.env` (`MAIL_*`).

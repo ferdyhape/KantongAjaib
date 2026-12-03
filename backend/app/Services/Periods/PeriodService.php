@@ -5,7 +5,7 @@ namespace App\Services\Periods;
 use App\Models\User;
 use Carbon\CarbonInterface;
 
-/** Periode berjalan dari tanggal mulai periode (#71): kuncinya YYYY-MM dari tanggal awalnya. */
+/** The current period from the period start date (#71): its key is YYYY-MM of its start date. */
 class PeriodService
 {
     public static function keyFor(User $user, ?CarbonInterface $at = null): string

@@ -62,7 +62,7 @@ class AuthController extends Controller
             throw ValidationError::make('email', 'auth.email_taken');
         }
 
-        // Akun yang belum diverifikasi belum punya data; ditimpa agar pemilik email asli tidak terkunci.
+        // An unverified account has no data yet; overwritten so the real owner of the email is not locked out.
         if ($existing) {
             $existing->forceFill(['name' => $data['name'], 'password' => $data['password']])->save();
             $existing->settings()->updateOrCreate([], ['locale' => $locale]);
@@ -102,7 +102,7 @@ class AuthController extends Controller
             throw ValidationError::make('code', 'auth.code_throttled');
         }
 
-        // Jawaban sama untuk email apa pun agar daftar email tidak bisa ditebak.
+        // Same answer for any email so the list of registered emails cannot be guessed.
         return response()->json(['status' => 'ok']);
     }
 
@@ -110,7 +110,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['email' => ['required', 'email']]);
 
-        // Jawaban selalu sama agar daftar email tidak bisa ditebak.
+        // Always the same answer so the list of registered emails cannot be guessed.
         Password::sendResetLink($data);
 
         return response()->json(['status' => 'ok']);

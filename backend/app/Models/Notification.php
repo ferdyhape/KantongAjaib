@@ -12,7 +12,7 @@ class Notification extends Model
 
     protected $hidden = ['user_id', 'dedupe_key', 'emailed_at', 'updated_at'];
 
-    /** Baris berparameter dirender dari lang; baris lama (params kosong) tetap memakai teks tersimpan. */
+    /** Parameterized rows are rendered from lang; old rows (empty params) keep using the stored text. */
     protected function title(): Attribute
     {
         return Attribute::get(fn ($v, array $a) => $this->rendered($a, 'title') ?? $v);

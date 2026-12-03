@@ -3,25 +3,24 @@
 namespace App\Services\Periods;
 
 /**
- * Satu-satunya pemetaan kunci potret period_closings.summary. Potret lama tersimpan dengan kunci Indonesia dan tidak
- * ditulis ulang (angkanya tidak boleh berubah); setiap pembaca memanggil modernize(), potret baru ditulis dengan kunci Inggris.
+ * The single mapping of the period_closings.summary snapshot keys. Old snapshots are stored with Indonesian keys and are not
+ * rewritten (their numbers must not change); every reader calls modernize(), new snapshots are written with English keys.
  */
 class SnapshotVocab
 {
-    /** legacy => baru, kunci tingkat atas */
+    /** legacy => new, top-level keys */
     public const TOP = ['kembalian' => 'change', 'tekor_used' => 'shortfall_used', 'penutupan' => 'closing'];
 
-    /** legacy => baru, di dalam closing (dulu penutupan) */
+    /** legacy => new, inside closing (formerly penutupan) */
     public const CLOSING = [
         'sisa_dipindah' => 'leftover_moved', 'pecahan_utama' => 'main_buckets',
         'utama_terbawa' => 'main_carried', 'utama_split' => 'main_split',
     ];
 
-    /** legacy => baru, nilai pockets[].kind */
+    /** legacy => new, values of pockets[].kind */
     public const KINDS = ['utama' => 'main', 'tekor' => 'shortfall', 'sisa' => 'leftover', 'tabungan' => 'savings'];
 
-    /** Kunci teks catatan tagihan token belum dibayar; potret lama menyimpan kalimat Indonesia di
-ote. */
+    /** Text key of the "unpaid token bill" note; old snapshots store an Indonesian sentence instead (see LEGACY_UNPAID_NOTE). */
     public const UNPAID_NOTE_KEY = 'unpaid_when_closed';
 
     private const LEGACY_UNPAID_NOTE = 'belum dibayar saat periode ditutup';
@@ -56,7 +55,7 @@ ote. */
         return $s;
     }
 
-    /** Ganti kunci lama tanpa mengubah urutan dan tanpa menimpa kunci baru yang sudah ada. */
+    /** Renames old keys without changing the order and without overwriting an existing new key. */
     private static function rename(array $a, array $map): array
     {
         $out = [];

@@ -7,8 +7,8 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('access:revoke {email : Email akun} {--role : Kembalikan peran ke user} {--permission= : Izin bernama yang dicabut}')]
-#[Description('Mencabut peran admin atau izin dari akun (hanya operator lewat CLI)')]
+#[Signature('access:revoke {email : Account email} {--role : Reset the role to user} {--permission= : Named permission to revoke}')]
+#[Description('Revoke the admin role or a permission from an account (operators only, via CLI)')]
 class RevokeAccess extends Command
 {
     public function handle(): int

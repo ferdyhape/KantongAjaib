@@ -16,9 +16,10 @@ jobs:
         with: { php-version: '8.3', tools: 'composer:v2', coverage: none }
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
       - run: php artisan test
 
-  # Trigger append-only dan migrasi up/down berbeda sintaks di MySQL (SIGNAL vs RAISE).
+  # The append-only triggers and the up/down migrations use different syntax on MySQL (SIGNAL vs RAISE).
   backend-mysql:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
@@ -54,5 +55,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
       - run: npm ci
+      - run: npm run lint
       - run: npx tsc -b
       - run: npx vitest run
+      - run: npm run build

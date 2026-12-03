@@ -11,7 +11,7 @@ import { dayLabel } from '@/lib/format'
 import { useTranslation } from 'react-i18next'
 import { TransactionDetailSkeleton } from '@/components/Skeletons'
 
-/** Bahan sheet Catat untuk "Catat lagi" (S07): jenis, kebutuhan/kategori, jumlah, catatan; tanggal selalu hari ini. */
+/** Prefill for the Record sheet for "Record again" (S07): type, need/category, amount, note; the date is always today. */
 const TYPE_KEY: Record<string, string> = { income: 'income', expense: 'expense', token: 'token', transfer: 'transfer' }
 
 function again(t: Txn): RecordPreset | null {

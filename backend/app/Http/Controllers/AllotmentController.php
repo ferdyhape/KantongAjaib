@@ -19,7 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
-/** Jatah token bulanan (modul 03): draf, persetujuan, template, dan perubahan di tengah periode. */
+/** Monthly token allotment (module 03): draft, approval, template, and mid-period changes. */
 class AllotmentController extends Controller
 {
     public function current(Request $request): JsonResponse
@@ -263,7 +263,7 @@ class AllotmentController extends Controller
         return $user->allotments()->findOrFail($id);
     }
 
-    /** Baris dari jatah periode lalu terbaru; null bila tidak ada. */
+    /** Rows from the latest previous period's allotment; null if there is none. */
     private function previousRows(User $user, string $period): ?array
     {
         $prev = $user->allotments()->where('period', '<', $period)->orderByDesc('period')->first();
@@ -285,7 +285,7 @@ class AllotmentController extends Controller
         return $row ? json_decode($row->items, true) : null;
     }
 
-    /** Membuat butir dengan salinan nilai master saat ini. Butir yang master-nya hilang dilewati (bukan strict). */
+    /** Creates an item with a copy of the current master values. Items whose master is gone are skipped (non-strict). */
     private function makeItem(User $user, Allotment $allotment, array $row, bool $strict = false): ?AllotmentItem
     {
         $item = new AllotmentItem(['kind' => $row['kind']]);
@@ -293,7 +293,7 @@ class AllotmentController extends Controller
 
         if ($row['kind'] === 'token') {
             $query = $user->needs()->with('category');
-            // Mode ketat (ID dari request): milik akun lain atau tak ada => 404, bukan diabaikan diam-diam.
+            // Strict mode (IDs from the request): another account's ID or a missing one => 404, never silently ignored.
             $need = $strict ? $query->findOrFail($row['need_id']) : $query->find($row['need_id']);
             if (! $need) {
                 return null;
@@ -337,7 +337,7 @@ class AllotmentController extends Controller
         $item->amount = round($tokens * (float) $need->token_value, 2);
     }
 
-    /** Draf mengikuti data master terkini; salinan baru dibekukan saat disetujui (#52). */
+    /** The draft follows the latest master data; the new copy is frozen on approval (#52). */
     private function refreshDraft(User $user, Allotment $allotment): void
     {
         foreach ($allotment->items()->get() as $item) {
@@ -410,7 +410,7 @@ class AllotmentController extends Controller
         ]);
     }
 
-    /** Mengembalikan token yang masih utuh ke Dompet Utama (#32). */
+    /** Returns the still-intact tokens to the Main Wallet (#32). */
     private function moveOut(User $user, Allotment $allotment, AllotmentItem $item, int $tokens): void
     {
         $max = $this->reducible($user, $item);
@@ -428,7 +428,7 @@ class AllotmentController extends Controller
         ]);
     }
 
-    /** Token yang masih utuh di kantong: saldo kantong dibagi nilai token, paling banyak jumlah token jatah. */
+    /** Tokens still intact in the pocket: pocket balance divided by the token value, capped at the allotted token count. */
     private function reducible(User $user, AllotmentItem $item): int
     {
         $value = (float) $item->token_value;

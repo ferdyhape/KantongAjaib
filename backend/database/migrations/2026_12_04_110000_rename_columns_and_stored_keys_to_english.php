@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Nama kolom dan nilai/kunci tersimpan jadi Inggris. pocket_logs dan trigger-nya sengaja tidak disentuh.
- * Aman diulang: rename kolom hanya bila kolom lama ada, UPDATE hanya mengenai baris yang masih bernilai lama.
+ * Column names and stored values/keys become English. pocket_logs and its triggers are deliberately left untouched.
+ * Safe to repeat: columns are renamed only if the old column exists, UPDATE only hits rows that still have the old value.
  */
 return new class extends Migration
 {
@@ -71,7 +71,7 @@ return new class extends Migration
             }
         }
 
-        // Grup dipindah lewat salin-baru, arahkan anak, hapus-lama (FK notification_types.group_key).
+        // A group is moved by copy-new, repoint the children, delete-old (FK notification_types.group_key).
         foreach ($flip(self::GROUPS) as $from => $to) {
             $old = DB::table('notification_groups')->where('key', $from)->first();
             if ($old && ! DB::table('notification_groups')->where('key', $to)->exists()) {
@@ -86,7 +86,7 @@ return new class extends Migration
             DB::table('notification_types')->where('key', $from)->update(['key' => $to]);
             DB::table('notification_prefs')->where('scope', 'type')->where('key', $from)->update(['key' => $to]);
             DB::table('notifications')->where('type_key', $from)->update(['type_key' => $to]);
-            // dedupe_key berawalan "<type>:"; ganti awalan saja (substr 1-based, nilai dibuat dari konstanta di atas).
+            // dedupe_key starts with "<type>:"; only the prefix is replaced (1-based substr, value built from the constants above).
             $rest = 'substr(dedupe_key, '.(strlen($from) + 2).')';
             $concat = DB::getDriverName() === 'mysql' ? "concat('$to:', $rest)" : "'$to:' || $rest";
             DB::table('notifications')->where('dedupe_key', 'like', $from.':%')

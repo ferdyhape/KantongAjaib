@@ -33,7 +33,7 @@ export function BalanceRows({ pockets, showOpening = false }: { pockets: Closing
     </ul>
   )
 }
-/** Ringkasan satu periode; dipakai pratinjau Tutup Bulan dan potret riwayat. */
+/** Summary of one period; used by the Close Month preview and history snapshots. */
 export default function PeriodSummary({ s, balanceHref }: { s: ClosingSummary; balanceHref?: string }) {
   const { t } = useTranslation()
   const top = [...s.pockets].sort((a, b) => Number(b.closing) - Number(a.closing)).slice(0, 4)

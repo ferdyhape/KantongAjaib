@@ -33,7 +33,7 @@ function renderAt(path: string) {
   )
 }
 
-// R1/T7: tautan yang sudah tersimpan di notifikasi, bookmark, dan PWA harus tetap membuka sheet yang sama.
+// R1/T7: links already stored in notifications, bookmarks, and the PWA must still open the same sheet.
 it.each(['/?catat=1', '/?catat=token', '/?record=1', '/?record=token'])('membuka sheet Catat dari %s lalu membersihkan alamat', async (path) => {
   renderAt(path)
   expect(await screen.findByRole('heading', { name: 'Catat transaksi' })).toBeInTheDocument()

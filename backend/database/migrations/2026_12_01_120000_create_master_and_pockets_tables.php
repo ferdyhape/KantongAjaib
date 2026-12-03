@@ -82,7 +82,7 @@ return new class extends Migration
         Schema::dropIfExists('categories');
     }
 
-    /** Log tidak boleh diubah atau dihapus (#52); dijaga di database, bukan hanya di kode. */
+    /** The log must not be changed or deleted (#52); guarded in the database, not only in code. */
     private function guardAppendOnly(): void
     {
         $msg = 'pocket_logs bersifat append-only';

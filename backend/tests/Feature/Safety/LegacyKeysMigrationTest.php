@@ -6,7 +6,7 @@ use App\Services\Periods\SnapshotVocab;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** R3c: kolom, nilai tersimpan, dan potret periode lama tetap terbaca. */
+/** R3c: old columns, stored values, and period snapshots remain readable. */
 function pocketLogTriggers(): array
 {
     return collect(DB::getDriverName() === 'sqlite'

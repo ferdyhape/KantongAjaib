@@ -61,7 +61,7 @@ it('mengubah jatah di tengah periode: tambah dari Dompet Utama, kurangi hanya to
     $pocket = needPocket($meals);
     $itemId = $this->getJson('/api/allotments/current')->json('allotment.items.0.id');
 
-    // 12 token terpakai: uang keluar dari kantong kebutuhan
+    // 12 tokens used: money leaves the needs pocket
     DB::table('pocket_logs')->insert([
         'user_id' => $user->id, 'event' => 'keluar', 'from_pocket_id' => $pocket, 'reason' => 'uji',
         'amount' => '240000.00', 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
@@ -89,7 +89,7 @@ it('menyalin periode lalu dan memakai template, menandai kebutuhan nonaktif, dan
     $this->postJson("/api/allotments/{$a['id']}/template")->assertOk()->assertJsonPath('has_template', true);
     $this->postJson("/api/allotments/{$a['id']}/approve")->assertOk();
 
-    // pindahkan ke periode lalu supaya periode berjalan bebas
+    // move it to the previous period so the running period is free
     DB::table('allotments')->where('id', $a['id'])->update(['period' => '2000-01']);
     $this->postJson("/api/needs/{$snack}/archive")->assertOk();
 
@@ -100,7 +100,7 @@ it('menyalin periode lalu dan memakai template, menandai kebutuhan nonaktif, dan
     expect($b['items'])->toHaveCount(2);
     expect(collect($b['items'])->firstWhere('name', 'Jajan')['inactive'])->toBeTrue();
 
-    // terkunci karena periode lalu belum ditutup, lalu bisa setelah ditutup
+    // locked because the previous period is not closed, then allowed after it is closed
     $this->postJson("/api/allotments/{$b['id']}/approve")->assertUnprocessable()->assertJsonPath('errors.status.0', fn ($m) => str_contains($m, '2000-01'));
     DB::table('allotments')->where('id', $a['id'])->update(['closed_at' => now()]);
     $snackItem = collect($b['items'])->firstWhere('name', 'Jajan')['id'];
@@ -108,7 +108,7 @@ it('menyalin periode lalu dan memakai template, menandai kebutuhan nonaktif, dan
     $this->deleteJson("/api/allotments/{$b['id']}/items/{$snackItem}")->assertOk();
     $this->postJson("/api/allotments/{$b['id']}/approve")->assertOk();
 
-    // template tersimpan dan bisa dibuang lalu dipakai ulang di draf lain
+    // the template is saved, can be discarded, then reused in another draft
     $this->deleteJson('/api/allotments/'.$b['id'])->assertUnprocessable();
 });
 

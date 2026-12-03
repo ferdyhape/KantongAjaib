@@ -36,7 +36,7 @@ function messageOf(error: unknown) {
   return first?.[0] ?? error.message
 }
 
-/** Semua perubahan jatah mengembalikan keadaan terbaru; simpan ke cache dan segarkan saldo kantong. */
+/** Every allotment change returns the latest state; store it in the cache and refresh the pocket balances. */
 function useAllotmentMutation<V>(fn: (v: V, confirm: boolean) => Promise<AllotmentState>, success: string, onDone?: () => void) {
   const qc = useQueryClient()
   return useReminderGate(

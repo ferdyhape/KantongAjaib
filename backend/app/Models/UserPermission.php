@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Izin bernama untuk satu akun; hanya ditulis operator (artisan), tidak pernah dari request. */
+/** A named permission for one account; only written by operators (artisan), never from a request. */
 class UserPermission extends Model
 {
     protected $guarded = ['*'];

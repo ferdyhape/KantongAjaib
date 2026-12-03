@@ -61,7 +61,7 @@ export default function BillsPage() {
   const [params, setParams] = useSearchParams()
   const payId = Number(params.get('pay') ?? params.get('bayar')) || null
 
-  // Tautan dari banner, notifikasi, atau detail kebutuhan membuka sheet Bayar tagihan itu langsung.
+  // A link from a banner, notification, or need detail opens that bill's Pay sheet directly.
   useEffect(() => {
     if (!payId || !query.data) return
     const target = query.data.bills.find((b) => b.need_id === payId && !b.paid)

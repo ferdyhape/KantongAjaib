@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** R7: bahasa per pengguna. Akun yang sudah ada tetap Indonesia lewat nilai bawaan 'id'. Idempoten. */
+/** R7: per-user language. Existing accounts stay Indonesian through the default value 'id'. Idempotent. */
 return new class extends Migration
 {
     public function up(): void

@@ -12,7 +12,7 @@ function registrationPayload(array $over = []): array
     return $over + ['name' => 'Rina', 'email' => 'rina@example.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123'];
 }
 
-/** Kode OTP dari email verifikasi yang terkirim (Mail::fake harus aktif). */
+/** OTP code from the sent verification email (Mail::fake must be active). */
 function sentCode(): string
 {
     Mail::assertSent(VerificationCode::class);
@@ -34,7 +34,7 @@ function needPayload(array $over = []): array
     ], $over);
 }
 
-/** Isi Dompet Utama lewat log saldo awal; mengembalikan [id utama, id sisa]. */
+/** Fills the Main Wallet via the opening-balance log; returns [main id, remainder id]. */
 function fundMain(User $user, string $amount = '500000.00'): array
 {
     $pockets = collect(test()->getJson('/api/pockets')->json());
@@ -65,7 +65,7 @@ function needPocket(int $needId): int
     return collect(test()->getJson('/api/pockets')->json())->firstWhere('need_id', $needId)['id'];
 }
 
-/** Bandingkan data dengan fixture golden; tulis ulang bila belum ada atau UPDATE_GOLDEN=1. */
+/** Compares data with the golden fixture; rewrites it if missing or UPDATE_GOLDEN=1. */
 function assertGolden(string $name, array $actual): void
 {
     $file = __DIR__.'/Fixtures/golden/'.$name.'.json';
@@ -77,7 +77,7 @@ function assertGolden(string $name, array $actual): void
     expect($json)->toBe(file_get_contents($file));
 }
 
-/** Ambil banyak endpoint GET menjadi satu larik status + isi (CSV sebagai teks). */
+/** Fetches many GET endpoints into one array of status + body (CSV as text). */
 function fetchEndpoints(array $urls): array
 {
     $out = [];
@@ -92,7 +92,7 @@ function fetchEndpoints(array $urls): array
     return $out;
 }
 
-/** Siapkan akun: Dompet Utama terisi, satu kebutuhan Makan 20.000 dengan jatah $tokens token yang sudah disetujui. */
+/** Sets up an account: funded Main Wallet, one Makan need of 20.000 with an approved allotment of $tokens tokens. */
 function allotmentReady(User $user, string $main = '1000000.00', int $tokens = 5): array
 {
     [$u, $leftover] = fundMain($user, $main);

@@ -4,12 +4,12 @@ namespace App\Services\Notifications;
 
 use App\Support\Money;
 
-/** Teks notifikasi dirender dari kunci jenis + parameter; kolom title/body hanya cadangan bahasa Inggris dan baris lama. */
+/** Notification text is rendered from the type key + parameters; the title/body columns are only an English fallback and for old rows. */
 class NotificationText
 {
     private const MONEY = ['owed', 'balance', 'threshold', 'amount', 'estimate'];
 
-    /** Bahasa tampilan: bahasa permintaan (SetLocale) atau bahasa penerima saat surel dikirim. */
+    /** Display language: the request language (SetLocale) or the recipient's language when the email is sent. */
     public static function displayLocale(): string
     {
         return app()->getLocale();
@@ -44,7 +44,7 @@ class NotificationText
         return trans()->hasForLocale($path, $locale) ? trans($path, [], $locale) : null;
     }
 
-    /** Turunkan parameter dari baris lama; hanya diterima bila render ulang persis sama dengan teks tersimpan. */
+    /** Derives parameters from an old row; accepted only if re-rendering gives exactly the stored text. */
     public static function derive(string $type, string $title, string $body, ?string $amount, ?string $period): ?array
     {
         $num = $amount === null ? null : (float) $amount;

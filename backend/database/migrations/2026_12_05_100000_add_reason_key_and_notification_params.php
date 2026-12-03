@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * R4: teks tersimpan → kunci. Menambah kunci+parameter alasan di pocket_logs (baris lama tidak disentuh, D2=A)
- * dan parameter di notifications (baris lama diturunkan bila teksnya bisa dirender ulang persis sama). Idempoten.
+ * R4: stored text → key. Adds a reason key + parameters to pocket_logs (old rows untouched, D2=A)
+ * and parameters to notifications (old rows are derived when their text can be re-rendered exactly the same). Idempotent.
  */
 return new class extends Migration
 {

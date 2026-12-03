@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class TransferController extends Controller
 {
-    /** Asal => tujuan yang diperbolehkan untuk Pindah di Fase 3 (modul 06). */
+    /** Allowed source => destination pairs for Move in Phase 3 (module 06). */
     private const ROUTES = [
         'main' => ['savings'],
         'savings' => ['savings'],
@@ -55,7 +55,7 @@ class TransferController extends Controller
         return response()->json($log, 201);
     }
 
-    /** Tarik dari Kantong Sisa untuk dipakai: kategori Keluar, atau Other dengan teks bebas (modul 06 US2). */
+    /** Withdraw from the Leftover Pocket to spend: Expense category, or Other with free text (module 06 US2). */
     public function withdraw(Request $request, int $id): JsonResponse
     {
         $user = $request->user();

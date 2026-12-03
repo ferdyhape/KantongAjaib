@@ -11,7 +11,7 @@ use App\Services\Periods\PeriodService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
-/** Menghitung pemicu notifikasi di server; hanya informasi, tidak mengubah data keuangan (PRD 09). */
+/** Computes notification triggers on the server; informational only, never changes financial data (PRD 09). */
 class NotificationEngine
 {
     /** Pengaturan efektif satu jenis: [mode, penting, jam, persen]. Urutan: jenis > grup > bawaan. */
@@ -46,7 +46,7 @@ class NotificationEngine
         return $tz ? $now->copy()->setTimezone($tz)->startOfDay() : $now->copy()->startOfDay();
     }
 
-    /** Membuat notifikasi baru (idempoten lewat kunci dedup). Mengembalikan jumlah yang dibuat. */
+    /** Creates a new notification (idempotent through the dedup key). Returns the number created. */
     public static function evaluate(User $user, ?Carbon $now = null): int
     {
         $now ??= now();
@@ -75,7 +75,7 @@ class NotificationEngine
         $periodStart = self::periodStart($user, $period);
         $periodEnd = $periodStart->copy()->addMonthNoOverflow()->subDay();
 
-        // Pinjaman: awal periode dan tiap 7 hari selama masih ada yang belum lunas.
+        // Loans: at the start of the period and every 7 days while anything is unpaid.
         $owed = 0.0;
         foreach ($user->pockets()->where('kind', 'savings')->whereNull('archived_at')->get() as $p) {
             $b = PocketBalance::of($user->id, $p->id);
@@ -88,7 +88,7 @@ class NotificationEngine
             $emit('loan_outstanding', "$period:w$week", ['owed' => $owed], '/savings?repay=1', $owed);
         }
 
-        // Token dan Kantong Tekor, per kebutuhan.
+        // Token and Shortfall Pocket, per need.
         $allotted = DB::table('allotment_items')->join('allotments', 'allotments.id', '=', 'allotment_items.allotment_id')
             ->where('allotments.user_id', $user->id)->where('allotments.period', $period)->where('allotments.status', 'approved')
             ->whereNotNull('allotment_items.need_id')->groupBy('allotment_items.need_id')
@@ -120,7 +120,7 @@ class NotificationEngine
             }
         }
 
-        // Kantong Sisa menumpuk, Sisa menalangi Tekor, saldo Dompet Utama rendah.
+        // Leftover Pocket piling up, Leftover covering the Shortfall, low Main Wallet balance.
         $leftover = $user->pockets()->where('kind', 'leftover')->first();
         $threshold = (float) ($user->settings?->leftover_threshold ?? 0);
         if ($leftover && $threshold > 0 && ($sb = PocketBalance::of($user->id, $leftover->id)) > $threshold) {
@@ -142,7 +142,7 @@ class NotificationEngine
             }
         }
 
-        // Biaya tetap: H-3 sampai H-0, lalu H+1 bila belum dibayar.
+        // Fixed costs: D-3 through D-0, then D+1 if unpaid.
         foreach (BillFund::bills($user, $period) as $b) {
             if ($b['paid']) {
                 continue;

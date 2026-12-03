@@ -3,7 +3,7 @@ import ServerErrorPage from './ServerErrorPage'
 
 type State = { failed: boolean }
 
-/** Menangkap galat render agar tidak pernah ada layar kosong; tombol muat ulang ada di halaman 500. */
+/** Catches render errors so there is never a blank screen; the reload button is on the 500 page. */
 export default class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   state: State = { failed: false }
 

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 afterEach(fn () => Carbon::setTestNow());
 
-/** Dua pengguna identik; satu memakai nilai log lama (Indonesia, disisipkan langsung), satu nilai baru. */
+/** Two identical users; one uses old log values (Indonesian, inserted directly), the other new values. */
 function userWithLogs(bool $legacy): array
 {
     $user = User::factory()->create();

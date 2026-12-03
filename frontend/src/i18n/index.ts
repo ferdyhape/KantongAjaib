@@ -6,7 +6,7 @@ import { localizeManifest } from './manifest'
 
 type Catalog = Record<string, unknown>
 
-/** Setiap berkas `locales/<kode>.json` otomatis menjadi satu bahasa; menambah bahasa cukup menambah berkasnya. */
+/** Every `locales/<code>.json` file automatically becomes a language; adding a language just means adding its file. */
 const files = import.meta.glob<{ default: Catalog }>('./locales/*.json', { eager: true })
 
 export const resources: Record<string, { translation: Catalog }> = Object.fromEntries(
@@ -20,20 +20,20 @@ export const supportedLocales = Object.keys(resources)
 
 export const isSupported = (code: string | null | undefined): code is string => !!code && supportedLocales.includes(code)
 
-/** Bahasa browser: `id*` jadi `id`, kode lain yang didukung dipakai, sisanya bahasa cadangan. */
+/** Browser language: `id*` becomes `id`, other supported codes are used, the rest fall back to the default language. */
 export function browserLocale(): string {
   const nav = (typeof navigator === 'undefined' ? '' : navigator.language ?? '').slice(0, 2).toLowerCase()
   return isSupported(nav) ? nav : DEFAULT_LOCALE
 }
 
-/** Urutan: bahasa tersimpan di akun, lalu localStorage, lalu bahasa browser. */
+/** Order: language saved on the account, then localStorage, then the browser language. */
 export function detectLocale(userLocale?: string | null): string {
   if (isSupported(userLocale)) return userLocale
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
     if (isSupported(stored)) return stored
   } catch {
-    // penyimpanan tidak tersedia: lanjut ke bahasa browser
+    // storage unavailable: fall through to the browser language
   }
   return browserLocale()
 }
@@ -47,21 +47,21 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 })
 
-// Format dalam katalog: {{jumlah, rupiah}}, {{jumlah, rupiahShort}}, {{tanggal, isoDate}}; mengikuti bahasa aktif.
+// Formats in the catalog: {{jumlah, rupiah}}, {{jumlah, rupiahShort}}, {{tanggal, isoDate}}; they follow the active language.
 i18n.services.formatter?.add('rupiah', (value, lng) => rp(value as number, lng))
 i18n.services.formatter?.add('rupiahShort', (value, lng) => rpShort(value as number, lng))
 i18n.services.formatter?.add('isoDate', (value) => reverseDate(String(value)))
 
-/** Kode bahasa aktif; satu-satunya sumber bahasa untuk format angka/tanggal dan teks. */
+/** Active language code; the single source of language for number/date formats and text. */
 export const currentLocale = (): string => i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LOCALE
 
-/** Hook yang membuat komponen dirender ulang saat bahasa berganti. */
+/** Hook that re-renders the component when the language changes. */
 export function useLocale(): string {
   const { i18n: instance } = useTranslation()
   return instance.resolvedLanguage ?? instance.language ?? DEFAULT_LOCALE
 }
 
-/** Menyelaraskan <html lang>, deskripsi meta, dan manifest PWA dengan bahasa aktif. */
+/** Syncs <html lang>, the meta description, and the PWA manifest with the active language. */
 function syncDocument(code: string) {
   document.documentElement.lang = code
   document.querySelector('meta[name="description"]')?.setAttribute('content', i18n.t('manifest.description', { lng: code }))

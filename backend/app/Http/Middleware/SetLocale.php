@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Bahasa permintaan: pengguna masuk memakai user_settings.locale; selain itu Accept-Language (id/en), lalu bawaan. */
+/** Request language: a logged-in user uses user_settings.locale; otherwise Accept-Language (id/en), then the default. */
 class SetLocale
 {
     public function handle(Request $request, Closure $next): Response

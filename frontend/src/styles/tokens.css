@@ -86,22 +86,22 @@
   --z-picker: 70;
   --z-kb-mock: 80; /* hanya alat dev: mockup keyboard (?kb=1) */
   --kb-mock-h: 280px; /* tinggi keyboard Android tipikal untuk mockup dev */
-  --touch-min: 44px; /* area sentuh minimum (a11y) untuk tombol bulat */
-  /* Prinsip: induk ringkas, detail lengkap (#137). Ukuran berulang wajib token di sini, bukan angka mentah di index.css. */
+  --touch-min: 44px; /* minimum touch area (a11y) for round buttons */
+  /* Principle: compact parent, full detail (#137). Repeated sizes must be tokens here, not raw numbers in index.css. */
   --nav-h: 60px;
   --fld-h: 62px;
   --bw-fld: 1.5px;
   --bw-hair: 1px; /* garis tipis pemisah */
   --bw-thick: 2px; /* spinner, tepi tebal */
   --bw-fab: 4px; /* cincin FAB */
-  --title-bar-w: var(--sp-6); /* garis aksen di atas judul halaman */
+  --title-bar-w: var(--sp-6); /* accent line above the page title */
   --title-bar-h: 3px;
   --fs-title: calc((var(--fs-l) + var(--fs-xl)) / 2); /* judul halaman */
   --ring-w: 3px; /* cincin fokus */
   --nudge: 1px; /* koreksi optis ikon */
   --inset-knob: 3px; /* jarak kenop saklar */
   --icon-flag: 1.15em; /* ikon penanda di samping teks */
-  /* Gerak: durasi dan easing, jangan tulis angka di index.css */
+  /* Motion: durations and easing, do not write numbers in index.css */
   --dur-press: 0.12s;
   --dur-fast: 0.15s;
   --dur-base: 0.2s;
@@ -123,8 +123,8 @@
   --tint-warm: #fde7e4;
   --on-accent: #ffffff;
   --scrim: rgba(20, 22, 50, 0.45);
-  --on-scrim: #ffffff; /* teks yang langsung di atas scrim (pemilih tanpa lembar) */
-  --scrim-strong: rgba(20, 22, 50, 0.78); /* scrim pekat: isi di belakang pemilih tidak mengganggu */
+  --on-scrim: #ffffff; /* text directly on the scrim (picker without a sheet) */
+  --scrim-strong: rgba(20, 22, 50, 0.78); /* solid scrim: content behind the picker does not distract */
   --blur-scrim: 6px;
   --glass-on-accent: rgba(255, 255, 255, 0.2);
   --shadow-up: 0 -6px 20px rgba(60, 64, 160, 0.08);

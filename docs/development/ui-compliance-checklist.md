@@ -96,7 +96,7 @@ How to use: each matrix cell names the minimum relevant scenarios; if a scenario
 
 ## 2. Global static checks (code)
 
-Run from `D:\Research\Kantong-Ajaib\frontend`. Fill in the results in the Evidence column.
+Run from the repository's `frontend` folder. Fill in the results in the Evidence column.
 
 | ID | Check | Reference (04-design-system.md) | How | Status | Evidence |
 |---|---|---|---|---|---|

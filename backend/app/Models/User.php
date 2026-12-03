@@ -21,7 +21,7 @@ class User extends Authenticatable implements HasLocalePreference
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
-    /** Bahasa pengguna untuk email, notifikasi, dan nama bawaan; akun tanpa pengaturan tetap Indonesia. */
+    /** The user's language for email, notifications, and default names; an account without settings stays Indonesian. */
     public function preferredLocale(): string
     {
         $locale = $this->settings?->locale;
@@ -37,7 +37,7 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->role === 'admin';
     }
 
-    /** Izin dari peran (config/permissions.php) ditambah izin per akun (user_permissions). @return list<string> */
+    /** Permissions from the role (config/permissions.php) plus per-account permissions (user_permissions). @return list<string> */
     public function permissionNames(): array
     {
         if ($this->permissionCache === null) {
@@ -60,7 +60,7 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasPermission('backup.export');
     }
 
-    /** Hanya dipanggil operator (artisan); role bukan atribut yang bisa diisi massal. */
+    /** Only called by operators (artisan); role is not mass-assignable. */
     public function setRole(string $role): void
     {
         $this->forceFill(['role' => $role])->save();

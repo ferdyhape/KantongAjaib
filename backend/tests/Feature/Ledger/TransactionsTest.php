@@ -45,7 +45,7 @@ it('menutup tekor dari saran urut, memecah antar kantong, dan menolak total yang
     $manual = ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '22000', 'sources' => [['pocket_id' => $main, 'amount' => '2000']]];
     $this->postJson('/api/transactions', $manual)->assertCreated();
     $own = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'shortfall_close');
-    expect($own['flags']['suggestion'])->toBe('self_selected'); // saran awalnya Kantong Sisa, bukan Dompet Utama
+    expect($own['flags']['suggestion'])->toBe('self_selected'); // the initial suggestion was the Remainder pocket, not the Main Wallet
 });
 
 it('mencatat token tambahan di luar jatah dan menandainya di log', function () {
@@ -68,7 +68,7 @@ it('meminjam dari tabungan sampai minus lalu mengembalikannya manual', function 
     $this->actingAs($user);
     [$main, $leftover, $meals, $pocket] = allotmentReady($user, '100000.00', 5);
     $saving = $this->postJson('/api/pockets', ['name' => 'Dana Darurat', 'is_default_loan' => true])->json('id');
-    // Dompet Utama kini kosong, jatah Makan 100.000, tidak ada tekor/sisa.
+    // The Main Wallet is now empty, the Makan allotment is 100.000, no shortfall/remainder.
 
     $payload = ['type' => 'expense', 'amount' => '30000', 'note' => 'servis motor'];
     $preview = $this->postJson('/api/transactions/preview', $payload)->assertOk()->json();
@@ -128,7 +128,7 @@ it('membatalkan transaksi lewat entri pembalik dan menolak pembatalan ganda atau
 
     $second = $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '17000'])->json('id');
     $this->postJson('/api/transfers', ['from_pocket_id' => $leftover, 'to_pocket_id' => $this->postJson('/api/pockets', ['name' => 'Tab'])->json('id'), 'amount' => '3000'])->assertCreated();
-    $this->postJson("/api/transactions/{$second}/reverse")->assertUnprocessable(); // kembalian sudah dipakai
+    $this->postJson("/api/transactions/{$second}/reverse")->assertUnprocessable(); // the change has already been spent
 });
 
 it('menyertakan bahan pintasan Catat: nominal tersering dan kategori terakhir per jenis', function () {

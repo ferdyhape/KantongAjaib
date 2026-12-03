@@ -12,7 +12,7 @@ class UpdateSettingsRequest extends FormRequest
         return true;
     }
 
-    /** Aturan batas nilai berada di server (batasan keras 1), SPA hanya untuk kenyamanan. */
+    /** The value limit rules live on the server (hard constraint 1); the SPA only mirrors them for convenience. */
     public function rules(): array
     {
         return [

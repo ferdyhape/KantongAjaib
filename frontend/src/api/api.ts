@@ -84,8 +84,8 @@ function xsrfToken() {
   return m ? decodeURIComponent(m[1]) : ''
 }
 
-// Hanya dev: ?loading=2000 menahan GET 2 detik, ?loading=hold menahan tanpa batas, ?loading=off mematikan.
-// Disimpan di sessionStorage agar tetap aktif saat pindah halaman.
+// Dev only: ?loading=2000 holds GETs for 2 seconds, ?loading=hold holds them indefinitely, ?loading=off turns it off.
+// Kept in sessionStorage so it stays active across page navigation.
 function loadingHold(): number {
   if (!import.meta.env.DEV) return 0
   const q = new URLSearchParams(location.search).get('loading')
@@ -96,12 +96,12 @@ function loadingHold(): number {
   return Number.isFinite(ms) && ms > 0 ? ms : 0
 }
 
-/** Alamat yang menjawab 401 sebagai bagian dari alurnya sendiri (salah sandi, sesi belum ada); bukan sesi berakhir. */
+/** Addresses that answer 401 as part of their own flow (wrong password, no session yet); not an expired session. */
 const AUTH_FLOW = /^\/api\/(me|login|register|verify-email|forgot-password|reset-password)/
 
 let networkDown = false
 
-/** Interseptor: sesi berakhir (401), akses ditolak (403 umum), dan galat server (5xx) diumumkan ke tampilan. */
+/** Interceptor: expired session (401), access denied (general 403), and server errors (5xx) are announced to the UI. */
 function notifyFailure(error: ApiError, url: string) {
   if (error.status === 401 && !AUTH_FLOW.test(url)) emitSystemEvent({ type: 'unauthenticated' })
   else if (error.status === 403 && (!error.code || error.code === 'auth.forbidden')) emitSystemEvent({ type: 'notice', message: error.message })
@@ -135,18 +135,18 @@ async function request<T>(method: string, url: string, body?: unknown, retriedCs
     emitSystemEvent({ type: 'online' })
   }
   if (!res.ok) {
-    // 419: token CSRF kedaluwarsa. Ambil yang baru dan ulangi sekali; permintaan ini ditolak sebelum diproses.
+    // 419: CSRF token expired. Fetch a new one and retry once; this request was rejected before being processed.
     if (res.status === 419 && !retriedCsrf) {
       await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
       return request<T>(method, url, body, true)
     }
     const data = await res.json().catch(() => ({}))
-    // Pesan validasi generik tidak boleh menimpa pesan per kolom.
+    // A generic validation message must not overwrite per-field messages.
     const text = data.code === 'validation.failed' ? undefined : errorText(data.code, data.params)
-    // Teks dari katalog i18n berdasarkan kode; 422 menimpa tiap pesan kolom agar tampilan tidak berubah.
+    // Text from the i18n catalog by code; 422 overrides each field message so the UI does not change.
     const errors: Record<string, string[]> | undefined =
       text && data.errors ? Object.fromEntries(Object.keys(data.errors).map((f) => [f, [text]])) : data.errors
-    // 5xx: tidak pernah menampilkan teks dari server selain teks katalog.
+    // 5xx: never shows server text other than catalog text.
     const message = res.status >= 500 ? i18n.t('errors.server.error') : (text ?? data.message ?? i18n.t('errors.httpStatus', { status: res.status }))
     const error = new ApiError(res.status, message, errors, data.reminder, data.code ?? (res.status >= 500 ? 'server.error' : undefined))
     notifyFailure(error, url)

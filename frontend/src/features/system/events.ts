@@ -1,4 +1,4 @@
-/** Kabar dari lapisan API ke tampilan (sesi berakhir, galat server, offline) tanpa membuat api.ts bergantung pada React. */
+/** Notices from the API layer to the UI (expired session, server error, offline) without making api.ts depend on React. */
 export type SystemEvent =
   | { type: 'unauthenticated' }
   | { type: 'notice'; message: string }

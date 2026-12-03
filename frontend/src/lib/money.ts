@@ -1,6 +1,6 @@
 import { formatNumber, monthYear, rulesFor } from './format'
 
-/** Format rupiah memakai pemisah locale aktif (id: Rp 1.250.000, en: Rp 1,250,000); nilai kosong atau tidak valid tampil Rp 0, tidak pernah NaN. */
+/** Rupiah format using the active locale's separators (id: Rp 1.250.000, en: Rp 1,250,000); empty or invalid values show Rp 0, never NaN. */
 export const rp = (v: string | number | null | undefined, locale?: string) => {
   const n = Number(v)
   return `Rp ${formatNumber(Number.isFinite(n) ? n : 0, locale)}`
@@ -8,7 +8,7 @@ export const rp = (v: string | number | null | undefined, locale?: string) => {
 
 export const periodLabel = (key: string, locale?: string) => monthYear(key, locale)
 
-/** Ringkasan nominal sekunder (id: rb/jt/M, en: K/M/B); satu desimal, tanpa nol di belakang. Hanya untuk angka pendukung, bukan yang dihitung atau dibayar. */
+/** Abbreviated secondary amount (id: rb/jt/M, en: K/M/B); one decimal, no trailing zero. Only for supporting figures, not what is calculated or paid. */
 export const rpShort = (v: string | number | null | undefined, locale?: string) => {
   const n = Number(v)
   const x = Number.isFinite(n) ? n : 0

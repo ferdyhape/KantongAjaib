@@ -39,7 +39,7 @@ function fieldErrors(error: unknown) {
   return error instanceof ApiError ? error.errors : {}
 }
 
-/** Langkah kedua: kekurangan harus ditutup dari kantong lain, jumlahnya pas (modul 05). */
+/** Second step: the shortfall must be covered from other pockets, the amount exact (module 05). */
 function CloseShortfall({
   preview,
   busy,
@@ -166,9 +166,9 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
   const autoPaid = need ? String(Number(need.token_value) * (Number(tokens) || 0)) : ''
   const paidValue = paid ?? autoPaid
 
-  // Other (kind kosong) boleh dipakai di Masuk maupun Keluar; teksnya wajib.
+  // Other (empty kind) may be used in both Income and Spend; the text is required.
   const catChoices = (cats.data ?? []).filter((c) => !c.archived && (c.kind === kind || c.kind === null))
-  // Kategori bawaan = yang terakhir dipakai untuk jenis ini, selama masih aktif dan cocok (S16).
+  // Default category = the last one used for this type, as long as it is still active and matches (S16).
   const lastCat = kind === 'expense' || kind === 'income' ? hints.data?.[HINT_KEY[kind]].category_id : null
   const categoryId = pickedCat ?? (lastCat && catChoices.some((c) => c.id === lastCat && c.kind !== null) ? String(lastCat) : '')
   const chosenCat = catChoices.find((c) => String(c.id) === categoryId)

@@ -9,7 +9,7 @@ use App\Services\Notifications\NotificationEngine;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Carbon;
 
-/** R1/T10: jenis notifikasi selain token_depleted dan bill_due (sudah dijaga NotificationsTest). */
+/** R1/T10: notification types other than token_depleted and bill_due (already covered by NotificationsTest). */
 afterEach(fn () => Carbon::setTestNow());
 
 function evaluatedTypes(User $user): array
@@ -145,7 +145,7 @@ it('memberi tahu Kantong Tekor menipis dan habis dengan jenis tersendiri', funct
     expect(evaluatedTypes($user))->toContain('shortfall_pocket_depleted');
 });
 
-/** R1/T7: tautan yang tersimpan di notifikasi harus tetap valid sampai R9; daftar ini mencerminkan routes.test.tsx. */
+/** R1/T7: links stored in notifications must stay valid until R9; this list mirrors routes.test.tsx. */
 it('hanya menghasilkan tautan notifikasi dari daftar kontrak rute', function () {
     Carbon::setTestNow('2027-01-31 09:00:00');
     $user = User::factory()->create();

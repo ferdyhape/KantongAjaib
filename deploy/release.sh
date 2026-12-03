@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Dijalankan di server oleh GitHub Actions setelah berkas terunggah.
+# Run on the server by GitHub Actions after the files are uploaded.
 set -euo pipefail
 
-SITE=/www/wwwroot/kantong-ajaib.ferdyhape.com
-PHP=/www/server/php/83/bin/php
+# The site root is the parent of this script's folder (override with SITE / PHP if needed).
+SITE="${SITE:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+PHP="${PHP:-/www/server/php/83/bin/php}"
 cd "$SITE/backend"
 
-# Artisan dijalankan sebagai www supaya berkas yang dibuat bisa dipakai PHP-FPM.
+# Artisan runs as the web user so created files stay usable by PHP-FPM.
 art() { sudo -u www "$PHP" -d disable_functions= artisan "$@"; }
 
-[ -f .env ] || { echo ".env belum ada; jalankan deploy/server-setup.sh"; exit 1; }
+[ -f .env ] || { echo ".env is missing; run deploy/server-setup.sh first"; exit 1; }
 
 art down --retry=15 || true
 trap 'art up' EXIT
@@ -22,4 +23,4 @@ art view:cache
 art event:cache
 [ -L public/storage ] || art storage:link
 
-echo "Rilis selesai."
+echo "Release finished."

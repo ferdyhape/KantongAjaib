@@ -5,7 +5,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
-/** R1/T10: penutupan ganda, periode dengan tanggal mulai bukan 1, dan perintah account:reset-password. */
+/** R1/T10: double close, a period with a start date other than 1, and the account:reset-password command. */
 afterEach(fn () => Carbon::setTestNow());
 
 it('menolak penutupan ganda untuk periode yang sama', function () {

@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** Pinjaman dari Kantong Tabungan = saldo minus; dikembalikan manual (modul 05 US4-US5). */
+/** A loan from the Savings Pocket = a negative balance; repaid manually (module 05 US4-US5). */
 class LoanController extends Controller
 {
     public function index(Request $request): JsonResponse

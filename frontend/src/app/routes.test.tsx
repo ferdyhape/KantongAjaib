@@ -41,7 +41,7 @@ function renderAt(path: string, guest = false) {
   )
 }
 
-/** Kontrak route (R5): alamat baru tetap di tempatnya; alamat lama dialihkan dengan param, query, dan hash terjaga. */
+/** Route contract (R5): new addresses stay in place; old addresses redirect with param, query, and hash preserved. */
 const KEPT = [
   '/', '/?record=1', '/pockets/main', '/pockets/leftover', '/pockets/shortfall', '/pockets/token', '/pockets/utama', '/pockets/sisa', '/pockets/tekor', '/allotment', '/savings', '/savings/5', '/history/9', '/needs/3', '/needs', '/bills', '/period-close', '/period-close/balance',
   '/reports', '/reports/token', '/history', '/search', '/log', '/log/7', '/period-history', '/period-history/2', '/period-history/2/balance',
@@ -55,7 +55,7 @@ it.each(KEPT)('mempertahankan alamat %s (path dan query tidak dialihkan)', async
   expect(screen.getByTestId('loc').textContent).toBe(path)
 })
 
-// Query aksi dipakai halamannya lalu dibersihkan dari alamat; path harus tetap.
+// The action query is used by the page and then removed from the address; the path must stay.
 it.each([
   ['/savings?repay=1', '/savings'], ['/bills?pay=4', '/bills'],
   ['/savings?kembalikan=1', '/savings'], ['/savings?pindah=1', '/savings'], ['/savings?tarik=1', '/savings'], ['/tagihan?bayar=4', '/bills'],

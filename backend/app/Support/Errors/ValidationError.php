@@ -5,7 +5,7 @@ namespace App\Support\Errors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
-/** Galat 422 satu kolom dengan kode stabil: {message, code, params?, errors}. */
+/** A single-field 422 error with a stable code: {message, code, params?, errors}. */
 class ValidationError extends ValidationException
 {
     public string $errorCode = '';
