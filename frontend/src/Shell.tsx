@@ -18,7 +18,7 @@ function backTarget(pathname: string): { to: string; label: string } | null {
   if (pathname === '/tutup-bulan/saldo') return { to: '/tutup-bulan', label: 'Tutup Bulan' }
   if (/^\/riwayat-periode\/[^/]+/.test(pathname)) return { to: '/riwayat-periode', label: 'Riwayat periode' }
   if (pathname.startsWith('/pengaturan/')) return { to: '/pengaturan', label: 'Pengaturan' }
-  if (/^\/(kantong|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+  if (/^\/(kantong|tabungan|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
   return null
 }
 
@@ -28,7 +28,7 @@ function originLabel(path: string): string | null {
     '/': 'Beranda', '/jatah': 'Jatah', '/tabungan': 'Tabungan', '/pengaturan': 'Pengaturan',
     '/tagihan': 'Tagihan', '/tutup-bulan': 'Tutup Bulan', '/laporan': 'Laporan', '/riwayat': 'Semua riwayat',
     '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi', '/log': 'Log perpindahan',
-    '/pengaturan/kebutuhan': 'Kebutuhan', '/pengaturan/notifikasi': 'Pengaturan notifikasi',
+    '/kebutuhan': 'Kebutuhan', '/pengaturan/notifikasi': 'Pengaturan notifikasi',
   }
   if (fixed[path]) return fixed[path]
   if (path === '/kantong/token') return 'Kantong Token'
@@ -96,9 +96,9 @@ export default function Shell() {
         <button type="button" className="fab" onClick={() => setCatat(true)} aria-label="Catat transaksi" title="Catat transaksi">
           <Icon name="plus" />
         </button>
-        <NavLink to="/tabungan">
-          <Icon name="bag" />
-          <span>Tabungan</span>
+        <NavLink to="/kebutuhan">
+          <Icon name="tag" />
+          <span>Kebutuhan</span>
         </NavLink>
 
         <NavLink to="/pengaturan">

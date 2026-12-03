@@ -56,7 +56,7 @@ export default function KantongPage() {
         </div>
         <div className="acts">
           {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
-          {kind === 'token' && <Link to="/pengaturan/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
+          {kind === 'token' && <Link to="/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
           {(kind === 'utama' || kind === 'sisa') && <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>}
           {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
         </div>
@@ -82,7 +82,7 @@ export default function KantongPage() {
               {q ? (
                 <button type="button" className="btn soft" onClick={() => setSearch('')}>Hapus pencarian</button>
               ) : (
-                <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+                <Link to="/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
               )}
             </EmptyState>
           ) : (

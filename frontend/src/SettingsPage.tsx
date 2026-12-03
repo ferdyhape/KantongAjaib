@@ -167,7 +167,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
         </Link>
       </Group>
       <Group title="Data master" list note="Daftar kebutuhan yang kamu jatah tiap periode, misalnya listrik atau makan.">
-        <Link to="/pengaturan/kebutuhan" className="link-row">
+        <Link to="/kebutuhan" className="link-row">
           <span className="tile-ic sm">          <Icon name="tag" /></span>
           <span className="row-main">
             <strong>Kebutuhan</strong>

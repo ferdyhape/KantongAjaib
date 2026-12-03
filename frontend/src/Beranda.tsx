@@ -39,7 +39,7 @@ export default function Beranda() {
     { to: '/kantong/utama', title: 'Dompet Utama', note: groups.utama.note, icon: groups.utama.icon, amount: sum(ofKind('utama')), show: true },
     { to: '/kantong/token', title: 'Kantong Token', note: `${tokens.length} kebutuhan`, icon: groups.token.icon, amount: sum(tokens), show: true },
     { to: '/kantong/sisa', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.sisa.icon, amount: sum(ofKind('sisa')), show: ofKind('sisa').length > 0 },
-    { to: ofKind('tekor').length ? '/kantong/tekor' : '/pengaturan/kebutuhan', title: 'Kantong Tekor', note: ofKind('tekor').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.tekor.icon, amount: sum(ofKind('tekor')), show: true },
+    { to: ofKind('tekor').length ? '/kantong/tekor' : '/kebutuhan', title: 'Kantong Tekor', note: ofKind('tekor').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.tekor.icon, amount: sum(ofKind('tekor')), show: true },
     { to: '/tabungan', title: 'Kantong Tabungan', note: `${savings.length} tabungan`, icon: 'bag' as const, amount: sum(savings), show: true },
   ].filter((g) => g.show)
   return (

@@ -87,7 +87,7 @@ export default function TagihanPage() {
         <div className="sec-head"><h2 id="h-tagihan">Biaya tetap</h2></div>
         {data.bills.length === 0 ? (
           <EmptyState icon="calendar" title="Belum ada biaya tetap" hint="Tambahkan kebutuhan berjenis Tetap agar tagihannya muncul di sini.">
-            <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+            <Link to="/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
           </EmptyState>
         ) : (
           <ul className="rows">

@@ -106,7 +106,8 @@ export default function App() {
         <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
         <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
         <Route path="/riwayat-periode/:id/saldo" element={<RiwayatPeriodeSaldo />} />
-        <Route path="/pengaturan/kebutuhan" element={<KebutuhanPage />} />
+        <Route path="/kebutuhan" element={<KebutuhanPage />} />
+        <Route path="/pengaturan/kebutuhan" element={<Navigate to="/kebutuhan" replace />} />
         <Route path="/pengaturan/notifikasi" element={<NotifikasiPrefsPage />} />
         <Route path="/notifikasi" element={<NotifikasiPage />} />
         <Route path="/pengaturan" element={<SettingsPage />} />

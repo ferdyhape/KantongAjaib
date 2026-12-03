@@ -575,3 +575,7 @@ Sebelumnya hanya Catat transaksi dan Pindah saldo yang memberi toast. Kini setia
 ## #157 - Perbaiki teks rusak (mojibake)
 
 Tanda kali dan titik tengah di Jatah dan pengingat Catat tertulis sebagai karakter rusak sejak commit 9829d0c; dikembalikan menjadi x dan titik tengah yang benar.
+
+## #158 - Nav: Kebutuhan menggantikan Tabungan
+
+Nav bawah kini Beranda, Jatah, (+), Kebutuhan, Pengaturan. Kebutuhan dipindah ke rute /kebutuhan (rute lama /pengaturan/kebutuhan dialihkan). Tabungan diakses lewat Beranda (Kantong Tabungan dan Pindah) dan memakai tombol kembali ke Beranda.

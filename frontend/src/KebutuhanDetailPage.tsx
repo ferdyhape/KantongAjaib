@@ -24,7 +24,7 @@ export default function KebutuhanDetailPage() {
   if (!need) {
     return (
       <EmptyState icon="tag" title="Kebutuhan tidak ditemukan" hint="Kebutuhan ini mungkin sudah dihapus atau tautannya keliru.">
-        <Link to="/pengaturan/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+        <Link to="/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
       </EmptyState>
     )
   }
@@ -44,7 +44,7 @@ export default function KebutuhanDetailPage() {
         </div>
         <div className="acts">
           <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>
-          <Link to="/pengaturan/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>
+          <Link to="/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>
         </div>
       </section>
 
