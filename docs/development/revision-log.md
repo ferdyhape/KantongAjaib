@@ -813,3 +813,7 @@ Dijalankan setelah R5 dan sebelum R6 sesuai berkas 10. Frontend: `src` berbasis 
 ## #192 · R12 selesai: struktur direktori
 
 Frontend src dipindah ke app/, api/, features/<fitur>/, components/, lib/, styles/, test/ dengan alias `@/` (git mv, isi tidak berubah selain import). Backend: Services dikelompokkan per domain (Ledger, Notifications, Periods, Accounts, Bills) beserta namespace; tests/Feature per domain. EnumContractTest disesuaikan ke path baru. File Vite/npm backend dan README boilerplate dibiarkan (masih dipakai welcome view). Gate: pint, 110 pest, 120 vitest, tsc, build hijau.
+
+## #193 · R4 mulai: teks tersimpan jadi kunci + kode error API
+
+Keputusan: reason/teks notifikasi/nama default disimpan sebagai kunci + params (bukan kalimat Indonesia); error API memakai kode stabil; data lama dimigrasi/dibaca lewat lapisan pemetaan (log append-only tidak diubah). Detail mengikuti 03-roadmap dan 05-migrasi-data-dan-risiko.
