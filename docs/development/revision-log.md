@@ -677,3 +677,11 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Masalah: dropdown zona waktu di Pengaturan tidak punya pencarian karena prop `sheet` mematikannya (aturan lama `options.length > 7 && !sheet`).
 - Perbaikan: prop `sheet` dihapus. Pencarian otomatis muncul bila opsi lebih dari `SEARCH_MIN_OPTIONS` (7, satu tempat di `ui.tsx`); `searchable` pada `SelectField` menimpa (true/false).
 - Verifikasi: tsc bersih; ditinjau lewat kode, belum dicoba di browser/HP.
+
+
+## #172 - Akun contoh realistis di server
+
+- Keputusan pemilik: akun terpisah baru `normal@kantongajaib.test` (password pilihan pemilik), data pemilik tidak disentuh.
+- `DemoSeeder` diparameterkan (email, nama, `bolehDiProduksi`); `AkunNormalSeeder` memakai data 5 bulan yang sama (gaji, token harian, sewa, internet, tabungan, tutup periode) dan boleh jalan di produksi karena berhenti bila akunnya sudah ada.
+- Workflow Deploy punya opsi `seed` yang menjalankannya sekali di server.
+- Verifikasi: seeder jalan lokal (214 transaksi), php artisan test 62 lulus. Uji di HP belum.

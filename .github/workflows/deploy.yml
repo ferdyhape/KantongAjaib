@@ -8,6 +8,10 @@ on:
         type: choice
         default: auto
         options: [auto, frontend, full]
+      seed:
+        description: 'Isi akun contoh normal@kantongajaib.test (sekali; dilewati bila akun sudah ada, data lain tidak disentuh)'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy
@@ -122,6 +126,13 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "bash $SITE/deploy/release.sh"
+
+      - name: Isi akun contoh
+        if: inputs.seed
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd $SITE/backend && sudo -u www /www/server/php/83/bin/php -d disable_functions= artisan db:seed --class=AkunNormalSeeder --force"
 
       - name: Catat rilis
         if: inputs.mode != 'frontend'

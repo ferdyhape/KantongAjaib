@@ -18,6 +18,12 @@ use Laravel\Sanctum\Sanctum;
  */
 class DemoSeeder extends Seeder
 {
+    protected string $email = 'demo@kantongajaib.test';
+
+    protected string $nama = 'Pemilik Demo';
+
+    protected bool $bolehDiProduksi = false;
+
     /** DEMO_TUTUP_BULAN=1 menyiapkan data di bulan lalu sehingga periodenya sudah bisa ditutup. */
     public function run(): void
     {
@@ -34,20 +40,20 @@ class DemoSeeder extends Seeder
 
     private function seed(Carbon $end): void
     {
-        if (app()->isProduction()) {
-            $this->command?->error('DemoSeeder tidak boleh dijalankan di produksi.');
+        if (app()->isProduction() && ! $this->bolehDiProduksi) {
+            $this->command?->error('Seeder ini tidak boleh dijalankan di produksi.');
 
             return;
         }
 
-        if (User::where('email', 'demo@kantongajaib.test')->exists()) {
-            $this->command?->warn('Akun demo sudah ada. Jalankan migrate:fresh --seed --seeder=DemoSeeder untuk mengulang.');
+        if (User::where('email', $this->email)->exists()) {
+            $this->command?->warn("Akun {$this->email} sudah ada; tidak ditimpa.");
 
             return;
         }
 
         Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
-        $user = User::create(['name' => 'Pemilik Demo', 'email' => 'demo@kantongajaib.test', 'password' => 'password']);
+        $user = User::create(['name' => $this->nama, 'email' => $this->email, 'password' => 'password']);
         $user->settings()->create();
         AkunDefaults::ensure($user);
         Sanctum::actingAs($user);
@@ -95,7 +101,7 @@ class DemoSeeder extends Seeder
 
         $this->history($end, $needs, $utama, $darurat, $liburan);
 
-        $this->command?->info('Akun demo siap: demo@kantongajaib.test / password');
+        $this->command?->info("Akun siap: {$this->email}");
     }
 
     /**
