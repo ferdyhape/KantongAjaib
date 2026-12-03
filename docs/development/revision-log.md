@@ -853,3 +853,6 @@ Backend: `App\Support\Errors\ApiErrorRenderer` dipasang di `withExceptions`; sem
 Frontend: `features/system/` (NotFound, Forbidden, ServerError, Offline, ErrorBoundary, SystemListener, event bus). `*` untuk pengguna masuk kini 404 (tidak lagi ke `/`); tamu tetap ke halaman masuk. ErrorBoundary di `main.tsx` dan per rute di `Shell`. Interseptor `api.ts` menangani 401, 419 (sekali ulang), 403, 5xx, dan jaringan gagal (status 0, banner offline). Tes `system.test.tsx`; tes `routes.test.tsx` diperbarui.
 
 Belum/ditunda: 403 API hanya toast; penyeragaman "data tidak ditemukan" per halaman; halaman galat web non-API memakai bawaan Laravel. Risiko: bawaan `APP_DEBUG` di `.env.example` berubah; toast 403/5xx bisa ganda dengan pesan inline.
+## #202 · R11 mulai: isolasi data + RBAC
+
+Keputusan (otonom, sesuai persetujuan pemilik): users.role (user|admin) + permission bernama (backup.export dst); can_backup dimigrasi jadi permission; Policy per model milik user; rule exists dibatasi per user untuk ID di body; data milik user lain -> 404; tes sapu terparameter atas SEMUA route ber-ID di routes/api.php yang gagal bila ada route ber-ID baru belum terdaftar; tes 403 per role dan permission backup.
