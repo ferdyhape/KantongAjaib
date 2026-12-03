@@ -47,6 +47,7 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 - **Jarak** (`--sp-1..7`, ikut `--dens`): 4, 8, 10, 14, 20, 28, 48. Ukuran struktural: `--size-*`, `--icon-tile`, `--icon-glyph`.
 - **Bentuk**: `--r-card` 16 untuk kartu, `--r-ctl` 12 untuk kontrol, `--r-md` 14, `--r-lg` 20 untuk panel sorotan, `--r-sheet` 24, `--r-pill` untuk chip. Satu keputusan, dipakai di mana-mana.
 - **Lapisan (z-index)**: `--z-fab` 5, `--z-topbar` 6, `--z-nav` 7, `--z-sheet` 50, `--z-toast` 60, `--z-picker` 70. Dilarang memakai angka z-index mentah (kecuali 1 untuk isi dalam ornamen).
+- **Gerak dan garis**: durasi pakai --dur-* dan easing --ease/--ease-out; tebal garis pakai --bw-hair/--bw-thick/--bw-fab, cincin fokus --ring-w. Dilarang detik/milidetik atau px mentah di index.css (kecuali 1px untuk teks khusus pembaca layar).
 - **Sentuhan**: target minimal 44px.
 - **Zona jempol**: kontrol yang disentuh saat mengetik atau memilih (kolom cari, tombol tutup, aksi utama sheet) ditaruh di bagian bawah, bukan di atas. Pemilih bercari: daftar di atas, kolom cari dan tombol tutup di bawah; penuh ke atas selagi kolom cari belum diketuk, lalu mengikuti isi dan menempel di atas keyboard saat keyboard terbuka.
 - **Ikon**: belum diputuskan; ikon dan warna kebutuhan menyusul bersama data master (#38).

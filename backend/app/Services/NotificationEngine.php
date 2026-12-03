@@ -147,7 +147,7 @@ class NotificationEngine
             if ($band) {
                 $when = $days > 0 ? "jatuh tempo $days hari lagi" : ($days === 0 ? 'jatuh tempo hari ini' : 'lewat jatuh tempo kemarin');
                 $est = $b['estimate'] !== null ? (float) $b['estimate'] : null;
-                $emit('jatuh_tempo', "{$b['need_id']}:$period:$band", "{$b['name']} $when", $est ? 'Perkiraan '.$rp($est).'.' : 'Belum dicatat dibayar.', '/tagihan', $est);
+                $emit('jatuh_tempo', "{$b['need_id']}:$period:$band", "{$b['name']} $when", $est ? 'Perkiraan '.$rp($est).'.' : 'Belum dicatat dibayar.', '/tagihan?bayar='.$b['need_id'], $est);
             }
         }
 

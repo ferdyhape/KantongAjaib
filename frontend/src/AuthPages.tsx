@@ -15,7 +15,7 @@ export function AuthLayout({ title, sub, children }: { title: string; sub: strin
           </div>
           <p className="auth-tag">Atur uangmu<br />per kebutuhan.</p>
         </section>
-        <div className="card auth-card">
+        <div className="card">
           <div className="auth-title">
             <h1>{title}</h1>
             <p>{sub}</p>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
@@ -59,6 +59,16 @@ export default function TagihanPage() {
   const query = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const [paying, setPaying] = useState<Bill | null>(null)
   const [editing, setEditing] = useState<Bill | null>(null)
+  const [params, setParams] = useSearchParams()
+  const bayar = Number(params.get('bayar')) || null
+
+  // Tautan dari banner, notifikasi, atau detail kebutuhan membuka sheet Bayar tagihan itu langsung.
+  useEffect(() => {
+    if (!bayar || !query.data) return
+    const target = query.data.bills.find((b) => b.need_id === bayar && !b.paid)
+    if (target) setPaying(target)
+    setParams({}, { replace: true })
+  }, [bayar, query.data, setParams])
 
   const data = query.data
   if (!data) {

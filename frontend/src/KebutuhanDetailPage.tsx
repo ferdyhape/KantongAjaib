@@ -67,7 +67,7 @@ export default function KebutuhanDetailPage() {
             <>
               <dt>Tagihan</dt>
               <dd className="stack">
-                <Link to="/tagihan">{bill.paid ? `Dibayar ${bill.paid_on ? dayLabel(bill.paid_on) : ''}` : `Jatuh tempo ${dayLabel(bill.due_on)}`}</Link>
+                <Link to={bill.paid ? '/tagihan' : `/tagihan?bayar=${bill.need_id}`}>{bill.paid ? `Dibayar ${bill.paid_on ? dayLabel(bill.paid_on) : ''}` : `Jatuh tempo ${dayLabel(bill.due_on)}`}</Link>
                 <Chip tone={bill.paid ? 'accent' : bill.days_left < 0 ? 'bad' : 'warn'}>{bill.paid ? 'Dibayar' : bill.days_left < 0 ? 'Terlambat' : 'Belum'}</Chip>
               </dd>
             </>

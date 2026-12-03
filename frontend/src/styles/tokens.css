@@ -91,6 +91,25 @@
   --nav-h: 60px;
   --fld-h: 62px;
   --bw-fld: 1.5px;
+  --bw-hair: 1px; /* garis tipis pemisah */
+  --bw-thick: 2px; /* spinner, tepi tebal */
+  --bw-fab: 4px; /* cincin FAB */
+  --ring-w: 3px; /* cincin fokus */
+  --nudge: 1px; /* koreksi optis ikon */
+  --inset-knob: 3px; /* jarak kenop saklar */
+  --icon-flag: 1.15em; /* ikon penanda di samping teks */
+  /* Gerak: durasi dan easing, jangan tulis angka di index.css */
+  --dur-press: 0.12s;
+  --dur-fast: 0.15s;
+  --dur-base: 0.2s;
+  --dur-slow: 0.3s;
+  --dur-bar: 0.4s;
+  --dur-spin: 0.7s;
+  --dur-shimmer: 1.2s;
+  --dur-sweep: 1.4s;
+  --dur-stagger: 40ms;
+  --ease: ease;
+  --ease-out: ease-out;
   --fld-label-top: 7px;
   --rpt-th-min: 7rem;
   --rpt-th-max: 8rem;

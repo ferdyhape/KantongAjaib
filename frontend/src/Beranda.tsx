@@ -30,6 +30,7 @@ export default function Beranda() {
 
   const unpaid = bills?.bills?.filter((b) => !b.paid).length ?? 0
   const late = bills?.bills?.filter((b) => !b.paid && b.days_left < 0).length ?? 0
+  const lateTop = bills?.bills?.filter((b) => !b.paid && b.days_left < 0).sort((a, b) => a.days_left - b.days_left)[0]
   const [lateHidden, setLateHidden] = useState(() => sessionStorage.getItem('late-bills-hidden') === '1')
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
   const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
@@ -50,9 +51,12 @@ export default function Beranda() {
       <h1 className="sr-only">Beranda</h1>
       {late > 0 && !lateHidden && (
         <div className="alert-bar" role="alert">
-          <Link to="/tagihan" className="alert-link">
+          <Link to={lateTop ? `/tagihan?bayar=${lateTop.need_id}` : '/tagihan'} className="alert-link">
             <Icon name="alert" />
-            <strong>{late} tagihan terlambat</strong>
+            <span>
+              <strong>{late} tagihan terlambat</strong>
+              {lateTop && <small className="alert-sub">Bayar {lateTop.name} (lewat {-lateTop.days_left} hari)</small>}
+            </span>
           </Link>
           <button type="button" className="round small" aria-label="Sembunyikan peringatan" onClick={() => { sessionStorage.setItem('late-bills-hidden', '1'); setLateHidden(true) }}><Icon name="close" /></button>
         </div>

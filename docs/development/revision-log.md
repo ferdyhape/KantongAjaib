@@ -606,9 +606,15 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - S01 belum dikerjakan. Belum dicek di browser.
 - Kantong Tekor: bagian "Mutasi terakhir" (3 terbaru) lewat filter baru `GET /api/log?kind=`; diuji dan dicek di browser.
 - Keterangan log jatah disingkat saat ditampilkan ("2 token × Rp 100.000", tanpa mengulang nama kantong) di `LogPresenter`; data log tidak diubah.
+
+- S01: banner terlambat, notifikasi tagihan, dan tautan di detail kebutuhan membuka `/tagihan?bayar=<need_id>` yang langsung menampilkan sheet Bayar (banner memilih tagihan paling lama terlambat; menutup sheet menampilkan semua tagihan). Reminder gate dan dialog tekor tetap berlaku.
 
 ## #162 — Tahap 1 pintasan: S02, S08, S10, S23
 
 - Backend: `NeedController` menambah `uses_60d`, `last_used_on`, `tokens_left` (diuji).
 - Frontend: `QuickToken.tsx` (+1 satu ketukan: pratinjau dulu; bila kurang, form Catat dibuka; bila cukup, tersimpan dengan Batalkan). Beranda (maks 3 kebutuhan terpakai), halaman Kebutuhan (semua fleksibel). Nama kebutuhan membuka Catat terisi (S02). Catat memilih kebutuhan terakhir dipakai (S10). Subjudul "Sisa N token" (S23).
 - Verifikasi: `tsc -b` bersih, vitest 21 lulus, test backend lulus. Belum diuji di browser/HP oleh pemilik.
+
+## #164 — Audit design token
+
+- Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati uth-card dihapus. Aturan ditambah ke  4-design-system.md.
