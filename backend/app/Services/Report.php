@@ -82,12 +82,13 @@ class Report
             if ($l->from_pocket_id) {
                 $delta[$l->from_pocket_id][$p] = ($delta[$l->from_pocket_id][$p] ?? 0) - $amount;
             }
-            if ($l->reversed_at || ! in_array($l->event, ['kembalian', 'tutup_kekurangan'], true)) {
+            $ev = PocketLogVocab::event($l->event);
+            if ($l->reversed_at || ! in_array($ev, ['change', 'shortfall_close'], true)) {
                 continue;
             }
             $needId = (int) ($l->need_id ?? 0);
             $cell($needId, $p);
-            $cells[$needId][$p][$l->event === 'kembalian' ? 'kembalian' : 'tekor'] += $amount;
+            $cells[$needId][$p][$ev === 'change' ? 'kembalian' : 'tekor'] += $amount;
         }
 
         $needs = DB::table('needs')->where('user_id', $user->id)->get(['id', 'name', 'color'])->keyBy('id');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\LogPresenter;
+use App\Services\PocketLogVocab;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -36,7 +37,7 @@ class LogController extends Controller
             $query->where(fn ($q) => $q->whereIn('from_pocket_id', $ids)->orWhereIn('to_pocket_id', $ids));
         }
         if (isset($filters['event'])) {
-            $query->where('event', $filters['event']);
+            $query->whereIn('event', PocketLogVocab::eventSpellings($filters['event']));
         }
         if (isset($filters['period'])) {
             $query->where('period', $filters['period']);

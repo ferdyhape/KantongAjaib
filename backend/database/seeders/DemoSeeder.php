@@ -78,7 +78,7 @@ class DemoSeeder extends Seeder
         $categories = collect($this->api('GET', '/api/categories'))->pluck('id', 'name');
 
         DB::table('pocket_logs')->insert([
-            'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $utama, 'reason' => 'Saldo awal', 'reason_detail' => 'Data demo',
+            'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $utama, 'reason' => 'Saldo awal', 'reason_detail' => 'Data demo',
             'amount' => '5000000.00', 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
         ]);
 
@@ -109,7 +109,7 @@ class DemoSeeder extends Seeder
         $liburan = $this->api('POST', '/api/pockets', ['name' => 'Liburan', 'target' => '3000000'])['id'];
         foreach ([[$darurat, '1500000'], [$liburan, '400000']] as [$id, $amount]) {
             DB::table('pocket_logs')->insert([
-                'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $id, 'reason' => 'Saldo awal', 'reason_detail' => 'Data demo',
+                'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $id, 'reason' => 'Saldo awal', 'reason_detail' => 'Data demo',
                 'amount' => $amount, 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
             ]);
         }

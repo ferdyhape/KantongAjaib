@@ -122,7 +122,7 @@ class NotificationEngine
             $emit('kantong_sisa_menumpuk', $period, 'Kantong Sisa menumpuk', 'Saldo Kantong Sisa '.$rp($sb).' melewati ambang '.$rp($threshold).'.', '/kantong/sisa', $sb);
         }
         if ($sisa) {
-            $logs = DB::table('pocket_logs')->where('user_id', $user->id)->where('event', 'tutup_kekurangan')
+            $logs = DB::table('pocket_logs')->where('user_id', $user->id)->whereIn('event', PocketLogVocab::eventSpellings('shortfall_close'))
                 ->where('from_pocket_id', $sisa->id)->where('occurred_at', '>=', $now->copy()->subDays(3))->get();
             foreach ($logs as $l) {
                 $emit('sisa_menalangi_tekor', (string) $l->id, 'Kantong Sisa menalangi kekurangan', 'Kantong Sisa dipakai '.$rp((float) $l->amount).' untuk '.($l->reference ?? 'kekurangan').'.', $l->transaction_id ? "/riwayat/{$l->transaction_id}" : '/kantong/sisa', (float) $l->amount);

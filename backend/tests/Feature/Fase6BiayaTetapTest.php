@@ -77,7 +77,7 @@ it('memunculkan reminder sebelum saldo Utama di bawah dana tagihan, sekali per h
     expect(balanceOf($saving))->toBe('600000.00');
 
     $second = $this->postJson('/api/transfers', ['amount' => '100000'] + $move)->assertCreated()->json();
-    expect($second['flags']['reminder_tagihan'])->toBeTrue();
+    expect($second['flags']['bill_reminder'])->toBeTrue();
 
     $this->postJson('/api/transactions', ['type' => 'expense', 'need_id' => $kos, 'amount' => '1200000'])->assertCreated();
 });

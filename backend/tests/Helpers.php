@@ -40,7 +40,7 @@ function fundUtama(User $user, string $amount = '500000.00'): array
     $utama = $pockets->firstWhere('kind', 'main')['id'];
     $sisa = $pockets->firstWhere('kind', 'leftover')['id'];
     DB::table('pocket_logs')->insert([
-        'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $utama, 'reason' => 'uji',
+        'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $utama, 'reason' => 'uji',
         'amount' => $amount, 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now(),
     ]);
 
@@ -108,7 +108,7 @@ function jatahSiap(User $user, string $utama = '1000000.00', int $tokens = 5): a
 function addBalance(User $user, int $pocketId, string $amount): void
 {
     DB::table('pocket_logs')->insert([
-        'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $pocketId, 'reason' => 'uji',
+        'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $pocketId, 'reason' => 'uji',
         'amount' => $amount, 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now(),
     ]);
 }

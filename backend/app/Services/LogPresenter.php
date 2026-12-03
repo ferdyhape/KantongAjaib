@@ -23,7 +23,7 @@ class LogPresenter
         if ($detail !== null && mb_strtolower(trim($detail)) === mb_strtolower(trim((string) $log->reason))) {
             return null;
         }
-        if ($detail === null || $log->event !== 'jatah') {
+        if ($detail === null || PocketLogVocab::event($log->event) !== 'allotment') {
             return $detail;
         }
         foreach ([$log->to_pocket_id, $log->from_pocket_id] as $id) {
@@ -45,12 +45,12 @@ class LogPresenter
 
         return [
             'id' => $log->id,
-            'event' => $log->event,
+            'event' => PocketLogVocab::event($log->event),
             'amount' => $log->amount,
             'reason' => $log->reason,
             'reason_detail' => self::detail($log, $names),
             'reference' => $log->reference,
-            'flags' => $log->flags,
+            'flags' => PocketLogVocab::flags($log->flags),
             'need_id' => $log->need_id,
             'occurred_at' => $log->occurred_at,
             'period' => $log->period,

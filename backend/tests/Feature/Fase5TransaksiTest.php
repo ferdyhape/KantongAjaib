@@ -39,13 +39,13 @@ it('menutup tekor dari saran urut, memecah antar kantong, dan menolak total yang
 
     $this->postJson('/api/transactions', $payload + ['sources' => [['pocket_id' => $tekor, 'amount' => '5000'], ['pocket_id' => $sisa, 'amount' => '1000']]])->assertCreated();
     expect(balanceOf($tekor))->toBe('0.00')->and(balanceOf($sisa))->toBe('2000.00')->and(balanceOf($pocket))->toBe('80000.00');
-    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'tutup_kekurangan');
-    expect($log['flags']['saran'])->toBe('diterima')->and($log['flags']['talangan'] ?? null)->toBe(true);
+    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'shortfall_close');
+    expect($log['flags']['suggestion'])->toBe('accepted')->and($log['flags']['covered'] ?? null)->toBe(true);
 
     $manual = ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '22000', 'sources' => [['pocket_id' => $utama, 'amount' => '2000']]];
     $this->postJson('/api/transactions', $manual)->assertCreated();
-    $own = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'tutup_kekurangan');
-    expect($own['flags']['saran'])->toBe('dipilih_sendiri'); // saran awalnya Kantong Sisa, bukan Dompet Utama
+    $own = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'shortfall_close');
+    expect($own['flags']['suggestion'])->toBe('self_selected'); // saran awalnya Kantong Sisa, bukan Dompet Utama
 });
 
 it('mencatat token tambahan di luar jatah dan menandainya di log', function () {
@@ -59,8 +59,8 @@ it('mencatat token tambahan di luar jatah dan menandainya di log', function () {
     ])->assertCreated()->json();
     expect($tx['extra_tokens'])->toBe(2)->and($tx['change'])->toBe('0.00');
     expect(balanceOf($pocket))->toBe('0.00')->and(balanceOf($utama))->toBe('940000.00');
-    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'tutup_kekurangan');
-    expect($log['flags']['bukan_dari_jatah'])->toBeTrue()->and($log['flags']['token_tambahan'])->toBe(2);
+    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'shortfall_close');
+    expect($log['flags']['not_from_allotment'])->toBeTrue()->and($log['flags']['extra_token'])->toBe(2);
 });
 
 it('meminjam dari tabungan sampai minus lalu mengembalikannya manual', function () {
@@ -78,8 +78,8 @@ it('meminjam dari tabungan sampai minus lalu mengembalikannya manual', function 
     expect(balanceOf($saving))->toBe('-30000.00');
     $loans = $this->getJson('/api/loans')->assertOk()->json();
     expect($loans['total_owed'])->toBe('30000.00')->and($loans['loans'][0]['pocket_id'])->toBe($saving);
-    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'tutup_kekurangan');
-    expect($log['flags']['pinjaman'])->toBeTrue()->and($log['flags']['minus'])->toBeTrue();
+    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'shortfall_close');
+    expect($log['flags']['loan'])->toBeTrue()->and($log['flags']['negative'])->toBeTrue();
 
     $this->postJson('/api/loans/repay', ['pocket_id' => $saving, 'amount' => '10000'])->assertUnprocessable(); // Dompet Utama kosong
     addBalance($user, $utama, '50000.00');
@@ -101,8 +101,8 @@ it('mencatat Other masuk, keluar, pindah, susulan, dan memvalidasi kategori', fu
 
     $this->postJson('/api/transactions', ['type' => 'expense', 'amount' => '10000', 'note' => 'parkir', 'occurred_on' => '2026-11-20'])->assertCreated()->assertJsonPath('backdated', true);
     expect(balanceOf($utama))->toBe('90000.00');
-    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'keluar');
-    expect($log['flags']['susulan'])->toBeTrue()->and($log['flags']['tanggal_asli'])->toBe('2026-11-20');
+    $log = collect($this->getJson('/api/log')->json('data'))->firstWhere('event', 'expense');
+    expect($log['flags']['backdated'])->toBeTrue()->and($log['flags']['original_date'])->toBe('2026-11-20');
 
     $this->postJson('/api/transactions', ['type' => 'income', 'amount' => '5000', 'note' => 'hadiah'])->assertCreated();
     $this->postJson('/api/transactions', ['type' => 'transfer', 'amount' => '20000', 'note' => 'atur ulang', 'from_pocket_id' => $utama, 'to_pocket_id' => $saving])->assertCreated();
@@ -124,7 +124,7 @@ it('membatalkan transaksi lewat entri pembalik dan menolak pembatalan ganda atau
     $this->postJson("/api/transactions/{$id}/reverse")->assertOk()->assertJsonPath('reversed_at', fn ($v) => $v !== null);
     expect(balanceOf($pocket))->toBe('100000.00')->and(balanceOf($sisa))->toBe('0.00');
     $this->postJson("/api/transactions/{$id}/reverse")->assertUnprocessable();
-    expect(DB::table('pocket_logs')->where('event', 'pembalik')->count())->toBe(2);
+    expect(DB::table('pocket_logs')->where('event', 'reversal')->count())->toBe(2);
 
     $second = $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '17000'])->json('id');
     $this->postJson('/api/transfers', ['from_pocket_id' => $sisa, 'to_pocket_id' => $this->postJson('/api/pockets', ['name' => 'Tab'])->json('id'), 'amount' => '3000'])->assertCreated();
@@ -156,7 +156,7 @@ it('menyingkat keterangan log jatah tanpa mengulang nama kantong', function () {
     $this->actingAs($user);
     jatahSiap($user);
 
-    $detail = collect($this->getJson('/api/log?event=jatah')->json('data'))->pluck('reason_detail')->filter()->first();
+    $detail = collect($this->getJson('/api/log?event=allotment')->json('data'))->pluck('reason_detail')->filter()->first();
     expect($detail)->toMatch('/^\d+ token × Rp/');
 });
 
@@ -169,7 +169,7 @@ it('menyaring log per jenis kantong', function () {
 
     expect($this->getJson('/api/log?kind=shortfall')->assertOk()->json('data'))->toBe([]);
     $events = collect($this->getJson('/api/log?kind=main')->json('data'))->pluck('event');
-    expect($events)->toContain('pindah');
+    expect($events)->toContain('transfer');
     $this->getJson('/api/log?kind=ngawur')->assertUnprocessable();
 });
 

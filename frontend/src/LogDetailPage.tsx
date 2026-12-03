@@ -2,12 +2,15 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, fetchLogEntry } from './api'
 import Icon from './Icon'
-import { eventLabel } from './LogList'
+import { eventLabel, normalizeEvent } from './LogList'
 import { rp } from './money'
 import { TransactionDetailSkeleton } from './Skeletons'
 import { EmptyState, ErrorState } from './ui'
 
-const flagLabel: Record<string, string> = { susulan: 'Susulan', otomatis: 'Otomatis' }
+const flagLabel: Record<string, string> = {
+  backdated: 'Susulan', susulan: 'Susulan', otomatis: 'Otomatis', loan: 'Pinjaman', pinjaman: 'Pinjaman',
+  covered: 'Talangan', talangan: 'Talangan', bill_reminder: 'Pengingat tagihan', reminder_tagihan: 'Pengingat tagihan',
+}
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -31,13 +34,14 @@ export default function LogDetailPage() {
   }
   if (!log.data) return <TransactionDetailSkeleton />
   const l = log.data
+  const flagList = Object.entries(l.flags ?? {}).filter(([, v]) => v && v !== false).map(([k]) => flagLabel[k]).filter(Boolean)
   const route = l.from_name && l.to_name ? `${l.from_name} → ${l.to_name}` : l.to_name ? `Ke ${l.to_name}` : l.from_name ? `Dari ${l.from_name}` : null
 
   return (
     <>
       <section className="balance" aria-label="Ringkasan log">
         <div>
-          <p className="lbl">{eventLabel[l.event] ?? l.event}</p>
+          <p className="lbl">{eventLabel[normalizeEvent(l.event)] ?? l.event}</p>
           <h1 className="amt">{rp(l.amount)}</h1>
           {route && <p className="hint">{route}</p>}
         </div>
@@ -53,7 +57,7 @@ export default function LogDetailPage() {
           {l.reason && (<><dt>Alasan</dt><dd>{l.reason}</dd></>)}
           {l.reason_detail && (<><dt>Keterangan</dt><dd>{l.reason_detail}</dd></>)}
           {l.reference && (<><dt>Referensi</dt><dd>{l.reference}</dd></>)}
-          {l.flags && l.flags.length > 0 && (<><dt>Tanda</dt><dd>{l.flags.map((f) => flagLabel[f] ?? f).join(', ')}</dd></>)}
+          {flagList.length > 0 && (<><dt>Tanda</dt><dd>{flagList.join(', ')}</dd></>)}
           {l.reverses_id && (<><dt>Membatalkan</dt><dd><Link to={`/log/${l.reverses_id}`}>Lihat entri asli</Link></dd></>)}
         </dl>
       </section>

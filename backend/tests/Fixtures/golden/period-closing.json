@@ -121,13 +121,13 @@
             "data": [
                 {
                     "id": 6,
-                    "event": "pindah",
+                    "event": "transfer",
                     "amount": "100000.00",
                     "reason": "Tutup Bulan 2027-01",
                     "reason_detail": "sisa Dompet Utama ke Kantong Sisa",
                     "reference": "tutup_bulan:2027-01",
                     "flags": {
-                        "tutup_bulan": true
+                        "period_close": true
                     },
                     "need_id": null,
                     "occurred_at": "2027-02-02T02:00:00.000000Z",
@@ -142,13 +142,13 @@
                 },
                 {
                     "id": 5,
-                    "event": "pindah",
+                    "event": "transfer",
                     "amount": "80000.00",
                     "reason": "Tutup Bulan 2027-01",
                     "reason_detail": "sisa Makan harian",
                     "reference": "tutup_bulan:2027-01",
                     "flags": {
-                        "tutup_bulan": true
+                        "period_close": true
                     },
                     "need_id": 1,
                     "occurred_at": "2027-02-02T02:00:00.000000Z",
@@ -163,7 +163,7 @@
                 },
                 {
                     "id": 4,
-                    "event": "kembalian",
+                    "event": "change",
                     "amount": "5000.00",
                     "reason": "Kembalian",
                     "reason_detail": "1 token Makan harian",
@@ -182,7 +182,7 @@
                 },
                 {
                     "id": 3,
-                    "event": "pakai_token",
+                    "event": "use_token",
                     "amount": "15000.00",
                     "reason": "Pakai token",
                     "reason_detail": "1 token Makan harian",
@@ -203,7 +203,7 @@
                 },
                 {
                     "id": 2,
-                    "event": "jatah",
+                    "event": "allotment",
                     "amount": "100000.00",
                     "reason": "Jatah disetujui",
                     "reason_detail": "5 token × Rp 20.000",
@@ -222,7 +222,7 @@
                 },
                 {
                     "id": 1,
-                    "event": "saldo_awal",
+                    "event": "opening_balance",
                     "amount": "1000000.00",
                     "reason": "uji",
                     "reason_detail": null,

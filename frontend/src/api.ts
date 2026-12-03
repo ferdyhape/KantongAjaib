@@ -267,7 +267,7 @@ export const fetchTransactionsPage = (page: number, f: TxnFilter = {}) => {
 export const fetchTransaction = (id: number) => request<Txn>('GET', `/api/transactions/${id}`)
 export type PocketLogRow = {
   id: number; event: string; amount: string; reason: string; reason_detail: string | null; occurred_at: string; period: string
-  reference: string | null; flags: string[] | null; need_id: number | null
+  reference: string | null; flags: Record<string, unknown> | null; need_id: number | null
   direction: 'in' | 'out' | null; transaction_id: number | null; reverses_id: number | null
   from_pocket_id: number | null; to_pocket_id: number | null; from_name: string | null; to_name: string | null
 }

@@ -102,9 +102,9 @@ class PeriodClosing
                 $bal = PocketBalance::of($user->id, $p->id);
                 if ($bal > 0.005) {
                     Ledger::record($user->id, [
-                        'event' => 'pindah', 'from_pocket_id' => $p->id, 'to_pocket_id' => $sisa->id, 'amount' => $bal,
+                        'event' => 'transfer', 'from_pocket_id' => $p->id, 'to_pocket_id' => $sisa->id, 'amount' => $bal,
                         'reason' => $label, 'reason_detail' => 'sisa '.$p->name, 'reference' => 'tutup_bulan:'.$a->period,
-                        'need_id' => $p->need_id, 'flags' => ['tutup_bulan' => true],
+                        'need_id' => $p->need_id, 'flags' => ['period_close' => true],
                     ]);
                     $moved[] = ['pocket' => $p->name, 'amount' => self::m($bal)];
                 }
@@ -127,9 +127,9 @@ class PeriodClosing
                     throw ValidationException::withMessages(['utama_split' => 'Pecahan melebihi sisa Dompet Utama Rp '.number_format($splittable, 0, ',', '.').'.']);
                 }
                 Ledger::record($user->id, [
-                    'event' => 'pindah', 'from_pocket_id' => $utama->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
+                    'event' => 'transfer', 'from_pocket_id' => $utama->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
                     'reason' => $label, 'reason_detail' => 'sisa Dompet Utama ke '.$target->name, 'reference' => 'tutup_bulan:'.$a->period,
-                    'flags' => ['tutup_bulan' => true],
+                    'flags' => ['period_close' => true],
                 ]);
                 $splitOut[] = ['pocket' => $target->name, 'amount' => self::m($amount)];
             }
@@ -181,8 +181,8 @@ class PeriodClosing
             ->leftJoin('transactions', 'transactions.id', '=', 'pocket_logs.transaction_id')
             ->where(fn ($q) => $q->whereNull('transactions.id')->orWhereNull('transactions.reversed_at'))
             ->select('pocket_logs.*')->get();
-        $sum = fn (string $event, ?callable $f = null) => round((float) $logs->where('event', $event)->filter($f ?? fn () => true)->sum('amount'), 2);
-        $flag = fn ($l, string $k) => ! empty((json_decode($l->flags ?? 'null', true) ?? [])[$k]);
+        $sum = fn (string $event, ?callable $f = null) => round((float) $logs->filter(fn ($l) => PocketLogVocab::event($l->event) === $event)->filter($f ?? fn () => true)->sum('amount'), 2);
+        $flag = fn ($l, string $k) => PocketLogVocab::hasFlag($l->flags, $k);
 
         $closing = [];
         foreach ($user->pockets()->get() as $p) {
@@ -200,11 +200,11 @@ class PeriodClosing
             'income' => self::m($income),
             'spending_total' => self::m($spent),
             'spending_by_category' => $spending,
-            'kembalian' => self::m($sum('kembalian')),
-            'tekor_used' => self::m($sum('tutup_kekurangan')),
+            'kembalian' => self::m($sum('change')),
+            'tekor_used' => self::m($sum('shortfall_close')),
             'extra_tokens' => (int) (clone $tx)->sum('transactions.extra_tokens'),
-            'loans_taken' => self::m($sum('tutup_kekurangan', fn ($l) => $flag($l, 'pinjaman'))),
-            'loans_repaid' => self::m($sum('pengembalian')),
+            'loans_taken' => self::m($sum('shortfall_close', fn ($l) => $flag($l, 'loan'))),
+            'loans_repaid' => self::m($sum('repayment')),
             'loans_outstanding' => self::m((float) collect($user->pockets()->where('kind', 'savings')->get())
                 ->sum(fn ($p) => max(0.0, -PocketBalance::of($user->id, $p->id)))),
             'bills' => $bills,
