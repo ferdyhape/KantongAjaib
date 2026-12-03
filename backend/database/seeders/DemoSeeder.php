@@ -57,6 +57,7 @@ class DemoSeeder extends Seeder
         Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
         // Akun setengah jadi dari percobaan gagal (tanpa data) dipakai ulang, bukan dibuat ganda.
         $user ??= User::create(['name' => $this->nama, 'email' => $this->email, 'password' => 'password']);
+        $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
         $user->settings()->firstOrCreate([]);
         AkunDefaults::ensure($user);
         // Token asli, bukan Sanctum::actingAs (butuh Mockery, dev dependency yang tidak ada di produksi).

@@ -122,7 +122,17 @@ export async function login(email: string, password: string) {
 
 export async function register(name: string, email: string, password: string, confirmation: string) {
   await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
-  return request<User>('POST', '/api/register', { name, email, password, password_confirmation: confirmation })
+  return request<{ status: string; email: string }>('POST', '/api/register', { name, email, password, password_confirmation: confirmation })
+}
+
+export async function verifyEmail(email: string, code: string) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+  return request<User>('POST', '/api/verify-email', { email, code })
+}
+
+export async function resendCode(email: string) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+  return request<{ status: string }>('POST', '/api/verify-email/resend', { email })
 }
 
 export async function forgotPassword(email: string) {

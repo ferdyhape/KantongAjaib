@@ -695,3 +695,8 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Dipasang di semua halaman yang tadinya sr-only; halaman detail dengan h1 berisi nominal tidak diubah.
 - Tombol kembali di Shell.tsx disembunyikan sementara lewat SHOW_BACK_LINK = false (percobaan pemilik).
 - Verifikasi: tsc bersih, vitest 27 lulus; ditinjau di browser hanya Beranda, Jatah, Kebutuhan.
+
+## #174 - Verifikasi email dengan kode OTP
+
+- Keputusan pemilik: pendaftar wajib memverifikasi email dengan kode 6 digit. SMTP sudah ada, tinggal diisi di .env server. Akun lama ditandai terverifikasi otomatis. Setelah daftar pengguna belum login: masuk ke layar kode dan baru masuk aplikasi setelah kode benar.
+- Keputusan saya (bisa diubah): kode berlaku 10 menit, maksimal 5 kali salah, kirim ulang dengan jeda 60 detik. Login akun belum terverifikasi mengirim kode baru dan diarahkan ke layar kode. Mendaftar dengan email milik akun yang belum terverifikasi menimpa akun kosong itu (agar pemilik email asli tidak terkunci). Atur ulang kata sandi yang berhasil juga menandai email terverifikasi.

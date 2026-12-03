@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\AkunDefaults;
+use App\Services\VerifikasiEmail;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,9 +22,18 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::guard('web')->attempt($credentials)) {
+        if (! Auth::guard('web')->validate($credentials)) {
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
         }
+
+        $user = User::where('email', $credentials['email'])->firstOrFail();
+        if (! $user->email_verified_at) {
+            VerifikasiEmail::kirim($user);
+
+            return response()->json(['message' => 'Email belum diverifikasi. Kode baru sudah dikirim.', 'email' => $user->email], 409);
+        }
+
+        Auth::guard('web')->login($user);
 
         $request->session()->regenerate();
 
@@ -36,18 +46,56 @@ class AuthController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
-        ], ['email.unique' => 'Email sudah terdaftar.']);
+        ]);
 
-        $user = User::create($data);
-        $user->settings()->create();
-        AkunDefaults::ensure($user);
+        $ada = User::where('email', $data['email'])->first();
+        if ($ada?->email_verified_at) {
+            throw ValidationException::withMessages(['email' => 'Email sudah terdaftar.']);
+        }
+
+        // Akun yang belum diverifikasi belum punya data; ditimpa agar pemilik email asli tidak terkunci.
+        if ($ada) {
+            $ada->forceFill(['name' => $data['name'], 'password' => $data['password']])->save();
+            $user = $ada;
+        } else {
+            $user = User::create($data);
+            $user->settings()->create();
+            AkunDefaults::ensure($user);
+        }
+
+        VerifikasiEmail::kirim($user);
+
+        return response()->json(['status' => 'verify', 'email' => $user->email], 202);
+    }
+
+    public function verifyEmail(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email'], 'code' => ['required', 'digits:6']]);
+
+        $user = User::where('email', $data['email'])->first();
+        if (! $user || $user->email_verified_at || ! VerifikasiEmail::periksa($user, $data['code'])) {
+            throw ValidationException::withMessages(['code' => 'Kode salah atau sudah kedaluwarsa.']);
+        }
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return response()->json($this->payload($request), 201);
+        return response()->json($this->payload($request));
+    }
+
+    public function resendCode(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+
+        $user = User::where('email', $data['email'])->first();
+        if ($user && ! $user->email_verified_at && ! VerifikasiEmail::kirim($user)) {
+            throw ValidationException::withMessages(['code' => 'Tunggu sebentar sebelum meminta kode lagi.']);
+        }
+
+        // Jawaban sama untuk email apa pun agar daftar email tidak bisa ditebak.
+        return response()->json(['status' => 'ok']);
     }
 
     public function forgotPassword(Request $request): JsonResponse
@@ -70,6 +118,9 @@ class AuthController extends Controller
 
         $status = Password::reset($data, function (User $user, string $password) {
             $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            if (! $user->email_verified_at) {
+                VerifikasiEmail::tandai($user);
+            }
             event(new PasswordReset($user));
         });
 

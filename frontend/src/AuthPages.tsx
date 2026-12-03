@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ApiError, forgotPassword, register, resetPassword } from './api'
+import { ApiError, forgotPassword, register, resendCode, resetPassword, verifyEmail } from './api'
 import { TextField } from './ui'
 
 export function AuthLayout({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
@@ -42,7 +42,6 @@ function FormError({ error, fields }: { error: unknown; fields: string[] }) {
 }
 
 export function RegisterPage() {
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -51,10 +50,7 @@ export function RegisterPage() {
   const mismatch = confirm !== '' && confirm !== password
   const mutation = useMutation({
     mutationFn: () => register(name.trim(), email, password, confirm),
-    onSuccess: (user) => {
-      navigate('/', { replace: true })
-      queryClient.setQueryData(['me'], user)
-    },
+    onSuccess: (r) => navigate(`/verifikasi?email=${encodeURIComponent(r.email)}`, { replace: true }),
   })
 
   function submit(e: FormEvent) {
@@ -98,6 +94,64 @@ export function RegisterPage() {
       </form>
       <p className="auth-alt">
         Sudah punya akun? <Link to="/">Masuk</Link>
+      </p>
+    </AuthLayout>
+  )
+}
+
+export function VerifyPage() {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const email = params.get('email') ?? ''
+  const [code, setCode] = useState('')
+  const [wait, setWait] = useState(60)
+  const mutation = useMutation({
+    mutationFn: () => verifyEmail(email, code),
+    onSuccess: (user) => {
+      navigate('/', { replace: true })
+      queryClient.setQueryData(['me'], user)
+    },
+  })
+  const resend = useMutation({
+    mutationFn: () => resendCode(email),
+    onSuccess: () => setWait(60),
+  })
+
+  useEffect(() => {
+    if (wait <= 0) return
+    const id = setTimeout(() => setWait((w) => w - 1), 1000)
+    return () => clearTimeout(id)
+  }, [wait])
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (code.length === 6) mutation.mutate()
+  }
+
+  return (
+    <AuthLayout title="Verifikasi email" sub={email ? `Kode 6 digit dikirim ke ${email}` : 'Masukkan kode dari emailmu'}>
+      <form className="auth-form" onSubmit={submit}>
+        <TextField
+          label="Kode"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          enterKeyHint="go"
+          maxLength={6}
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          required
+        />
+        <FormError error={mutation.error ?? resend.error} fields={['code', 'email']} />
+        <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending || code.length !== 6}>
+          {mutation.isPending ? 'Memeriksa...' : 'Verifikasi'}
+        </button>
+      </form>
+      <p className="auth-alt">
+        {wait > 0 ? `Kirim ulang kode dalam ${wait} detik` : <button type="button" className="link-btn" onClick={() => resend.mutate()} disabled={resend.isPending}>Kirim ulang kode</button>}
+      </p>
+      <p className="auth-alt">
+        <Link to="/">Kembali ke Masuk</Link>
       </p>
     </AuthLayout>
   )

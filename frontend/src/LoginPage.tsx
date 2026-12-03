@@ -1,17 +1,21 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, login } from './api'
 import { TextField } from './ui'
 
 export default function LoginPage() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
   const mutation = useMutation({
     mutationFn: () => login(email, password),
     onSuccess: (user) => queryClient.setQueryData(['me'], user),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 409) navigate(`/verifikasi?email=${encodeURIComponent(email)}`)
+    },
   })
 
   function submit(e: FormEvent) {

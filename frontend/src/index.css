@@ -2125,6 +2125,7 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 /* Daftar / lupa sandi (#146) */
 .auth-form { display: grid; gap: var(--sp-4); }
 .auth-alt { text-align: center; color: var(--ink-2); font-size: var(--fs-s); }
+.auth-alt .link-btn { background: none; border: 0; color: var(--ink); font: inherit; font-weight: var(--fw-semibold); text-decoration: underline; padding: var(--sp-2); cursor: pointer; }
 .auth-alt a { color: var(--ink); font-weight: var(--fw-semibold); text-decoration: underline; padding: var(--sp-2); }
 .auth-note { color: var(--ink-2); font-size: var(--fs-s); }
 .auth-link { text-align: right; margin-top: calc(var(--sp-2) - var(--sp-4)); }

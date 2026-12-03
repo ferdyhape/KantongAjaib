@@ -66,6 +66,7 @@ class StressSeeder extends DemoSeeder
         mt_srand(7);
         Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
         $user = User::create(['name' => 'Pemilik Beban Uji', 'email' => 'stress@kantongajaib.test', 'password' => 'password']);
+        $user->forceFill(['email_verified_at' => now()])->save();
         $user->settings()->create();
         AkunDefaults::ensure($user);
         Sanctum::actingAs($user);
