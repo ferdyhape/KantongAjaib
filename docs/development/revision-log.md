@@ -825,3 +825,7 @@ Backend: semua pesan galat memakai `ApiException`/`ValidationError` dengan kode 
 ## #195 · R6 mulai: infrastruktur i18n frontend (ID)
 
 Keputusan: react-i18next, locales/id.json berisi seluruh string UI, kalimat rakitan jadi satu kunci dengan interpolasi/plural, format angka/tanggal terpusat per locale, kode error API dipetakan lewat katalog i18n (errorMessages.ts sementara dilebur). Tampilan harus identik dalam bahasa Indonesia.
+
+## #196 · R6 selesai: infrastruktur i18n frontend (ID)
+
+`react-i18next` + `i18next` dipasang; `src/i18n/index.ts` (init, bahasa dari satu sumber `i18n.language`), `locales/id.json` (755 kunci, per fitur), `apiText.ts` (kode galat/alasan → `errors.*`/`reasons.*`). `errorMessages.ts` dan `reasonMessages.ts` dihapus. Seluruh string UI (aria-label, placeholder, judul, toast, dokumen, keadaan kosong, dialog) kini lewat `t()`; kalimat rakitan menjadi satu kunci berinterpolasi, jamak lewat `_other`. Format angka/rupiah/singkat/tanggal/bulan/hari dipusatkan di `lib/format.ts`, `money.ts`, `amountInput.ts` per locale (id: `Rp 1.250.000`, rb/jt/M; en: `Rp 1,250,000`, K/M/B; `parseAmount` sadar locale); `'id-ID'` hardcode dan `dayLabel` ganda hilang. Tes baru: pemindaian kunci `t('…')` terhadap id.json, format/parseAmount id+en, jamak, apiText. 125 tes lama tidak diubah. `en.json` belum ada (R7). Sisa: manifest PWA di `vite.config.ts`, `index.html`, `KeyboardMock`; kunci dinamis (template literal) tidak terjangkau tes pemindaian.

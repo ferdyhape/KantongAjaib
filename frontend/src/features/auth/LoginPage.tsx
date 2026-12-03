@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, login } from '@/api/api'
 import { TextField } from '@/components/ui'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -31,18 +33,18 @@ export default function LoginPage() {
         <section className="auth-hero">
           <div className="auth-brand">
             <span className="mark" aria-hidden="true">K</span>
-            <span className="brand-name">Kantong Ajaib</span>
+            <span className="brand-name">{t('app.name')}</span>
           </div>
-          <p className="auth-tag">Atur uangmu<br />per kebutuhan.</p>
+          <p className="auth-tag"><Trans i18nKey="auth.tagline" components={{ br: <br /> }} /></p>
         </section>
         <form className="card" onSubmit={submit}>
           <div className="auth-title">
-            <h1>Masuk</h1>
-            <p>Selamat datang kembali</p>
+            <h1>{t('auth.login.title')}</h1>
+            <p>{t('auth.login.sub')}</p>
           </div>
-          <TextField label="Email" type="email" autoComplete="username" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <TextField label={t('auth.email')} type="email" autoComplete="username" enterKeyHint="next" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <TextField
-            label="Kata sandi"
+            label={t('auth.password')}
             type="password"
             autoComplete="current-password"
             reveal
@@ -51,17 +53,17 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <p className="auth-link"><Link to="/forgot-password">Lupa kata sandi?</Link></p>
+          <p className="auth-link"><Link to="/forgot-password">{t('auth.login.forgot')}</Link></p>
           {mutation.isError && (
             <p className="error" role="alert">
               {emailError ?? mutation.error.message}
             </p>
           )}
           <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending}>
-            {mutation.isPending ? 'Memeriksa...' : 'Masuk'}
+                      {mutation.isPending ? t('auth.login.checking') : t('auth.login.title')}
           </button>
           <p className="auth-alt">
-            Belum punya akun? <Link to="/register">Daftar</Link>
+                      {t('auth.login.noAccount')} <Link to="/register">{t('auth.register.title')}</Link>
           </p>
         </form>
       </div>

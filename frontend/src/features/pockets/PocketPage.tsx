@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { FreqNote, freqStatus } from '@/features/needs/FreqInfo'
 import { fetchNeeds, fetchPockets, type Pocket } from '@/api/api'
@@ -16,6 +17,7 @@ const PAGE = 20
 type Kind = keyof typeof groups
 
 export default function PocketPage() {
+  const { t } = useTranslation()
   const { kind: rawKind = '' } = useParams()
   const kind = normalizeKind(rawKind)
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
@@ -25,6 +27,7 @@ export default function PocketPage() {
 
   if (!(kind in groups)) return <Navigate to="/" replace />
   const group = groups[kind as Kind]
+  const groupTitle = t(`pockets.groups.${kind as Kind}.title`)
   const direct = new Set((needs.data ?? []).filter((n) => n.pay_method === 'direct').map((n) => n.name))
   const needBy = new Map((needs.data ?? []).map((n) => [n.name, n]))
   const needId = new Map((needs.data ?? []).map((n) => [n.name, n.id]))
@@ -40,7 +43,7 @@ export default function PocketPage() {
       <span className="tile-ic"><Icon name={group.icon} /></span>
       <Link to={needId.get(p.name) ? `/needs/${needId.get(p.name)}` : `/history?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
-        {needBy.get(p.name) && freqStatus(needBy.get(p.name)!)?.done && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
+        {needBy.get(p.name) && freqStatus(t, needBy.get(p.name)!)?.done && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
       </Link>
       <b className="row-amt">{rp(Number(p.balance))}</b>
     </li>
@@ -48,45 +51,45 @@ export default function PocketPage() {
 
   return (
     <>
-      <PageTitle title={group.title} hint="Kantong dan saldonya" />
-      <section className="balance" aria-label={group.title}>
+      <PageTitle title={groupTitle} hint={t('pockets.hint')} />
+      <section className="balance" aria-label={groupTitle}>
         <div>
-          <p className="lbl">{group.title}</p>
-          {loading ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pockets.isError ? '—' : rp(total)}</p>}
-          <p className="hint">{group.note}</p>
+          <p className="lbl">{groupTitle}</p>
+          {loading ? <span className="skeleton skel-amt" aria-label={t('home.loadingBalance')} /> : <p className="amt">{pockets.isError ? '—' : rp(total)}</p>}
+          <p className="hint">{t(`pockets.groups.${kind as Kind}.note`)}</p>
         </div>
         <div className="acts">
-          {kind === 'token' && <Link to="/allotment" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
-          {kind === 'token' && <Link to="/needs" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
-          {(kind === 'main' || kind === 'leftover') && <Link to={`/savings?transfer=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>Pindah</Link>}
-          {kind === 'leftover' && <Link to="/savings?withdraw=1" className="act"><i><Icon name="coin" /></i>Tarik</Link>}
-          {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
+          {kind === 'token' && <Link to="/allotment" className="act"><i><Icon name="wallet" /></i>{t('nav.allotment')}</Link>}
+          {kind === 'token' && <Link to="/needs" className="act"><i><Icon name="gear" /></i>{t('needs.detail.manage')}</Link>}
+          {(kind === 'main' || kind === 'leftover') && <Link to={`/savings?transfer=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>{t('home.move')}</Link>}
+          {kind === 'leftover' && <Link to="/savings?withdraw=1" className="act"><i><Icon name="coin" /></i>{t('pockets.withdraw')}</Link>}
+          {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>{t('pockets.log')}</Link>}
         </div>
       </section>
 
       {(kind === 'main' || kind === 'leftover') && !pockets.isError && (
-        <PocketLogSection pocketId={(pockets.data ?? []).find((p) => p.kind === kind)?.id} title="Mutasi terakhir" />
+        <PocketLogSection pocketId={(pockets.data ?? []).find((p) => p.kind === kind)?.id} title={t('pockets.lastMutations')} />
       )}
 
       {kind === 'shortfall' && !pockets.isError && <PocketLogSection kind="shortfall" />}
 
       {kind === 'token' && list.length > 6 && (
-        <TextField label="Cari kebutuhan" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
+        <TextField label={t('pockets.searchNeeds')} type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
       )}
 
       {kind === 'token' && (
         <section aria-labelledby="h-list" className="section-group">
-          <div className="sec-head"><h2 id="h-list">{loading ? 'Kebutuhan' : `${list.length} kebutuhan`}</h2></div>
+          <div className="sec-head"><h2 id="h-list">{loading ? t('nav.needs') : t('home.needsCount', { count: list.length })}</h2></div>
           {loading ? (
             <PocketListSkeleton />
           ) : pockets.isError ? (
             <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
           ) : filtered.length === 0 ? (
-            <EmptyState compact icon={group.icon} title={q ? 'Tidak ada yang cocok' : 'Belum ada kebutuhan berkantong token'} hint={q ? 'Coba kata kunci lain.' : undefined}>
+            <EmptyState compact icon={group.icon} title={q ? t('pockets.noMatch') : t('pockets.noTokenNeeds')} hint={q ? t('pockets.tryOther') : undefined}>
               {q ? (
-                <button type="button" className="btn soft" onClick={() => setSearch('')}>Hapus pencarian</button>
+                <button type="button" className="btn soft" onClick={() => setSearch('')}>{t('pockets.clearSearch')}</button>
               ) : (
-                <Link to="/needs" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+                <Link to="/needs" className="btn soft">{t('bills.manageNeeds')}<Icon name="chev" /></Link>
               )}
             </EmptyState>
           ) : (
@@ -94,7 +97,7 @@ export default function PocketPage() {
           )}
           {filtered.length > visible.length && (
             <button type="button" className="btn wide soft" onClick={() => setShown(shown + PAGE)}>
-              Tampilkan lebih banyak ({filtered.length - visible.length})
+              {t('pockets.showMore', { count: filtered.length - visible.length })}
             </button>
           )}
         </section>

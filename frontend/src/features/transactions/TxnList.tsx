@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link, useOutletContext } from 'react-router-dom'
 import type { ShellContext } from '@/app/Shell'
 import { fetchTransactions, type Txn } from '@/api/api'
@@ -7,6 +9,7 @@ import Icon, { type IconName } from '@/components/Icon'
 import { TxnListSkeleton } from '@/components/Skeletons'
 import { Chip, EmptyState } from '@/components/ui'
 import { rp } from '@/lib/money'
+import { dayLabel } from '@/lib/format'
 import { tone, tokenPalette } from '@/lib/theme'
 
 
@@ -17,29 +20,30 @@ const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }>
   transfer: { icon: 'swap', color: 'var(--accent)', sign: -1 },
 }
 
-const dayHead = (d: string) => {
+const dayHead = (t: TFunction, d: string) => {
   const diff = Math.round((new Date(new Date().toLocaleDateString('sv-SE')).getTime() - new Date(d).getTime()) / 86400000)
-  if (diff === 0) return 'Hari ini'
-  if (diff === 1) return 'Kemarin'
-  return new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
+  if (diff === 0) return t('common.today')
+  if (diff === 1) return t('common.yesterday')
+  return dayLabel(d, { weekday: true })
 }
 
 export function TxnList({ items }: { items: Txn[] }) {
+  const { t } = useTranslation()
   return (
     <div className="stagger">
-      {items.map((t, n) => {
-        const v = look[t.type]
-        const newDay = n === 0 || items[n - 1].occurred_on !== t.occurred_on
+      {items.map((tx, n) => {
+        const v = look[tx.type]
+        const newDay = n === 0 || items[n - 1].occurred_on !== tx.occurred_on
         return (
-          <Fragment key={t.id}>
-          {newDay && <h3 className="day-head">{dayHead(t.occurred_on)}</h3>}
-          <Link to={`/history/${t.id}`} className="trx" style={{ ...tone(t.type === 'token' && t.need_id ? tokenPalette[t.need_id % tokenPalette.length] : v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined}>
+          <Fragment key={tx.id}>
+          {newDay && <h3 className="day-head">{dayHead(t, tx.occurred_on)}</h3>}
+          <Link to={`/history/${tx.id}`} className="trx" style={{ ...tone(tx.type === 'token' && tx.need_id ? tokenPalette[tx.need_id % tokenPalette.length] : v.color), '--i': n } as React.CSSProperties} data-reversed={tx.reversed_at ? '' : undefined}>
             <span className="ic"><Icon name={v.icon} /></span>
             <span className="trx-main">
-              <span className="trx-title">{t.title}</span>
-              {t.reversed_at && <small><Chip tone="warn">Dibatalkan</Chip></small>}
+              <span className="trx-title">{tx.title}</span>
+              {tx.reversed_at && <small><Chip tone="warn">{t('txn.reversed')}</Chip></small>}
             </span>
-            <span className={v.sign > 0 ? 'trx-amt income' : 'trx-amt'}>{v.sign > 0 ? '+' : '-'}{rp(t.type === 'token' ? t.paid : t.amount)}</span>
+            <span className={v.sign > 0 ? 'trx-amt income' : 'trx-amt'}>{v.sign > 0 ? '+' : '-'}{rp(tx.type === 'token' ? tx.paid : tx.amount)}</span>
           </Link>
           </Fragment>
         )
@@ -49,10 +53,11 @@ export function TxnList({ items }: { items: Txn[] }) {
 }
 
 export function Empty() {
+  const { t } = useTranslation()
   const { openRecord } = useOutletContext<ShellContext>()
   return (
-    <EmptyState icon="clock" title="Belum ada transaksi" hint="Catat pemasukan atau pengeluaran pertamamu.">
-      <button type="button" className="btn" onClick={() => openRecord()}>Catat transaksi</button>
+    <EmptyState icon="clock" title={t('txn.emptyTitle')} hint={t('txn.emptyHint')}>
+      <button type="button" className="btn" onClick={() => openRecord()}>{t('txn.record')}</button>
     </EmptyState>
   )
 }
@@ -62,6 +67,7 @@ export function SkeletonRows() {
 }
 
 export default function RecentTransactions() {
+  const { t } = useTranslation()
   const { data, isPending } = useQuery({ queryKey: ['transactions'], queryFn: fetchTransactions })
   const all = Array.isArray(data) ? data : []
 
@@ -72,7 +78,7 @@ export default function RecentTransactions() {
     <>
       <TxnList items={all.slice(0, 5)} />
       {all.length > 5 && (
-        <Link to="/history" className="btn wide soft">Lihat semua riwayat<Icon name="chev" /></Link>
+        <Link to="/history" className="btn wide soft">{t('txn.seeAllHistory')}<Icon name="chev" /></Link>
       )}
     </>
   )

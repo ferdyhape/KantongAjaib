@@ -7,10 +7,12 @@ import Icon from '@/components/Icon'
 import { useToast } from '@/components/Toast'
 import { Chip, EmptyState, ErrorState } from '@/components/ui'
 import { rp } from '@/lib/money'
+import { dayLabel } from '@/lib/format'
+import { useTranslation } from 'react-i18next'
 import { TransactionDetailSkeleton } from '@/components/Skeletons'
 
 /** Bahan sheet Catat untuk "Catat lagi" (S07): jenis, kebutuhan/kategori, jumlah, catatan; tanggal selalu hari ini. */
-const TYPE_LABEL: Record<string, string> = { income: 'Pemasukan', expense: 'Pengeluaran', token: 'Token', transfer: 'Pindah' }
+const TYPE_KEY: Record<string, string> = { income: 'income', expense: 'expense', token: 'token', transfer: 'transfer' }
 
 function again(t: Txn): RecordPreset | null {
   if (t.reversed_at) return null
@@ -22,10 +24,10 @@ function again(t: Txn): RecordPreset | null {
   return null
 }
 
-const dateLabel = (d: string) =>
-  new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const dateLabel = (d: string) => dayLabel(d, { weekday: true, year: true })
 
 export default function TransactionDetailPage() {
+  const { t } = useTranslation()
   const id = Number(useParams().id)
   const { openRecord } = useOutletContext<ShellContext>()
   const qc = useQueryClient()
@@ -33,7 +35,7 @@ export default function TransactionDetailPage() {
   const tx = useQuery({ queryKey: ['transactions', 'one', id], queryFn: () => fetchTransaction(id) })
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cancel = useMutation({
-    meta: { success: 'Transaksi dibatalkan' },
+    meta: { success: t('txn.cancelled') },
     mutationFn: () => reverseTransaction(id),
     onSuccess: () => {
       for (const key of ['pockets', 'transactions', 'loans', 'bills']) qc.invalidateQueries({ queryKey: [key] })
@@ -43,59 +45,61 @@ export default function TransactionDetailPage() {
   if (tx.isError) {
     const missing = tx.error instanceof ApiError && tx.error.status === 404
     return missing ? (
-      <EmptyState icon="clock" title="Transaksi tidak ditemukan" hint="Transaksi ini mungkin sudah tidak ada atau tautannya keliru.">
-        <Link to="/history" className="btn soft">Kembali ke Riwayat<Icon name="chev" /></Link>
+      <EmptyState icon="clock" title={t('txn.notFoundTitle')} hint={t('txn.notFoundHint')}>
+        <Link to="/history" className="btn soft">{t('txn.backToHistory')}<Icon name="chev" /></Link>
       </EmptyState>
     ) : (
       <ErrorState onRetry={() => tx.refetch()} retrying={tx.isFetching} />
     )
   }
   if (!tx.data || needs.isPending) return <TransactionDetailSkeleton />
-  const t = tx.data
-  const need = needs.data?.find((n) => n.id === t.need_id)
+  const x = tx.data
+  const need = needs.data?.find((n) => n.id === x.need_id)
   const share = async () => {
-    const text = `${t.title} · ${rp(t.type === 'token' ? t.paid : t.amount)} · ${dateLabel(t.occurred_on)}${need ? ` · ${need.name}` : ''}`
+    const amount = rp(x.type === 'token' ? x.paid : x.amount)
+    const date = dateLabel(x.occurred_on)
+    const text = need ? t('txn.shareWithNeed', { title: x.title, amount, date, need: need.name }) : t('txn.share', { title: x.title, amount, date })
     try {
-      if (navigator.share) await navigator.share({ title: t.title, text })
-      else { await navigator.clipboard.writeText(text); toast({ text: 'Ringkasan disalin' }) }
+      if (navigator.share) await navigator.share({ title: x.title, text })
+      else { await navigator.clipboard.writeText(text); toast({ text: t('txn.copied') }) }
     } catch { /* dibatalkan pengguna */ }
   }
 
   return (
     <>
-      <section className="balance" aria-label="Ringkasan transaksi">
+      <section className="balance" aria-label={t('txn.summary')}>
         <div>
-          <p className="lbl">{dateLabel(t.occurred_on)}{t.backdated && ' (susulan)'}</p>
-          <h1 className="amt">{rp(t.type === 'token' ? t.paid : t.amount)}</h1>
-          <p className="hint">{t.title}{t.reversed_at && <> <Chip tone="warn">Dibatalkan</Chip></>}</p>
+          <p className="lbl">{x.backdated ? t('txn.dateBackdated', { date: dateLabel(x.occurred_on) }) : dateLabel(x.occurred_on)}</p>
+          <h1 className="amt">{rp(x.type === 'token' ? x.paid : x.amount)}</h1>
+          <p className="hint">{x.title}{x.reversed_at && <> <Chip tone="warn">{t('txn.reversed')}</Chip></>}</p>
         </div>
       </section>
       <section aria-labelledby="h-details" className="section-group">
-        <div className="sec-head"><h2 id="h-details">Rincian</h2></div>
+        <div className="sec-head"><h2 id="h-details">{t('txn.details')}</h2></div>
         <dl className="detail">
-          <dt>Jenis</dt><dd>{TYPE_LABEL[t.type] ?? t.type}</dd>
-          <dt>Dibayar</dt><dd>{rp(t.paid)}</dd>
-          {Number(t.change) > 0 && (<><dt>Kembalian</dt><dd>{rp(t.change)}</dd></>)}
-          {Number(t.shortfall) > 0 && (<><dt>Ditutup dari kantong lain</dt><dd>{rp(t.shortfall)}</dd></>)}
-          {t.note && (<><dt>Catatan</dt><dd>{t.note}</dd></>)}
-          {need && (<><dt>Kebutuhan</dt><dd><Link to={`/needs/${need.id}`}>{need.name}</Link></dd></>)}
+          <dt>{t('txn.kind')}</dt><dd>{TYPE_KEY[x.type] ? t(`txn.type.${TYPE_KEY[x.type]}`) : x.type}</dd>
+          <dt>{t('txn.paid')}</dt><dd>{rp(x.paid)}</dd>
+          {Number(x.change) > 0 && (<><dt>{t('txn.change')}</dt><dd>{rp(x.change)}</dd></>)}
+          {Number(x.shortfall) > 0 && (<><dt>{t('txn.covered')}</dt><dd>{rp(x.shortfall)}</dd></>)}
+          {x.note && (<><dt>{t('txn.note')}</dt><dd>{x.note}</dd></>)}
+          {need && (<><dt>{t('nav.needs')}</dt><dd><Link to={`/needs/${need.id}`}>{need.name}</Link></dd></>)}
         </dl>
       </section>
       {cancel.error && <p className="error" role="alert">{cancel.error.message}</p>}
       <div className="detail-actions">
-        {again(t) && (
-          <button className="btn wide" type="button" onClick={() => openRecord(again(t)!)}>
-            Catat lagi
+        {again(x) && (
+          <button className="btn wide" type="button" onClick={() => openRecord(again(x)!)}>
+            {t('txn.again')}
           </button>
         )}
         <button className="btn wide soft" type="button" onClick={share}>
-          Bagikan
+          {t('txn.shareBtn')}
         </button>
-        {t.reversed_at ? (
-          <p className="hint">Transaksi ini sudah dibatalkan.</p>
+        {x.reversed_at ? (
+          <p className="hint">{t('txn.alreadyCancelled')}</p>
         ) : (
           <button className="btn wide soft" type="button" aria-busy={cancel.isPending} disabled={cancel.isPending} onClick={() => cancel.mutate()}>
-            Batalkan transaksi
+            {t('txn.cancel')}
           </button>
         )}
       </div>

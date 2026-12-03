@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { errorText } from './errorMessages'
-import { reasonDetailText, reasonText } from './reasonMessages'
+import { errorText, reasonDetailText, reasonText } from './apiText'
 
 describe('errorText', () => {
   it('memetakan kode ke teks Indonesia dengan rupiah dan tanggal', () => {

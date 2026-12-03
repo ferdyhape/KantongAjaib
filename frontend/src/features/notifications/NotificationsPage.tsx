@@ -1,9 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { fetchNotifications, readAllNotifications, readNotification, type Notif } from '@/api/api'
 import Icon from '@/components/Icon'
 import { EmptyState, ErrorState, PageTitle } from '@/components/ui'
 import { NotificationsSkeleton } from '@/components/Skeletons'
+import { clock, dayLabel as fullDate } from '@/lib/format'
 
 const ICONS: Record<string, string> = {
   loan_outstanding: 'loan',
@@ -22,22 +25,20 @@ const ICONS: Record<string, string> = {
 
 const dayKey = (d: Date) => d.toDateString()
 
-function dayLabel(iso: string) {
+function dayLabel(t: TFunction, iso: string) {
   const d = new Date(iso)
   const now = new Date()
   const yesterday = new Date(now)
   yesterday.setDate(now.getDate() - 1)
-  if (dayKey(d) === dayKey(now)) return 'Hari ini'
-  if (dayKey(d) === dayKey(yesterday)) return 'Kemarin'
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  if (dayKey(d) === dayKey(now)) return t('notifications.today')
+  if (dayKey(d) === dayKey(yesterday)) return t('notifications.yesterday')
+  return fullDate(iso, { year: true })
 }
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-
-function groupByDay(items: Notif[]) {
+function groupByDay(t: TFunction, items: Notif[]) {
   const groups: { label: string; items: Notif[] }[] = []
   for (const n of items) {
-    const label = dayLabel(n.created_at)
+    const label = dayLabel(t, n.created_at)
     const last = groups[groups.length - 1]
     if (last && last.label === label) last.items.push(n)
     else groups.push({ label, items: [n] })
@@ -46,6 +47,7 @@ function groupByDay(items: Notif[]) {
 }
 
 export default function NotificationsPage() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { data, isPending, error, refetch, isRefetching } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications })
@@ -63,19 +65,19 @@ export default function NotificationsPage() {
 
   return (
     <div className="notif-page">
-      <PageTitle title="Notifikasi" hint="Kabar terbaru untukmu" />
+      <PageTitle title={t('notifications.title')} hint={t('notifications.hint')} />
       <div className="sec-head">
-        <h2>{data.unread > 0 ? `${data.unread} belum dibaca` : 'Semua sudah dibaca'}</h2>
+        <h2>{data.unread > 0 ? t('notifications.unread', { count: data.unread }) : t('notifications.allRead')}</h2>
         {data.unread > 0 && (
           <button type="button" className="chip-btn" onClick={() => readAll.mutate()} aria-busy={readAll.isPending} disabled={readAll.isPending}>
-            Tandai semua dibaca
+            {t('notifications.markAllRead')}
           </button>
         )}
       </div>
       {data.items.length === 0 ? (
-        <EmptyState icon="bell" title="Belum ada notifikasi" hint="Pengingat jatuh tempo, token menipis, dan Tutup Bulan akan muncul di sini." />
+        <EmptyState icon="bell" title={t('notifications.emptyTitle')} hint={t('notifications.emptyHint')} />
       ) : (
-        groupByDay(data.items).map((g) => (
+        groupByDay(t, data.items).map((g) => (
           <section key={g.label} aria-label={g.label} className="notif-day">
             <h3 className="notif-day-label">{g.label}</h3>
             <ul className="notif-list">
@@ -89,7 +91,7 @@ export default function NotificationsPage() {
                     </span>
                     <span className="notif-side">
                       <time dateTime={n.created_at}>{clock(n.created_at)}</time>
-                      {!n.read_at && <span className="notif-dot" aria-label="Belum dibaca" />}
+                      {!n.read_at && <span className="notif-dot" aria-label={t('notifications.unreadDot')} />}
                     </span>
                   </button>
                 </li>

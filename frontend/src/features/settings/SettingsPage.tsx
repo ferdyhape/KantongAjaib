@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { ApiError, fetchSettings, saveSettings, type Settings, type User } from '@/api/api'
 import Icon, { type IconName } from '@/components/Icon'
 import { DayGrid, ErrorState, Group, HourPicker, PageTitle, Sheet, TextField, TimezonePicker } from '@/components/ui'
@@ -34,37 +36,38 @@ function toSettings(f: Form): Settings {
   }
 }
 
-type FieldDef = { name: keyof Settings; label: string; type?: 'day28' | 'day31' | 'hour' | 'money' | 'timezone' | 'email'; hint?: string; icon: IconName; show: (v: string) => string }
+type FieldDef = { name: keyof Settings; type?: 'day28' | 'day31' | 'hour' | 'money' | 'timezone' | 'email'; icon: IconName; show: (v: string, t: TFunction) => string }
 
 const asMoney = (v: string) => rp(v)
-const dayText = (v: string) => `Tanggal ${v}`
-const hourText = (v: string) => `Jam ${v.padStart(2, '0')}:00`
+const dayText = (v: string, t: TFunction) => t('settings.dayText', { day: v })
+const hourText = (v: string, t: TFunction) => t('settings.hourText', { time: `${v.padStart(2, '0')}:00` })
 const plain = (v: string) => v
 
-const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
+// Label dan petunjuk tiap kolom ada di katalog: settings.fields.<name>.label / .hint.
+const groups: { id: string; icon: IconName; fields: FieldDef[] }[] = [
   {
-    title: 'Periode dan zona waktu',
+    id: 'period',
     icon: 'calendar',
     fields: [
-      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: dayText, type: 'day28', hint: 'Hari pertama periode anggaranmu. Jatah tiap kebutuhan dihitung per periode, biasanya tanggal gajian. Berlaku mulai periode berikutnya.' },
-      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: plain, type: 'timezone', hint: 'Menentukan kapan hari berganti dan jam kirim email. Pilih sesuai tempat tinggalmu. Perlu diisi agar email terkirim.' },
+      { name: 'period_start_day', icon: 'calendar', show: dayText, type: 'day28' },
+      { name: 'timezone', icon: 'globe', show: plain, type: 'timezone' },
     ],
   },
   {
-    title: 'Gaji',
+    id: 'salary',
     icon: 'wallet',
     fields: [
-      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: dayText, type: 'day31', hint: 'Pada tanggal ini kamu diingatkan untuk mencatat gaji supaya Dompet Utama sesuai.' },
-      { name: 'salary_estimate', label: 'Perkiraan nominal gaji', icon: 'wallet', show: asMoney, type: 'money', hint: 'Dipakai sebagai patokan: kamu diingatkan saat saldo Dompet Utama tinggal sedikit dibanding gaji ini. Tidak dicatat sebagai pemasukan.' },
+      { name: 'salary_day', icon: 'calendar', show: dayText, type: 'day31' },
+      { name: 'salary_estimate', icon: 'wallet', show: asMoney, type: 'money' },
     ],
   },
   {
-    title: 'Pengiriman email',
+    id: 'email',
     icon: 'bell',
     fields: [
-      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: plain, type: 'email', hint: 'Alamat yang menerima pengingat dan ringkasan harian lewat email. Tanpa alamat ini, notifikasi hanya tampil di app.' },
-      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: hourText, type: 'hour', hint: 'Jam kirim email jika sebuah notifikasi tidak punya jam sendiri.' },
-      { name: 'leftover_threshold', label: 'Ambang saran Kantong Sisa', icon: 'coin', show: asMoney, type: 'money', hint: 'Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini.' },
+      { name: 'notification_email', icon: 'mail', show: plain, type: 'email' },
+      { name: 'default_send_hour', icon: 'clock', show: hourText, type: 'hour' },
+      { name: 'leftover_threshold', icon: 'coin', show: asMoney, type: 'money' },
     ],
   },
 ]
@@ -77,6 +80,7 @@ export default function SettingsPage() {
 }
 
 function SettingsForm({ initial }: { initial: Settings }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const me = queryClient.getQueryData<User | null>(['me'])
   const canBackup = me?.can_backup === true
@@ -84,7 +88,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [draft, setDraft] = useState('')
 
   const mutation = useMutation({
-    meta: { success: 'Pengaturan disimpan' },
+    meta: { success: t('settings.saved') },
     mutationFn: (f: Form) => saveSettings(toSettings(f)),
     onSuccess: (saved) => {
       queryClient.setQueryData(['settings'], saved)
@@ -108,14 +112,14 @@ function SettingsForm({ initial }: { initial: Settings }) {
 
   function renderEditor() {
     if (!editing) return null
-    const common = { label: editing.label, hint: editing.hint, error: errors[editing.name]?.[0] }
+    const common = { label: t(`settings.fields.${editing.name}.label`), hint: t(`settings.fields.${editing.name}.hint`), error: errors[editing.name]?.[0] }
     switch (editing.type) {
       case 'day28':
         return <DayGrid {...common} value={draft} max={28} onChange={setDraft} />
       case 'day31':
         return <DayGrid {...common} value={draft} max={31} onChange={setDraft} />
       case 'hour':
-        return <HourPicker {...common} value={draft} defaultLabel="Pakai jam bawaan" onChange={setDraft} />
+        return <HourPicker {...common} value={draft} defaultLabel={t('settings.defaultHour')} onChange={setDraft} />
       case 'timezone':
         return <TimezonePicker {...common} value={draft} onChange={setDraft} />
       case 'money':
@@ -125,7 +129,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <>
             <TextField {...common} type="email" autoComplete="email" enterKeyHint="done" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
             {me?.email && draft !== me.email && (
-              <div className="quick-amt"><button type="button" className="chip-btn" onClick={() => setDraft(me.email)}>Pakai email akun</button></div>
+              <div className="quick-amt"><button type="button" className="chip-btn" onClick={() => setDraft(me.email)}>{t('settings.useAccountEmail')}</button></div>
             )}
           </>
         )
@@ -137,69 +141,69 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const unset = groups.flatMap((g) => g.fields).filter((f) => current[f.name] === '').length
   return (
     <>
-      <PageTitle title="Pengaturan" hint="Atur akun dan preferensi" />
+      <PageTitle title={t('nav.settings')} hint={t('settings.hint')} />
       {unset > 0 && (
         <p className="hint onboard" role="note">
-          <Icon name="alert" /> Lengkapi {unset} pengaturan di bawah supaya jatah dan pengingat berjalan tepat.
+          <Icon name="alert" /> {t('settings.completeSetup', { count: unset })}
         </p>
       )}
       {groups.map((g) => (
-        <Group key={g.title} title={g.title} list>
+        <Group key={g.id} title={t(`settings.groups.${g.id}`)} list>
           {g.fields.map((f) => (
             <button key={f.name} type="button" className="link-row" onClick={() => open(f)}>
               <span className="tile-ic sm"><Icon name={f.icon} /></span>
               <span className="row-main">
-                <strong>{f.label}</strong>
-                <small>{current[f.name] === '' ? 'Belum diatur' : f.show(current[f.name])}</small>
+                <strong>{t(`settings.fields.${f.name}.label`)}</strong>
+                <small>{current[f.name] === '' ? t('settings.notSet') : f.show(current[f.name], t)}</small>
               </span>
               <Icon name="chev" />
             </button>
           ))}
         </Group>
       ))}
-      <Group title="Jenis notifikasi" list note="Atur notifikasi mana yang tampil di app atau dikirim lewat email.">
+      <Group title={t('settings.notifTypes')} list note={t('settings.notifTypesNote')}>
         <Link to="/settings/notifications" className="link-row">
           <span className="tile-ic sm"><Icon name="bell" /></span>
           <span className="row-main">
-            <strong>Jenis dan saluran</strong>
+            <strong>{t('settings.notifChannels')}</strong>
           </span>
           <Icon name="chev" />
         </Link>
       </Group>
-      <Group title="Data master" list note="Daftar kebutuhan yang kamu jatah tiap periode, misalnya listrik atau makan.">
+      <Group title={t('settings.master')} list note={t('settings.masterNote')}>
         <Link to="/needs" className="link-row">
-          <span className="tile-ic sm">          <Icon name="tag" /></span>
+          <span className="tile-ic sm"><Icon name="tag" /></span>
           <span className="row-main">
-            <strong>Kebutuhan</strong>
+            <strong>{t('nav.needs')}</strong>
           </span>
           <Icon name="chev" />
         </Link>
       </Group>
       {canBackup && (
-      <Group title="Cadangan" list note="Unduh salinan seluruh data. Simpan di tempat yang aman.">
+      <Group title={t('settings.backup')} list note={t('settings.backupNote')}>
         <a className="link-row" href="/api/backup/sql" download>
           <span className="tile-ic sm"><Icon name="download" /></span>
           <span className="row-main">
-            <strong>Basis data penuh</strong>
+            <strong>{t('settings.backupSql')}</strong>
           </span>
           <Icon name="chev" />
         </a>
         <a className="link-row" href="/api/backup/csv" download>
           <span className="tile-ic sm"><Icon name="download" /></span>
           <span className="row-main">
-            <strong>Satu berkas per tabel</strong>
+            <strong>{t('settings.backupCsv')}</strong>
           </span>
           <Icon name="chev" />
         </a>
       </Group>
       )}
       {editing && (
-        <Sheet title={editing.label} onClose={() => setEditing(null)}>
+        <Sheet title={t(`settings.fields.${editing.name}.label`)} onClose={() => setEditing(null)}>
           <form className="sheet-form" onSubmit={submit}>
             {renderEditor()}
             {mutation.error && !Object.keys(errors).length && <p className="error" role="alert">{mutation.error.message}</p>}
             <button className="btn wide" type="submit" aria-busy={mutation.isPending} disabled={mutation.isPending}>
-              {mutation.isPending ? 'Menyimpan...' : 'Simpan'}
+              {mutation.isPending ? t('common.saving') : t('common.save')}
             </button>
           </form>
         </Sheet>

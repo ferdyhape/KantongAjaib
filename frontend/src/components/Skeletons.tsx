@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import Icon from './Icon'
 
 /* Kerangka pemuatan: memakai kelas layout asli tiap halaman supaya bentuknya sama persis dengan konten. */
@@ -7,9 +8,10 @@ const Bar = ({ w = 60, thin = false }: { w?: 20 | 30 | 40 | 60 | 70 | 90; thin?:
   <span className={`skel-bar w${w}${thin ? ' thin' : ''}`} />
 )
 
-function Root({ label = 'Memuat', children }: { label?: string; children: ReactNode }) {
+function Root({ label, children }: { label?: string; children: ReactNode }) {
+  const { t } = useTranslation()
   return (
-    <div className="skel-page" role="status" aria-busy="true" aria-label={label}>
+    <div className="skel-page" role="status" aria-busy="true" aria-label={label ?? t('common.loading')}>
       {children}
     </div>
   )
@@ -128,11 +130,13 @@ function SkGroup({ n }: { n: number }) {
 }
 
 export function HomePocketsSkeleton() {
-  return <div aria-busy="true" aria-label="Memuat kantong"><SkRows n={10} link /></div>
+  const { t } = useTranslation()
+  return <div aria-busy="true" aria-label={t('skeleton.pockets')}><SkRows n={10} link /></div>
 }
 
 export function PocketListSkeleton() {
-  return <div aria-busy="true" aria-label="Memuat kebutuhan"><SkRows n={12} /></div>
+  const { t } = useTranslation()
+  return <div aria-busy="true" aria-label={t('skeleton.needs')}><SkRows n={12} /></div>
 }
 
 export function SavingsSkeleton() {
@@ -182,8 +186,9 @@ export function PeriodCloseSkeleton() {
 }
 
 export function ReportsSkeleton() {
+  const { t } = useTranslation()
   return (
-    <Root label="Memuat laporan">
+    <Root label={t('skeleton.reports')}>
       <div className="card skel-card" aria-hidden="true"><Bar w={30} thin /><span className="skeleton skel-field" /></div>
       <SkSection n={10} />
     </Root>
@@ -254,9 +259,10 @@ export function TxnListSkeleton() {
 
 /** Halaman masuk: merek di tengah, lalu kartu form (judul, dua kolom, tombol). */
 export function AuthSkeleton() {
+  const { t } = useTranslation()
   return (
     <main className="auth">
-      <div className="auth-box" role="status" aria-busy="true" aria-label="Memuat">
+      <div className="auth-box" role="status" aria-busy="true" aria-label={t('common.loading')}>
         <section className="auth-hero" aria-hidden="true">
           <div className="auth-brand">
             <span className="skeleton skel-mark" />

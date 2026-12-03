@@ -1,24 +1,25 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiError, type Reminder } from '@/api/api'
 import { Sheet } from '@/components/ui'
+import { dayLabel } from '@/lib/format'
 import { rp } from '@/lib/money'
 import Icon from '@/components/Icon'
 import { categoryPalette, tone } from '@/lib/theme'
 
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
-
 function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder; busy: boolean; onGo: () => void; onCancel: () => void }) {
+  const { t } = useTranslation()
   return (
-    <Sheet title="Ingat tagihanmu" onClose={onCancel}>
+    <Sheet title={t('reminder.title')} onClose={onCancel}>
       <div className="sheet-form">
-        <p className="hint">Tindakan ini membuat saldo Dompet Utama lebih kecil dari dana tagihan.</p>
+        <p className="hint">{t('reminder.hint')}</p>
         <dl className="detail">
-          <dt>Dana tagihan</dt>
+          <dt>{t('reminder.fund')}</dt>
           <dd>{rp(reminder.fund)}</dd>
-          <dt>Saldo sekarang</dt>
+          <dt>{t('reminder.balance')}</dt>
           <dd>{rp(reminder.balance)}</dd>
-          <dt>Saldo sesudahnya</dt>
+          <dt>{t('reminder.after')}</dt>
           <dd>{rp(reminder.after)}</dd>
         </dl>
         <ul className="rows">
@@ -28,13 +29,13 @@ function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder;
               <span className="row-main">
                 <strong>{b.name}</strong>
               </span>
-              <span className="row-val">{dayLabel(b.due_on)}</span>
+              <span className="row-val">{dayLabel(b.due_on, { shortMonth: true })}</span>
               {b.estimate && <b className="row-amt">{rp(b.estimate)}</b>}
             </li>
           ))}
         </ul>
-        <button type="button" className="btn wide" aria-busy={busy} disabled={busy} onClick={onGo}>Lanjutkan</button>
-        <button type="button" className="btn wide soft" onClick={onCancel}>Ubah tindakan</button>
+        <button type="button" className="btn wide" aria-busy={busy} disabled={busy} onClick={onGo}>{t('reminder.proceed')}</button>
+        <button type="button" className="btn wide soft" onClick={onCancel}>{t('reminder.change')}</button>
       </div>
     </Sheet>
   )

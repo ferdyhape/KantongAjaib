@@ -18,7 +18,7 @@ const ENUM_CONTRACT = [
     'allotment_source' => ['blank', 'copy', 'template'],
     'transaction_type' => ['token', 'income', 'expense', 'transfer'],
     'log_event' => ['allotment', 'transfer', 'expense', 'income', 'use_token', 'change', 'reversal', 'repayment', 'shortfall_close'],
-    // Tidak ditulis kode app saat ini (hanya seeder/data), tetapi punya label di LogList.tsx.
+    // Tidak ditulis kode app saat ini (hanya seeder/data), tetapi punya label di katalog i18n (log.events).
     'log_event_legacy' => ['opening_balance'],
     'verdict' => ['under_budget', 'over_budget', 'on_budget'],
     'notif_mode' => ['off', 'app', 'email'],
@@ -69,8 +69,9 @@ it('memakai di backend hanya nilai yang ada di kontrak (event log dan jenis kant
 
 it('memberi label di LogList.tsx untuk setiap event log, termasuk event warisan', function () {
     $tsx = file_get_contents(base_path('../frontend/src/features/log/LogList.tsx'));
+    $events = json_decode(file_get_contents(base_path('../frontend/src/i18n/locales/id.json')), true)['log']['events'];
     foreach (array_merge(ENUM_CONTRACT['log_event'], ENUM_CONTRACT['log_event_legacy']) as $event) {
-        expect($tsx)->toMatch('/\b'.$event.'\s*:/');
+        expect($events)->toHaveKey($event);
     }
     foreach (array_keys(PocketLogVocab::EVENTS) as $old) {
         expect($tsx)->toContain($old); // pemetaan baca untuk baris log lama

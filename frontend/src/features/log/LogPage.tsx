@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { fetchLogPage, fetchPockets } from '@/api/api'
 import { normalizeKind } from '@/features/pockets/pocketGroups'
-import LogList, { eventLabel } from './LogList'
+import LogList, { EVENT_KEYS } from './LogList'
 import { PocketListSkeleton } from '@/components/Skeletons'
 import { EmptyState, ErrorState, FilterSheet, MonthStepper, PageTitle, SelectField } from '@/components/ui'
 
 
 /** Log perpindahan: seluruh mutasi antarkantong, kronologis, dengan filter kantong, jenis, dan bulan. Filter disimpan di URL. */
 export default function LogPage() {
+  const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
   const [page, setPage] = useState(1)
   const pocketId = Number(params.get('pocket_id')) || undefined
@@ -42,47 +44,47 @@ export default function LogPage() {
 
   return (
     <>
-      <PageTitle title="Log perpindahan" hint="Perpindahan uang antar kantong" />
-      <section className="filters log-filters" aria-label="Saring log">
+      <PageTitle title={t('nav.log')} hint={t('log.hint')} />
+      <section className="filters log-filters" aria-label={t('log.filterLabel')}>
         <FilterSheet count={[pocketId !== undefined || kind !== '', event !== '', period !== ''].filter(Boolean).length} onReset={reset}>
-        <SelectField label="Kantong" value={kind ? '' : pocketId ?? ''} onChange={(e) => set('pocket_id', e.target.value)}>
-          <option value="">Semua kantong</option>
+        <SelectField label={t('nav.pocket')} value={kind ? '' : pocketId ?? ''} onChange={(e) => set('pocket_id', e.target.value)}>
+          <option value="">{t('log.allPockets')}</option>
           {(pockets.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </SelectField>
-        <SelectField label="Jenis" value={event} onChange={(e) => set('event', e.target.value)}>
-          <option value="">Semua jenis</option>
-          {Object.entries(eventLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        <SelectField label={t('log.kindLabel')} value={event} onChange={(e) => set('event', e.target.value)}>
+          <option value="">{t('log.allKinds')}</option>
+          {EVENT_KEYS.map((k) => <option key={k} value={k}>{t(`log.events.${k}`)}</option>)}
         </SelectField>
-        <MonthStepper label="Bulan" allLabel="Semua bulan" value={period} onChange={(v) => set('period', v)} />
+        <MonthStepper label={t('log.monthLabel')} allLabel={t('log.allMonths')} value={period} onChange={(v) => set('period', v)} />
         </FilterSheet>
       </section>
       {active && (
         <div className="active-filters">
-          <button type="button" className="chip-btn reset" onClick={reset}>Hapus semua filter</button>
+          <button type="button" className="chip-btn reset" onClick={reset}>{t('ui.filter.clearAll')}</button>
         </div>
       )}
-      <section aria-label="Daftar log" className="section-group" data-busy={isFetching ? '' : undefined}>
+      <section aria-label={t('log.listLabel')} className="section-group" data-busy={isFetching ? '' : undefined}>
         {isPending ? (
           <PocketListSkeleton />
         ) : isError ? (
           <ErrorState onRetry={() => refetch()} retrying={isFetching} />
         ) : items.length === 0 ? (
           active ? (
-            <EmptyState icon="clock" title="Tidak ada log yang cocok" hint="Ubah atau hapus filter untuk melihat lebih banyak.">
-              <button type="button" className="btn soft" onClick={reset}>Reset filter</button>
+            <EmptyState icon="clock" title={t('log.noMatchTitle')} hint={t('log.noMatchHint')}>
+              <button type="button" className="btn soft" onClick={reset}>{t('log.resetFilter')}</button>
             </EmptyState>
           ) : (
-            <EmptyState icon="clock" title="Belum ada log" hint="Perpindahan uang antar kantong akan tercatat di sini." />
+            <EmptyState icon="clock" title={t('log.noneTitle')} hint={t('log.noneHint')} />
           )
         ) : (
           <LogList key={`${page}-${pocketId}-${kind}-${event}-${period}`} items={items} />
         )}
       </section>
       {last > 1 && (
-        <nav className="pager" aria-label="Halaman log">
-          <button type="button" className="btn small soft" disabled={page <= 1} onClick={() => go(page - 1)}>Sebelumnya</button>
+        <nav className="pager" aria-label={t('log.pagerLabel')}>
+          <button type="button" className="btn small soft" disabled={page <= 1} onClick={() => go(page - 1)}>{t('common.previous')}</button>
           <span className="hint">{page} / {last}</span>
-          <button type="button" className="btn small soft" disabled={page >= last} onClick={() => go(page + 1)}>Berikutnya</button>
+          <button type="button" className="btn small soft" disabled={page >= last} onClick={() => go(page + 1)}>{t('common.next')}</button>
         </nav>
       )}
     </>

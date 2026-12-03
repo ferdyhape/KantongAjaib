@@ -1,4 +1,5 @@
-import { errorText } from './errorMessages'
+import i18n from '@/i18n'
+import { errorText } from '@/i18n/apiText'
 
 export type Health = { status: string }
 export type User = { id: number; name: string; email: string; can_backup: boolean }
@@ -109,10 +110,10 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
     const text = errorText(data.code, data.params)
-    // Teks Indonesia sementara dari kode (sampai R6); 422 menimpa tiap pesan kolom agar tampilan tidak berubah.
+    // Teks dari katalog i18n berdasarkan kode; 422 menimpa tiap pesan kolom agar tampilan tidak berubah.
     const errors: Record<string, string[]> | undefined =
       text && data.errors ? Object.fromEntries(Object.keys(data.errors).map((f) => [f, [text]])) : data.errors
-    throw new ApiError(res.status, text ?? data.message ?? `Server menjawab ${res.status}`, errors, data.reminder, data.code)
+    throw new ApiError(res.status, text ?? data.message ?? i18n.t('errors.httpStatus', { status: res.status }), errors, data.reminder, data.code)
   }
   return res.json()
 }
