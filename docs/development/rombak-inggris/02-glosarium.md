@@ -1,0 +1,82 @@
+# 02 — Glosarium ID → EN
+
+**Status:** istilah domain **disetujui** (D1: Shortfall, Leftover, Bucket). Bagian bertanda *(usulan)* belum dikonfirmasi. Tidak ada kode berubah sebelum fase R3. Kunci enum: `snake_case` huruf kecil. ✓ = sudah Inggris di kode. Cakupan lengkap nilai ada di [audit A/B/C](audit/).
+
+## Konsep inti
+
+| Indonesia | Inggris (UI) | Kunci kode | Catatan |
+| --- | --- | --- | --- |
+| Kantong | Pocket | `pocket` ✓ | |
+| Dompet Utama | Main Wallet | `main` | `pockets.kind` utama → main |
+| Kantong Token | Token Pocket | `token` ✓ | |
+| Kantong Tekor | Shortfall Pocket | `shortfall` | disetujui D1 |
+| Kantong Sisa | Leftover Pocket | `leftover` | disetujui D1 |
+| Tabungan | Savings | `savings` | |
+| Pecahan | Bucket | `bucket` | disetujui D1 |
+| Kebutuhan | Need | `need` ✓ | |
+| Jatah | Allotment | `allotment` ✓ | |
+| Tutup Bulan | Close period | `period_closing` ✓ | |
+| Pinjaman | Loan | `loan` ✓ | |
+| Tagihan | Bill | `bill` ✓ | |
+| Kembalian | Change | `change` ✓ | |
+| Tekor | Shortfall | `shortfall` | |
+| Susulan | Backdated | `backdated` | |
+| Laporan / Pengaturan / Notifikasi / Cadangan | Reports / Settings / Notifications / Backup | ✓ | |
+
+## Nilai enum tersimpan
+
+| Kolom | Dulu | Usulan |
+| --- | --- | --- |
+| `transactions.type`, `categories.kind` | masuk/keluar/pindah | `income`/`expense`/`transfer` |
+| `pockets.kind` | utama, token, tekor, sisa, tabungan | `main`, `token`, `shortfall`, `leftover`, `savings` |
+| `needs.type` | tetap/fleksibel | `fixed`/`flexible` |
+| `needs.pay_method` | langsung/token | `direct`/`token` |
+| `needs.threshold_unit` | token/rupiah | `token`/`amount` |
+| `allotments.source` | nol/salin/template | `blank`/`copy`/`template` |
+| `allotment_items.kind` | token/tabungan | `token`/`savings` |
+| `categories.system_key` | gaji, saldo_awal, nabung, other | `salary`, `opening_balance`, `savings_deposit`, `other` |
+| notif. mode | mati/app/email | `off`/`app`/`email` |
+
+## Jenis notifikasi
+
+| Dulu | Usulan |
+| --- | --- |
+| `pinjaman_belum_lunas` | `loan_outstanding` |
+| `jatuh_tempo` | `bill_due` |
+| `jatah_belum_dibuat` | `allotment_missing` |
+| `kantong_sisa_menumpuk` | `leftover_accumulating` |
+| `sisa_menalangi_tekor` | `leftover_covering_shortfall` |
+| `utama_rendah` | `main_balance_low` |
+| `tutup_bulan` | `period_close_due` |
+| `gaji` | `salary_reminder` |
+
+## Nilai tambahan hasil audit *(usulan)*
+
+| Sumber | Dulu → Usulan |
+| --- | --- |
+| `pocket_logs.event` | saldo_awal→`opening_balance`, pindah→`transfer`, kembalian→`change`, keluar→`expense`, jatah→`allotment`, tutup_kekurangan→`shortfall_close`, pembalik→`reversal` (daftar penuh di audit B) |
+| `flags` kunci | saran→`suggestion` (diterima→`accepted`, dipilih_sendiri→`self_selected`), talangan→`covered`, bukan_dari_jatah→`not_from_allotment`, token_tambahan→`extra_token`, pinjaman→`loan`, minus→`negative`, susulan→`backdated`, tanggal_asli→`original_date`, reminder_tagihan→`bill_reminder` |
+| `needs.freq_unit` | hari/minggu/bulan → `day`/`week`/`month` |
+| Verdict laporan | hemat/boros/pas → `under_budget`/`over_budget`/`on_budget` |
+| Notifikasi | `token_habis`→`token_depleted`; grup `biaya_tetap`→`fixed_costs` |
+| Potret JSON | kembalian→`change`, tekor_used→`shortfall_used`, pecahan_utama→`main_buckets`, utama_split→`main_split`, catatan→`note` |
+| Kunci API | utama_balance→`main_balance`, from_utama→`from_main`, jatah_tokens→`allotment_tokens` |
+| 7 kategori seed | diberi `system_key` baru (D13) |
+
+## Format tampilan (D10, D11)
+- Angka: ID `Rp 1.250.000`, EN `Rp 1,250,000`.
+- Ringkas: ID `rb/jt/M`, EN `K/M/B`.
+- `parseNominal` per bahasa dan diuji (D12, default saya).
+
+## Route frontend (semua dengan redirect dari yang lama)
+
+`/daftar→/register`, `/verifikasi→/verify-email`, `/lupa→/forgot-password`, `/atur-ulang→/reset-password`, `/kantong/:kind→/pockets/:kind`, `/jatah→/allotment`, `/tabungan→/savings`, `/riwayat→/history`, `/kebutuhan→/needs`, `/tagihan→/bills`, `/tutup-bulan→/period-close`, `/laporan→/reports`, `/cari→/search`, `/riwayat-periode→/period-history`, `/pengaturan→/settings`, `/notifikasi→/notifications`. `/` dan `/log` tetap.
+
+## Query param
+`bayar→pay`, `catat→record`, `kembalikan→repay`, `pindah→transfer`, `tarik→withdraw`.
+
+## Komponen
+`Beranda→HomePage`, `JatahPage→AllotmentPage`, `KantongPage→PocketPage`, `KebutuhanPage→NeedsPage`, `KebutuhanDetailPage→NeedDetailPage`, `TagihanPage→BillsPage`, `TutupBulanPage→PeriodClosePage`, `LaporanPage→ReportsPage`, `RiwayatPage→HistoryPage`, `RiwayatPeriodePage→PeriodHistoryPage`, `TabunganPage→SavingsPage`, `NotifikasiPage→NotificationsPage`, `CatatSheet→RecordSheet`, `nominal.ts→amountInput.ts`, `kantongGroups.ts→pocketGroups.ts`.
+
+## Kolom
+`user_settings.kantong_sisa_threshold→leftover_threshold`, `needs.is_tekor→is_shortfall`.
