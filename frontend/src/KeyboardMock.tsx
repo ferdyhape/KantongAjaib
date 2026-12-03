@@ -30,10 +30,12 @@ export default function KeyboardMock() {
   useEffect(() => {
     let t: number | undefined
     const on = (e: FocusEvent) => { window.clearTimeout(t); if (isTextField(e.target)) setOpen(true) }
+    const tap = (e: Event) => { if (isTextField(e.target)) setOpen(true) }
     const off = () => { t = window.setTimeout(() => { if (!isTextField(document.activeElement)) setOpen(false) }, 80) }
     document.addEventListener('focusin', on)
+    document.addEventListener('click', tap, true)
     document.addEventListener('focusout', off)
-    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); window.clearTimeout(t) }
+    return () => { document.removeEventListener('focusin', on); document.removeEventListener('click', tap, true); document.removeEventListener('focusout', off); window.clearTimeout(t) }
   }, [])
   useEffect(() => {
     mockHeight = open ? Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb-mock-h')) || 0 : 0
@@ -43,7 +45,7 @@ export default function KeyboardMock() {
   if (!open) return null
   return (
     <div className="kb-mock" aria-hidden="true" onMouseDown={(e) => e.preventDefault()} onTouchStart={(e) => e.preventDefault()}>
-      <div className="kb-mock-bar"><span>Mockup keyboard (?kb=0 untuk mematikan)</span></div>
+      <div className="kb-mock-bar"><span>Mockup keyboard (?kb=0 untuk mematikan)</span><button type="button" className="kb-mock-hide" onClick={() => setOpen(false)}>Sembunyikan</button></div>
       {ROWS.map((r) => (
         <div key={r} className="kb-mock-row">{[...r].map((k) => <kbd key={k}>{k}</kbd>)}</div>
       ))}

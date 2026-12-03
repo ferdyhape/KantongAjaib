@@ -48,7 +48,7 @@ Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa
 - **Bentuk**: `--r-card` 16 untuk kartu, `--r-ctl` 12 untuk kontrol, `--r-md` 14, `--r-lg` 20 untuk panel sorotan, `--r-sheet` 24, `--r-pill` untuk chip. Satu keputusan, dipakai di mana-mana.
 - **Lapisan (z-index)**: `--z-fab` 5, `--z-topbar` 6, `--z-nav` 7, `--z-sheet` 50, `--z-toast` 60, `--z-picker` 70. Dilarang memakai angka z-index mentah (kecuali 1 untuk isi dalam ornamen).
 - **Sentuhan**: target minimal 44px.
-- **Zona jempol**: kontrol yang disentuh saat mengetik atau memilih (kolom cari, tombol tutup, aksi utama sheet) ditaruh di bagian bawah, bukan di atas. Pemilih bercari memakai tinggi tetap `--picker-h`, daftar di atas, kolom cari dan tombol tutup di bawah.
+- **Zona jempol**: kontrol yang disentuh saat mengetik atau memilih (kolom cari, tombol tutup, aksi utama sheet) ditaruh di bagian bawah, bukan di atas. Pemilih bercari: daftar di atas, kolom cari dan tombol tutup di bawah; penuh ke atas selagi kolom cari belum diketuk, lalu mengikuti isi dan menempel di atas keyboard saat keyboard terbuka.
 - **Ikon**: belum diputuskan; ikon dan warna kebutuhan menyusul bersama data master (#38).
 
 ## 4. Komponen Inti
@@ -124,7 +124,7 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 ### Isian (#126)
 - Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
 - Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: ikon + pesan di bawah field; nonaktif: redup.
-- Select dengan lebih dari 7 opsi dibuka sebagai lembar pilihan berkolom cari (SelectField/PickerSheet); daftar pendek tetap select bawaan. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
+- Select selalu dibuka sebagai lembar pilihan (SelectField/PickerSheet), gayanya sama: kartu melayang di atas scrim, tutup di zona jempol. Kolom cari hanya muncul bila opsi lebih dari 7; daftar pendek berukuran sesuai isi. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
 - Kolom cari (`type=search`) punya tombol hapus isi.
 
 ### Cara memeriksa (wajib sebelum menyatakan selesai)

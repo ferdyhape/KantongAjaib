@@ -143,7 +143,7 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
       onClose()
     }
     window.addEventListener('keydown', onKey, true)
-    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' })
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'center' })
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
@@ -166,10 +166,9 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
   const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
   return createPortal(
     <div className="sheet-back picker-back" ref={backRef} onClick={onClose}>
-      <div className={`sheet picker${search ? ' has-search' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div className={      `sheet picker floating${search ? ' has-search' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          {!search && <button type="button" className="round small" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>}
         </div>
         <ul className="picker-list" role="listbox" aria-label={title} ref={listRef}>
           {shown.map((o) => (
@@ -182,15 +181,15 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
           ))}
           {shown.length === 0 && <li className="picker-empty">Tidak ada yang cocok.</li>}
         </ul>
-        {search && (
-          <div className="picker-foot">
+        <div className="picker-foot">
+          {search && (
             <div className="picker-search">
               <Icon name="search" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label={`Cari ${title}`} autoFocus />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label={`Cari ${title}`} />
             </div>
-            <button type="button" className="round" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
-          </div>
-        )}
+          )}
+          <button type="button" className="round" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
+        </div>
       </div>
     </div>,
     document.body,
@@ -200,14 +199,6 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
 export function SelectField({ label, hint, error, children, sheet, ...rest }: Omit<FieldProps, 'prefix'> & SelectHTMLAttributes<HTMLSelectElement> & { sheet?: boolean }) {
   const [open, setOpen] = useState(false)
   const options = readOptions(children)
-  const usePicker = sheet || options.length > 7
-  if (!usePicker) {
-    return (
-      <FieldShell label={label} hint={hint} error={error}>
-        <select {...rest}>{children}</select>
-      </FieldShell>
-    )
-  }
   const current = options.find((o) => o.value === String(rest.value ?? ''))
   const pick = (v: string) => rest.onChange?.({ target: { value: v }, currentTarget: { value: v } } as unknown as ChangeEvent<HTMLSelectElement>)
   return (

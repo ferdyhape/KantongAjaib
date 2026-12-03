@@ -87,7 +87,6 @@
   --z-kb-mock: 80; /* hanya alat dev: mockup keyboard (?kb=1) */
   --kb-mock-h: 280px; /* tinggi keyboard Android tipikal untuk mockup dev */
   --touch-min: 44px; /* area sentuh minimum (a11y) untuk tombol bulat */
-  --picker-h: 62dvh; /* tinggi tetap pemilih bercari, agar tidak menyusut saat hasil menyempit; kolom cari dan tutup di bawah (zona jempol) */
   /* Prinsip: induk ringkas, detail lengkap (#137). Ukuran berulang wajib token di sini, bukan angka mentah di index.css. */
   --nav-h: 60px;
   --fld-h: 62px;
@@ -102,6 +101,9 @@
   --tint-warm: #fde7e4;
   --on-accent: #ffffff;
   --scrim: rgba(20, 22, 50, 0.45);
+  --on-scrim: #ffffff; /* teks yang langsung di atas scrim (pemilih tanpa lembar) */
+  --scrim-strong: rgba(20, 22, 50, 0.78); /* scrim pekat: isi di belakang pemilih tidak mengganggu */
+  --blur-scrim: 6px;
   --glass-on-accent: rgba(255, 255, 255, 0.2);
   --shadow-up: 0 -6px 20px rgba(60, 64, 160, 0.08);
   --shadow-float: 0 8px 20px rgba(63, 67, 201, 0.35);

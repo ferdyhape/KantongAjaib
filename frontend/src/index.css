@@ -1920,19 +1920,32 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .fld:has(input:read-only:not([type='date'])) { background: transparent; border-color: var(--line); }
 .picker-back { z-index: var(--z-picker); padding-bottom: var(--kb, 0px); }
 .picker { max-height: 80vh; display: flex; flex-direction: column; }
-/* Dengan kolom cari, tinggi pemilih tetap (--picker-h): hasil menyempit tidak menggeser apa pun */
-.picker.has-search { height: min(var(--picker-h), 100%); }
+/* Tanpa keyboard (kolom cari belum diketuk): pemilih penuh ke atas; dengan keyboard ia mengikuti isi (aturan di bawah) */
+.picker.has-search { height: 100%; max-height: 100%; }
 /* Keyboard terbuka: lembar lebih ringkas (proporsi dari ruang tersisa), tetap tepat di atas keyboard */
 .picker-back[data-kb] .picker.has-search { height: auto; max-height: 100%; }
 /* Mockup keyboard Android (alat dev, ?kb=1) */
 .kb-mock { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-kb-mock); height: var(--kb-mock-h); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-1); background: var(--ink); color: var(--surface); user-select: none; }
-.kb-mock-bar { text-align: center; font-size: var(--fs-s); opacity: .6; }
+.kb-mock-bar { position: relative; text-align: center; font-size: var(--fs-s); opacity: .6; }
+.kb-mock-hide { position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 0; border-radius: var(--r-pill); padding: var(--sp-1) var(--sp-3); background: var(--ink-2); color: inherit; font: inherit; cursor: pointer; }
 .kb-mock-row { flex: 1; display: flex; justify-content: center; gap: var(--sp-1); }
 .kb-mock kbd { flex: 1; max-width: 9%; display: flex; align-items: center; justify-content: center; border-radius: var(--r-ctl); background: var(--ink-2); font: var(--fw-regular) var(--fs-m) var(--font); }
 .kb-mock kbd.wide { flex: 2; max-width: none; }
 .kb-mock kbd.space { flex: 5; max-width: none; }
 .picker-foot { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
 .picker-foot .picker-search { flex: 1; min-width: 0; margin-bottom: 0; }
+.picker-foot .round { margin-left: auto; }
+/* Pemilih tanpa lembar putih: pilihan, kolom cari, dan tutup mengambang di atas scrim */
+.picker-back:has(.floating) { background: var(--scrim-strong); backdrop-filter: blur(var(--blur-scrim)); }
+.picker.floating { background: transparent; overflow: visible; padding: var(--sp-4) var(--sp-4) var(--sp-3); gap: var(--sp-3); }
+.picker.floating .picker-list { scrollbar-width: none; }
+.picker.floating .sheet-head h2 { color: var(--on-scrim); }
+.picker.floating .picker-list { display: grid; align-content: start; gap: var(--sp-2); padding: 0 0 var(--sp-2); }
+.picker.floating .picker-list button { padding: var(--sp-2) var(--sp-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.picker.floating .picker-list [aria-selected='true'] button { background: var(--accent); color: var(--on-accent); }
+.picker.floating .picker-empty { color: var(--on-scrim); }
+.picker.floating .picker-search { background: var(--surface); border-radius: var(--r-pill); box-shadow: var(--shadow-card); }
+.picker.floating .picker-foot .round { background: var(--surface); box-shadow: var(--shadow-card); }
 /* Ringkasan baca-saja (mis. sheet Bayar tagihan) */
 .kv { margin: 0; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-ctl); background: var(--surface-2); }
 .kv > div { display: flex; justify-content: space-between; gap: var(--sp-3); min-width: 0; }
