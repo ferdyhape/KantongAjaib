@@ -64,6 +64,33 @@ function needPocket(int $needId): int
     return collect(test()->getJson('/api/pockets')->json())->firstWhere('need_id', $needId)['id'];
 }
 
+/** Bandingkan data dengan fixture golden; tulis ulang bila belum ada atau UPDATE_GOLDEN=1. */
+function assertGolden(string $name, array $actual): void
+{
+    $file = __DIR__.'/Fixtures/golden/'.$name.'.json';
+    $json = json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
+    if (! file_exists($file) || getenv('UPDATE_GOLDEN')) {
+        @mkdir(dirname($file), 0777, true);
+        file_put_contents($file, $json);
+    }
+    expect($json)->toBe(file_get_contents($file));
+}
+
+/** Ambil banyak endpoint GET menjadi satu larik status + isi (CSV sebagai teks). */
+function fetchEndpoints(array $urls): array
+{
+    $out = [];
+    foreach ($urls as $url) {
+        $res = test()->getJson($url);
+        $body = str_contains((string) $res->headers->get('content-type'), 'json')
+            ? $res->json()
+            : ($res->baseResponse instanceof \Symfony\Component\HttpFoundation\StreamedResponse ? $res->streamedContent() : $res->getContent());
+        $out[$url] = ['status' => $res->getStatusCode(), 'body' => $body];
+    }
+
+    return $out;
+}
+
 /** Siapkan akun: Dompet Utama terisi, satu kebutuhan Makan 20.000 dengan jatah $tokens token yang sudah disetujui. */
 function jatahSiap(User $user, string $utama = '1000000.00', int $tokens = 5): array
 {
