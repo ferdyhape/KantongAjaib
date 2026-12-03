@@ -6,7 +6,7 @@ use App\Models\Need;
 use App\Models\AllotmentItem;
 use App\Models\Pocket;
 use App\Models\Transaction;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
 use Carbon\Carbon;
@@ -18,7 +18,7 @@ class NeedController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        AkunDefaults::ensure($request->user());
+        AccountDefaults::ensure($request->user());
 
         $needs = $request->user()->needs()->orderBy('sort_order')->orderBy('id')->get();
 
@@ -29,15 +29,15 @@ class NeedController extends Controller
     {
         $user = $request->user();
         $data = $this->validated($request);
-        $tekor = (bool) ($data['is_shortfall'] ?? false);
+        $shortfall = (bool) ($data['is_shortfall'] ?? false);
         unset($data['is_shortfall']);
 
-        $need = DB::transaction(function () use ($user, $data, $tekor) {
+        $need = DB::transaction(function () use ($user, $data, $shortfall) {
             $need = new Need($data);
-            $need->is_shortfall = $tekor;
+            $need->is_shortfall = $shortfall;
             $user->needs()->save($need);
             $user->pockets()->save(new Pocket([
-                'kind' => $tekor ? 'shortfall' : 'token',
+                'kind' => $shortfall ? 'shortfall' : 'token',
                 'name' => $need->name,
                 'need_id' => $need->id,
             ]));

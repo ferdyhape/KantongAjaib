@@ -95,7 +95,7 @@ class TransactionController extends Controller
         $tx = DB::transaction(function () use ($user, $request, $data) {
             $calc = $this->calculate($user, $data);
             $sources = $this->checkedSources($user, $calc, $data['sources'] ?? []);
-            $calc['bill_flags'] = BillFund::guard($user, $request, $this->utamaReduction($calc, $sources));
+            $calc['bill_flags'] = BillFund::guard($user, $request, $this->mainReduction($calc, $sources));
 
             return $this->persist($user, $calc, $sources);
         });
@@ -203,13 +203,13 @@ class TransactionController extends Controller
             $n = (int) $data['tokens'];
             $used = min($n, $remaining);
             $paid = round((float) $data['paid'], 2);
-            $fromJatah = round($used * $value, 2);
+            $fromAllotment = round($used * $value, 2);
 
             $calc = array_merge($calc, [
                 'need' => $need, 'pocket' => $pocket, 'tokens' => $n, 'used_tokens' => $used, 'extra_tokens' => $n - $used,
-                'amount' => round($n * $value, 2), 'paid' => $paid, 'from_jatah' => $fromJatah,
-                'change' => max(0.0, round($fromJatah - $paid, 2)),
-                'shortfall' => max(0.0, round($paid - $fromJatah, 2)),
+                'amount' => round($n * $value, 2), 'paid' => $paid, 'from_jatah' => $fromAllotment,
+                'change' => max(0.0, round($fromAllotment - $paid, 2)),
+                'shortfall' => max(0.0, round($paid - $fromAllotment, 2)),
                 'include_utama' => true,
             ]);
 
@@ -231,9 +231,9 @@ class TransactionController extends Controller
                 $calc['need'] = $need;
                 $calc['category'] = $user->categories()->find($need->category_id);
             }
-            $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
-            $calc['pocket'] = $utama;
-            $calc['from_main'] = min($amount, max(0.0, PocketBalance::of($user->id, $utama->id)));
+            $main = $user->pockets()->where('kind', 'main')->firstOrFail();
+            $calc['pocket'] = $main;
+            $calc['from_main'] = min($amount, max(0.0, PocketBalance::of($user->id, $main->id)));
             $calc['shortfall'] = round($amount - $calc['from_main'], 2);
         } elseif ($type === 'income') {
             $calc['pocket'] = $user->pockets()->where('kind', 'main')->firstOrFail();
@@ -381,14 +381,14 @@ class TransactionController extends Controller
 
         switch ($c['type']) {
             case 'token':
-                $paidFromJatah = min($c['from_jatah'], $c['paid']);
-                if ($paidFromJatah > 0) {
-                    $log(['event' => 'use_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromJatah,
+                $paidFromAllotment = min($c['from_jatah'], $c['paid']);
+                if ($paidFromAllotment > 0) {
+                    $log(['event' => 'use_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromAllotment,
                         'reason' => 'Pakai token', 'reason_detail' => $tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
                 }
                 if ($c['change'] > 0) {
-                    $sisa = $user->pockets()->where('kind', 'leftover')->firstOrFail();
-                    $log(['event' => 'change', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $sisa->id, 'amount' => $c['change'],
+                    $leftover = $user->pockets()->where('kind', 'leftover')->firstOrFail();
+                    $log(['event' => 'change', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $leftover->id, 'amount' => $c['change'],
                         'reason' => 'Kembalian', 'reason_detail' => $tx->title, 'reference' => $c['need']->name]);
                 }
                 break;
@@ -427,7 +427,7 @@ class TransactionController extends Controller
     }
 
     /** Uang yang akan keluar dari Dompet Utama; pembayaran tagihan itu sendiri tidak memicu reminder. */
-    private function utamaReduction(array $c, array $sources): float
+    private function mainReduction(array $c, array $sources): float
     {
         $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'main')->sum('amount');
         return match ($c['type']) {

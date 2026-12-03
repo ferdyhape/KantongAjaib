@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -68,10 +68,10 @@ class StressSeeder extends DemoSeeder
         $user = User::create(['name' => 'Pemilik Beban Uji', 'email' => 'stress@kantongajaib.test', 'password' => 'password']);
         $user->forceFill(['email_verified_at' => now()])->save();
         $user->settings()->create();
-        AkunDefaults::ensure($user);
+        AccountDefaults::ensure($user);
         Sanctum::actingAs($user);
 
-        $utama = collect($this->api('GET', '/api/pockets'))->firstWhere('kind', 'main')['id'];
+        $main = collect($this->api('GET', '/api/pockets'))->firstWhere('kind', 'main')['id'];
         $cats = collect($this->api('GET', '/api/categories'))->pluck('id', 'name');
         foreach (['Zakat', 'Hobi', 'Pendidikan', 'Kesehatan', 'Hewan peliharaan', 'Langganan streaming dan aplikasi digital bulanan keluarga besar dan teman-teman', 'Bensin', 'Hadiah', 'Anak', 'Servis'] as $name) {
             if (isset($cats[$name])) {
@@ -79,10 +79,10 @@ class StressSeeder extends DemoSeeder
             }
             $cats[$name] = $this->api('POST', '/api/categories', ['name' => $name, 'kind' => 'expense'])['id'];
         }
-        $keluarCats = $cats->only(['Makan', 'Transport', 'Hiburan', 'Zakat', 'Hobi', 'Pendidikan', 'Kesehatan', 'Bensin', 'Hadiah'])->values()->all();
+        $expenseCats = $cats->only(['Makan', 'Transport', 'Hiburan', 'Zakat', 'Hobi', 'Pendidikan', 'Kesehatan', 'Bensin', 'Hadiah'])->values()->all();
 
         DB::table('pocket_logs')->insert([
-            'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $utama, 'reason' => 'Saldo awal', 'reason_detail' => 'Data uji',
+            'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $main, 'reason' => 'Saldo awal', 'reason_detail' => 'Data uji',
             'amount' => '40000000.00', 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
         ]);
 
@@ -104,9 +104,9 @@ class StressSeeder extends DemoSeeder
         }
         $this->api('POST', '/api/needs', ['name' => 'Sewa apartemen', 'category_id' => $cats['Sewa'], 'token_value' => '1', 'type' => 'fixed', 'pay_method' => 'direct', 'due_day' => 5, 'estimate' => '3500000']);
         $internet = $this->api('POST', '/api/needs', ['name' => 'Internet rumah dan streaming televisi berlangganan paket keluarga super cepat', 'category_id' => $cats['Tagihan'], 'token_value' => '450000', 'type' => 'fixed', 'pay_method' => 'token', 'due_day' => 20])['id'];
-        $listrik = $this->api('POST', '/api/needs', ['name' => 'Listrik', 'category_id' => $cats['Tagihan'], 'token_value' => '600000', 'type' => 'fixed', 'pay_method' => 'token', 'due_day' => 31])['id'];
+        $electricity = $this->api('POST', '/api/needs', ['name' => 'Listrik', 'category_id' => $cats['Tagihan'], 'token_value' => '600000', 'type' => 'fixed', 'pay_method' => 'token', 'due_day' => 31])['id'];
         $this->api('POST', '/api/needs', ['name' => 'Cicilan', 'category_id' => $cats['Tagihan'], 'token_value' => '1', 'type' => 'fixed', 'pay_method' => 'direct', 'due_day' => 1, 'estimate' => '2750000']);
-        $tekor = $this->api('POST', '/api/needs', ['name' => 'Kantong Tekor', 'category_id' => $cats['Tagihan'], 'token_value' => '100000', 'type' => 'flexible', 'is_shortfall' => true])['id'];
+        $shortfall = $this->api('POST', '/api/needs', ['name' => 'Kantong Tekor', 'category_id' => $cats['Tagihan'], 'token_value' => '100000', 'type' => 'flexible', 'is_shortfall' => true])['id'];
 
         $pockets = [];
         foreach ([['Dana Darurat', '30000000', true], ['Liburan', '8000000', false], ['Dana pernikahan dan resepsi keluarga besar di kampung halaman tahun depan', '120000000', false],
@@ -133,7 +133,7 @@ class StressSeeder extends DemoSeeder
                 foreach ($needs as $n) {
                     $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $n['id'], 'tokens' => $n['tokens'] * 5]);
                 }
-                foreach ([$internet => 1, $listrik => 1, $tekor => 3] as $id => $tokens) {
+                foreach ([$internet => 1, $electricity => 1, $shortfall => 3] as $id => $tokens) {
                     $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $id, 'tokens' => $tokens]);
                 }
             }
@@ -153,11 +153,11 @@ class StressSeeder extends DemoSeeder
                     $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $internet, 'tokens' => 1, 'paid' => '450000']);
                 }
                 if ($day === 28) {
-                    $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $listrik, 'tokens' => 1, 'paid' => '587000']);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $electricity, 'tokens' => 1, 'paid' => '587000']);
                 }
                 if ($day % 6 === 0) {
                     $to = $pockets[mt_rand(0, count($pockets) - 1)];
-                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $to, 'amount' => (string) (mt_rand(1, 30) * 50000), 'note' => $this->note()]);
+                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $to, 'amount' => (string) (mt_rand(1, 30) * 50000), 'note' => $this->note()]);
                 }
 
                 $count = mt_rand(3, 7);
@@ -172,7 +172,7 @@ class StressSeeder extends DemoSeeder
                     } elseif ($roll <= 90) {
                         $title = [$this->text(mt_rand(3, 10)), $this->text(mt_rand(30, 60)), $this->text(160), 'Beli', 'Pembelian peralatan rumah tangga'][mt_rand(0, 4)];
                         $tx = $this->attempt('POST', '/api/transactions', ['type' => 'expense', 'title' => ucfirst($title), 'note' => $this->note() ?? ucfirst($title),
-                            'amount' => (string) [2000, 15000, 87500, 340000, 1250000, 450000, 90000][mt_rand(0, 6)], 'category_id' => $keluarCats[mt_rand(0, count($keluarCats) - 1)]]);
+                            'amount' => (string) [2000, 15000, 87500, 340000, 1250000, 450000, 90000][mt_rand(0, 6)], 'category_id' => $expenseCats[mt_rand(0, count($expenseCats) - 1)]]);
                     } else {
                         $title = ['Freelance', 'Bonus', 'Jual laptop lama dan aksesoris beserta tas dan charger bawaan', 'THR'][mt_rand(0, 3)];
                         $tx = $this->attempt('POST', '/api/transactions', ['type' => 'income', 'title' => $title, 'note' => $this->note() ?? $title, 'amount' => (string) mt_rand(1, 40) * 100000]);

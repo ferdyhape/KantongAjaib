@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pocket;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use App\Services\LogPresenter;
 use App\Services\PocketBalance;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +31,7 @@ class PocketController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        AkunDefaults::ensure($user);
+        AccountDefaults::ensure($user);
 
         $in = DB::table('pocket_logs')->where('user_id', $user->id)
             ->selectRaw('to_pocket_id as pocket_id, SUM(amount) as total')->whereNotNull('to_pocket_id')->groupBy('to_pocket_id')

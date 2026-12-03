@@ -1,28 +1,28 @@
 <?php
 
-use App\Mail\KodeVerifikasi;
+use App\Mail\VerificationCode;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 /** Payload pendaftaran valid. */
-function daftar(array $over = []): array
+function registrationPayload(array $over = []): array
 {
     return $over + ['name' => 'Rina', 'email' => 'rina@example.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123'];
 }
 
 /** Kode OTP dari email verifikasi yang terkirim (Mail::fake harus aktif). */
-function kodeTerkirim(): string
+function sentCode(): string
 {
-    Mail::assertSent(KodeVerifikasi::class);
-    $kode = null;
-    Mail::assertSent(KodeVerifikasi::class, function (KodeVerifikasi $m) use (&$kode) {
-        $kode = $m->kode;
+    Mail::assertSent(VerificationCode::class);
+    $code = null;
+    Mail::assertSent(VerificationCode::class, function (VerificationCode $m) use (&$code) {
+        $code = $m->code;
 
         return true;
     });
 
-    return $kode;
+    return $code;
 }
 
 function needPayload(array $over = []): array
@@ -34,17 +34,17 @@ function needPayload(array $over = []): array
 }
 
 /** Isi Dompet Utama lewat log saldo awal; mengembalikan [id utama, id sisa]. */
-function fundUtama(User $user, string $amount = '500000.00'): array
+function fundMain(User $user, string $amount = '500000.00'): array
 {
     $pockets = collect(test()->getJson('/api/pockets')->json());
-    $utama = $pockets->firstWhere('kind', 'main')['id'];
-    $sisa = $pockets->firstWhere('kind', 'leftover')['id'];
+    $main = $pockets->firstWhere('kind', 'main')['id'];
+    $leftover = $pockets->firstWhere('kind', 'leftover')['id'];
     DB::table('pocket_logs')->insert([
-        'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $utama, 'reason' => 'uji',
+        'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $main, 'reason' => 'uji',
         'amount' => $amount, 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now(),
     ]);
 
-    return [$utama, $sisa];
+    return [$main, $leftover];
 }
 
 function balanceOf(int $id): string
@@ -92,17 +92,17 @@ function fetchEndpoints(array $urls): array
 }
 
 /** Siapkan akun: Dompet Utama terisi, satu kebutuhan Makan 20.000 dengan jatah $tokens token yang sudah disetujui. */
-function jatahSiap(User $user, string $utama = '1000000.00', int $tokens = 5): array
+function allotmentReady(User $user, string $main = '1000000.00', int $tokens = 5): array
 {
-    [$u, $sisa] = fundUtama($user, $utama);
-    $makan = makeNeed('Makan harian', '20000');
+    [$u, $leftover] = fundMain($user, $main);
+    $meals = makeNeed('Makan harian', '20000');
     if ($tokens > 0) {
         $a = test()->postJson('/api/allotments', ['source' => 'blank'])->json('allotment');
-        test()->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $makan, 'tokens' => $tokens])->assertOk();
+        test()->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $meals, 'tokens' => $tokens])->assertOk();
         test()->postJson("/api/allotments/{$a['id']}/approve")->assertOk();
     }
 
-    return [$u, $sisa, $makan, needPocket($makan)];
+    return [$u, $leftover, $meals, needPocket($meals)];
 }
 
 function addBalance(User $user, int $pocketId, string $amount): void
@@ -113,7 +113,7 @@ function addBalance(User $user, int $pocketId, string $amount): void
     ]);
 }
 
-function tagihan(string $name, string $day, ?string $estimate, string $method = 'direct'): int
+function makeBill(string $name, string $day, ?string $estimate, string $method = 'direct'): int
 {
     $cat = collect(test()->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'];
     $body = ['name' => $name, 'category_id' => $cat, 'token_value' => $estimate ?? '100000', 'type' => 'fixed', 'pay_method' => $method, 'due_day' => $day];

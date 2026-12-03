@@ -39,13 +39,13 @@ class PeriodClosing
         $next = $start->copy()->addMonthNoOverflow();
         $end = $next->copy()->subDay();
         $unpaid = self::unpaidTokenBills($user, $a->period);
-        $utamaId = $user->pockets()->where('kind', 'main')->value('id');
-        $utama = $utamaId ? PocketBalance::of($user->id, $utamaId) : 0.0;
+        $mainId = $user->pockets()->where('kind', 'main')->value('id');
+        $main = $mainId ? PocketBalance::of($user->id, $mainId) : 0.0;
         $newIncome = self::newPeriodIncome($user, $next);
-        $splittable = max(0.0, round($utama - $newIncome, 2));
+        $splittable = max(0.0, round($main - $newIncome, 2));
 
-        $sisa = $user->pockets()->where('kind', 'leftover')->first();
-        $sisaBalance = $sisa ? PocketBalance::of($user->id, $sisa->id) : 0.0;
+        $leftoverPocket = $user->pockets()->where('kind', 'leftover')->first();
+        $leftoverBalance = $leftoverPocket ? PocketBalance::of($user->id, $leftoverPocket->id) : 0.0;
         $threshold = $user->settings?->leftover_threshold;
 
         $leftover = [];
@@ -64,10 +64,10 @@ class PeriodClosing
             ],
             'unpaid_token_bills' => $unpaid,
             'leftover' => $leftover,
-            'main' => ['balance' => self::m($utama), 'new_income' => self::m($newIncome), 'splittable' => self::m($splittable)],
+            'main' => ['balance' => self::m($main), 'new_income' => self::m($newIncome), 'splittable' => self::m($splittable)],
             'split_targets' => $user->pockets()->whereIn('kind', ['leftover', 'savings'])->whereNull('archived_at')->get(['id', 'name', 'kind'])->all(),
-            'leftover_suggestion' => $threshold !== null && $sisaBalance > (float) $threshold + 0.005
-                ? ['balance' => self::m($sisaBalance), 'threshold' => self::m((float) $threshold)] : null,
+            'leftover_suggestion' => $threshold !== null && $leftoverBalance > (float) $threshold + 0.005
+                ? ['balance' => self::m($leftoverBalance), 'threshold' => self::m((float) $threshold)] : null,
             'summary' => self::summary($user, $a->period),
         ];
     }
@@ -93,8 +93,8 @@ class PeriodClosing
             $summary = self::summary($user, $a->period);
             $summary['unpaid_token_bills'] = array_map(fn ($b) => $b + ['note' => 'belum dibayar saat periode ditutup'], $unpaid);
 
-            $sisa = $user->pockets()->where('kind', 'leftover')->firstOrFail();
-            $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
+            $leftoverPocket = $user->pockets()->where('kind', 'leftover')->firstOrFail();
+            $main = $user->pockets()->where('kind', 'main')->firstOrFail();
             $label = 'Tutup Bulan '.$a->period;
             $moved = [];
 
@@ -102,7 +102,7 @@ class PeriodClosing
                 $bal = PocketBalance::of($user->id, $p->id);
                 if ($bal > 0.005) {
                     Ledger::record($user->id, [
-                        'event' => 'transfer', 'from_pocket_id' => $p->id, 'to_pocket_id' => $sisa->id, 'amount' => $bal,
+                        'event' => 'transfer', 'from_pocket_id' => $p->id, 'to_pocket_id' => $leftoverPocket->id, 'amount' => $bal,
                         'reason' => $label, 'reason_detail' => 'sisa '.$p->name, 'reference' => 'tutup_bulan:'.$a->period,
                         'need_id' => $p->need_id, 'flags' => ['period_close' => true],
                     ]);
@@ -110,7 +110,7 @@ class PeriodClosing
                 }
             }
 
-            $splittable = max(0.0, round(PocketBalance::of($user->id, $utama->id) - self::newPeriodIncome($user, $next), 2));
+            $splittable = max(0.0, round(PocketBalance::of($user->id, $main->id) - self::newPeriodIncome($user, $next), 2));
             $splitTotal = 0.0;
             $splitOut = [];
             foreach ($data['main_split'] ?? [] as $s) {
@@ -127,7 +127,7 @@ class PeriodClosing
                     throw ValidationException::withMessages(['main_split' => 'Pecahan melebihi sisa Dompet Utama Rp '.number_format($splittable, 0, ',', '.').'.']);
                 }
                 Ledger::record($user->id, [
-                    'event' => 'transfer', 'from_pocket_id' => $utama->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
+                    'event' => 'transfer', 'from_pocket_id' => $main->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
                     'reason' => $label, 'reason_detail' => 'sisa Dompet Utama ke '.$target->name, 'reference' => 'tutup_bulan:'.$a->period,
                     'flags' => ['period_close' => true],
                 ]);

@@ -21,16 +21,16 @@ it('membuat, mengubah, dan menandai satu pecahan pinjaman bawaan', function () {
 it('memindahkan uang secara atomik sesuai rute yang diizinkan', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama, $sisa] = fundUtama($user);
+    [$main, $leftover] = fundMain($user);
     $a = $this->postJson('/api/pockets', ['name' => 'A'])->json('id');
     $b = $this->postJson('/api/pockets', ['name' => 'B'])->json('id');
 
-    $this->postJson('/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $a, 'amount' => '200000'])->assertCreated();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $a, 'amount' => '200000'])->assertCreated();
     $this->postJson('/api/transfers', ['from_pocket_id' => $a, 'to_pocket_id' => $b, 'amount' => '50000'])->assertCreated();
-    expect(balanceOf($utama))->toBe('300000.00')->and(balanceOf($a))->toBe('150000.00')->and(balanceOf($b))->toBe('50000.00');
+    expect(balanceOf($main))->toBe('300000.00')->and(balanceOf($a))->toBe('150000.00')->and(balanceOf($b))->toBe('50000.00');
 
-    $this->postJson('/api/transfers', ['from_pocket_id' => $a, 'to_pocket_id' => $utama, 'amount' => '1000'])->assertUnprocessable();
-    $this->postJson('/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $sisa, 'amount' => '1000'])->assertUnprocessable();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $a, 'to_pocket_id' => $main, 'amount' => '1000'])->assertUnprocessable();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $leftover, 'amount' => '1000'])->assertUnprocessable();
     $this->postJson('/api/transfers', ['from_pocket_id' => $a, 'to_pocket_id' => $b, 'amount' => '999999'])->assertUnprocessable();
     expect(balanceOf($a))->toBe('150000.00');
     expect($this->getJson('/api/log?event=pindah')->json('data'))->toHaveCount(2);
@@ -39,14 +39,14 @@ it('memindahkan uang secara atomik sesuai rute yang diizinkan', function () {
 it('log memuat nama kantong dan arah relatif terhadap kantong yang disaring', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama] = fundUtama($user);
+    [$main] = fundMain($user);
     $a = $this->postJson('/api/pockets', ['name' => 'Liburan'])->json('id');
-    $this->postJson('/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $a, 'amount' => '200000'])->assertCreated();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $a, 'amount' => '200000'])->assertCreated();
 
     $row = $this->getJson('/api/log?event=pindah')->json('data.0');
     expect($row['from_name'])->toBe('Dompet Utama')->and($row['to_name'])->toBe('Liburan')->and($row['direction'])->toBeNull();
 
-    expect($this->getJson("/api/log?pocket_id={$utama}&event=pindah")->json('data.0.direction'))->toBe('out');
+    expect($this->getJson("/api/log?pocket_id={$main}&event=pindah")->json('data.0.direction'))->toBe('out');
     expect($this->getJson("/api/log?pocket_id={$a}")->json('data.0.direction'))->toBe('in');
     expect($this->getJson("/api/pockets/{$a}/logs")->json('0'))->toMatchArray(['direction' => 'in', 'from_name' => 'Dompet Utama']);
 
@@ -59,38 +59,38 @@ it('log memuat nama kantong dan arah relatif terhadap kantong yang disaring', fu
 it('menarik Kantong Sisa untuk Keluar atau Other dan memindahkannya ke Dompet Utama', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama, $sisa] = fundUtama($user, '0.00');
+    [$main, $leftover] = fundMain($user, '0.00');
     DB::table('pocket_logs')->insert([
-        'user_id' => $user->id, 'event' => 'kembalian', 'to_pocket_id' => $sisa, 'reason' => 'uji',
+        'user_id' => $user->id, 'event' => 'kembalian', 'to_pocket_id' => $leftover, 'reason' => 'uji',
         'amount' => '100000.00', 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now(),
     ]);
     $cats = collect($this->getJson('/api/categories')->json());
-    $makan = $cats->firstWhere('name', 'Makan')['id'];
+    $meals = $cats->firstWhere('name', 'Makan')['id'];
     $other = $cats->firstWhere('name', 'Other')['id'];
-    $gaji = $cats->firstWhere('name', 'Gaji')['id'];
+    $salary = $cats->firstWhere('name', 'Gaji')['id'];
 
-    $this->postJson("/api/pockets/{$sisa}/withdraw", ['category_id' => $makan, 'amount' => '30000'])->assertCreated();
-    $this->postJson("/api/pockets/{$sisa}/withdraw", ['category_id' => $other, 'amount' => '10000'])->assertUnprocessable();
-    $this->postJson("/api/pockets/{$sisa}/withdraw", ['category_id' => $other, 'amount' => '10000', 'note' => 'Hadiah'])->assertCreated();
-    $this->postJson("/api/pockets/{$sisa}/withdraw", ['category_id' => $gaji, 'amount' => '1000'])->assertUnprocessable();
-    $this->postJson("/api/pockets/{$sisa}/withdraw", ['category_id' => $makan, 'amount' => '999999'])->assertUnprocessable();
-    $this->postJson('/api/transfers', ['from_pocket_id' => $sisa, 'to_pocket_id' => $utama, 'amount' => '20000'])->assertCreated();
+    $this->postJson("/api/pockets/{$leftover}/withdraw", ['category_id' => $meals, 'amount' => '30000'])->assertCreated();
+    $this->postJson("/api/pockets/{$leftover}/withdraw", ['category_id' => $other, 'amount' => '10000'])->assertUnprocessable();
+    $this->postJson("/api/pockets/{$leftover}/withdraw", ['category_id' => $other, 'amount' => '10000', 'note' => 'Hadiah'])->assertCreated();
+    $this->postJson("/api/pockets/{$leftover}/withdraw", ['category_id' => $salary, 'amount' => '1000'])->assertUnprocessable();
+    $this->postJson("/api/pockets/{$leftover}/withdraw", ['category_id' => $meals, 'amount' => '999999'])->assertUnprocessable();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $leftover, 'to_pocket_id' => $main, 'amount' => '20000'])->assertCreated();
 
-    expect(balanceOf($sisa))->toBe('40000.00')->and(balanceOf($utama))->toBe('20000.00');
+    expect(balanceOf($leftover))->toBe('40000.00')->and(balanceOf($main))->toBe('20000.00');
     expect($this->getJson('/api/log?event=keluar')->json('data.0.reason_detail'))->toBe('Hadiah');
 });
 
 it('mengarsipkan pecahan hanya bila saldonya nol dan tidak lintas akun', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama] = fundUtama($user);
+    [$main] = fundMain($user);
     $a = $this->postJson('/api/pockets', ['name' => 'A'])->json('id');
-    $this->postJson('/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $a, 'amount' => '1000'])->assertCreated();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $a, 'amount' => '1000'])->assertCreated();
 
     $this->postJson("/api/pockets/{$a}/archive")->assertUnprocessable();
     $this->postJson('/api/transfers', ['from_pocket_id' => $a, 'to_pocket_id' => $this->postJson('/api/pockets', ['name' => 'B'])->json('id'), 'amount' => '1000'])->assertCreated();
     $this->postJson("/api/pockets/{$a}/archive")->assertOk()->assertJson(['archived' => true]);
-    $this->postJson('/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $a, 'amount' => '10'])->assertNotFound();
+    $this->postJson('/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $a, 'amount' => '10'])->assertNotFound();
     $this->postJson("/api/pockets/{$a}/restore")->assertOk()->assertJson(['archived' => false]);
 
     $this->actingAs(User::factory()->create());

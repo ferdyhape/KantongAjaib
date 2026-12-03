@@ -9,7 +9,7 @@ use App\Models\User;
 class ShortfallPlanner
 {
     /** @return array{plan: array<int, array>, uncovered: float, options: array<int, array>} */
-    public static function plan(User $user, float $shortfall, bool $includeUtama): array
+    public static function plan(User $user, float $shortfall, bool $includeMain): array
     {
         $pockets = $user->pockets()->whereNull('archived_at')->get();
         $balances = [];
@@ -17,7 +17,7 @@ class ShortfallPlanner
             $balances[$p->id] = PocketBalance::of($user->id, $p->id);
         }
 
-        $kinds = $includeUtama ? ['shortfall', 'leftover', 'main'] : ['shortfall', 'leftover'];
+        $kinds = $includeMain ? ['shortfall', 'leftover', 'main'] : ['shortfall', 'leftover'];
         $row = fn (Pocket $p, float $amount) => [
             'pocket_id' => $p->id,
             'name' => $p->name,
@@ -48,7 +48,7 @@ class ShortfallPlanner
             }
         }
 
-        $options = $pockets->filter(fn (Pocket $p) => in_array($p->kind, $includeUtama ? ['shortfall', 'leftover', 'main', 'savings'] : ['shortfall', 'leftover', 'savings'], true))
+        $options = $pockets->filter(fn (Pocket $p) => in_array($p->kind, $includeMain ? ['shortfall', 'leftover', 'main', 'savings'] : ['shortfall', 'leftover', 'savings'], true))
             ->map(fn (Pocket $p) => $row($p, 0))->values()->all();
 
         return ['plan' => $plan, 'uncovered' => $remaining, 'options' => $options];

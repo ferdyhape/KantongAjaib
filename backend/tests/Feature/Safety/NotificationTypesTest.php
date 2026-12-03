@@ -3,12 +3,12 @@
 use App\Models\Notification;
 use App\Models\Pocket;
 use App\Models\User;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use App\Services\Ledger;
 use App\Services\NotificationEngine;
 use Illuminate\Support\Carbon;
 
-/** R1/T10: jenis notifikasi selain token_depleted dan bill_due (sudah dijaga Fase9NotifikasiTest). */
+/** R1/T10: jenis notifikasi selain token_depleted dan bill_due (sudah dijaga NotificationsTest). */
 afterEach(fn () => Carbon::setTestNow());
 
 function evaluatedTypes(User $user): array
@@ -26,7 +26,7 @@ function setSettings(User $user, array $values): void
 function userWithDefaults(): array
 {
     $user = User::factory()->create();
-    AkunDefaults::ensure($user);
+    AccountDefaults::ensure($user);
 
     return [$user, $user->pockets()->where('kind', 'main')->first(), $user->pockets()->where('kind', 'leftover')->first()];
 }
@@ -40,7 +40,7 @@ it('mengingatkan Tutup Bulan hanya di akhir periode', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    jatahSiap($user);
+    allotmentReady($user);
 
     expect(evaluatedTypes($user))->not->toContain('period_close_due');
 
@@ -52,7 +52,7 @@ it('mengingatkan jatah baru belum dibuat setelah periode lama ditutup', function
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [, $sisa] = jatahSiap($user);
+    [, $leftover] = allotmentReady($user);
 
     Carbon::setTestNow('2027-02-02 09:00:00');
     $this->postJson('/api/period/close', ['main_split' => []])->assertCreated();
@@ -74,42 +74,42 @@ it('mengingatkan gaji pada tanggal gaji dengan batas hari terakhir bulan', funct
 
 it('memberi tahu Kantong Sisa menumpuk hanya bila melewati ambang', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
-    [$user, , $sisa] = userWithDefaults();
+    [$user, , $leftover] = userWithDefaults();
     setSettings($user, ['leftover_threshold' => '100000']);
-    logIn($user, $sisa, '100000');
+    logIn($user, $leftover, '100000');
     expect(evaluatedTypes($user))->not->toContain('leftover_accumulating');
 
-    logIn($user, $sisa, '1');
+    logIn($user, $leftover, '1');
     expect(evaluatedTypes($user))->toContain('leftover_accumulating');
 });
 
 it('menandai Dompet Utama rendah bila di bawah 10 persen perkiraan gaji', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
-    [$user, $utama] = userWithDefaults();
+    [$user, $main] = userWithDefaults();
     setSettings($user, ['salary_estimate' => '5000000']);
-    logIn($user, $utama, '500000');
+    logIn($user, $main, '500000');
     expect(evaluatedTypes($user))->not->toContain('main_balance_low');
 
-    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'keluar', 'from_pocket_id' => $utama->id, 'amount' => '1']);
+    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'keluar', 'from_pocket_id' => $main->id, 'amount' => '1']);
     expect(evaluatedTypes($user))->toContain('main_balance_low');
 });
 
 it('memberi tahu pinjaman belum lunas saat kantong tabungan bersaldo minus', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
-    [$user, $utama] = userWithDefaults();
-    $tabungan = $user->pockets()->save(new Pocket(['kind' => 'savings', 'name' => 'Dana Uji']));
+    [$user, $main] = userWithDefaults();
+    $savings = $user->pockets()->save(new Pocket(['kind' => 'savings', 'name' => 'Dana Uji']));
     expect(evaluatedTypes($user))->not->toContain('loan_outstanding');
 
-    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'pindah', 'from_pocket_id' => $tabungan->id, 'to_pocket_id' => $utama->id, 'amount' => '75000']);
+    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'pindah', 'from_pocket_id' => $savings->id, 'to_pocket_id' => $main->id, 'amount' => '75000']);
     expect(evaluatedTypes($user))->toContain('loan_outstanding');
     expect(Notification::where('type_key', 'loan_outstanding')->value('amount'))->toEqual(75000);
 });
 
 it('memberi tahu Kantong Sisa menalangi kekurangan dalam 3 hari terakhir', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
-    [$user, , $sisa] = userWithDefaults();
-    logIn($user, $sisa, '50000');
-    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'tutup_kekurangan', 'from_pocket_id' => $sisa->id, 'amount' => '20000']);
+    [$user, , $leftover] = userWithDefaults();
+    logIn($user, $leftover, '50000');
+    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'tutup_kekurangan', 'from_pocket_id' => $leftover->id, 'amount' => '20000']);
 
     expect(evaluatedTypes($user))->toContain('leftover_covering_shortfall');
 });
@@ -118,18 +118,18 @@ it('memberi tahu token tinggal sedikit lalu habis, dengan tautan ke kebutuhannya
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [, , $makan] = jatahSiap($user, '1000000.00', 5);
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 4, 'paid' => '80000'])->assertCreated();
+    [, , $meals] = allotmentReady($user, '1000000.00', 5);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 4, 'paid' => '80000'])->assertCreated();
 
     expect(evaluatedTypes($user))->toContain('token_low')->not->toContain('token_depleted');
-    expect(Notification::where('type_key', 'token_low')->value('link'))->toBe("/kebutuhan/$makan");
+    expect(Notification::where('type_key', 'token_low')->value('link'))->toBe("/kebutuhan/$meals");
 });
 
 it('memberi tahu Kantong Tekor menipis dan habis dengan jenis tersendiri', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama] = fundUtama($user, '1000000.00');
+    [$main] = fundMain($user, '1000000.00');
     $cat = collect($this->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'];
     $need = $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'flexible', 'is_shortfall' => true])->assertCreated()->json('id');
     $a = $this->postJson('/api/allotments', ['source' => 'blank'])->json('allotment');
@@ -149,9 +149,9 @@ it('hanya menghasilkan tautan notifikasi dari daftar kontrak rute', function () 
     Carbon::setTestNow('2027-01-31 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [, , $makan] = jatahSiap($user, '1000000.00', 5);
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 5, 'paid' => '100000'])->assertCreated();
-    tagihan('Kos', '2', '1500000');
+    [, , $meals] = allotmentReady($user, '1000000.00', 5);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 5, 'paid' => '100000'])->assertCreated();
+    makeBill('Kos', '2', '1500000');
     setSettings($user, ['salary_day' => 31, 'leftover_threshold' => '1']);
 
     NotificationEngine::evaluate($user->fresh());

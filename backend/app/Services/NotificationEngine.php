@@ -96,12 +96,12 @@ class NotificationEngine
                 continue;
             }
             $bal = PocketBalance::of($user->id, $pocket->id);
-            $tekor = (bool) $need->is_shortfall;
+            $shortfall = (bool) $need->is_shortfall;
             $link = "/kebutuhan/{$need->id}";
-            $none = $tekor ? 'shortfall_pocket_depleted' : 'token_depleted';
-            $few = $tekor ? 'shortfall_pocket_low' : 'token_low';
+            $none = $shortfall ? 'shortfall_pocket_depleted' : 'token_depleted';
+            $few = $shortfall ? 'shortfall_pocket_low' : 'token_low';
             if ($bal <= 0.005) {
-                $emit($none, "{$need->id}:$period", $tekor ? "Kantong Tekor {$need->name} habis" : "Token {$need->name} habis", 'Jatah periode ini sudah terpakai semua.', $link);
+                $emit($none, "{$need->id}:$period", $shortfall ? "Kantong Tekor {$need->name} habis" : "Token {$need->name} habis", 'Jatah periode ini sudah terpakai semua.', $link);
                 continue;
             }
             $tv = (float) $need->token_value;
@@ -111,27 +111,27 @@ class NotificationEngine
                 default => $bal / $total * 100 <= (float) ($cfg[$few]['percent'] ?? 20),
             };
             if ($low) {
-                $emit($few, "{$need->id}:$period", $tekor ? "Kantong Tekor {$need->name} menipis" : "Token {$need->name} tinggal sedikit", 'Sisa '.$rp($bal).' dari jatah periode ini.', $link, $bal);
+                $emit($few, "{$need->id}:$period", $shortfall ? "Kantong Tekor {$need->name} menipis" : "Token {$need->name} tinggal sedikit", 'Sisa '.$rp($bal).' dari jatah periode ini.', $link, $bal);
             }
         }
 
         // Kantong Sisa menumpuk, Sisa menalangi Tekor, saldo Dompet Utama rendah.
-        $sisa = $user->pockets()->where('kind', 'leftover')->first();
+        $leftover = $user->pockets()->where('kind', 'leftover')->first();
         $threshold = (float) ($user->settings?->leftover_threshold ?? 0);
-        if ($sisa && $threshold > 0 && ($sb = PocketBalance::of($user->id, $sisa->id)) > $threshold) {
+        if ($leftover && $threshold > 0 && ($sb = PocketBalance::of($user->id, $leftover->id)) > $threshold) {
             $emit('leftover_accumulating', $period, 'Kantong Sisa menumpuk', 'Saldo Kantong Sisa '.$rp($sb).' melewati ambang '.$rp($threshold).'.', '/kantong/sisa', $sb);
         }
-        if ($sisa) {
+        if ($leftover) {
             $logs = DB::table('pocket_logs')->where('user_id', $user->id)->whereIn('event', PocketLogVocab::eventSpellings('shortfall_close'))
-                ->where('from_pocket_id', $sisa->id)->where('occurred_at', '>=', $now->copy()->subDays(3))->get();
+                ->where('from_pocket_id', $leftover->id)->where('occurred_at', '>=', $now->copy()->subDays(3))->get();
             foreach ($logs as $l) {
                 $emit('leftover_covering_shortfall', (string) $l->id, 'Kantong Sisa menalangi kekurangan', 'Kantong Sisa dipakai '.$rp((float) $l->amount).' untuk '.($l->reference ?? 'kekurangan').'.', $l->transaction_id ? "/riwayat/{$l->transaction_id}" : '/kantong/sisa', (float) $l->amount);
             }
         }
         $estimate = (float) ($user->settings?->salary_estimate ?? 0);
-        $utama = $user->pockets()->where('kind', 'main')->first();
-        if ($utama && $estimate > 0) {
-            $ub = PocketBalance::of($user->id, $utama->id);
+        $main = $user->pockets()->where('kind', 'main')->first();
+        if ($main && $estimate > 0) {
+            $ub = PocketBalance::of($user->id, $main->id);
             if ($ub < $estimate * ((float) ($cfg['main_balance_low']['percent'] ?? 10)) / 100) {
                 $emit('main_balance_low', $period, 'Saldo Dompet Utama rendah', 'Saldo Dompet Utama tinggal '.$rp($ub).'.', '/kantong/utama', $ub);
             }

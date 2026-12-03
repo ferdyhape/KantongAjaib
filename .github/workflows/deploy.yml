@@ -132,7 +132,7 @@ jobs:
         env:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-        run: ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd $SITE/backend && sudo -u www /www/server/php/83/bin/php -d disable_functions= artisan db:seed --class=AkunNormalSeeder --force"
+        run: ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd $SITE/backend && sudo -u www /www/server/php/83/bin/php -d disable_functions= artisan db:seed --class=RegularAccountSeeder --force"
 
       - name: Catat rilis
         if: inputs.mode != 'frontend'
