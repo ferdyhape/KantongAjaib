@@ -619,3 +619,4 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 
 - Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati uth-card dihapus. Aturan ditambah ke  4-design-system.md.
 - Perbaikan: tombol di .row-acts (mis. Bayar di Tagihan) tertutup lapisan ketuk-seluruh-baris (#142) sehingga membuka detail kebutuhan. .row-acts kini position: relative; z-index: 1.
+- Perbaikan lanjutan: baris yang tautan judulnya adalah `.row-main` sendiri (Tagihan) kini juga menjadi acuan posisi lapisan ketuk-baris (`.row:has(> a.row-link)`); sebelumnya lapisan melebar ke seluruh kartu. Diperiksa otomatis di 14 rute: 0 elemen tertutup.
