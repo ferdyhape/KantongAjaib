@@ -12,7 +12,7 @@ type Form = Record<keyof Settings, string>
 const toForm = (s: Settings): Form => ({
   period_start_day: String(s.period_start_day),
   notification_email: s.notification_email ?? '',
-  kantong_sisa_threshold: s.kantong_sisa_threshold ?? '',
+  leftover_threshold: s.leftover_threshold ?? '',
   timezone: s.timezone ?? '',
   default_send_hour: s.default_send_hour === null ? '' : String(s.default_send_hour),
   salary_day: s.salary_day === null ? '' : String(s.salary_day),
@@ -26,7 +26,7 @@ function toSettings(f: Form): Settings {
   return {
     period_start_day: Number(f.period_start_day),
     notification_email: orNull(f.notification_email),
-    kantong_sisa_threshold: orNull(f.kantong_sisa_threshold),
+    leftover_threshold: orNull(f.leftover_threshold),
     timezone: orNull(f.timezone),
     default_send_hour: orNullNum(f.default_send_hour),
     salary_day: orNullNum(f.salary_day),
@@ -64,7 +64,7 @@ const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
     fields: [
       { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email', hint: 'Alamat yang menerima pengingat dan ringkasan harian lewat email. Tanpa alamat ini, notifikasi hanya tampil di app.' },
       { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: jam, type: 'hour', hint: 'Jam kirim email jika sebuah notifikasi tidak punya jam sendiri.' },
-      { name: 'kantong_sisa_threshold', label: 'Ambang saran Kantong Sisa', icon: 'coin', show: rupiah, type: 'money', hint: 'Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini.' },
+      { name: 'leftover_threshold', label: 'Ambang saran Kantong Sisa', icon: 'coin', show: rupiah, type: 'money', hint: 'Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini.' },
     ],
   },
 ]

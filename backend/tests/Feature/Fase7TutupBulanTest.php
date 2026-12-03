@@ -28,11 +28,11 @@ it('menutup periode: sisa token ke Sisa, pecahan Utama, potret tersimpan, dan pe
     $p = $this->getJson('/api/period/close')->assertOk()->json();
     expect($p['target']['closable'])->toBeTrue()
         ->and($p['leftover'])->toHaveCount(1)
-        ->and($p['summary']['kembalian'])->toBe('5000.00');
+        ->and($p['summary']['change'])->toBe('5000.00');
 
     $before = (float) balanceOf($utama);
-    $this->postJson('/api/period/close', ['utama_split' => [['pocket_id' => $sisa, 'amount' => '999999999']]])->assertStatus(422);
-    $this->postJson('/api/period/close', ['utama_split' => [['pocket_id' => $sisa, 'amount' => '100000']]])->assertCreated();
+    $this->postJson('/api/period/close', ['main_split' => [['pocket_id' => $sisa, 'amount' => '999999999']]])->assertStatus(422);
+    $this->postJson('/api/period/close', ['main_split' => [['pocket_id' => $sisa, 'amount' => '100000']]])->assertCreated();
 
     expect((float) balanceOf($pocket))->toBe(0.0)
         ->and((float) balanceOf($utama))->toBe($before - 100000.0)
@@ -41,7 +41,7 @@ it('menutup periode: sisa token ke Sisa, pecahan Utama, potret tersimpan, dan pe
     $list = $this->getJson('/api/period/closings')->assertOk()->json();
     expect($list)->toHaveCount(1);
     $detail = $this->getJson('/api/period/closings/'.$list[0]['id'])->assertOk()->json();
-    expect($detail['summary']['penutupan']['pecahan_utama'])->toHaveCount(1)
+    expect($detail['summary']['closing']['main_buckets'])->toHaveCount(1)
         ->and($detail['summary']['comparison'])->toBeNull();
     $this->get('/api/period/closings/'.$list[0]['id'].'/csv')->assertOk();
     $this->getJson('/api/period/close')->assertJson(['target' => null]);
@@ -62,5 +62,5 @@ it('meminta persetujuan bila ada tagihan token belum dibayar dan menandainya di 
     Carbon::setTestNow('2027-02-02 09:00:00');
     $this->postJson('/api/period/close', [])->assertStatus(422)->assertJsonValidationErrors('accept_unpaid');
     $res = $this->postJson('/api/period/close', ['accept_unpaid' => true])->assertCreated()->json();
-    expect($res['summary']['unpaid_token_bills'][0]['catatan'])->toContain('belum dibayar');
+    expect($res['summary']['unpaid_token_bills'][0]['note'])->toContain('belum dibayar');
 });

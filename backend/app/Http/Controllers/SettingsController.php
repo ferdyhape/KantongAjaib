@@ -32,7 +32,7 @@ class SettingsController extends Controller
         return $settings->only([
             'period_start_day',
             'notification_email',
-            'kantong_sisa_threshold',
+            'leftover_threshold',
             'timezone',
             'default_send_hour',
             'salary_day',

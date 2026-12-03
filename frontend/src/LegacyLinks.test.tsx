@@ -19,7 +19,7 @@ function Probe() {
 function renderAt(path: string) {
   const responses: Record<string, unknown> = {
     '/api/me': { id: 1, name: 'P', email: 'a@b.test' },
-    '/api/transactions/hints': { keluar: {}, masuk: {} },
+    '/api/transactions/hints': { expense: {}, income: {} },
     '/api/notifications': { unread: 0, items: [] },
   }
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(json(responses[url.split('?')[0]] ?? []))))

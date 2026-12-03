@@ -25,14 +25,14 @@ it('menyimpan dan membaca pengaturan milik sendiri', function () {
         'period_start_day' => 25,
         'timezone' => 'Asia/Jakarta',
         'default_send_hour' => 8,
-        'kantong_sisa_threshold' => 500000,
+        'leftover_threshold' => 500000,
         'notification_email' => 'x@y.test',
     ])->assertOk()->assertJsonPath('period_start_day', 25);
 
     $this->actingAs($this->user)->getJson('/api/settings')
         ->assertOk()
         ->assertJsonPath('timezone', 'Asia/Jakarta')
-        ->assertJsonPath('kantong_sisa_threshold', '500000.00');
+        ->assertJsonPath('leftover_threshold', '500000.00');
 });
 
 it('menolak tanggal mulai di luar 1-28 dan zona waktu tidak valid', function () {

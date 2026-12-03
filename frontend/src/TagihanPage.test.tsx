@@ -20,7 +20,7 @@ function setup(bills: unknown[], path = '/tagihan') {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
     if (url === '/api/bills') return Promise.resolve(json({ period: '2027-01', bills, fund: '2000000.00' }))
-    if (url === '/api/transactions/hints') return Promise.resolve(json({ keluar: {}, masuk: {} }))
+    if (url === '/api/transactions/hints') return Promise.resolve(json({ expense: {}, income: {} }))
     if (url === '/api/transactions' && init?.method === 'POST') return Promise.resolve(json({ id: 9 }, 201))
     return Promise.resolve(json([]))
   })

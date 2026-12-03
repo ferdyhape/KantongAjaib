@@ -1,9 +1,11 @@
 import type { FreqBody, Need } from './api'
 import { Chip } from './ui'
 
-export type FreqUnit = 'hari' | 'minggu' | 'bulan'
+export type FreqUnit = 'day' | 'week' | 'month'
 
-export const freqLabel = (times: number, every: number, unit: string) => `${times}× per ${every > 1 ? `${every} ` : ''}${unit}`
+const UNIT_LABEL: Record<string, string> = { day: 'hari', week: 'minggu', month: 'bulan' }
+
+export const freqLabel = (times: number, every: number, unit: string) => `${times}× per ${every > 1 ? `${every} ` : ''}${UNIT_LABEL[unit] ?? unit}`
 
 /** Pengingat dari butir jatah (null bila tidak diatur) dalam bentuk isian kalkulator. */
 export const freqOfItem = (i: { freq_times?: number | null; freq_every?: number | null; freq_unit?: FreqUnit | null }) =>
@@ -15,7 +17,7 @@ export const noFreq: FreqBody = { freq_times: null, freq_every: null, freq_unit:
 export function freqStatus(n: Need) {
   if (!n.freq_times || !n.freq_unit || n.freq_used == null) return null
   const every = n.freq_every ?? 1
-  const span = every * (n.freq_unit === 'hari' ? 1 : n.freq_unit === 'minggu' ? 7 : 30)
+  const span = every * (n.freq_unit === 'day' ? 1 : n.freq_unit === 'week' ? 7 : 30)
   const window = span === 1 ? 'hari ini' : `${span} hari terakhir`
   const used = n.freq_used
   return { used, times: n.freq_times, done: used >= n.freq_times, window, label: freqLabel(n.freq_times, every, n.freq_unit) }

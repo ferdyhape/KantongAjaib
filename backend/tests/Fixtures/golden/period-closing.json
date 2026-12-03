@@ -22,8 +22,8 @@
                 "income": "0.00",
                 "spending_total": "0.00",
                 "spending_by_category": [],
-                "kembalian": "5000.00",
-                "tekor_used": "0.00",
+                "change": "5000.00",
+                "shortfall_used": "0.00",
                 "extra_tokens": 0,
                 "loans_taken": "0.00",
                 "loans_repaid": "0.00",
@@ -51,20 +51,20 @@
                 ],
                 "comparison": null,
                 "unpaid_token_bills": [],
-                "penutupan": {
-                    "sisa_dipindah": [
+                "closing": {
+                    "leftover_moved": [
                         {
                             "pocket": "Makan harian",
                             "amount": "80000.00"
                         }
                     ],
-                    "pecahan_utama": [
+                    "main_buckets": [
                         {
                             "pocket": "Kantong Sisa",
                             "amount": "100000.00"
                         }
                     ],
-                    "utama_terbawa": "800000.00"
+                    "main_carried": "800000.00"
                 }
             }
         }
@@ -308,29 +308,29 @@
                     "cells": [
                         {
                             "period": "2027-01",
-                            "jatah_tokens": 5,
-                            "jatah_amount": "100000.00",
+                            "allotment_tokens": 5,
+                            "allotment_amount": "100000.00",
                             "used_tokens": 1,
                             "extra_tokens": 0,
-                            "kembalian": "5000.00",
-                            "tekor": "0.00",
+                            "change": "5000.00",
+                            "shortfall": "0.00",
                             "net": "5000.00",
-                            "verdict": "hemat",
-                            "susulan_count": 0,
-                            "susulan_amount": "0.00"
+                            "verdict": "under_budget",
+                            "backdated_count": 0,
+                            "backdated_amount": "0.00"
                         },
                         {
                             "period": "2027-02",
-                            "jatah_tokens": 0,
-                            "jatah_amount": "0.00",
+                            "allotment_tokens": 0,
+                            "allotment_amount": "0.00",
                             "used_tokens": 0,
                             "extra_tokens": 0,
-                            "kembalian": "0.00",
-                            "tekor": "0.00",
+                            "change": "0.00",
+                            "shortfall": "0.00",
                             "net": "0.00",
-                            "verdict": "seimbang",
-                            "susulan_count": 0,
-                            "susulan_amount": "0.00"
+                            "verdict": "on_budget",
+                            "backdated_count": 0,
+                            "backdated_amount": "0.00"
                         }
                     ]
                 }
@@ -338,34 +338,34 @@
             "totals": [
                 {
                     "period": "2027-01",
-                    "kembalian": "5000.00",
-                    "tekor": "0.00",
+                    "change": "5000.00",
+                    "shortfall": "0.00",
                     "net": "5000.00",
-                    "verdict": "hemat",
-                    "susulan_count": 0,
-                    "susulan_amount": "0.00"
+                    "verdict": "under_budget",
+                    "backdated_count": 0,
+                    "backdated_amount": "0.00"
                 },
                 {
                     "period": "2027-02",
-                    "kembalian": "0.00",
-                    "tekor": "0.00",
+                    "change": "0.00",
+                    "shortfall": "0.00",
                     "net": "0.00",
-                    "verdict": "seimbang",
-                    "susulan_count": 0,
-                    "susulan_amount": "0.00"
+                    "verdict": "on_budget",
+                    "backdated_count": 0,
+                    "backdated_amount": "0.00"
                 }
             ],
-            "saldo": [
+            "balances": [
                 {
                     "period": "2027-01",
-                    "sisa": "5000.00",
-                    "tabungan": [],
+                    "leftover": "5000.00",
+                    "savings": [],
                     "loans_outstanding": "0.00"
                 },
                 {
                     "period": "2027-02",
-                    "sisa": "185000.00",
-                    "tabungan": [],
+                    "leftover": "185000.00",
+                    "savings": [],
                     "loans_outstanding": "0.00"
                 }
             ]
@@ -378,7 +378,7 @@
             "items": [
                 {
                     "id": 1,
-                    "type_key": "jatah_belum_dibuat",
+                    "type_key": "allotment_missing",
                     "period": "2027-02",
                     "title": "Jatah periode baru belum dibuat",
                     "body": "Buat jatah periode 2027-02 supaya token terisi.",

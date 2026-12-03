@@ -32,7 +32,7 @@ it('membuat kebutuhan beserta kantongnya dan memvalidasi aturan tetap/fleksibel'
     $this->postJson('/api/needs', needPayload(['category_id' => $cat, 'name' => 'X', 'pay_method' => 'token', 'estimate' => '1000']))
         ->assertUnprocessable();
     $this->postJson('/api/needs', needPayload(['category_id' => $cat]))->assertUnprocessable();
-    $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'flexible', 'is_tekor' => true])
+    $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'flexible', 'is_shortfall' => true])
         ->assertCreated();
     expect(Pocket::where('kind', 'shortfall')->count())->toBe(1);
 });

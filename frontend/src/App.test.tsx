@@ -24,7 +24,7 @@ const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json:
 const settings = {
   period_start_day: 1,
   notification_email: null,
-  kantong_sisa_threshold: null,
+  leftover_threshold: null,
   timezone: null,
   default_send_hour: null,
   salary_day: null,
@@ -99,7 +99,7 @@ it('membuat pecahan tabungan dari halaman Tabungan', async () => {
 
 it('membuat jatah dari nol dan menampilkan draf', async () => {
   const user = userEvent.setup()
-  const base = { period: '2026-12', can_copy: false, previous_period: null, has_template: false, blocked_by: null, utama_balance: '500000.00' }
+  const base = { period: '2026-12', can_copy: false, previous_period: null, has_template: false, blocked_by: null, main_balance: '500000.00' }
   let state: unknown = { ...base, allotment: null }
   vi.stubGlobal(
     'fetch',
@@ -129,7 +129,7 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
       if (url === '/api/categories')
         return Promise.resolve(json([{ id: 5, name: 'Makan', kind: 'expense', archived: false, locked: false }]))
       if (url.startsWith('/api/needs') && init?.method === 'POST') {
-        needs.push({ id: 1, ...JSON.parse(String(init.body)), is_tekor: false, archived: false, due_day: null })
+        needs.push({ id: 1, ...JSON.parse(String(init.body)), is_shortfall: false, archived: false, due_day: null })
         return Promise.resolve(json(needs[0], 201))
       }
       return Promise.resolve(json(url.startsWith('/api/needs') ? needs : []))
@@ -147,7 +147,7 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
 })
 it('mencatat token yang kurang lalu menutup dari kantong lain', async () => {
   const user = userEvent.setup()
-  const need = { id: 3, category_id: 1, name: 'Kopi', token_value: '25000.00', type: 'flexible', pay_method: 'token', due_day: null, is_tekor: false, archived: false }
+  const need = { id: 3, category_id: 1, name: 'Kopi', token_value: '25000.00', type: 'flexible', pay_method: 'token', due_day: null, is_shortfall: false, archived: false }
   const preview = {
     title: '1 token Kopi', value: '25000.00', paid: '31000.00', used_tokens: 1, extra_tokens: 0, change: '0.00', shortfall: '6000.00',
     plan: [{ pocket_id: 9, name: 'Dompet Utama', kind: 'main', amount: '6000.00', available: '500000.00' }],
@@ -249,14 +249,14 @@ it('menampilkan layar Tutup Bulan dan mengunci tombol sampai tagihan token diset
   const user = userEvent.setup()
   const summary = {
     period: '2027-01', income: '3000000.00', spending_total: '1000000.00', spending_by_category: [{ category: 'Makan', total: '1000000.00' }],
-    kembalian: '5000.00', tekor_used: '0.00', extra_tokens: 0, loans_taken: '0.00', loans_repaid: '0.00', loans_outstanding: '0.00',
+    change: '5000.00', shortfall_used: '0.00', extra_tokens: 0, loans_taken: '0.00', loans_repaid: '0.00', loans_outstanding: '0.00',
     bills: [], pockets: [{ pocket: 'Dompet Utama', kind: 'main', opening: '0.00', closing: '2000000.00' }], comparison: null,
   }
   const preview = {
     target: { allotment_id: 1, period: '2027-01', starts_on: '2027-01-01', ends_on: '2027-01-31', closable: true },
     unpaid_token_bills: [{ need_id: 3, name: 'Internet', due_on: '2027-01-10' }],
-    leftover: [], utama: { balance: '2000000.00', new_income: '0.00', splittable: '2000000.00' },
-    split_targets: [{ id: 2, name: 'Kantong Sisa', kind: 'leftover' }], sisa_suggestion: null, summary,
+    leftover: [], main: { balance: '2000000.00', new_income: '0.00', splittable: '2000000.00' },
+    split_targets: [{ id: 2, name: 'Kantong Sisa', kind: 'leftover' }], leftover_suggestion: null, summary,
   }
   vi.stubGlobal(
     'fetch',
@@ -276,15 +276,15 @@ it('menampilkan layar Tutup Bulan dan mengunci tombol sampai tagihan token diset
 })
 
 it('menampilkan laporan dengan tanda sementara dan tanpa NaN', async () => {
-  const cell = { period: '2026-12', jatah_tokens: 5, jatah_amount: '100000.00', used_tokens: 3, extra_tokens: 1, kembalian: '40000.00', tekor: '0.00', net: '40000.00', verdict: 'hemat', susulan_count: 1, susulan_amount: '20000.00' }
+  const cell = { period: '2026-12', allotment_tokens: 5, allotment_amount: '100000.00', used_tokens: 3, extra_tokens: 1, change: '40000.00', shortfall: '0.00', net: '40000.00', verdict: 'under_budget', backdated_count: 1, backdated_amount: '20000.00' }
   const report = {
     basis: 'record',
     available_periods: [{ period: '2026-12', status: 'open' }],
     range: { from: '2026-12', to: '2026-12' },
     periods: [{ period: '2026-12', status: 'open' }],
     needs: [{ need_id: 1, name: 'Makan', color: null, cells: [cell] }],
-    totals: [{ period: '2026-12', kembalian: '40000.00', tekor: '0.00', net: '40000.00', verdict: 'hemat', susulan_count: 1, susulan_amount: '20000.00' }],
-    saldo: [{ period: '2026-12', sisa: '10000.00', loans_outstanding: '0.00', tabungan: [] }],
+    totals: [{ period: '2026-12', change: '40000.00', shortfall: '0.00', net: '40000.00', verdict: 'under_budget', backdated_count: 1, backdated_amount: '20000.00' }],
+    balances: [{ period: '2026-12', leftover: '10000.00', loans_outstanding: '0.00', savings: [] }],
   }
   vi.stubGlobal(
     'fetch',
@@ -316,7 +316,7 @@ it('halaman Semua riwayat berpaginasi', async () => {
   await user.click(screen.getByRole('button', { name: 'Berikutnya' }))
   expect(await screen.findByText('Jajan 2')).toBeInTheDocument()
 })
-const quickNeed = { id: 7, name: 'Kopi', type: 'flexible', token_value: '25000.00', archived: false, is_tekor: false, pay_method: 'token', uses_60d: 3, last_used_on: '2026-12-02', tokens_left: 9 }
+const quickNeed = { id: 7, name: 'Kopi', type: 'flexible', token_value: '25000.00', archived: false, is_shortfall: false, pay_method: 'token', uses_60d: 3, last_used_on: '2026-12-02', tokens_left: 9 }
 
 function stubQuick(shortfall: string, posts: string[]) {
   vi.stubGlobal(

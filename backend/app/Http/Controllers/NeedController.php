@@ -29,12 +29,12 @@ class NeedController extends Controller
     {
         $user = $request->user();
         $data = $this->validated($request);
-        $tekor = (bool) ($data['is_tekor'] ?? false);
-        unset($data['is_tekor']);
+        $tekor = (bool) ($data['is_shortfall'] ?? false);
+        unset($data['is_shortfall']);
 
         $need = DB::transaction(function () use ($user, $data, $tekor) {
             $need = new Need($data);
-            $need->is_tekor = $tekor;
+            $need->is_shortfall = $tekor;
             $user->needs()->save($need);
             $user->pockets()->save(new Pocket([
                 'kind' => $tekor ? 'shortfall' : 'token',
@@ -100,7 +100,7 @@ class NeedController extends Controller
         $out['last_used_on'] = (clone $recent)->max('occurred_on');
         $pocket = $need->pocket;
         $value = (float) $need->token_value;
-        $out['tokens_left'] = $pocket && ! $need->is_tekor && $value > 0
+        $out['tokens_left'] = $pocket && ! $need->is_shortfall && $value > 0
             ? max(0, (int) floor(PocketBalance::of($need->user_id, $pocket->id) / $value))
             : null;
         $item = AllotmentItem::where('need_id', $need->id)
@@ -111,7 +111,7 @@ class NeedController extends Controller
             return $out;
         }
 
-        $span = ($item->freq_every ?: 1) * ['hari' => 1, 'minggu' => 7, 'bulan' => 30][$item->freq_unit];
+        $span = ($item->freq_every ?: 1) * ['day' => 1, 'week' => 7, 'month' => 30][$item->freq_unit];
         $out['freq_times'] = $item->freq_times;
         $out['freq_every'] = $item->freq_every ?: 1;
         $out['freq_unit'] = $item->freq_unit;
@@ -152,7 +152,7 @@ class NeedController extends Controller
             'color' => ['nullable', 'string', 'max:20'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             // Penanda Kantong Tekor ditetapkan saat dibuat dan tidak berubah.
-            'is_tekor' => $current === null ? ['sometimes', 'boolean'] : ['prohibited'],
+            'is_shortfall' => $current === null ? ['sometimes', 'boolean'] : ['prohibited'],
         ]);
     }
 }

@@ -15,8 +15,8 @@ it('menolak penutupan ganda untuk periode yang sama', function () {
     jatahSiap($user);
 
     Carbon::setTestNow('2027-02-02 09:00:00');
-    $this->postJson('/api/period/close', ['utama_split' => []])->assertCreated();
-    $this->postJson('/api/period/close', ['utama_split' => []])->assertStatus(422)->assertJsonValidationErrors('period');
+    $this->postJson('/api/period/close', ['main_split' => []])->assertCreated();
+    $this->postJson('/api/period/close', ['main_split' => []])->assertStatus(422)->assertJsonValidationErrors('period');
 
     expect($this->getJson('/api/period/closings')->json())->toHaveCount(1);
 });

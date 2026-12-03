@@ -45,7 +45,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
       body.due_day = Number(dueDay)
       if (payMethod === 'direct' && estimate) body.estimate = estimate
     }
-    if (type === 'flexible' && tekor) body.is_tekor = true
+    if (type === 'flexible' && tekor) body.is_shortfall = true
     add.mutate(body)
   }
 
@@ -124,7 +124,7 @@ export default function KebutuhanPage() {
   const archived = needs.data?.filter((n) => n.archived) ?? []
 
   const row = (n: Need) => {
-    const quick = !n.archived && n.type === 'flexible' && !n.is_tekor
+    const quick = !n.archived && n.type === 'flexible' && !n.is_shortfall
     const note = quick ? tokensLeftNote(n) : null
     const name = (
       <>

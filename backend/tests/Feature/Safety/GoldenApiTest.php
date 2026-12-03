@@ -40,7 +40,7 @@ it('mempertahankan potret periode, CSV, dan laporan setelah Tutup Bulan', functi
     $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '15000'])->assertCreated();
 
     Carbon::setTestNow(Carbon::parse('2027-02-02 09:00:00', 'Asia/Jakarta'));
-    $this->postJson('/api/period/close', ['utama_split' => [['pocket_id' => $sisa, 'amount' => '100000']]])->assertCreated();
+    $this->postJson('/api/period/close', ['main_split' => [['pocket_id' => $sisa, 'amount' => '100000']]])->assertCreated();
     $id = $this->getJson('/api/period/closings')->json('0.id');
 
     assertGolden('period-closing', fetchEndpoints([

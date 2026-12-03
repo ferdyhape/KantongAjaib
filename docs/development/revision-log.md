@@ -783,3 +783,8 @@ Event dan flags `pocket_logs` baru berbahasa Inggris lewat `PocketLogVocab` (pem
 ## #186 · R3c: key JSON, kolom, key notifikasi, freq_unit, verdict
 
 Sesuai glosarium: kolom `kantong_sisa_threshold`->`leftover_threshold` dan `is_tekor`->`is_shortfall` (migrasi, reversible, tanpa menyentuh `pocket_logs`); nilai `needs.freq_unit`, key jenis dan grup notifikasi tersimpan (type_key, group, prefs, notifications) lewat migrasi data; key JSON API (utama_balance, from_utama, jatah_tokens, kembalian, tekor, dst) dan verdict laporan. Snapshot `period_closings.summary` tidak ditulis ulang: dibaca lewat pemetaan legacy->baru, snapshot baru memakai key Inggris. Backend dan frontend berubah bersama.
+
+
+## #187 · R3c selesai (lokal)
+
+Kolom `leftover_threshold` dan `is_shortfall` (migrasi 2026_12_04_110000, reversible, `pocket_logs` dan trigger tidak tersentuh), nilai `freq_unit`, key jenis/grup notifikasi beserta prefix `dedupe_key`, verdict laporan, dan key JSON API/payload berbahasa Inggris; backend dan frontend berubah bersama. Potret `period_closings.summary` lama dibaca lewat `SnapshotVocab` (tidak ditulis ulang). Catatan: cadangan (BackupController) hanya ekspor, tidak ada importer; header CSV ekspor lama tetap memakai nama kolom lama. Backend 110 tes, frontend 86 tes, `tsc` bersih, golden hanya berubah nama key/nilai.

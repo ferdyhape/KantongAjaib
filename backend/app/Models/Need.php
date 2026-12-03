@@ -21,7 +21,7 @@ class Need extends Model
             'token_value' => 'decimal:2',
             'estimate' => 'decimal:2',
             'threshold_value' => 'decimal:2',
-            'is_tekor' => 'boolean',
+            'is_shortfall' => 'boolean',
         ];
     }
 

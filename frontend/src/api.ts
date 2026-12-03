@@ -3,7 +3,7 @@ export type User = { id: number; name: string; email: string; can_backup: boolea
 export type Settings = {
   period_start_day: number
   notification_email: string | null
-  kantong_sisa_threshold: string | null
+  leftover_threshold: string | null
   timezone: string | null
   default_send_hour: number | null
   salary_day: number | null
@@ -19,12 +19,12 @@ export type Need = {
   type: 'fixed' | 'flexible'
   pay_method: 'direct' | 'token' | null
   due_day: number | null
-  is_tekor: boolean
+  is_shortfall: boolean
   estimate: string | null
   archived: boolean
   freq_times: number | null
   freq_every: number | null
-  freq_unit: 'hari' | 'minggu' | 'bulan' | null
+  freq_unit: 'day' | 'week' | 'month' | null
   freq_used: number | null
   uses_60d: number
   last_used_on: string | null
@@ -38,7 +38,7 @@ export type NewNeed = {
   pay_method?: 'direct' | 'token'
   due_day?: number
   estimate?: string
-  is_tekor?: boolean
+  is_shortfall?: boolean
 }
 export type Pocket = {
   id: number
@@ -172,7 +172,7 @@ export type AllotmentItem = {
   amount: string
   freq_times?: number | null
   freq_every?: number | null
-  freq_unit?: 'hari' | 'minggu' | 'bulan' | null
+  freq_unit?: 'day' | 'week' | 'month' | null
   inactive: boolean
   reducible?: number
 }
@@ -191,9 +191,9 @@ export type AllotmentState = {
   previous_period: string | null
   has_template: boolean
   blocked_by: string | null
-  utama_balance: string
+  main_balance: string
 }
-export type FreqBody = { freq_times: number | null; freq_every: number | null; freq_unit: 'hari' | 'minggu' | 'bulan' | null }
+export type FreqBody = { freq_times: number | null; freq_every: number | null; freq_unit: 'day' | 'week' | 'month' | null }
 export type AllotmentRow = ({ need_id: number; tokens: number } & Partial<FreqBody>) | { pocket_id: number; amount: string }
 
 export const fetchAllotment = () => request<AllotmentState>('GET', '/api/allotments/current')
@@ -284,7 +284,7 @@ export const fetchLogPage = (page: number, f: LogFilter = {}) => {
   return request<LogPage>('GET', `/api/log?${p}`)
 }
 export const fetchTxnNotes = () => request<string[]>('GET', '/api/transactions/notes')
-export type TxnHints = Record<'keluar' | 'masuk', { amounts: number[]; category_id: number | null }>
+export type TxnHints = Record<'expense' | 'income', { amounts: number[]; category_id: number | null }>
 export const fetchTxnHints = () => request<TxnHints>('GET', '/api/transactions/hints')
 export const previewTransaction = (t: NewTxn) => request<TxnPreview>('POST', '/api/transactions/preview', t)
 export const createTransaction = (t: NewTxn) => request<Txn>('POST', '/api/transactions', t)
@@ -315,8 +315,8 @@ export type ClosingSummary = {
   income: string
   spending_total: string
   spending_by_category: { category: string; total: string }[]
-  kembalian: string
-  tekor_used: string
+  change: string
+  shortfall_used: string
   extra_tokens: number
   loans_taken: string
   loans_repaid: string
@@ -324,51 +324,51 @@ export type ClosingSummary = {
   bills: { name: string; paid: boolean; paid_amount: string | null; pay_method: string }[]
   pockets: { pocket: string; kind: string; opening: string; closing: string }[]
   comparison: { period: string; income: string; spending_total: string } | null
-  unpaid_token_bills?: { name: string; catatan: string }[]
-  penutupan?: {
-    sisa_dipindah: { pocket: string; amount: string }[]
-    pecahan_utama: { pocket: string; amount: string }[]
-    utama_terbawa: string
+  unpaid_token_bills?: { name: string; note: string }[]
+  closing?: {
+    leftover_moved: { pocket: string; amount: string }[]
+    main_buckets: { pocket: string; amount: string }[]
+    main_carried: string
   }
 }
 export type ClosingPreview = {
   target: { allotment_id: number; period: string; starts_on: string; ends_on: string; closable: boolean } | null
   unpaid_token_bills?: { need_id: number; name: string; due_on: string }[]
   leftover?: { pocket_id: number; name: string; kind: string; amount: string }[]
-  utama?: { balance: string; new_income: string; splittable: string }
+  main?: { balance: string; new_income: string; splittable: string }
   split_targets?: { id: number; name: string; kind: string }[]
-  sisa_suggestion?: { balance: string; threshold: string } | null
+  leftover_suggestion?: { balance: string; threshold: string } | null
   summary?: ClosingSummary
 }
 export type ClosingRow = { id: number; period: string; closed_at: string; income: string; spending_total: string }
 export type ClosingDetail = { id: number; period: string; closed_at: string; summary: ClosingSummary }
 
 export const fetchClosingPreview = () => request<ClosingPreview>('GET', '/api/period/close')
-export const closePeriod = (b: { accept_unpaid: boolean; utama_split: { pocket_id: number; amount: string }[] }) =>
+export const closePeriod = (b: { accept_unpaid: boolean; main_split: { pocket_id: number; amount: string }[] }) =>
   request<{ period: string; summary: ClosingSummary }>('POST', '/api/period/close', b)
 export const fetchClosings = () => request<ClosingRow[]>('GET', '/api/period/closings')
 export const fetchClosing = (id: number) => request<ClosingDetail>('GET', `/api/period/closings/${id}`)
 
 export type ReportCell = {
   period: string
-  jatah_tokens: number
-  jatah_amount: string
+  allotment_tokens: number
+  allotment_amount: string
   used_tokens: number
   extra_tokens: number
-  kembalian: string
-  tekor: string
+  change: string
+  shortfall: string
   net: string
-  verdict: 'hemat' | 'boros' | 'seimbang'
-  susulan_count: number
-  susulan_amount: string
+  verdict: 'under_budget' | 'over_budget' | 'on_budget'
+  backdated_count: number
+  backdated_amount: string
 }
 export type ReportNeed = { need_id: number | null; name: string; color: string | null; cells: ReportCell[] }
-export type ReportTotal = Omit<ReportCell, 'jatah_tokens' | 'jatah_amount' | 'used_tokens' | 'extra_tokens'>
+export type ReportTotal = Omit<ReportCell, 'allotment_tokens' | 'allotment_amount' | 'used_tokens' | 'extra_tokens'>
 export type ReportSaldo = {
   period: string
-  sisa: string
+  leftover: string
   loans_outstanding: string
-  tabungan: { pocket_id: number; name: string; seharusnya: string; pinjaman: string; tersedia: string }[]
+  savings: { pocket_id: number; name: string; expected: string; loan: string; available: string }[]
 }
 export type ReportPeriod = { period: string; status: 'closed' | 'open' }
 export type Report = {
@@ -378,7 +378,7 @@ export type Report = {
   periods: ReportPeriod[]
   needs: ReportNeed[]
   totals: ReportTotal[]
-  saldo: ReportSaldo[]
+  balances: ReportSaldo[]
 }
 export const fetchReport = (q: { from?: string; to?: string; last?: number; basis: 'record' | 'event' }) => {
   const p = new URLSearchParams({ basis: q.basis })

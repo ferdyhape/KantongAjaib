@@ -20,7 +20,7 @@ function renderAt(path: string) {
   const responses: Record<string, unknown> = {
     '/api/me': { id: 1, name: 'P', email: 'a@b.test' },
     '/api/allotments/current': {
-      period: '2027-01', allotment: null, can_copy: false, previous_period: null, has_template: false, blocked_by: null, utama_balance: '0.00',
+      period: '2027-01', allotment: null, can_copy: false, previous_period: null, has_template: false, blocked_by: null, main_balance: '0.00',
     },
     '/api/loans': { loans: [], total_owed: '0.00' },
     '/api/bills': { period: '2027-01', bills: [], fund: '0.00' },

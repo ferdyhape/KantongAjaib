@@ -60,7 +60,7 @@ class TransactionController extends Controller
     public function hints(Request $request): JsonResponse
     {
         $out = [];
-        foreach (['keluar' => 'expense', 'masuk' => 'income'] as $key => $type) {
+        foreach (['expense', 'income'] as $type) {
             $rows = $request->user()->transactions()
                 ->where('type', $type)->whereNull('need_id')->whereNull('reversed_at')
                 ->orderByDesc('id')->limit(60)->get(['amount', 'category_id']);
@@ -70,7 +70,7 @@ class TransactionController extends Controller
                 ->sortDesc()
                 ->keys()->take(4)->map(fn ($a) => (float) $a)->values();
 
-            $out[$key] = [
+            $out[$type] = [
                 'amounts' => $amounts,
                 'category_id' => $rows->firstWhere('category_id', '!==', null)?->category_id,
             ];
@@ -185,14 +185,14 @@ class TransactionController extends Controller
         $calc = [
             'type' => $type, 'note' => $note === '' ? null : $note, 'need' => null, 'category' => null,
             'tokens' => null, 'used_tokens' => 0, 'extra_tokens' => 0, 'amount' => 0.0, 'paid' => 0.0,
-            'from_jatah' => 0.0, 'from_utama' => 0.0, 'change' => 0.0, 'shortfall' => 0.0,
+            'from_jatah' => 0.0, 'from_main' => 0.0, 'change' => 0.0, 'shortfall' => 0.0,
             'include_utama' => false, 'occurred_on' => $data['occurred_on'] ?? null, 'pocket' => null, 'from' => null, 'to' => null,
         ];
 
         if ($type === 'token') {
             $need = $user->needs()->whereNull('archived_at')->find($data['need_id'])
                 ?? throw ValidationException::withMessages(['need_id' => 'Kebutuhan tidak ditemukan.']);
-            if ($need->is_tekor) {
+            if ($need->is_shortfall) {
                 throw ValidationException::withMessages(['need_id' => 'Kantong Tekor tidak dipakai langsung.']);
             }
             $pocket = $user->pockets()->where('need_id', $need->id)->first()
@@ -233,8 +233,8 @@ class TransactionController extends Controller
             }
             $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
             $calc['pocket'] = $utama;
-            $calc['from_utama'] = min($amount, max(0.0, PocketBalance::of($user->id, $utama->id)));
-            $calc['shortfall'] = round($amount - $calc['from_utama'], 2);
+            $calc['from_main'] = min($amount, max(0.0, PocketBalance::of($user->id, $utama->id)));
+            $calc['shortfall'] = round($amount - $calc['from_main'], 2);
         } elseif ($type === 'income') {
             $calc['pocket'] = $user->pockets()->where('kind', 'main')->firstOrFail();
         } else {
@@ -297,7 +297,7 @@ class TransactionController extends Controller
             'used_tokens' => $c['used_tokens'],
             'extra_tokens' => $c['extra_tokens'],
             'change' => $fmt($c['change']),
-            'from_utama' => $fmt($c['from_utama']),
+            'from_main' => $fmt($c['from_main']),
             'shortfall' => $fmt($c['shortfall']),
             'plan' => $plan['plan'],
             'uncovered' => $fmt($plan['uncovered']),
@@ -397,8 +397,8 @@ class TransactionController extends Controller
                     ...$this->reason($c), 'reference' => $c['category']->name]);
                 break;
             case 'expense':
-                if ($c['from_utama'] > 0) {
-                    $log(['event' => 'expense', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_utama'],
+                if ($c['from_main'] > 0) {
+                    $log(['event' => 'expense', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_main'],
                         ...$this->reason($c), 'reference' => $c['category']->name]);
                 }
                 break;
@@ -432,7 +432,7 @@ class TransactionController extends Controller
         $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'main')->sum('amount');
         return match ($c['type']) {
             'token' => (float) $fromSources,
-            'expense' => $c['need'] ? 0.0 : (float) $c['from_utama'],
+            'expense' => $c['need'] ? 0.0 : (float) $c['from_main'],
             'transfer' => $c['from']->kind === 'main' ? (float) $c['amount'] : 0.0,
             default => 0.0,
         };

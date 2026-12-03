@@ -6,18 +6,18 @@ import { EmptyState, ErrorState, PageTitle } from './ui'
 import { NotifSkeleton } from './Skeletons'
 
 const ICONS: Record<string, string> = {
-  pinjaman_belum_lunas: 'loan',
-  token_sedikit: 'coin',
-  token_habis: 'coin',
-  kantong_sisa_menumpuk: 'wallet',
-  kantong_tekor_menipis: 'alert',
-  kantong_tekor_habis: 'alert',
-  sisa_menalangi_tekor: 'swap',
-  utama_rendah: 'wallet',
-  jatuh_tempo: 'calendar',
-  tutup_bulan: 'archive',
-  jatah_belum_dibuat: 'doc',
-  gaji: 'coin',
+  loan_outstanding: 'loan',
+  token_low: 'coin',
+  token_depleted: 'coin',
+  leftover_accumulating: 'wallet',
+  shortfall_pocket_low: 'alert',
+  shortfall_pocket_depleted: 'alert',
+  leftover_covering_shortfall: 'swap',
+  main_balance_low: 'wallet',
+  bill_due: 'calendar',
+  period_close_due: 'archive',
+  allotment_missing: 'doc',
+  salary_reminder: 'coin',
 }
 
 const dayKey = (d: Date) => d.toDateString()

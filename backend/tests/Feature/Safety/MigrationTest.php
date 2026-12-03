@@ -51,12 +51,12 @@ it('menerjemahkan nilai enum lama ke Inggris dan kembali tanpa menyentuh pocket_
     [$utama, $sisa, $makan] = jatahSiap($user);
     tagihan('Sewa', '5', '10000');
     $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => collect($this->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'],
-        'token_value' => '10000', 'type' => 'flexible', 'is_tekor' => true, 'threshold_unit' => 'amount', 'threshold_value' => '5000'])->assertCreated();
+        'token_value' => '10000', 'type' => 'flexible', 'is_shortfall' => true, 'threshold_unit' => 'amount', 'threshold_value' => '5000'])->assertCreated();
     $saving = $this->postJson('/api/pockets', ['name' => 'Dana'])->assertCreated()->json('id');
     $this->postJson('/api/transactions', ['type' => 'income', 'amount' => '5000', 'note' => 'hadiah'])->assertCreated();
     $this->postJson('/api/transactions', ['type' => 'expense', 'amount' => '1000', 'note' => 'parkir'])->assertCreated();
     $this->postJson('/api/transactions', ['type' => 'transfer', 'amount' => '2000', 'note' => 'atur', 'from_pocket_id' => $utama, 'to_pocket_id' => $saving])->assertCreated();
-    $this->putJson('/api/notification-prefs', ['groups' => ['biaya_tetap' => ['mode' => 'off']]])->assertOk();
+    $this->putJson('/api/notification-prefs', ['groups' => ['fixed_costs' => ['mode' => 'off']]])->assertOk();
 
     $columns = [
         'pockets' => 'kind', 'categories' => 'kind', 'transactions' => 'type', 'needs' => 'type',

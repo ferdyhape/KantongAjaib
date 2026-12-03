@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\PeriodClosing;
+use App\Services\SnapshotVocab;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,9 +20,9 @@ class PeriodClosingController extends Controller
     {
         $data = $request->validate([
             'accept_unpaid' => ['nullable', 'boolean'],
-            'utama_split' => ['nullable', 'array', 'max:20'],
-            'utama_split.*.pocket_id' => ['required', 'integer'],
-            'utama_split.*.amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
+            'main_split' => ['nullable', 'array', 'max:20'],
+            'main_split.*.pocket_id' => ['required', 'integer'],
+            'main_split.*.amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
         ]);
 
         return response()->json(PeriodClosing::close($request->user(), $data), 201);
@@ -40,22 +41,10 @@ class PeriodClosingController extends Controller
         return response()->json($rows);
     }
 
-    /** Cuplikan lama menyimpan nilai Indonesia; terjemahkan saat dibaca tanpa mengubah angka yang tersimpan. */
+    /** Cuplikan lama menyimpan kunci/nilai Indonesia; dinormalkan saat dibaca tanpa mengubah angka yang tersimpan. */
     private function modernize(?array $s): ?array
     {
-        $kinds = ['utama' => 'main', 'tekor' => 'shortfall', 'sisa' => 'leftover', 'tabungan' => 'savings'];
-        foreach ($s['pockets'] ?? [] as $i => $p) {
-            $s['pockets'][$i]['kind'] = $kinds[$p['kind'] ?? ''] ?? ($p['kind'] ?? null);
-        }
-        foreach (['bills', 'unpaid_token_bills'] as $key) {
-            foreach ($s[$key] ?? [] as $i => $b) {
-                if (($b['pay_method'] ?? null) === 'langsung') {
-                    $s[$key][$i]['pay_method'] = 'direct';
-                }
-            }
-        }
-
-        return $s;
+        return SnapshotVocab::modernize($s);
     }
 
     public function show(Request $request, int $id): JsonResponse
@@ -70,13 +59,13 @@ class PeriodClosingController extends Controller
     {
         $r = DB::table('period_closings')->where('user_id', $request->user()->id)->where('id', $id)->first();
         abort_if(! $r, 404);
-        $s = json_decode($r->summary, true);
+        $s = $this->modernize(json_decode($r->summary, true));
 
         return response()->streamDownload(function () use ($s) {
             $out = fopen('php://output', 'w');
             fputcsv($out, ['Bagian', 'Nama', 'Nilai', 'Nilai 2']);
             fputcsv($out, ['Ringkasan', 'Periode', $s['period'], '']);
-            foreach (['income' => 'Pemasukan', 'spending_total' => 'Pengeluaran', 'kembalian' => 'Kembalian', 'tekor_used' => 'Tekor terpakai',
+            foreach (['income' => 'Pemasukan', 'spending_total' => 'Pengeluaran', 'change' => 'Kembalian', 'shortfall_used' => 'Tekor terpakai',
                 'loans_taken' => 'Pinjaman diambil', 'loans_repaid' => 'Pinjaman dikembalikan', 'loans_outstanding' => 'Pinjaman belum lunas'] as $k => $label) {
                 fputcsv($out, ['Ringkasan', $label, $s[$k] ?? '', '']);
             }

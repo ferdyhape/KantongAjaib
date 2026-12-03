@@ -18,10 +18,10 @@ it('membuat notifikasi token habis sekali per periode dan menandainya terbaca', 
 
     $res = $this->getJson('/api/notifications')->assertOk()->json();
     $types = collect($res['items'])->pluck('type_key');
-    expect($types)->toContain('token_habis')->and($res['unread'])->toBeGreaterThan(0);
+    expect($types)->toContain('token_depleted')->and($res['unread'])->toBeGreaterThan(0);
 
     $again = $this->getJson('/api/notifications')->json();
-    expect(collect($again['items'])->where('type_key', 'token_habis'))->toHaveCount(1);
+    expect(collect($again['items'])->where('type_key', 'token_depleted'))->toHaveCount(1);
 
     $this->postJson('/api/notifications/read-all')->assertOk();
     expect($this->getJson('/api/notifications')->json('unread'))->toBe(0);
@@ -35,7 +35,7 @@ it('memberi pengingat jatuh tempo H-3 dan tidak mengulang di hari yang sama', fu
 
     NotificationEngine::evaluate($user->fresh());
     NotificationEngine::evaluate($user->fresh());
-    expect(Notification::where('type_key', 'jatuh_tempo')->count())->toBe(1);
+    expect(Notification::where('type_key', 'bill_due')->count())->toBe(1);
 });
 
 it('menghormati pengaturan mati per jenis dan per grup', function () {
@@ -43,14 +43,14 @@ it('menghormati pengaturan mati per jenis dan per grup', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
     tagihan('Kos', '20', '1500000');
-    $this->putJson('/api/notification-prefs', ['groups' => ['biaya_tetap' => ['mode' => 'off']]])->assertOk();
+    $this->putJson('/api/notification-prefs', ['groups' => ['fixed_costs' => ['mode' => 'off']]])->assertOk();
 
     NotificationEngine::evaluate($user->fresh());
-    expect(Notification::where('type_key', 'jatuh_tempo')->count())->toBe(0);
+    expect(Notification::where('type_key', 'bill_due')->count())->toBe(0);
 
-    $this->putJson('/api/notification-prefs', ['types' => ['jatuh_tempo' => ['mode' => 'app']]])->assertOk();
+    $this->putJson('/api/notification-prefs', ['types' => ['bill_due' => ['mode' => 'app']]])->assertOk();
     NotificationEngine::evaluate($user->fresh());
-    expect(Notification::where('type_key', 'jatuh_tempo')->count())->toBe(1);
+    expect(Notification::where('type_key', 'bill_due')->count())->toBe(1);
 });
 
 it('mengirim email penting langsung dan sisanya ringkasan, hanya jika timezone terisi', function () {
