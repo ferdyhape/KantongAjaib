@@ -798,3 +798,6 @@ Selesai (lokal, tanpa commit). Kelas/berkas: `KodeVerifikasi`->`VerificationCode
 ## #189 · R5: rename frontend (route, komponen, query param, berkas)
 
 Sesuai glosarium: route frontend ke Inggris (/daftar->/register dst.) dengan redirect dari route lama; query param (bayar->pay, catat->record, kembalikan->repay, pindah->transfer, tarik->withdraw) dengan param lama tetap diterima; komponen/berkas (Beranda->HomePage, CatatSheet->RecordSheet, nominal.ts->amountInput.ts, dst.), variabel, dan nama berkas tes. Teks UI belum berubah (i18n fase berikutnya). Link lama (bookmark, email notifikasi, PWA) tetap hidup lewat redirect.
+
+
+**Selesai R5 (frontend, #189):** komponen/berkas/identifier/kelas CSS dan rute diganti nama Inggris (lihat tambahan di 02-glosarium); semua rute lama dialihkan lewat LegacyRedirects.tsx (param, query, hash terjaga); param pay/record/repay/transfer/withdraw baru, param lama tetap dibaca; shortcut PWA ke /?record=token dan /bills; pemancar tautan backend (NotificationEngine, AppServiceProvider) memakai rute baru, migrasi tautan lama tidak diubah. Belum: pemusatan locale/dayLabel, pencocokan kantong-kebutuhan lewat id, pemecahan App.test. Verifikasi: 	sc -b, vitest 120 lulus, build, php artisan test 110 lulus.

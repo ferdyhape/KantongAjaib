@@ -7,7 +7,7 @@ import { PocketLogSection } from './LogList'
 import { Chip, EmptyState, ErrorState, PageTitle, Sheet } from './ui'
 import { rp } from './money'
 import { PocketDetailSkeleton } from './Skeletons'
-import { SavingForm, TransferForm } from './TabunganPage'
+import { SavingForm, TransferForm } from './SavingsPage'
 
 export default function PocketDetailPage() {
   const id = Number(useParams().id)
@@ -20,7 +20,7 @@ export default function PocketDetailPage() {
   if (!p) {
     return (
       <EmptyState icon="bag" title="Pecahan tidak ditemukan" hint="Pecahan ini mungkin sudah diarsipkan atau tautannya keliru.">
-        <Link to="/tabungan" className="btn soft">Kembali ke Tabungan<Icon name="chev" /></Link>
+        <Link to="/savings" className="btn soft">Kembali ke Tabungan<Icon name="chev" /></Link>
       </EmptyState>
     )
   }

@@ -4,11 +4,11 @@ import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, typ
 import Icon from './Icon'
 import { Chip, DayGrid, EmptyState, ErrorState, PageTitle, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
-import { tokPalet, tone } from './theme'
+import { tokenPalette, tone } from './theme'
 import { useOutletContext } from 'react-router-dom'
 import type { ShellContext } from './Shell'
 import { QuickTokenButton, tokensLeftNote, useQuickToken } from './QuickToken'
-import { KebutuhanSkeleton } from './Skeletons'
+import { NeedsSkeleton } from './Skeletons'
 
 
 function NeedForm({ onDone }: { onDone: () => void }) {
@@ -21,7 +21,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
   const [payMethod, setPayMethod] = useState<'direct' | 'token'>('token')
   const [dueDay, setDueDay] = useState('1')
   const [estimate, setEstimate] = useState('')
-  const [tekor, setTekor] = useState(false)
+  const [shortfall, setShortfall] = useState(false)
 
   const add = useMutation({
     meta: { success: 'Kebutuhan ditambahkan' },
@@ -45,7 +45,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
       body.due_day = Number(dueDay)
       if (payMethod === 'direct' && estimate) body.estimate = estimate
     }
-    if (type === 'flexible' && tekor) body.is_shortfall = true
+    if (type === 'flexible' && shortfall) body.is_shortfall = true
     add.mutate(body)
   }
 
@@ -96,7 +96,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
           )}
         </>
       ) : (
-        <Switch label="Kantong Tekor" hint="Saldonya boleh minus bila pengeluaran melebihi token." checked={tekor} onChange={setTekor} />
+        <Switch label="Kantong Tekor" hint="Saldonya boleh minus bila pengeluaran melebihi token." checked={shortfall} onChange={setShortfall} />
       )}
       {add.error && !Object.keys(errors).length && <p className="error" role="alert">{add.error.message}</p>}
       <button className="btn wide" type="submit" aria-busy={add.isPending} disabled={add.isPending}>Simpan</button>
@@ -104,12 +104,12 @@ function NeedForm({ onDone }: { onDone: () => void }) {
   )
 }
 
-export default function KebutuhanPage() {
+export default function NeedsPage() {
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const [open, setOpen] = useState(false)
-  const { openCatat } = useOutletContext<ShellContext>()
-  const quickToken = useQuickToken(openCatat)
+  const { openRecord } = useOutletContext<ShellContext>()
+  const quickToken = useQuickToken(openRecord)
   const archive = useMutation({
     meta: { success: 'Kebutuhan diperbarui' },
     mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
@@ -133,10 +133,10 @@ export default function KebutuhanPage() {
       </>
     )
     return (
-    <li key={n.id} className={n.archived ? 'row arsip' : 'row'} style={tone(tokPalet[n.id % tokPalet.length])}>
+    <li key={n.id} className={n.archived ? 'row archived' : 'row'} style={tone(tokenPalette[n.id % tokenPalette.length])}>
       <span className="tile-ic"><Icon name={n.type === 'fixed' ? 'calendar' : 'coin'} /></span>
       {quick ? (
-        <button type="button" className="row-main row-btn" onClick={() => openCatat({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>{name}</button>
+        <button type="button" className="row-main row-btn" onClick={() => openRecord({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>{name}</button>
       ) : (
         <span className="row-main">{name}</span>
       )}
@@ -155,7 +155,7 @@ export default function KebutuhanPage() {
     )
   }
 
-  if (needs.isPending) return <KebutuhanSkeleton />
+  if (needs.isPending) return <NeedsSkeleton />
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   return (
     <>

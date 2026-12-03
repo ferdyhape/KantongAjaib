@@ -34,7 +34,7 @@ function renderAt(path: string) {
 }
 
 // R1/T7: tautan yang sudah tersimpan di notifikasi, bookmark, dan PWA harus tetap membuka sheet yang sama.
-it.each(['/?catat=1', '/?catat=token'])('membuka sheet Catat dari %s lalu membersihkan alamat', async (path) => {
+it.each(['/?catat=1', '/?catat=token', '/?record=1', '/?record=token'])('membuka sheet Catat dari %s lalu membersihkan alamat', async (path) => {
   renderAt(path)
   expect(await screen.findByRole('heading', { name: 'Catat transaksi' })).toBeInTheDocument()
   await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/'))
@@ -42,5 +42,5 @@ it.each(['/?catat=1', '/?catat=token'])('membuka sheet Catat dari %s lalu member
 
 it('shortcut PWA di manifest menunjuk alamat yang masih didukung', () => {
   const urls = [...cfg.matchAll(/shortcuts:[\s\S]*?\],\s*\},/g)][0][0].match(/url: '([^']+)'/g)!.map((s) => s.slice(6, -1))
-  expect(urls.sort()).toEqual(['/?catat=token', '/tagihan'])
+  expect(urls.sort()).toEqual(['/?record=token', '/bills'])
 })

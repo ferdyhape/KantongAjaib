@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 
 const BASE = 'http://localhost:5199'
 const acct = process.argv[2] ?? 'demo'
-const seeds = ['/', '/jatah', '/tabungan', '/riwayat', '/tagihan', '/tutup-bulan', '/tutup-bulan/saldo', '/laporan', '/log', '/riwayat-periode', '/pengaturan', '/pengaturan/kebutuhan', '/pengaturan/notifikasi', '/notifikasi', '/kantong/token', '/kantong/utama', '/kantong/sisa']
+const seeds = ['/', '/allotment', '/savings', '/history', '/bills', '/period-close', '/period-close/balance', '/reports', '/log', '/period-history', '/settings', '/needs', '/settings/notifications', '/notifications', '/pockets/token', '/pockets/main', '/pockets/leftover']
 const pattern = (p) => p.replace(/\/\d+/g, '/:id')
 
 const sig = () => [...document.querySelectorAll('.btn.wide, .btn.soft')].filter((e) => e.getBoundingClientRect().width).map((e) => {

@@ -1,33 +1,33 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { PeriodeDetailSkeleton, PeriodeListSkeleton } from './Skeletons'
+import { PeriodDetailSkeleton, PeriodListSkeleton } from './Skeletons'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
 import { EmptyState, ErrorState, PageTitle } from './ui'
-import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
+import PeriodSummary, { BalanceRows } from './PeriodSummary'
 import { periodLabel, rp } from './money'
-import { palet, tone } from './theme'
+import { categoryPalette, tone } from './theme'
 
-export function RiwayatPeriodePage() {
+export function PeriodHistoryPage() {
   const { data, isPending, isError, refetch, isFetching } = useQuery({ queryKey: ['closings'], queryFn: fetchClosings })
   const rows = Array.isArray(data) ? data : []
 
   return (
     <>
       <PageTitle title="Riwayat periode" hint="Periode yang sudah ditutup" />
-      <section aria-labelledby="h-periode" className="hari">
-        <div className="sec-head"><h2 id="h-periode">Pengeluaran per periode yang ditutup</h2></div>
+      <section aria-labelledby="h-period" className="section-group">
+        <div className="sec-head"><h2 id="h-period">Pengeluaran per periode yang ditutup</h2></div>
         {isError && !data ? (
           <ErrorState onRetry={() => refetch()} retrying={isFetching} />
         ) : isPending ? (
-          <PeriodeListSkeleton />
+          <PeriodListSkeleton />
         ) : rows.length === 0 ? (
           <EmptyState icon="clock" title="Belum ada periode yang ditutup" hint="Periode muncul di sini setelah kamu menutup bulan." />
         ) : (
           <ul className="rows">
             {rows.map((r, n) => (
               <li key={r.id}>
-                <Link to={`/riwayat-periode/${r.id}`} className="link-row" style={tone(palet[n % palet.length])}>
+                <Link to={`/period-history/${r.id}`} className="link-row" style={tone(categoryPalette[n % categoryPalette.length])}>
                   <span className="tile-ic"><Icon name="calendar" /></span>
                   <span className="row-main">
                     <strong>{periodLabel(r.period)}</strong>
@@ -44,7 +44,7 @@ export function RiwayatPeriodePage() {
   )
 }
 
-export function RiwayatPeriodeDetail() {
+export function PeriodHistoryDetail() {
   const id = Number(useParams().id)
   const { data, isError, refetch, isFetching } = useQuery({ queryKey: ['closing', id], queryFn: () => fetchClosing(id) })
 
@@ -52,7 +52,7 @@ export function RiwayatPeriodeDetail() {
     return (
       <>
         <PageTitle title="Detail periode" />
-        {isError ? <ErrorState onRetry={() => refetch()} retrying={isFetching} /> : <PeriodeDetailSkeleton />}
+        {isError ? <ErrorState onRetry={() => refetch()} retrying={isFetching} /> : <PeriodDetailSkeleton />}
       </>
     )
   }
@@ -60,21 +60,21 @@ export function RiwayatPeriodeDetail() {
   return (
     <>
       <PageTitle title={`Periode ${periodLabel(data.period)}`} />
-      <PeriodeSummary s={data.summary} saldoHref={`/riwayat-periode/${data.id}/saldo`} />
+      <PeriodSummary s={data.summary} balanceHref={`/period-history/${data.id}/saldo`} />
       <a className="btn wide soft" href={`/api/period/closings/${data.id}/csv`} download>Unduh CSV</a>
     </>
   )
 }
 
-export function RiwayatPeriodeSaldo() {
+export function PeriodHistoryBalance() {
   const id = Number(useParams().id)
   const { data, isError, refetch, isFetching } = useQuery({ queryKey: ['closing', id], queryFn: () => fetchClosing(id) })
-  if (!data?.summary) return isError ? <ErrorState onRetry={() => refetch()} retrying={isFetching} /> : <PeriodeDetailSkeleton />
+  if (!data?.summary) return isError ? <ErrorState onRetry={() => refetch()} retrying={isFetching} /> : <PeriodDetailSkeleton />
   return (
     <>
       <PageTitle title={`Saldo kantong ${periodLabel(data.period)}`} />
       <div className="sec-head"><h2>Saldo kantong {periodLabel(data.period)}</h2></div>
-      <SaldoRows pockets={data.summary.pockets} showOpening />
+      <BalanceRows pockets={data.summary.pockets} showOpening />
     </>
   )
 }

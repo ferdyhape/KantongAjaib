@@ -7,7 +7,7 @@ import Icon, { type IconName } from './Icon'
 import { TxnListSkeleton } from './Skeletons'
 import { Chip, EmptyState } from './ui'
 import { rp } from './money'
-import { tone, tokPalet } from './theme'
+import { tone, tokenPalette } from './theme'
 
 
 const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }> = {
@@ -33,13 +33,13 @@ export function TxnList({ items }: { items: Txn[] }) {
         return (
           <Fragment key={t.id}>
           {newDay && <h3 className="day-head">{dayHead(t.occurred_on)}</h3>}
-          <Link to={`/riwayat/${t.id}`} className="trx" style={{ ...tone(t.type === 'token' && t.need_id ? tokPalet[t.need_id % tokPalet.length] : v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined}>
+          <Link to={`/history/${t.id}`} className="trx" style={{ ...tone(t.type === 'token' && t.need_id ? tokenPalette[t.need_id % tokenPalette.length] : v.color), '--i': n } as React.CSSProperties} data-reversed={t.reversed_at ? '' : undefined}>
             <span className="ic"><Icon name={v.icon} /></span>
-            <span className="ket">
-              <span className="ket-title">{t.title}</span>
+            <span className="trx-main">
+              <span className="trx-title">{t.title}</span>
               {t.reversed_at && <small><Chip tone="warn">Dibatalkan</Chip></small>}
             </span>
-            <span className={v.sign > 0 ? 'jml masuk' : 'jml'}>{v.sign > 0 ? '+' : '-'}{rp(t.type === 'token' ? t.paid : t.amount)}</span>
+            <span className={v.sign > 0 ? 'trx-amt income' : 'trx-amt'}>{v.sign > 0 ? '+' : '-'}{rp(t.type === 'token' ? t.paid : t.amount)}</span>
           </Link>
           </Fragment>
         )
@@ -49,10 +49,10 @@ export function TxnList({ items }: { items: Txn[] }) {
 }
 
 export function Empty() {
-  const { openCatat } = useOutletContext<ShellContext>()
+  const { openRecord } = useOutletContext<ShellContext>()
   return (
     <EmptyState icon="clock" title="Belum ada transaksi" hint="Catat pemasukan atau pengeluaran pertamamu.">
-      <button type="button" className="btn" onClick={() => openCatat()}>Catat transaksi</button>
+      <button type="button" className="btn" onClick={() => openRecord()}>Catat transaksi</button>
     </EmptyState>
   )
 }
@@ -61,7 +61,7 @@ export function SkeletonRows() {
   return <TxnListSkeleton />
 }
 
-export default function Riwayat() {
+export default function RecentTransactions() {
   const { data, isPending } = useQuery({ queryKey: ['transactions'], queryFn: fetchTransactions })
   const all = Array.isArray(data) ? data : []
 
@@ -72,7 +72,7 @@ export default function Riwayat() {
     <>
       <TxnList items={all.slice(0, 5)} />
       {all.length > 5 && (
-        <Link to="/riwayat" className="btn wide soft">Lihat semua riwayat<Icon name="chev" /></Link>
+        <Link to="/history" className="btn wide soft">Lihat semua riwayat<Icon name="chev" /></Link>
       )}
     </>
   )

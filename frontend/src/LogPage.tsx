@@ -2,9 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { fetchLogPage, fetchPockets } from './api'
-import { normalizeKind } from './kantongGroups'
+import { normalizeKind } from './pocketGroups'
 import LogList, { eventLabel } from './LogList'
-import { KantongListSkeleton } from './Skeletons'
+import { PocketListSkeleton } from './Skeletons'
 import { EmptyState, ErrorState, FilterSheet, MonthStepper, PageTitle, SelectField } from './ui'
 
 
@@ -61,9 +61,9 @@ export default function LogPage() {
           <button type="button" className="chip-btn reset" onClick={reset}>Hapus semua filter</button>
         </div>
       )}
-      <section aria-label="Daftar log" className="hari" data-busy={isFetching ? '' : undefined}>
+      <section aria-label="Daftar log" className="section-group" data-busy={isFetching ? '' : undefined}>
         {isPending ? (
-          <KantongListSkeleton />
+          <PocketListSkeleton />
         ) : isError ? (
           <ErrorState onRetry={() => refetch()} retrying={isFetching} />
         ) : items.length === 0 ? (

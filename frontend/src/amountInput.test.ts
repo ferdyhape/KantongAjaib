@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evalExpr, parseNominal } from './nominal'
+import { evalExpr, parseAmount } from './amountInput'
 
 describe('evalExpr', () => {
   it('menghitung dengan prioritas operator', () => {
@@ -14,17 +14,17 @@ describe('evalExpr', () => {
   })
 })
 
-describe('parseNominal', () => {
+describe('parseAmount', () => {
   it('membaca format tempelan umum', () => {
-    expect(parseNominal('Rp 1.250.000,00')).toBe(1250000)
-    expect(parseNominal('Rp1.250.000')).toBe(1250000)
-    expect(parseNominal('125000')).toBe(125000)
-    expect(parseNominal('1.5')).toBe(1)
-    expect(parseNominal('1,5jt')).toBe(1_500_000)
-    expect(parseNominal('25.000+5.000')).toBe(30000)
+    expect(parseAmount('Rp 1.250.000,00')).toBe(1250000)
+    expect(parseAmount('Rp1.250.000')).toBe(1250000)
+    expect(parseAmount('125000')).toBe(125000)
+    expect(parseAmount('1.5')).toBe(1)
+    expect(parseAmount('1,5jt')).toBe(1_500_000)
+    expect(parseAmount('25.000+5.000')).toBe(30000)
   })
   it('menolak teks bukan angka dan hasil negatif', () => {
-    expect(parseNominal('halo')).toBeNull()
-    expect(parseNominal('1000-5000')).toBeNull()
+    expect(parseAmount('halo')).toBeNull()
+    expect(parseAmount('1000-5000')).toBeNull()
   })
 })

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import Icon, { type IconName } from './Icon'
 import { rp, rpShort } from './money'
 import { MOCK_EVENT, currentMockHeight } from './KeyboardMock'
-import { evalExpr, hasOperator, parseNominal } from './nominal'
+import { evalExpr, hasOperator, parseAmount } from './amountInput'
 
 type FieldProps = {
   label: string
@@ -30,7 +30,7 @@ function FieldShell({ label, hint, error, prefix, children }: FieldProps) {
   )
 }
 
-const groupRibu = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const groupThousands = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
 type TextFieldProps = Omit<FieldProps, 'children'> &
   InputHTMLAttributes<HTMLInputElement> & {
@@ -58,14 +58,14 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
     const quick = [{ l: '000', f: (n: number) => n * 1000 }, ...[1, 10, 100].map((k) => ({ l: `+${k}rb`, f: (n: number) => n + k * 1000 }))]
     return (
       <>
-        <FieldShell label={label} hint={expr !== null ? `= Rp ${groupRibu(raw) || 0}` : hint} error={error} prefix={prefix}>
+        <FieldShell label={label} hint={expr !== null ? `= Rp ${groupThousands(raw) || 0}` : hint} error={error} prefix={prefix}>
           <input
             {...others}
             inputMode="numeric"
             placeholder={others.placeholder ?? ' '}
-            value={expr ?? groupRibu(raw)}
+            value={expr ?? groupThousands(raw)}
             onPaste={(e) => {
-              const n = parseNominal(e.clipboardData.getData('text'))
+              const n = parseAmount(e.clipboardData.getData('text'))
               if (n === null) return
               e.preventDefault()
               setExpr(null)

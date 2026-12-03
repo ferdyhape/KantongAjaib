@@ -30,30 +30,30 @@ Dokumen ini adalah **acuan progres** untuk memeriksa SELURUH aturan dan prinsip 
 
 | ID | Rute | Berkas | Jenis |
 |---|---|---|---|
-| P01 | `/` | `Beranda.tsx` | induk |
-| P02 | `/kantong/:kind` (token, utama, sisa) | `KantongPage.tsx` | induk |
-| P03 | `/jatah` | `JatahPage` | induk |
-| P04 | `/tabungan` | `TabunganPage.tsx` | induk |
-| P05 | `/tabungan/:id` | `PocketDetailPage.tsx` | detail |
-| P06 | `/riwayat` | `RiwayatPage.tsx` | induk (daftar + filter) |
-| P07 | `/riwayat/:id` | `TransactionDetailPage.tsx` | detail |
-| P08 | `/kebutuhan/:id` | `KebutuhanDetailPage.tsx` | detail |
-| P09 | `/tagihan` | `TagihanPage.tsx` | induk |
-| P10 | `/tutup-bulan` | `TutupBulanPage.tsx` | induk |
-| P11 | `/tutup-bulan/saldo` | `TutupBulanSaldo` | detail |
-| P12 | `/laporan` | `LaporanPage.tsx` | induk (grafik) |
-| P13 | `/laporan/:bagian` (tren, selisih, dll.) | `LaporanRincianPage` | detail |
+| P01 | `/` | `HomePage.tsx` | induk |
+| P02 | `/pockets/:kind` (token, utama, sisa) | `PocketPage.tsx` | induk |
+| P03 | `/allotment` | `AllotmentPage` | induk |
+| P04 | `/savings` | `SavingsPage.tsx` | induk |
+| P05 | `/savings/:id` | `PocketDetailPage.tsx` | detail |
+| P06 | `/history` | `HistoryPage.tsx` | induk (daftar + filter) |
+| P07 | `/history/:id` | `TransactionDetailPage.tsx` | detail |
+| P08 | `/needs/:id` | `NeedDetailPage.tsx` | detail |
+| P09 | `/bills` | `BillsPage.tsx` | induk |
+| P10 | `/period-close` | `PeriodClosePage.tsx` | induk |
+| P11 | `/period-close/saldo` | `TutupBulanSaldo` | detail |
+| P12 | `/laporan` | `ReportsPage.tsx` | induk (grafik) |
+| P13 | `/reports/:section` (tren, selisih, dll.) | `LaporanRincianPage` | detail |
 | P14 | `/log` | `LogPage.tsx` | induk (daftar + filter) |
 | P15 | `/log/:id` | `LogDetailPage.tsx` | detail |
-| P16 | `/riwayat-periode` | `RiwayatPeriodePage.tsx` | induk |
-| P17 | `/riwayat-periode/:id` | `RiwayatPeriodeDetail` | detail |
-| P18 | `/riwayat-periode/:id/saldo` | `RiwayatPeriodeSaldo` | detail |
-| P19 | `/pengaturan` | `SettingsPage.tsx` | induk |
-| P20 | `/pengaturan/kebutuhan` | `KebutuhanPage.tsx` | sub |
-| P21 | `/pengaturan/notifikasi` | `NotifikasiPrefsPage` | sub |
-| P22 | `/notifikasi` | `NotifikasiPage.tsx` | induk |
+| P16 | `/period-history` | `RiwayatPeriodePage.tsx` | induk |
+| P17 | `/period-history/:id` | `RiwayatPeriodeDetail` | detail |
+| P18 | `/period-history/:id/saldo` | `RiwayatPeriodeSaldo` | detail |
+| P19 | `/settings` | `SettingsPage.tsx` | induk |
+| P20 | `/settings/needs` | `NeedsPage.tsx` | sub |
+| P21 | `/settings/notifications` | `NotificationPrefsPage` | sub |
+| P22 | `/notifications` | `NotificationsPage.tsx` | induk |
 | P23 | Masuk / Daftar (belum login) | halaman auth | khusus |
-| P24 | Sheet/modal: Catat (`/?catat=1`), Hitung token, Pindah, Tarik Sisa, PickerSheet | `ui.tsx`, `TokenCalc`, dll. | overlay |
+| P24 | Sheet/modal: Catat (`/?record=1`), Hitung token, Pindah, Tarik Sisa, PickerSheet | `ui.tsx`, `TokenCalc`, dll. | overlay |
 | P25 | Shell: topbar, bel, bilah bawah/rel, FAB, tombol kembali, pull-to-refresh | `Shell.tsx` | kerangka |
 
 > Bila rute baru ditambahkan, tambahkan barisnya di sini dan di matriks bagian 4 SEBELUM audit dilanjutkan.
@@ -71,14 +71,14 @@ Setiap sel di matriks bagian 4 harus diperiksa dengan data normal DAN skenario e
 | S1 | Teks sangat panjang (200–300 karakter) pada nama kantong, kebutuhan, judul/catatan transaksi, alasan log, nama tabungan, nama periode | semua halaman yang menampilkan teks pengguna | terpotong elipsis atau membungkus rapi; tidak ada scroll horizontal; tidak melebarkan hero/kartu; tombol dan nominal tetap terlihat |
 | S2 | Kata panjang tanpa spasi (`aaaa…` 120+), URL panjang, emoji, karakter RTL/aksen, tag HTML/skrip (`<b>`, `<script>`) | sama dengan S1 | tidak menembus kontainer; HTML tampil sebagai teks, tidak dieksekusi |
 | S3 | Nominal sangat besar (Rp 999.999.999.999) dan sangat kecil (Rp 1), nol, negatif/tekor | semua yang menampilkan nominal | tidak terpotong, tetap `nowrap` rata kanan, tidak menimpa label; nol tampil 0 |
-| S4 | Jumlah data banyak: 600+ transaksi, 50+ kantong/kebutuhan, 100+ log, 24+ periode, 100+ notifikasi | semua daftar | induk tetap meringkas (≤ 4 baris, log ≤ 3); pager bekerja; performa gulir wajar; tidak ada layar membeku |
+| S4 | Jumlah data banyak: 600+ transaksi, 50+ kantong/needs, 100+ log, 24+ periode, 100+ notifikasi | semua daftar | induk tetap meringkas (≤ 4 baris, log ≤ 3); pager bekerja; performa gulir wajar; tidak ada layar membeku |
 | S5 | Data kosong total (akun baru tanpa data) | semua halaman | `EmptyState` + aksi; tidak ada NaN/undefined/strip tanpa makna |
 | S6 | Satu item saja dan jumlah ganjil (1, 3, 5 item) di grid/pintasan | grid dan daftar | item ganjil melebar penuh; tidak menggantung sendirian |
 | S7 | Lebar sempit 320px dan 360px, lebar 412px, tablet 768px, desktop ≥ 1280px | semua | tidak ada elemen terpotong, tumpang tindih, atau scroll horizontal |
 | S8 | [n/a] Pengaturan tampilan ekstrem: ukuran huruf "sangat besar", kerapatan "lega", radius "bulat", font berbeda (bila aktif) | semua | tidak berlaku: pengaturan tampilan tidak aktif di kode |
 | S9 | [n/a] Tema gelap + kontras | semua | tidak berlaku: tidak ada tema gelap di kode |
 | S10 | Jaringan lambat dan gagal: throttle 3G, fetch ditahan, backend dimatikan, respons 401/403/404/422/500 | semua yang memuat data | skeleton satu kali; `ErrorState` + Coba lagi; 401 mengarah ke masuk; 404 detail (id tidak ada) memberi pesan jelas, bukan layar kosong |
-| S11 | Id tak valid di URL (`/log/abc`, `/riwayat/99999999`, `/laporan/ngawur`, `?page=-1`, `?month=ngawur`) | halaman detail dan berfilter | pesan jelas atau pengalihan aman; tidak crash |
+| S11 | Id tak valid di URL (`/log/abc`, `/history/99999999`, `/laporan/ngawur`, `?page=-1`, `?month=ngawur`) | halaman detail dan berfilter | pesan jelas atau pengalihan aman; tidak crash |
 | S12 | Klik ganda/cepat, kirim ganda, Back/Forward berulang, refresh di tengah aksi | formulir dan aksi (Bayar, Pindah, Batalkan, Tutup Bulan) | tidak ada transaksi ganda; tombol nonaktif saat memproses |
 | S13 | Input formulir ekstrem: kosong, spasi saja, 1000 karakter, angka desimal/negatif/nol/huruf pada kolom Rp, tanggal tak valid, tempel teks | semua formulir dan sheet | validasi dengan pesan di bawah field; tidak 500; nilai tersimpan sesuai batas |
 | S14 | Filter dan pencarian ekstrem: kombinasi semua filter, pencarian tanpa hasil, karakter khusus (`%`, `_`, `'`, `"`, `\`), filter dari URL | Riwayat, Log, Laporan | hasil benar; empty state filter + Reset; tidak ada error SQL |
@@ -107,19 +107,19 @@ Jalankan dari `D:\Research\Kantong-Ajaib\frontend`. Isi hasil di kolom Bukti.
 | G08 | Bayangan lewat token | 7 > Token | grep `box-shadow:` bukan `var(--` | [x] | 0 hit di luar token |
 | G09 | Ukuran berulang (tinggi isian, kontrol, grafik, dekorasi, nav) memakai `--fld-h`, `--ctl-h`, `--chart-h`, `--deco-l/s`, `--nav-h`, `--touch-min`; tidak ada angka mentah berulang | 7 > #137 (ukuran berulang) | grep `height:\|width:` bernilai px berulang | [x] | diperbaiki (#139); semula index.css:1871 .fld input/select min-height:24px mentah (selain 1px sr-only dan media query) |
 | G10 | Tidak ada token tak terdefinisi (`var(--x)` tanpa definisi) | 7 > Token | skrip: kumpulkan `var(--...)` di CSS/TSX, bandingkan dengan definisi di `tokens.css` | [x] | var(--*) tak terdefinisi hanya awalan dinamis (--tok-,--cat-) dan properti inline (--i,--tint,--tone) |
-| G11 | Tidak ada gaya inline berisi warna/ukuran mentah di TSX | 7 > Token | grep `style=\{\{` lalu telaah nilai | [~] | 3 inline: Beranda:110 & Riwayat:36 (--i/tone token), TabunganPage:226 width:% dinamis; semuanya dinamis sah |
+| G11 | Tidak ada gaya inline berisi warna/ukuran mentah di TSX | 7 > Token | grep `style=\{\{` lalu telaah nilai | [~] | 3 inline: Beranda:110 & Riwayat:36 (--i/tone token), SavingsPage:226 width:% dinamis; semuanya dinamis sah |
 | G12 | Tidak ada CSS tak terpakai yang ditambahkan fitur baru | 7 > Token | telaah kelas baru (`.log-*`, `.link-row`, dst.) terpakai | [ ] | belum diperiksa |
 | G13 | Semua tombol ikon punya `aria-label` | 7 > Aksesibilitas | grep `<button` tanpa teks anak/`aria-label`; telaah `round` | [~] | regex satu baris: 0 pelanggaran nyata (Beranda:50 punya label "Catat"); tombol multi-baris perlu cek visual/R9 |
 | G14 | Semua `Link`/`href`/`navigate()` menuju rute yang ada di `App.tsx` | #137 > tautan relevan; #138 Tautan | kumpulkan semua `to=`/`navigate(`/`href=` + `link` notifikasi di backend; cocokkan dengan bagian 1 | [x] | 47 tautan to/href/navigate cocok dengan 23 rute App.tsx; link notifikasi backend belum dicek |
 | G15 | Setiap rute detail terdaftar di `backTarget()` dan `originLabel()` (`Shell.tsx`) | 7 > Tombol kembali (#131); #137 | bandingkan daftar rute dengan kedua fungsi | [x] | backTarget dan originLabel mencakup semua rute detail dan induk |
 | G16 | Setiap halaman punya skeleton sendiri; tidak ada skeleton ganda | 7 > Skeleton; Keadaan halaman | telaah `Skeletons.tsx` + pemakaian per halaman | [~] | semua halaman punya skeleton; ganda belum dicek visual |
-| G17 | `EmptyState`/`ErrorState` dipakai (bukan hanya teks `hint`) | 7 > Keadaan halaman | grep `isError`/`isLoading` per halaman | [x] | diperbaiki (#139); semula LaporanPage, RiwayatPeriodePage (daftar+detail), SettingsPage tanpa ErrorState (Settings: <p.error>); Riwayatperiode skeleton selamanya saat error/404 |
+| G17 | `EmptyState`/`ErrorState` dipakai (bukan hanya teks `hint`) | 7 > Keadaan halaman | grep `isError`/`isLoading` per halaman | [x] | diperbaiki (#139); semula ReportsPage, RiwayatPeriodePage (daftar+detail), SettingsPage tanpa ErrorState (Settings: <p.error>); Riwayatperiode skeleton selamanya saat error/404 |
 | G18 | Semua animasi/transisi dimatikan di `prefers-reduced-motion` (dan `data-motion`) | 5; 7 > Skeleton dan animasi | grep `animation:\|transition:\|@keyframes` vs blok reduce | [x] | index.css:56 reduced-motion global (* animation/transition none) |
 | G19 | `.stagger` ≤ 6 langkah | 7 > Skeleton dan animasi | grep `stagger`/`animation-delay` | [x] | .stagger delay min(--i,6) |
 | G20 | Satu komponen `Switch`; tidak ada sakelar buatan sendiri | 7 > Toggle | grep `type="checkbox"`/`role="switch"` | [x] | hanya ui.tsx:208 (Switch) |
 | G21 | `rp()` exact kecuali lewat `<Amt>`; ringkas hanya pada daftar sekunder | #118 | grep `rpShort(` hanya di `Amt`; telaah pemakaian `Amt` | [x] | rpShort hanya di ui.tsx (Amt) |
-| G22 | Pager menggulir ke atas; `Shell` `scrollTo(0,0)` saat `pathname` berubah | 7 > Keadaan halaman; Posisi scroll (#138) | grep `scrollTo` | [x] | Shell scrollTo(0,0) saat pathname; LogPage/RiwayatPage scroll atas saat ganti halaman |
-| G23 | Filter Riwayat/Log/Laporan tersimpan di URL | 7 > Margin dan kerapian; #137 | telaah `useSearchParams` | [x] | useSearchParams di LaporanPage, LogPage, RiwayatPage |
+| G22 | Pager menggulir ke atas; `Shell` `scrollTo(0,0)` saat `pathname` berubah | 7 > Keadaan halaman; Posisi scroll (#138) | grep `scrollTo` | [x] | Shell scrollTo(0,0) saat pathname; LogPage/HistoryPage scroll atas saat ganti halaman |
+| G23 | Filter Riwayat/Log/Laporan tersimpan di URL | 7 > Margin dan kerapian; #137 | telaah `useSearchParams` | [x] | useSearchParams di ReportsPage, LogPage, HistoryPage |
 | G24 | Tema/`data-*` tampilan: bila `data-*` diaktifkan, semua token yang disebut tabel #97 berubah; bila dinonaktifkan sementara (#101), dokumen konsisten | Preferensi tampilan (#97) | telaah `theme.ts`, `index.html`, tabel di dokumen | [!] | tidak ada kode tema/data-* sama sekali (tidak ada mode gelap); 04-design-system.md baris 70 masih menjelaskan data-* aktif, bertentangan dengan catatan #101 baris 82; S8/S9/B13 jadi n/a |
 | G25 | `tsc -b` bersih, `npm run lint` 0 error, `vitest` lulus | 7 > Cara memeriksa | jalankan tiga perintah | [x] | tsc 0 error; lint hanya 5 warning lama (Shell/ReminderGate); vitest 17/17 |
 | G26 | `theme_color`/`background_color` PWA selaras dengan token merek | PWA (#133) | bandingkan `vite.config`/manifest dengan `--accent`/`--bg` | [x] | manifest theme_color #4b4fd8 = --accent; background #f4f5fb = --bg; meta theme-color sama |
@@ -278,7 +278,7 @@ Setiap aturan punya ID. Matriks halaman (bagian 4) merujuk ID ini. "Cek" = apa y
 |---|---|---|
 | K1 | Dasar netral + ungu; warna lain hanya bila bermakna | B |
 | K2 | `--good` masuk, `--bad` keluar/terlambat, `--warn` peringatan; tidak untuk dekorasi | B |
-| K3 | Ikon token/kebutuhan: `--tok-1..6` via `tokPalet` (`need_id % 6`), tanpa hijau/merah, konsisten antarhalaman | B |
+| K3 | Ikon token/needs: `--tok-1..6` via `tokenPalette` (`need_id % 6`), tanpa hijau/merah, konsisten antarhalaman | B |
 | K4 | Navbar bawah sudut atas `--r-card` | B |
 | K5 | Warna tidak pernah satu-satunya penanda | B |
 
@@ -321,7 +321,7 @@ Setiap aturan punya ID. Matriks halaman (bagian 4) merujuk ID ini. "Cek" = apa y
 | N5 | Bel + badge angka (token warna bahaya); polling 60 dtk | B |
 | N6 | Daftar notifikasi: grup per hari dalam satu kartu `.notif-list`, ikon per jenis (`.tile-ic`), judul medium (semibold bila belum dibaca) + isi ≤ 2 baris, jam kanan atas, `.notif-dot` | B |
 | N7 | Pengaturan notifikasi: Segmented Mati / Di app / App + email, sheet per jenis | B |
-| N8 | Tautan `/?catat=1` membuka sheet Catat | B |
+| N8 | Tautan `/?record=1` membuka sheet Catat | B |
 | N9 | Nominal ringkas hanya lewat `<Amt>` (title + aria-label + `tap`); uji primer (#118); tiap angka ringkas punya exact di halaman tujuan | G21 + B |
 | N10 | Ringkasan periode memakai tile ikon | B |
 
@@ -367,7 +367,7 @@ Isi setiap sel dengan `[ ]`, `[~]`, `[x]`, `[n/a]`, atau `[!]`. Satu sel = satu 
 | P04 Tabungan | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [n/a] | [ ] | [ ] | [ ] | D9, J5 |
 | P05 Tabungan/:id | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | D8, mutasi ≤ 4 |
 | P06 Riwayat | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | M3, M7, M12, G23, pager |
-| P07 Riwayat/:id | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [n/a] | [ ] | [ ] | [ ] | M8, F3 (kebutuhan → /kebutuhan/:id), I3 |
+| P07 Riwayat/:id | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [n/a] | [ ] | [ ] | [ ] | M8, F3 (kebutuhan → /needs/:id), I3 |
 | P08 Kebutuhan/:id | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [n/a] | [ ] | [ ] | [ ] | N3, N4, transaksi ≤ 4 |
 | P09 Tagihan | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | M11, N9 |
 | P10 Tutup Bulan | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | saldo 4 teratas + "Lihat semua" |

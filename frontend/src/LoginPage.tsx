@@ -14,7 +14,7 @@ export default function LoginPage() {
     mutationFn: () => login(email, password),
     onSuccess: (user) => queryClient.setQueryData(['me'], user),
     onError: (e) => {
-      if (e instanceof ApiError && e.status === 409) navigate(`/verifikasi?email=${encodeURIComponent(email)}`)
+      if (e instanceof ApiError && e.status === 409) navigate(`/verify-email?email=${encodeURIComponent(email)}`)
     },
   })
 
@@ -51,7 +51,7 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <p className="auth-link"><Link to="/lupa">Lupa kata sandi?</Link></p>
+          <p className="auth-link"><Link to="/forgot-password">Lupa kata sandi?</Link></p>
           {mutation.isError && (
             <p className="error" role="alert">
               {emailError ?? mutation.error.message}
@@ -61,7 +61,7 @@ export default function LoginPage() {
             {mutation.isPending ? 'Memeriksa...' : 'Masuk'}
           </button>
           <p className="auth-alt">
-            Belum punya akun? <Link to="/daftar">Daftar</Link>
+            Belum punya akun? <Link to="/register">Daftar</Link>
           </p>
         </form>
       </div>

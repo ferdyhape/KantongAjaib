@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PullToRefresh } from './PullToRefresh'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { fetchNotifications, logout } from './api'
-import CatatSheet, { type CatatPreset } from './CatatSheet'
+import RecordSheet, { type RecordPreset } from './RecordSheet'
 import Icon from './Icon'
 import { ToastProvider } from './Toast'
 
@@ -12,33 +12,33 @@ import { ToastProvider } from './Toast'
 const SHOW_BACK_LINK = false
 
 function backTarget(pathname: string): { to: string; label: string } | null {
-  if (/^\/kebutuhan\/[^/]+/.test(pathname)) return { to: '/kantong/token', label: 'Kantong Token' }
-  if (/^\/tabungan\/[^/]+/.test(pathname)) return { to: '/tabungan', label: 'Tabungan' }
-  if (/^\/laporan\/[^/]+/.test(pathname)) return { to: '/laporan', label: 'Laporan' }
+  if (/^\/needs\/[^/]+/.test(pathname)) return { to: '/pockets/token', label: 'Kantong Token' }
+  if (/^\/savings\/[^/]+/.test(pathname)) return { to: '/savings', label: 'Tabungan' }
+  if (/^\/reports\/[^/]+/.test(pathname)) return { to: '/reports', label: 'Laporan' }
   if (/^\/log\/[^/]+/.test(pathname)) return { to: '/log', label: 'Log perpindahan' }
-  if (/^\/riwayat\/[^/]+/.test(pathname)) return { to: '/riwayat', label: 'Semua riwayat' }
-  if (/^\/riwayat-periode\/[^/]+\/saldo$/.test(pathname)) return { to: pathname.replace(/\/saldo$/, ''), label: 'Periode' }
-  if (pathname === '/tutup-bulan/saldo') return { to: '/tutup-bulan', label: 'Tutup Bulan' }
-  if (/^\/riwayat-periode\/[^/]+/.test(pathname)) return { to: '/riwayat-periode', label: 'Riwayat periode' }
-  if (pathname.startsWith('/pengaturan/')) return { to: '/pengaturan', label: 'Pengaturan' }
-  if (/^\/(cari|kantong|tabungan|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+  if (/^\/history\/[^/]+/.test(pathname)) return { to: '/history', label: 'Semua riwayat' }
+  if (/^\/period-history\/[^/]+\/balance$/.test(pathname)) return { to: pathname.replace(/\/balance$/, ''), label: 'Periode' }
+  if (pathname === '/period-close/balance') return { to: '/period-close', label: 'Tutup Bulan' }
+  if (/^\/period-history\/[^/]+/.test(pathname)) return { to: '/period-history', label: 'Riwayat periode' }
+  if (pathname.startsWith('/settings/')) return { to: '/settings', label: 'Pengaturan' }
+  if (/^\/(search|pockets|savings|bills|period-close|reports|history|period-history|notifications|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
   return null
 }
 
 // Label halaman asal; null = bukan asal yang layak jadi tujuan kembali (mis. halaman detail lain).
 function originLabel(path: string): string | null {
   const fixed: Record<string, string> = {
-    '/': 'Beranda', '/jatah': 'Jatah', '/tabungan': 'Tabungan', '/pengaturan': 'Pengaturan',
-    '/tagihan': 'Tagihan', '/tutup-bulan': 'Tutup Bulan', '/laporan': 'Laporan', '/riwayat': 'Semua riwayat',
-    '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi', '/log': 'Log perpindahan', '/cari': 'Cari',
-    '/kebutuhan': 'Kebutuhan', '/pengaturan/notifikasi': 'Pengaturan notifikasi',
+    '/': 'Beranda', '/allotment': 'Jatah', '/savings': 'Tabungan', '/settings': 'Pengaturan',
+    '/bills': 'Tagihan', '/period-close': 'Tutup Bulan', '/reports': 'Laporan', '/history': 'Semua riwayat',
+    '/period-history': 'Riwayat periode', '/notifications': 'Notifikasi', '/log': 'Log perpindahan', '/search': 'Cari',
+    '/needs': 'Kebutuhan', '/settings/notifications': 'Pengaturan notifikasi',
   }
   if (fixed[path]) return fixed[path]
-  if (path === '/kantong/token') return 'Kantong Token'
-  if (path.startsWith('/kantong/')) return 'Kantong'
+  if (path === '/pockets/token') return 'Kantong Token'
+  if (path.startsWith('/pockets/')) return 'Kantong'
   return null
 }
-export type ShellContext = { openCatat: (preset?: CatatPreset) => void }
+export type ShellContext = { openRecord: (preset?: RecordPreset) => void }
 
 export default function Shell() {
   const queryClient = useQueryClient()
@@ -54,14 +54,15 @@ export default function Shell() {
   const back = parent && from && fromLabel ? { to: from, label: fromLabel } : parent
   const { data: notif } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 60_000 })
   const unread = notif?.unread ?? 0
-  const [catat, setCatat] = useState<CatatPreset | false>(false)
+  const [record, setRecord] = useState<RecordPreset | false>(false)
   const { search } = useLocation()
   const navigate = useNavigate()
-  // Tautan dari notifikasi (/?catat=1) membuka sheet Catat lalu membersihkan alamat.
+  // Tautan dari notifikasi (/?record=1) membuka sheet Catat lalu membersihkan alamat.
   useEffect(() => {
-    const c = new URLSearchParams(search).get('catat')
+    const params = new URLSearchParams(search)
+    const c = params.get('record') ?? params.get('catat')
     if (c) {
-      setCatat(c === 'token' ? { kind: 'token' } : {})
+      setRecord(c === 'token' ? { kind: 'token' } : {})
       navigate(pathname, { replace: true })
     }
   }, [search, pathname, navigate])
@@ -79,10 +80,10 @@ export default function Shell() {
           <span className="brand-name">Kantong Ajaib</span>
         </div>
         <div className="topbar-actions">
-          <Link to="/cari" className="round" aria-label="Cari" title="Cari">
+          <Link to="/search" className="round" aria-label="Cari" title="Cari">
             <Icon name="search" />
           </Link>
-          <Link to="/notifikasi" className="round bell" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} title="Notifikasi">
+          <Link to="/notifications" className="round bell" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} title="Notifikasi">
             <Icon name="bell" />
             {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
           </Link>
@@ -96,19 +97,19 @@ export default function Shell() {
           <Icon name="home" />
           <span>Beranda</span>
         </NavLink>
-        <NavLink to="/jatah">
+        <NavLink to="/allotment">
           <Icon name="wallet" />
           <span>Jatah</span>
         </NavLink>
-        <button type="button" className="fab" onClick={() => setCatat(/^\/tabungan(\/|$)/.test(pathname) ? { kind: 'transfer' } : /^\/(kebutuhan|kantong\/token)(\/|$)/.test(pathname) ? { kind: 'token' } : {})} aria-label="Catat transaksi" title="Catat transaksi">
+        <button type="button" className="fab" onClick={() => setRecord(/^\/savings(\/|$)/.test(pathname) ? { kind: 'transfer' } : /^\/(needs|pockets\/token)(\/|$)/.test(pathname) ? { kind: 'token' } : {})} aria-label="Catat transaksi" title="Catat transaksi">
           <Icon name="plus" />
         </button>
-        <NavLink to="/kebutuhan">
+        <NavLink to="/needs">
           <Icon name="tag" />
           <span>Kebutuhan</span>
         </NavLink>
 
-        <NavLink to="/pengaturan">
+        <NavLink to="/settings">
           <Icon name="gear" />
           <span>Pengaturan</span>
         </NavLink>
@@ -117,10 +118,10 @@ export default function Shell() {
         {SHOW_BACK_LINK && back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
         <div key={pathname} className="page-in">
         <PullToRefresh onRefresh={refresh} />
-        <Outlet context={{ openCatat: (preset) => setCatat(preset ?? {}) } satisfies ShellContext} />
+        <Outlet context={{ openRecord: (preset) => setRecord(preset ?? {}) } satisfies ShellContext} />
         </div>
       </main>
-      {catat && <CatatSheet preset={catat} onClose={() => setCatat(false)} />}
+      {record && <RecordSheet preset={record} onClose={() => setRecord(false)} />}
     </div>
     </ToastProvider>
   )

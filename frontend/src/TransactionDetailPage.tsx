@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { ApiError, fetchNeeds, fetchTransaction, reverseTransaction, type Txn } from './api'
 import type { ShellContext } from './Shell'
-import type { CatatPreset } from './CatatSheet'
+import type { RecordPreset } from './RecordSheet'
 import Icon from './Icon'
 import { useToast } from './Toast'
 import { Chip, EmptyState, ErrorState } from './ui'
@@ -12,7 +12,7 @@ import { TransactionDetailSkeleton } from './Skeletons'
 /** Bahan sheet Catat untuk "Catat lagi" (S07): jenis, kebutuhan/kategori, jumlah, catatan; tanggal selalu hari ini. */
 const TYPE_LABEL: Record<string, string> = { income: 'Pemasukan', expense: 'Pengeluaran', token: 'Token', transfer: 'Pindah' }
 
-function again(t: Txn): CatatPreset | null {
+function again(t: Txn): RecordPreset | null {
   if (t.reversed_at) return null
   const note = t.note ?? undefined
   if (t.type === 'token' && t.need_id) return { kind: 'token', needId: t.need_id, tokens: t.tokens || 1, note }
@@ -27,7 +27,7 @@ const dateLabel = (d: string) =>
 
 export default function TransactionDetailPage() {
   const id = Number(useParams().id)
-  const { openCatat } = useOutletContext<ShellContext>()
+  const { openRecord } = useOutletContext<ShellContext>()
   const qc = useQueryClient()
   const toast = useToast()
   const tx = useQuery({ queryKey: ['transactions', 'one', id], queryFn: () => fetchTransaction(id) })
@@ -44,7 +44,7 @@ export default function TransactionDetailPage() {
     const missing = tx.error instanceof ApiError && tx.error.status === 404
     return missing ? (
       <EmptyState icon="clock" title="Transaksi tidak ditemukan" hint="Transaksi ini mungkin sudah tidak ada atau tautannya keliru.">
-        <Link to="/riwayat" className="btn soft">Kembali ke Riwayat<Icon name="chev" /></Link>
+        <Link to="/history" className="btn soft">Kembali ke Riwayat<Icon name="chev" /></Link>
       </EmptyState>
     ) : (
       <ErrorState onRetry={() => tx.refetch()} retrying={tx.isFetching} />
@@ -70,21 +70,21 @@ export default function TransactionDetailPage() {
           <p className="hint">{t.title}{t.reversed_at && <> <Chip tone="warn">Dibatalkan</Chip></>}</p>
         </div>
       </section>
-      <section aria-labelledby="h-rinci" className="hari">
-        <div className="sec-head"><h2 id="h-rinci">Rincian</h2></div>
+      <section aria-labelledby="h-details" className="section-group">
+        <div className="sec-head"><h2 id="h-details">Rincian</h2></div>
         <dl className="detail">
           <dt>Jenis</dt><dd>{TYPE_LABEL[t.type] ?? t.type}</dd>
           <dt>Dibayar</dt><dd>{rp(t.paid)}</dd>
           {Number(t.change) > 0 && (<><dt>Kembalian</dt><dd>{rp(t.change)}</dd></>)}
           {Number(t.shortfall) > 0 && (<><dt>Ditutup dari kantong lain</dt><dd>{rp(t.shortfall)}</dd></>)}
           {t.note && (<><dt>Catatan</dt><dd>{t.note}</dd></>)}
-          {need && (<><dt>Kebutuhan</dt><dd><Link to={`/kebutuhan/${need.id}`}>{need.name}</Link></dd></>)}
+          {need && (<><dt>Kebutuhan</dt><dd><Link to={`/needs/${need.id}`}>{need.name}</Link></dd></>)}
         </dl>
       </section>
       {cancel.error && <p className="error" role="alert">{cancel.error.message}</p>}
       <div className="detail-actions">
         {again(t) && (
-          <button className="btn wide" type="button" onClick={() => openCatat(again(t)!)}>
+          <button className="btn wide" type="button" onClick={() => openRecord(again(t)!)}>
             Catat lagi
           </button>
         )}

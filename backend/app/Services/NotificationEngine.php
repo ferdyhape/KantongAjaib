@@ -81,7 +81,7 @@ class NotificationEngine
         }
         if ($owed > 0) {
             $week = intdiv(max(0, (int) $periodStart->diffInDays($today, false)), 7);
-            $emit('loan_outstanding', "$period:w$week", 'Pinjaman belum lunas', 'Masih ada pinjaman antar kantong '.$rp($owed).'.', '/tabungan?kembalikan=1', $owed);
+            $emit('loan_outstanding', "$period:w$week", 'Pinjaman belum lunas', 'Masih ada pinjaman antar kantong '.$rp($owed).'.', '/savings?repay=1', $owed);
         }
 
         // Token dan Kantong Tekor, per kebutuhan.
@@ -97,7 +97,7 @@ class NotificationEngine
             }
             $bal = PocketBalance::of($user->id, $pocket->id);
             $shortfall = (bool) $need->is_shortfall;
-            $link = "/kebutuhan/{$need->id}";
+            $link = "/needs/{$need->id}";
             $none = $shortfall ? 'shortfall_pocket_depleted' : 'token_depleted';
             $few = $shortfall ? 'shortfall_pocket_low' : 'token_low';
             if ($bal <= 0.005) {
@@ -119,13 +119,13 @@ class NotificationEngine
         $leftover = $user->pockets()->where('kind', 'leftover')->first();
         $threshold = (float) ($user->settings?->leftover_threshold ?? 0);
         if ($leftover && $threshold > 0 && ($sb = PocketBalance::of($user->id, $leftover->id)) > $threshold) {
-            $emit('leftover_accumulating', $period, 'Kantong Sisa menumpuk', 'Saldo Kantong Sisa '.$rp($sb).' melewati ambang '.$rp($threshold).'.', '/kantong/sisa', $sb);
+            $emit('leftover_accumulating', $period, 'Kantong Sisa menumpuk', 'Saldo Kantong Sisa '.$rp($sb).' melewati ambang '.$rp($threshold).'.', '/pockets/leftover', $sb);
         }
         if ($leftover) {
             $logs = DB::table('pocket_logs')->where('user_id', $user->id)->whereIn('event', PocketLogVocab::eventSpellings('shortfall_close'))
                 ->where('from_pocket_id', $leftover->id)->where('occurred_at', '>=', $now->copy()->subDays(3))->get();
             foreach ($logs as $l) {
-                $emit('leftover_covering_shortfall', (string) $l->id, 'Kantong Sisa menalangi kekurangan', 'Kantong Sisa dipakai '.$rp((float) $l->amount).' untuk '.($l->reference ?? 'kekurangan').'.', $l->transaction_id ? "/riwayat/{$l->transaction_id}" : '/kantong/sisa', (float) $l->amount);
+                $emit('leftover_covering_shortfall', (string) $l->id, 'Kantong Sisa menalangi kekurangan', 'Kantong Sisa dipakai '.$rp((float) $l->amount).' untuk '.($l->reference ?? 'kekurangan').'.', $l->transaction_id ? "/history/{$l->transaction_id}" : '/pockets/leftover', (float) $l->amount);
             }
         }
         $estimate = (float) ($user->settings?->salary_estimate ?? 0);
@@ -133,7 +133,7 @@ class NotificationEngine
         if ($main && $estimate > 0) {
             $ub = PocketBalance::of($user->id, $main->id);
             if ($ub < $estimate * ((float) ($cfg['main_balance_low']['percent'] ?? 10)) / 100) {
-                $emit('main_balance_low', $period, 'Saldo Dompet Utama rendah', 'Saldo Dompet Utama tinggal '.$rp($ub).'.', '/kantong/utama', $ub);
+                $emit('main_balance_low', $period, 'Saldo Dompet Utama rendah', 'Saldo Dompet Utama tinggal '.$rp($ub).'.', '/pockets/main', $ub);
             }
         }
 
@@ -147,23 +147,23 @@ class NotificationEngine
             if ($band) {
                 $when = $days > 0 ? "jatuh tempo $days hari lagi" : ($days === 0 ? 'jatuh tempo hari ini' : 'lewat jatuh tempo kemarin');
                 $est = $b['estimate'] !== null ? (float) $b['estimate'] : null;
-                $emit('bill_due', "{$b['need_id']}:$period:$band", "{$b['name']} $when", $est ? 'Perkiraan '.$rp($est).'.' : 'Belum dicatat dibayar.', '/tagihan?bayar='.$b['need_id'], $est);
+                $emit('bill_due', "{$b['need_id']}:$period:$band", "{$b['name']} $when", $est ? 'Perkiraan '.$rp($est).'.' : 'Belum dicatat dibayar.', '/bills?pay='.$b['need_id'], $est);
             }
         }
 
         // Jadwal.
         $closed = fn (string $p) => DB::table('period_closings')->where('user_id', $user->id)->where('period', $p)->exists();
         if ($today->gte($periodEnd) && ! $closed($period)) {
-            $emit('period_close_due', $period, 'Waktunya Tutup Bulan', 'Periode '.$period.' berakhir. Tutup bulan untuk merangkum dan memindahkan sisa.', '/tutup-bulan');
+            $emit('period_close_due', $period, 'Waktunya Tutup Bulan', 'Periode '.$period.' berakhir. Tutup bulan untuk merangkum dan memindahkan sisa.', '/period-close');
         }
         $prev = $periodStart->copy()->subMonthNoOverflow()->format('Y-m');
         $hasAllot = DB::table('allotments')->where('user_id', $user->id)->where('period', $period)->where('status', 'approved')->exists();
         if (! $hasAllot && $closed($prev)) {
-            $emit('allotment_missing', $period, 'Jatah periode baru belum dibuat', 'Buat jatah periode '.$period.' supaya token terisi.', '/jatah');
+            $emit('allotment_missing', $period, 'Jatah periode baru belum dibuat', 'Buat jatah periode '.$period.' supaya token terisi.', '/allotment');
         }
         $salaryDay = $user->settings?->salary_day;
         if ($salaryDay && $today->day === min((int) $salaryDay, $today->daysInMonth)) {
-            $emit('salary_reminder', $today->toDateString(), 'Gaji sudah masuk?', 'Catat gaji bulan ini supaya Dompet Utama sesuai.', '/?catat=1', $estimate ?: null);
+            $emit('salary_reminder', $today->toDateString(), 'Gaji sudah masuk?', 'Catat gaji bulan ini supaya Dompet Utama sesuai.', '/?record=1', $estimate ?: null);
         }
 
         return $created;

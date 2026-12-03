@@ -8,9 +8,9 @@ import { Bar, Line } from 'react-chartjs-2'
 import { fetchReport, type Report, type ReportCell } from './api'
 import Icon from './Icon'
 import { periodLabel, rp } from './money'
-import { palet } from './theme'
+import { categoryPalette } from './theme'
 import { Amt, Chip, EmptyState, ErrorState, MonthStepper, PageTitle, Segmented, Switch } from './ui'
-import { LaporanSkeleton } from './Skeletons'
+import { ReportsSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
 
@@ -37,7 +37,7 @@ function chartBase() {
   }
 }
 
-function Susulan({ c }: { c: Pick<ReportCell, 'backdated_count' | 'backdated_amount'> }) {
+function Backdated({ c }: { c: Pick<ReportCell, 'backdated_count' | 'backdated_amount'> }) {
   if (!c.backdated_count) return null
   return <small className="rpt-note">{c.backdated_count} susulan · <Amt v={c.backdated_amount} tap /></small>
 }
@@ -74,8 +74,8 @@ function Trend({ r, table, more }: SectionProps) {
   const opts = { ...base, plugins: { legend: { ...base.plugins.legend, display: r.needs.length <= 8 }, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${c.parsed.y} token` } } } }
 
   return (
-    <section aria-labelledby="h-tren" className="hari">
-      <div className="sec-head"><h2 id="h-tren">Token terpakai per kebutuhan</h2></div>
+    <section aria-labelledby="h-trend" className="section-group">
+      <div className="sec-head"><h2 id="h-trend">Token terpakai per kebutuhan</h2></div>
       <div className="card">
         {!table && <div className="chart-box"><Bar data={data} options={opts} aria-label="Grafik token terpakai per kebutuhan" /></div>}
         {table && <div className="rpt-scroll">
@@ -84,12 +84,12 @@ function Trend({ r, table, more }: SectionProps) {
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
-                  <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
+                  <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/needs/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b>{c.used_tokens}</b>{n.need_id !== null && <span> / {c.allotment_tokens}</span>}
                       {c.extra_tokens > 0 && <small className="rpt-note">+{c.extra_tokens} tambahan</small>}
-                      <Susulan c={c} />
+                      <Backdated c={c} />
                     </td>
                   ))}
                 </tr>
@@ -103,7 +103,7 @@ function Trend({ r, table, more }: SectionProps) {
   )
 }
 
-function Selisih({ r, table, more }: SectionProps) {
+function Variance({ r, table, more }: SectionProps) {
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: [{
@@ -117,8 +117,8 @@ function Selisih({ r, table, more }: SectionProps) {
   const tone = (v: string) => (num(v) > 0 ? 'good' : num(v) < 0 ? 'bad' : '')
 
   return (
-    <section aria-labelledby="h-selisih" className="hari">
-      <div className="sec-head"><h2 id="h-selisih">Pola selisih: hemat atau boros</h2></div>
+    <section aria-labelledby="h-variance" className="section-group">
+      <div className="sec-head"><h2 id="h-variance">Pola selisih: hemat atau boros</h2></div>
       <div className="card">
         {!table && <div className="chart-box"><Bar data={data} options={opts} aria-label="Grafik net selisih per periode" /></div>}
         {table && <div className="rpt-scroll">
@@ -127,12 +127,12 @@ function Selisih({ r, table, more }: SectionProps) {
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
-                  <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
+                  <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/needs/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b className={tone(c.net)}>{rp(c.net)}</b>
                       <Verdict v={c.verdict} />
-                      <Susulan c={c} />
+                      <Backdated c={c} />
                     </td>
                   ))}
                 </tr>
@@ -145,7 +145,7 @@ function Selisih({ r, table, more }: SectionProps) {
                     <Verdict v={t.verdict} />
                     <small className="rpt-note">kembalian <Amt v={                    t.change} /></small>
                                         <small className="rpt-note">tekor <Amt v={t.shortfall} /></small>
-                    <Susulan c={t} />
+                    <Backdated c={t} />
                   </td>
                 ))}
               </tr>
@@ -158,12 +158,12 @@ function Selisih({ r, table, more }: SectionProps) {
   )
 }
 
-function Saldo({ r, table, more }: SectionProps) {
+function Balance({ r, table, more }: SectionProps) {
   const sum = (s: Report['balances'][number], k: 'expected' | 'loan' | 'available') => s.savings.reduce((a, p) => a + num(p[k]), 0)
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: [
-      { label: 'Kantong Sisa', data: r.balances.map((s) => num(s.leftover)), borderColor: palet[0], backgroundColor: palet[0] },
+      { label: 'Kantong Sisa', data: r.balances.map((s) => num(s.leftover)), borderColor: categoryPalette[0], backgroundColor: categoryPalette[0] },
       { label: 'Tabungan tersedia', data: r.balances.map((s) => sum(s, 'available')), borderColor: css('--cat-2'), backgroundColor: css('--cat-2') },
       { label: 'Pinjaman belum lunas', data: r.balances.map((s) => num(s.loans_outstanding)), borderColor: css('--bad'), backgroundColor: css('--bad') },
     ].map((d, i) => (i === 0 ? { ...d, borderColor: css('--cat-1'), backgroundColor: css('--cat-1') } : d)),
@@ -171,8 +171,8 @@ function Saldo({ r, table, more }: SectionProps) {
   const opts = { ...chartBase(), plugins: { ...chartBase().plugins, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${rp(c.parsed.y ?? 0)}` } } } }
 
   return (
-    <section aria-labelledby="h-saldo" className="hari">
-      <div className="sec-head"><h2 id="h-saldo">Perkembangan saldo</h2></div>
+    <section aria-labelledby="h-balance" className="section-group">
+      <div className="sec-head"><h2 id="h-balance">Perkembangan saldo</h2></div>
       <div className="card">
         {!table && <div className="chart-box"><Line data={data} options={opts} aria-label="Grafik perkembangan saldo" /></div>}
         {table && <div className="rpt-scroll">
@@ -205,9 +205,11 @@ function Saldo({ r, table, more }: SectionProps) {
   )
 }
 
-type Bagian = 'tren' | 'selisih' | 'saldo'
-const bagianList: Bagian[] = ['tren', 'selisih', 'saldo']
-const bagianTitle: Record<Bagian, string> = { tren: 'Tren token', selisih: 'Selisih hemat/boros', saldo: 'Saldo' }
+type Section = 'trend' | 'variance' | 'balance'
+const sectionList: Section[] = ['trend', 'variance', 'balance']
+// Nilai bagian lama di URL (/laporan/tren) dipetakan ke nilai baru.
+const LEGACY_SECTION: Record<string, Section> = { tren: 'trend', selisih: 'variance', saldo: 'balance' }
+const sectionTitle: Record<Section, string> = { trend: 'Tren token', variance: 'Selisih hemat/boros', balance: 'Saldo' }
 
 /** Pilihan tampilan disimpan di URL agar halaman rincian memuat data yang sama dengan induknya. */
 function useReportView() {
@@ -234,15 +236,15 @@ function useReportView() {
   return { params, range, from, to, byEvent, patch, data: ok ? data : undefined, loaded: !!data, failed, retry: () => refetch(), retrying: isFetching }
 }
 
-export default function LaporanPage() {
+export default function ReportsPage() {
   const v = useReportView()
-  const [tab, setTab] = useState<Bagian>('tren')
+  const [tab, setTab] = useState<Section>('trend')
   const { data } = v
   const options = data ? data.available_periods : []
   const keys = options.map((p) => p.period).sort()
   const minP = keys[0]
   const maxP = keys[keys.length - 1]
-  const more = `/laporan/${tab}?${v.params}`
+  const more = `/reports/${tab}?${v.params}`
 
   const pickRange = (r: Range) => {
     if (r === 'bebas' && data) v.patch({ r, from: data.range.from, to: data.range.to })
@@ -269,7 +271,7 @@ export default function LaporanPage() {
       </section>
 
       {v.failed && <ErrorState onRetry={v.retry} retrying={v.retrying} />}
-      {!v.loaded && !v.failed && <LaporanSkeleton />}
+      {!v.loaded && !v.failed && <ReportsSkeleton />}
       {data && data.needs.length === 0 && (
         <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
       )}
@@ -280,13 +282,13 @@ export default function LaporanPage() {
               label="Bagian laporan"
               value={tab}
               onChange={setTab}
-              options={[{ id: 'tren', label: 'Tren' }, { id: 'selisih', label: 'Selisih' }, { id: 'saldo', label: 'Saldo' }]}
+              options={[{ id: 'trend', label: 'Tren' }, { id: 'variance', label: 'Selisih' }, { id: 'balance', label: 'Saldo' }]}
             />
           </section>
           <div key={tab} className="swap-in">
-            {tab === 'tren' && <Trend r={data} table={false} more={more} />}
-            {tab === 'selisih' && <Selisih r={data} table={false} more={more} />}
-            {tab === 'saldo' && <Saldo r={data} table={false} more={more} />}
+            {tab === 'trend' && <Trend r={data} table={false} more={more} />}
+            {tab === 'variance' && <Variance r={data} table={false} more={more} />}
+            {tab === 'balance' && <Balance r={data} table={false} more={more} />}
           </div>
         </>
       )}
@@ -295,21 +297,22 @@ export default function LaporanPage() {
 }
 
 /** Halaman rincian: tabel lengkap satu bagian laporan, dengan pilihan tampilan dari halaman induk. */
-export function LaporanRincianPage() {
-  const bagian = useParams().bagian as Bagian
+export function ReportDetailPage() {
+  const raw = useParams().section ?? ''
+  const section = (LEGACY_SECTION[raw] ?? raw) as Section
   const v = useReportView()
-  if (!bagianList.includes(bagian)) return <EmptyState icon="chart" title="Bagian laporan tidak dikenal"><Link to="/laporan" className="btn soft">Kembali ke Laporan<Icon name="chev" /></Link></EmptyState>
+  if (!sectionList.includes(section)) return <EmptyState icon="chart" title="Bagian laporan tidak dikenal"><Link to="/reports" className="btn soft">Kembali ke Laporan<Icon name="chev" /></Link></EmptyState>
   if (v.failed) return <ErrorState onRetry={v.retry} retrying={v.retrying} />
-  if (!v.loaded) return <LaporanSkeleton />
+  if (!v.loaded) return <ReportsSkeleton />
   const { data } = v
   if (!data || data.needs.length === 0) return <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
   return (
     <>
-      <PageTitle title={bagianTitle[bagian]} />
-      <div key={bagian} className="swap-in">
-        {bagian === 'tren' && <Trend r={data} table more="" />}
-        {bagian === 'selisih' && <Selisih r={data} table more="" />}
-        {bagian === 'saldo' && <Saldo r={data} table more="" />}
+      <PageTitle title={sectionTitle[section]} />
+      <div key={section} className="swap-in">
+        {section === 'trend' && <Trend r={data} table more="" />}
+        {section === 'variance' && <Variance r={data} table more="" />}
+        {section === 'balance' && <Balance r={data} table more="" />}
       </div>
     </>
   )

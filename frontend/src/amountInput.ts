@@ -39,7 +39,7 @@ export function evalExpr(input: string): number | null {
 }
 
 /** Ubah teks tempelan ("Rp 1.250.000,00", "1,5jt", "25.000+5.000") menjadi angka bulat tak negatif, atau null. */
-export function parseNominal(input: string): number | null {
+export function parseAmount(input: string): number | null {
   if (hasOperator(input)) {
     const v = evalExpr(input)
     return v === null || v < 0 ? null : Math.floor(v)

@@ -18,7 +18,7 @@ import {
   type TxnPreview,
 } from './api'
 import { useReminderGate } from './ReminderGate'
-import { TransferForm } from './TabunganPage'
+import { TransferForm } from './SavingsPage'
 import { freqStatus } from './FreqInfo'
 import { DateField, NoteChips, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
@@ -29,7 +29,7 @@ import { recentNeed, TXN_KEYS } from './QuickToken'
 const HINT_KEY = { expense: 'expense', income: 'income' } as const
 
 type Kind = 'token' | 'income' | 'expense' | 'transfer'
-export type CatatPreset = { needId?: number; kind?: Kind; tokens?: number; categoryId?: number; amount?: string; note?: string }
+export type RecordPreset = { needId?: number; kind?: Kind; tokens?: number; categoryId?: number; amount?: string; note?: string }
 
 const today = () => new Date().toLocaleDateString('sv-SE')
 
@@ -138,7 +138,7 @@ function CloseShortfall({
   )
 }
 
-export default function CatatSheet({ onClose, bill, preset }: { onClose: () => void; bill?: Bill; preset?: CatatPreset }) {
+export default function RecordSheet({ onClose, bill, preset }: { onClose: () => void; bill?: Bill; preset?: RecordPreset }) {
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })

@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { createTransaction, previewTransaction, reverseTransaction, type NewTxn, type Need, type Txn } from './api'
 import { useReminderGate } from './ReminderGate'
 import { useToast } from './Toast'
-import type { CatatPreset } from './CatatSheet'
+import type { RecordPreset } from './RecordSheet'
 
 export const TXN_KEYS = ['pockets', 'needs', 'transactions', 'loans', 'txn-notes', 'bills']
 
@@ -37,7 +37,7 @@ export function QuickTokenButton({ need, run, busy }: { need: Need; run: (n: Nee
  * +1 token satu ketukan (S08). Jumlah 1, dibayar pas, tanggal hari ini. Bila server menghitung
  * ada kekurangan, tidak disimpan: form Catat dibuka agar pemilik menutupnya sendiri.
  */
-export function useQuickToken(openCatat: (preset?: CatatPreset) => void): { run: (need: Need) => void; busyId: number | null; gate: ReactNode } {
+export function useQuickToken(openRecord: (preset?: RecordPreset) => void): { run: (need: Need) => void; busyId: number | null; gate: ReactNode } {
   const qc = useQueryClient()
   const toast = useToast()
   const [busyId, setBusyId] = useState<number | null>(null)
@@ -70,7 +70,7 @@ export function useQuickToken(openCatat: (preset?: CatatPreset) => void): { run:
       return previewTransaction(body).then((data) => ({ need, body, data }))
     },
     onSuccess: ({ need, body, data }) => {
-      if (Number(data.shortfall) > 0) openCatat({ needId: need.id })
+      if (Number(data.shortfall) > 0) openRecord({ needId: need.id })
       else save.mutate(body)
     },
     onError: (err) => toast({ text: err.message || 'Gagal mencatat' }),

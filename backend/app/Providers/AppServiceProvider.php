@@ -31,10 +31,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Tautan reset membuka halaman SPA, bukan rute Laravel.
         ResetPassword::createUrlUsing(fn (object $user, string $token) => rtrim(config('app.frontend_url'), '/')
-            .'/atur-ulang?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset()));
+            .'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset()));
 
         ResetPassword::toMailUsing(function (object $user, string $token) {
-            $url = rtrim(config('app.frontend_url'), '/').'/atur-ulang?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
+            $url = rtrim(config('app.frontend_url'), '/').'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
             $minutes = config('auth.passwords.users.expire');
 
             return (new MailMessage)

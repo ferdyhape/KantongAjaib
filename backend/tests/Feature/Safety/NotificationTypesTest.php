@@ -122,7 +122,7 @@ it('memberi tahu token tinggal sedikit lalu habis, dengan tautan ke kebutuhannya
     $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 4, 'paid' => '80000'])->assertCreated();
 
     expect(evaluatedTypes($user))->toContain('token_low')->not->toContain('token_depleted');
-    expect(Notification::where('type_key', 'token_low')->value('link'))->toBe("/kebutuhan/$meals");
+    expect(Notification::where('type_key', 'token_low')->value('link'))->toBe("/needs/$meals");
 });
 
 it('memberi tahu Kantong Tekor menipis dan habis dengan jenis tersendiri', function () {
@@ -159,11 +159,11 @@ it('hanya menghasilkan tautan notifikasi dari daftar kontrak rute', function () 
 
     expect($links)->not->toBeEmpty();
     foreach ($links as $link) {
-        expect($link)->toMatch('#^(/|/\?catat=1|/tabungan\?kembalikan=1|/tagihan\?bayar=\d+|/kebutuhan/\d+|/riwayat/\d+|/kantong/(utama|sisa)|/tutup-bulan|/jatah)$#');
+        expect($link)->toMatch('#^(/|/\?record=1|/savings\?repay=1|/bills\?pay=\d+|/needs/\d+|/history/\d+|/pockets/(main|leftover)|/period-close|/allotment)$#');
     }
 });
 
-it('membuat tautan reset kata sandi ke /atur-ulang dengan token dan email', function () {
+it('membuat tautan reset kata sandi ke /reset-password dengan token dan email', function () {
     config(['app.frontend_url' => 'https://app.example.test/']);
     Illuminate\Support\Facades\Notification::fake();
     $user = User::factory()->create();
@@ -172,6 +172,6 @@ it('membuat tautan reset kata sandi ke /atur-ulang dengan token dan email', func
     Illuminate\Support\Facades\Notification::assertSentTo($user, Illuminate\Auth\Notifications\ResetPassword::class, function ($n) use ($user) {
         $url = $n->toMail($user)->actionUrl;
 
-        return str_starts_with($url, 'https://app.example.test/atur-ulang?token=') && str_contains($url, 'email='.urlencode($user->email));
+        return str_starts_with($url, 'https://app.example.test/reset-password?token=') && str_contains($url, 'email='.urlencode($user->email));
     });
 });

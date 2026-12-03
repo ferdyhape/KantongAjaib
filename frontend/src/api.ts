@@ -157,7 +157,7 @@ export const setPocketArchived = (id: number, archive: boolean) =>
   request<Pocket>('POST', `/api/pockets/${id}/${archive ? 'archive' : 'restore'}`)
 export const transfer = (t: { from_pocket_id: number; to_pocket_id: number; amount: string; note?: string; confirm_bill_reminder?: boolean }) =>
   request<unknown>('POST', '/api/transfers', t)
-export const withdrawSisa = (id: number, w: { category_id: number; amount: string; note?: string }) =>
+export const withdrawLeftover = (id: number, w: { category_id: number; amount: string; note?: string }) =>
   request<unknown>('POST', `/api/pockets/${id}/withdraw`, w)
 
 export type AllotmentItem = {

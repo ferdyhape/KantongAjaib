@@ -441,13 +441,13 @@ a {
   padding: var(--sp-6) var(--sp-5);
 }
 
-.grid-kantong {
+.grid-pockets {
   display: grid;
   gap: var(--sp-3);
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
-.kantong {
+.pocket {
   background: var(--surface);
   border-radius: var(--r-card);
   box-shadow: var(--shadow);
@@ -456,7 +456,7 @@ a {
   gap: var(--sp-2);
 }
 
-.kantong .nama {
+.pocket .name {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -469,7 +469,7 @@ a {
   border-radius: 50%;
 }
 
-.kantong .sisa {
+.pocket .leftover {
   font-size: var(--fs-l);
   font-weight: var(--fw-bold);
   letter-spacing: var(--ls-snug);
@@ -488,12 +488,12 @@ a {
   border-radius: var(--r-pill);
 }
 
-.hari {
+.section-group {
   display: grid;
   gap: var(--sp-2);
 }
 
-.hari h3 {
+.section-group h3 {
   font-size: var(--fs-s);
   color: var(--ink-2);
   font-weight: var(--fw-semibold);
@@ -509,26 +509,26 @@ a {
   min-height: var(--touch);
 }
 
-.trx .ket {
+.trx .trx-main {
   flex: 1;
   display: grid;
 }
 
-.trx .ket small {
+.trx .trx-main small {
   font-size: var(--fs-xs);
   color: var(--ink-2);
 }
 
-.trx .jml {
+.trx .trx-amt {
   font-weight: var(--fw-semibold);
   text-align: right;
 }
 
-.jml.masuk {
+.trx-amt.income {
   color: var(--good);
 }
 
-.contoh {
+.example {
   color: var(--ink-2);
   font-size: var(--fs-s);
 }
@@ -673,8 +673,8 @@ a {
   border-top: var(--bw-hair) solid var(--line);
 }
 
-.row.arsip .row-main,
-.row.arsip .row-end {
+.row.archived .row-main,
+.row.archived .row-end {
   opacity: 0.55;
 }
 
@@ -1527,7 +1527,7 @@ button.trx {
   opacity: 0.55;
 }
 
-.trx[data-reversed] .jml {
+.trx[data-reversed] .trx-amt {
   text-decoration: line-through;
 }
 
@@ -1623,7 +1623,7 @@ button.trx {
 .nav { width: 100%; max-width: var(--w-page); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: var(--shadow-up); background: var(--topbar-bg); }
 .nav a[aria-current='page'] { color: var(--accent-text); }
 .shell-main { gap: var(--sp-5); padding-bottom: var(--sp-7); }
-.hari { gap: var(--sp-3); }
+.section-group { gap: var(--sp-3); }
 .sec-head { align-items: center; min-height: var(--touch); }
 .rows .link-row { padding: var(--sp-3) 0; }
 .shortcuts { margin-top: 0; }
@@ -1835,7 +1835,7 @@ button.amt-short.tap { background: none; border: 0; padding: 0; cursor: pointer;
 .shell-main, .page-in { grid-template-columns: minmax(0, 1fr); }
 .row-main { min-width: 0; }
 .row-main > strong, .row-main > small { overflow-wrap: anywhere; }
-.hari, .rows, .fold { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.section-group, .rows, .fold { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .row-meta { white-space: nowrap; min-width: 0; }
 .row-meta .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .row-btn { min-width: 0; }
@@ -1879,7 +1879,7 @@ a.trx { color: inherit; text-decoration: none; }
 a.btn { text-decoration: none; }
 a.btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
 /* Tombol sekunder di atas latar halaman harus tampak sebagai tombol */
-.hari .btn.soft, .pager .btn.soft, a.btn.soft { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); gap: var(--sp-2); }
+.section-group .btn.soft, .pager .btn.soft, a.btn.soft { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); gap: var(--sp-2); }
 .btn.soft svg { width: var(--icon-glyph); height: var(--icon-glyph); }
 button.btn.soft { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
 button.btn.soft:disabled { opacity: .5; box-shadow: none; }
@@ -2010,9 +2010,9 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .picker-list svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); }
 .picker-empty { padding: var(--sp-5) var(--sp-2); color: var(--ink-2); font-size: var(--fs-s); text-align: center; }
 /* #127 Teks panjang: judul transaksi maksimal dua baris, kata tanpa spasi dipatahkan, nominal tidak menyusut */
-.trx .ket { min-width: 0; }
-.trx .ket-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.trx .jml { flex: none; white-space: nowrap; }
+.trx .trx-main { min-width: 0; }
+.trx .trx-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.trx .trx-amt { flex: none; white-space: nowrap; }
 .row-main > small:not(.row-meta) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .rpt tbody th { white-space: normal; overflow-wrap: anywhere; min-width: var(--rpt-th-min); max-width: var(--rpt-th-max); position: sticky; left: 0; background: var(--surface); }
 .rpt-total th { background: var(--surface-2); }
@@ -2110,8 +2110,8 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 .alert-bar .alert-sub { display: block; margin-top: var(--sp-1); font-size: var(--fs-s); color: var(--ink-2); }
 
 /* Rincian dalam kartu supaya tidak sesak (#144) */
-.hari > .detail { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--sp-4); gap: var(--sp-4) var(--sp-4); align-items: start; }
-.hari > .detail dt { white-space: nowrap; }
+.section-group > .detail { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--sp-4); gap: var(--sp-4) var(--sp-4); align-items: start; }
+.section-group > .detail dt { white-space: nowrap; }
 .row-icons { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--ink-2); flex: none; }
 .row-icons svg { width: var(--row-icon); height: var(--row-icon); }
 .row-icons .on { display: inline-flex; color: var(--bad); }

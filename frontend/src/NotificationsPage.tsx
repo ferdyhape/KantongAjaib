@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { fetchNotifications, readAllNotifications, readNotification, type Notif } from './api'
 import Icon from './Icon'
 import { EmptyState, ErrorState, PageTitle } from './ui'
-import { NotifSkeleton } from './Skeletons'
+import { NotificationsSkeleton } from './Skeletons'
 
 const ICONS: Record<string, string> = {
   loan_outstanding: 'loan',
@@ -45,7 +45,7 @@ function groupByDay(items: Notif[]) {
   return groups
 }
 
-export default function NotifikasiPage() {
+export default function NotificationsPage() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { data, isPending, error, refetch, isRefetching } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications })
@@ -53,7 +53,7 @@ export default function NotifikasiPage() {
   const readAll = useMutation({ mutationFn: readAllNotifications, onSuccess: refresh })
   const readOne = useMutation({ mutationFn: (n: Notif) => readNotification(n.id), onSuccess: refresh })
 
-  if (isPending) return <NotifSkeleton />
+  if (isPending) return <NotificationsSkeleton />
   if (error) return <ErrorState onRetry={() => refetch()} retrying={isRefetching} />
 
   const open = (n: Notif) => {

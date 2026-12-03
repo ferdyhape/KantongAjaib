@@ -12,7 +12,7 @@ const modes: { id: NotifMode; label: string }[] = [
 ]
 const modeLabel = (m: NotifMode) => modes.find((o) => o.id === m)?.label ?? m
 
-export default function NotifikasiPrefsPage() {
+export default function NotificationPrefsPage() {
   const { data, isPending, error, refetch, isRefetching } = useQuery({ queryKey: ['notif-prefs'], queryFn: fetchNotifPrefs })
   const qc = useQueryClient()
   const [editing, setEditing] = useState<NotifType | null>(null)
