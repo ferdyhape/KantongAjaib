@@ -12,7 +12,7 @@ class BackupController extends Controller
 {
     /** Tabel bawaan framework yang bukan data pemilik. */
     private const SKIP = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
-        'password_reset_tokens', 'personal_access_tokens', 'migrations'];
+        'password_reset_tokens', 'personal_access_tokens', 'migrations', 'email_verifications'];
 
     /** Kolom rahasia tidak ikut diekspor. */
     private const SECRET_COLUMNS = ['password', 'remember_token'];

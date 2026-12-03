@@ -34,7 +34,7 @@
 | `needs.threshold_unit` | token/rupiah | `token`/`amount` |
 | `allotments.source` | nol/salin/template | `blank`/`copy`/`template` |
 | `allotment_items.kind` | token/tabungan | `token`/`savings` |
-| `categories.system_key` | gaji, saldo_awal, nabung, other | `salary`, `opening_balance`, `savings_deposit`, `other` |
+| `categories.system_key` | gaji, saldo_awal, nabung, other (dilindungi); food, transport, rent, bills, shopping, entertainment, health (bawaan, R2, tidak terkunci) | `salary`, `opening_balance`, `savings_deposit`, `other`; tujuh kunci bawaan sudah Inggris |
 | notif. mode | mati/app/email | `off`/`app`/`email` |
 
 ## Jenis notifikasi

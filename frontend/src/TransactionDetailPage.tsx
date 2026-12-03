@@ -10,6 +10,8 @@ import { rp } from './money'
 import { TransactionDetailSkeleton } from './Skeletons'
 
 /** Bahan sheet Catat untuk "Catat lagi" (S07): jenis, kebutuhan/kategori, jumlah, catatan; tanggal selalu hari ini. */
+const TYPE_LABEL: Record<string, string> = { masuk: 'Pemasukan', keluar: 'Pengeluaran', token: 'Token', pindah: 'Pindah' }
+
 function again(t: Txn): CatatPreset | null {
   if (t.reversed_at) return null
   const note = t.note ?? undefined
@@ -71,7 +73,7 @@ export default function TransactionDetailPage() {
       <section aria-labelledby="h-rinci" className="hari">
         <div className="sec-head"><h2 id="h-rinci">Rincian</h2></div>
         <dl className="detail">
-          <dt>Jenis</dt><dd>{t.type}</dd>
+          <dt>Jenis</dt><dd>{TYPE_LABEL[t.type] ?? t.type}</dd>
           <dt>Dibayar</dt><dd>{rp(t.paid)}</dd>
           {Number(t.change) > 0 && (<><dt>Kembalian</dt><dd>{rp(t.change)}</dd></>)}
           {Number(t.shortfall) > 0 && (<><dt>Ditutup dari kantong lain</dt><dd>{rp(t.shortfall)}</dd></>)}

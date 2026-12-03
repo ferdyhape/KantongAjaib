@@ -8,7 +8,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | --- | --- |
 | R0 Keputusan | ⬜ |
 | R1 Jaring pengaman uji | ⬜ |
-| R2 Pembersihan pra-rombak | ⬜ |
+| R2 Pembersihan pra-rombak | ✅ (kecuali CSS yatim, opsional) |
 | R3 Backend nama & nilai | ⬜ |
 | R4 Teks tersimpan → kunci | ⬜ |
 | R5 Frontend nama & route | ⬜ |
@@ -38,12 +38,12 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [ ] Semua hijau; tag `baseline-pre-overhaul`
 
 ## R2 Pembersihan pra-rombak
-- [ ] `NotificationEngine::config` urutan prioritas (bug?) diputuskan + diuji
-- [ ] `NotificationMailer` memakai `frontend_url`
-- [ ] Backup: tabel OTP masuk `SKIP`; ekspor semua pengguna ditinjau
-- [ ] `TransactionDetailPage` tidak menampilkan `type` mentah
-- [ ] `system_key` untuk 7 kategori seed
-- [ ] Revision-log: perbaiki teks rusak (#108, #128, #130, #144, #164), catat urutan/nomor hilang
+- [x] `NotificationEngine::config` urutan prioritas (bug?) diputuskan + diuji
+- [x] `NotificationMailer` memakai `frontend_url`
+- [x] Backup: tabel OTP masuk `SKIP`; ekspor semua pengguna ditinjau
+- [x] `TransactionDetailPage` tidak menampilkan `type` mentah
+- [x] `system_key` untuk 7 kategori seed
+- [x] Revision-log: perbaiki teks rusak (#108, #128, #130, #144, #164), catat urutan/nomor hilang
 - [ ] Kelas CSS yatim dibersihkan (opsional)
 
 ## R3 Backend nama & nilai

@@ -24,7 +24,7 @@ class NotificationEngine
             $gp = $prefs['group'][$t->group_key] ?? null;
             $out[$t->key] = [
                 'type' => $t,
-                'mode' => $tp?->mode ?? $t->default_mode ?? $gp?->mode ?? $groups[$t->group_key]->default_mode,
+                'mode' => $tp?->mode ?? $gp?->mode ?? $t->default_mode ?? $groups[$t->group_key]->default_mode,
                 'important' => $tp?->important !== null ? (bool) $tp->important : (bool) $t->default_important,
                 'hour' => $tp?->send_hour ?? $defaultHour ?? 8,
                 'percent' => $tp?->percent ?? $t->default_percent,
