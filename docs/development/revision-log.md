@@ -829,3 +829,7 @@ Keputusan: react-i18next, locales/id.json berisi seluruh string UI, kalimat raki
 ## #196 · R6 selesai: infrastruktur i18n frontend (ID)
 
 `react-i18next` + `i18next` dipasang; `src/i18n/index.ts` (init, bahasa dari satu sumber `i18n.language`), `locales/id.json` (755 kunci, per fitur), `apiText.ts` (kode galat/alasan → `errors.*`/`reasons.*`). `errorMessages.ts` dan `reasonMessages.ts` dihapus. Seluruh string UI (aria-label, placeholder, judul, toast, dokumen, keadaan kosong, dialog) kini lewat `t()`; kalimat rakitan menjadi satu kunci berinterpolasi, jamak lewat `_other`. Format angka/rupiah/singkat/tanggal/bulan/hari dipusatkan di `lib/format.ts`, `money.ts`, `amountInput.ts` per locale (id: `Rp 1.250.000`, rb/jt/M; en: `Rp 1,250,000`, K/M/B; `parseAmount` sadar locale); `'id-ID'` hardcode dan `dayLabel` ganda hilang. Tes baru: pemindaian kunci `t('…')` terhadap id.json, format/parseAmount id+en, jamak, apiText. 125 tes lama tidak diubah. `en.json` belum ada (R7). Sisa: manifest PWA di `vite.config.ts`, `index.html`, `KeyboardMock`; kunci dinamis (template literal) tidak terjangkau tes pemindaian.
+
+## #197 · R7 mulai: bahasa Inggris + pemilih bahasa
+
+Keputusan: kolom user_settings.locale (id|en), default sesuai D3 di 08-keputusan-terbuka; API settings membaca/menulis locale; frontend memakai locale pengguna (fallback bahasa browser lalu id); email, ringkasan harian, notifikasi, kategori bawaan memakai locale pengguna lewat backend lang/{id,en}; manifest PWA mengikuti bahasa.
