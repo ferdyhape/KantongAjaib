@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,7 +21,9 @@ class BackupController extends Controller
     public function sql(): StreamedResponse
     {
         $c = config('database.connections.'.config('database.default'));
-        abort_unless(($c['driver'] ?? null) === 'mysql', 501, 'Cadangan SQL hanya untuk MySQL.');
+        if (($c['driver'] ?? null) !== 'mysql') {
+            throw new ApiException(501, 'backup.mysql_only');
+        }
 
         $process = new Process([
             env('MYSQLDUMP_PATH', 'mysqldump'),
@@ -30,7 +33,9 @@ class BackupController extends Controller
         ], null, ['MYSQL_PWD' => (string) $c['password']] + getenv());
         $process->setTimeout(300);
         $process->run();
-        abort_unless($process->isSuccessful(), 500, 'Cadangan SQL gagal dibuat.');
+        if (! $process->isSuccessful()) {
+            throw new ApiException(500, 'backup.dump_failed');
+        }
 
         $sql = $process->getOutput();
 

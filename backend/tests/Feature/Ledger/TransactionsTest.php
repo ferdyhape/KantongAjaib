@@ -151,13 +151,21 @@ it('menyertakan bahan pintasan Catat: nominal tersering dan kategori terakhir pe
         ->and($hints['income']['amounts'])->toBe([]);
 });
 
-it('menyingkat keterangan log jatah tanpa mengulang nama kantong', function () {
+it('baris log jatah baru membawa kunci dan parameter; baris lama tetap disingkat tanpa nama kantong', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
     allotmentReady($user);
 
-    $detail = collect($this->getJson('/api/log?event=allotment')->json('data'))->pluck('reason_detail')->filter()->first();
-    expect($detail)->toMatch('/^\d+ token × Rp/');
+    $row = collect($this->getJson('/api/log?event=allotment')->json('data'))->first();
+    expect($row['reason_key'])->toBe('allotment_approved')->and($row['reason_params']['tokens'])->toBeInt()->and($row['reason_detail'])->toBeNull();
+
+    $main = $user->pockets()->where('kind', 'main')->first();
+    DB::table('pocket_logs')->insert([
+        'user_id' => $user->id, 'event' => 'allotment', 'to_pocket_id' => $main->id, 'amount' => '1000.00', 'reason' => 'Jatah disetujui',
+        'reason_detail' => $main->name.' · 3 token × Rp 1.000', 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
+    ]);
+    $legacy = collect($this->getJson('/api/log?event=allotment')->json('data'))->firstWhere('reason', 'Jatah disetujui');
+    expect($legacy['reason_detail'])->toBe('3 token × Rp 1.000')->and($legacy['reason_key'])->toBeNull();
 });
 
 it('menyaring log per jenis kantong', function () {

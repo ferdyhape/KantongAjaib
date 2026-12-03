@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Pocket;
 use App\Services\Bills\BillFund;
 use App\Services\Ledger\Ledger;
+use App\Services\Ledger\LogReason;
 use App\Services\Ledger\PocketBalance;
+use App\Support\Errors\ValidationError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class TransferController extends Controller
 {
@@ -34,7 +35,7 @@ class TransferController extends Controller
         $to = $user->pockets()->whereNull('archived_at')->findOrFail($data['to_pocket_id']);
 
         if (! in_array($to->kind, self::ROUTES[$from->kind] ?? [], true)) {
-            throw ValidationException::withMessages(['to_pocket_id' => 'Perpindahan ini tidak diperbolehkan.']);
+            throw ValidationError::make('to_pocket_id', 'transfer.route_not_allowed');
         }
 
         $log = DB::transaction(function () use ($user, $request, $from, $to, $data) {
@@ -68,11 +69,11 @@ class TransferController extends Controller
         $category = $user->categories()->whereNull('archived_at')->findOrFail($data['category_id']);
         $isOther = $category->system_key === 'other';
         if ($category->kind !== 'expense' && ! $isOther) {
-            throw ValidationException::withMessages(['category_id' => 'Pilih kategori Keluar atau Other.']);
+            throw ValidationError::make('category_id', 'transfer.category_must_be_expense_or_other');
         }
         $note = trim((string) ($data['note'] ?? ''));
         if ($isOther && $note === '') {
-            throw ValidationException::withMessages(['note' => 'Tujuan penarikan wajib diisi untuk Other.']);
+            throw ValidationError::make('note', 'transfer.other_purpose_required');
         }
 
         $log = DB::transaction(function () use ($user, $leftover, $category, $data, $note) {
@@ -83,8 +84,7 @@ class TransferController extends Controller
                 'from_pocket_id' => $leftover->id,
                 'to_pocket_id' => null,
                 'amount' => $data['amount'],
-                'reason' => $category->name,
-                'reason_detail' => $note === '' ? null : $note,
+                ...LogReason::make('category', ['name' => $category->name], $note === '' ? null : $note),
                 'reference' => $category->name,
             ]);
         });
@@ -95,17 +95,17 @@ class TransferController extends Controller
     private function assertEnough(int $userId, Pocket $from, float $amount): void
     {
         if (PocketBalance::of($userId, $from->id) + 0.00001 < $amount) {
-            throw ValidationException::withMessages(['amount' => 'Saldo '.$from->name.' tidak cukup.']);
+            throw ValidationError::make('amount', 'pocket.insufficient_balance', ['pocket' => $from->name]);
         }
     }
 
     private function reason(Pocket $from, Pocket $to, ?string $note): array
     {
-        $base = $to->kind === 'savings' && $from->kind === 'main'
-            ? 'Nabung ke '.$to->name
-            : 'Pindah '.$from->name.' ke '.$to->name;
         $note = trim((string) $note);
+        $note = $note === '' ? null : $note;
 
-        return ['reason' => $base, 'reason_detail' => $note === '' ? null : $note];
+        return $to->kind === 'savings' && $from->kind === 'main'
+            ? LogReason::make('savings_deposit', ['pocket' => $to->name], $note)
+            : LogReason::make('move', ['from' => $from->name, 'to' => $to->name], $note);
     }
 }

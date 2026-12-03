@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Services\Ledger\Ledger;
+use App\Services\Ledger\LogReason;
 use App\Services\Ledger\PocketBalance;
+use App\Support\Errors\ValidationError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /** Pinjaman dari Kantong Tabungan = saldo minus; dikembalikan manual (modul 05 US4-US5). */
 class LoanController extends Controller
@@ -43,13 +44,13 @@ class LoanController extends Controller
             $amount = round((float) $data['amount'], 2);
 
             if ($owed <= 0) {
-                throw ValidationException::withMessages(['pocket_id' => $pocket->name.' tidak sedang dipinjam.']);
+                throw ValidationError::make('pocket_id', 'loan.not_borrowed', ['pocket' => $pocket->name]);
             }
             if ($amount > $owed + 0.005) {
-                throw ValidationException::withMessages(['amount' => 'Pinjaman hanya Rp '.number_format($owed, 0, ',', '.').'.']);
+                throw ValidationError::make('amount', 'loan.exceeds_owed', ['owed' => $owed]);
             }
             if (PocketBalance::of($user->id, $main->id) + 0.005 < $amount) {
-                throw ValidationException::withMessages(['amount' => 'Saldo Dompet Utama tidak cukup.']);
+                throw ValidationError::make('amount', 'loan.main_balance_insufficient');
             }
 
             $note = trim((string) ($data['note'] ?? ''));
@@ -59,8 +60,7 @@ class LoanController extends Controller
                 'from_pocket_id' => $main->id,
                 'to_pocket_id' => $pocket->id,
                 'amount' => $amount,
-                'reason' => 'Kembalikan pinjaman ke '.$pocket->name,
-                'reason_detail' => $note === '' ? null : $note,
+                ...LogReason::make('loan_repayment', ['pocket' => $pocket->name], $note === '' ? null : $note),
                 'reference' => 'pinjaman',
                 'flags' => ['repayment' => true],
             ]);

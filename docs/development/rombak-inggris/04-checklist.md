@@ -10,7 +10,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R1 Jaring pengaman uji | ✅ |
 | R2 Pembersihan pra-rombak | ✅ (kecuali CSS yatim, opsional) |
 | R3 Backend nama & nilai | ✅ (R3a–R3d, lokal) |
-| R4 Teks tersimpan → kunci | ⬜ |
+| R4 Teks tersimpan → kunci | ✅ (lokal; sisa surel/kolom label ke R7) |
 | R5 Frontend nama & route | ✅ (lokal) |
 | R6 i18n infrastruktur (ID) | ⬜ |
 | R7 Inggris + pemilih | ⬜ |
@@ -62,12 +62,13 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] Suite hijau; rename berkas uji
 
 ## R4 Teks tersimpan → kunci
-- [ ] Rancang `reason_key` + params, notifikasi `type_key` + params
-- [ ] Nama bawaan dan kategori seed dari kunci
-- [ ] Kode error API menggantikan ±55 pesan
-- [ ] Format `Rp` (5 tempat) dan label/nama berkas CSV
-- [ ] Migrasi teks lama + `link` notifikasi; alias route sebagai jaring
-- [ ] Label/deskripsi notifikasi keluar dari DB
+- [x] Rancang `reason_key` + params (`pocket_logs.reason_key/reason_params`), notifikasi `type_key` + `params`
+- [x] Nama bawaan dan kategori seed dari kunci (`backend/lang/{id,en}/defaults.php`)
+- [x] Kode error API menggantikan ±55 pesan (`lang/en/errors.php` + `frontend/src/api/errorMessages.ts` sementara sampai R6; tes kontrak)
+- [x] Format `Rp` (`Support\Money::rp`) dan label/nama berkas CSV (`lang/{id,en}/csv.php`)
+- [x] Migrasi notifikasi lama (turunkan params, idempoten); log lama append-only tidak diubah (D2=A, dibaca apa adanya)
+- [ ] Label/deskripsi notifikasi keluar dari DB — API sudah membaca dari `lang/`, tetapi kolom DB belum dihapus (ditunda ke R7)
+- [ ] Teks surel (kode verifikasi, reset kata sandi, notifikasi) dan `unpaid_token_bills[].note` di snapshot tutup bulan — ditunda ke R7 (snapshot terkunci golden)
 - [x] T7 tautan lama (hijau di kode; salinan DB produksi belum, butuh akses)
 
 ## R5 Frontend nama & route
