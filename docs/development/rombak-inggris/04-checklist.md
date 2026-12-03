@@ -12,7 +12,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R3 Backend nama & nilai | ✅ (R3a–R3d, lokal) |
 | R4 Teks tersimpan → kunci | ✅ (lokal; sisa surel/kolom label ke R7) |
 | R5 Frontend nama & route | ✅ (lokal) |
-| R6 i18n infrastruktur (ID) | ⬜ |
+| R6 i18n infrastruktur (ID) | ✅ |
 | R7 Inggris + pemilih | ⬜ |
 | R8 Dokumen | ⬜ |
 | R9 Portfolio & rilis | ⬜ |
@@ -77,17 +77,17 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] Query param baru + alias lama
 - [x] Kunci storage dipetakan
 - [ ] Pencocokan kantong↔kebutuhan lewat id, bukan nama
-- [ ] Locale `id-ID` terpusat (7+ tempat); `dayLabel` duplikat disatukan
+- [x] Locale `id-ID` terpusat (7+ tempat); `dayLabel` duplikat disatukan
 - [x] Manifest shortcut PWA, versi service worker
 - [x] `tsc -b`, vitest hijau; `App.test` dipecah per halaman
 
 ## R6 i18n infrastruktur (ID)
-- [ ] `react-i18next`, `locales/id.json`
-- [ ] ±386 string dipindah; 71 interpolasi/plural; 40 kalimat rakitan → satu kunci
-- [ ] Galat API dipetakan via kode
-- [ ] Format angka/tanggal/bulan per locale (D6/D10)
-- [ ] aria-label, judul halaman, toast
-- [ ] T11, T12, T13 hijau; tampilan identik (T15)
+- [x] `react-i18next`, `locales/id.json`
+- [x] ±386 string dipindah; 71 interpolasi/plural; 40 kalimat rakitan → satu kunci (755 kunci)
+- [x] Galat API dipetakan via kode (`errorMessages.ts`/`reasonMessages.ts` dilebur ke katalog)
+- [x] Format angka/tanggal/bulan per locale (D6/D10) — `lib/format.ts`, `money.ts`, `amountInput.ts`
+- [x] aria-label, judul halaman, toast
+- [x] T11, T12, T13 hijau; tampilan identik (T15)
 
 ## R7 Inggris + pemilih
 - [ ] `en.json` lengkap

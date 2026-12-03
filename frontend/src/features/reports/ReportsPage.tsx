@@ -1,13 +1,15 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, LineElement, PointElement, Tooltip,
 } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
 import { fetchReport, type Report, type ReportCell } from '@/api/api'
 import Icon from '@/components/Icon'
-import { periodLabel, rp } from '@/lib/money'
+import { shortPeriod as short } from '@/lib/format'
+import { rp } from '@/lib/money'
 import { categoryPalette } from '@/lib/theme'
 import { Amt, Chip, EmptyState, ErrorState, MonthStepper, PageTitle, Segmented, Switch } from '@/components/ui'
 import { ReportsSkeleton } from '@/components/Skeletons'
@@ -17,7 +19,6 @@ ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, Po
 type Range = '3' | '6' | '12' | 'bebas'
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor'
-const short = (key: string) => `${periodLabel(key).slice(0, 3)} ${key.slice(2, 4)}`
 const num = (v: string) => Number(v) || 0
 const clip = (s: string, n = 22) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
@@ -38,17 +39,19 @@ function chartBase() {
 }
 
 function Backdated({ c }: { c: Pick<ReportCell, 'backdated_count' | 'backdated_amount'> }) {
+  const { t } = useTranslation()
   if (!c.backdated_count) return null
-  return <small className="rpt-note">{c.backdated_count} susulan · <Amt v={c.backdated_amount} tap /></small>
+  return <small className="rpt-note">{t('reports.backdated', { count: c.backdated_count })} · <Amt v={c.backdated_amount} tap /></small>
 }
 
 function PeriodHead({ r }: { r: Report }) {
+  const { t } = useTranslation()
   return (
     <>
       {r.periods.map((p) => (
         <th key={p.period} scope="col">
           {short(p.period)}
-          {p.status === 'open' && <small className="rpt-note">sementara</small>}
+          {p.status === 'open' && <small className="rpt-note">{t('reports.provisional')}</small>}
         </th>
       ))}
     </>
@@ -56,11 +59,13 @@ function PeriodHead({ r }: { r: Report }) {
 }
 
 function Verdict({ v }: { v: ReportCell['verdict'] }) {
-  if (v === 'on_budget') return <small className="rpt-note">seimbang</small>
-  return <Chip tone={v === 'under_budget' ? 'accent' : 'bad'}>{v === 'under_budget' ? 'Hemat' : 'Boros'}</Chip>
+  const { t } = useTranslation()
+  if (v === 'on_budget') return <small className="rpt-note">{t('reports.balanced')}</small>
+  return <Chip tone={v === 'under_budget' ? 'accent' : 'bad'}>{v === 'under_budget' ? t('reports.saving') : t('reports.overspending')}</Chip>
 }
 
 function Trend({ r, table, more }: SectionProps) {
+  const { t } = useTranslation()
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: r.needs.map((n, i) => ({
@@ -71,16 +76,16 @@ function Trend({ r, table, more }: SectionProps) {
     })),
   }
   const base = chartBase()
-  const opts = { ...base, plugins: { legend: { ...base.plugins.legend, display: r.needs.length <= 8 }, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${c.parsed.y} token` } } } }
+  const opts = { ...base, plugins: { legend: { ...base.plugins.legend, display: r.needs.length <= 8 }, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${t('reports.tokenCount', { count: c.parsed.y ?? 0 })}` } } } }
 
   return (
     <section aria-labelledby="h-trend" className="section-group">
-      <div className="sec-head"><h2 id="h-trend">Token terpakai per kebutuhan</h2></div>
+      <div className="sec-head"><h2 id="h-trend">{t('reports.trendHead')}</h2></div>
       <div className="card">
-        {!table && <div className="chart-box"><Bar data={data} options={opts} aria-label="Grafik token terpakai per kebutuhan" /></div>}
+        {!table && <div className="chart-box"><Bar data={data} options={opts} aria-label={t('reports.trendChart')} /></div>}
         {table && <div className="rpt-scroll">
           <table className="rpt">
-            <thead><tr><th scope="col">Kebutuhan</th><PeriodHead r={r} /></tr></thead>
+            <thead><tr><th scope="col">{t('nav.needs')}</th><PeriodHead r={r} /></tr></thead>
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
@@ -88,7 +93,7 @@ function Trend({ r, table, more }: SectionProps) {
                   {n.cells.map((c) => (
                     <td key={c.period}>
                       <b>{c.used_tokens}</b>{n.need_id !== null && <span> / {c.allotment_tokens}</span>}
-                      {c.extra_tokens > 0 && <small className="rpt-note">+{c.extra_tokens} tambahan</small>}
+                      {c.extra_tokens > 0 && <small className="rpt-note">{t('reports.extra', { count: c.extra_tokens })}</small>}
                       <Backdated c={c} />
                     </td>
                   ))}
@@ -97,19 +102,20 @@ function Trend({ r, table, more }: SectionProps) {
             </tbody>
           </table>
         </div>}
-        {table ? <p className="hint">Angka kiri: token terpakai dari jatah. Angka kanan: jatah periode itu. Token tambahan dihitung terpisah.</p> : <Link to={more} className="btn wide soft">Lihat tabel rincian<Icon name="chev" /></Link>}
+        {table ? <p className="hint">{t('reports.trendHint')}</p> : <Link to={more} className="btn wide soft">{t('reports.seeTable')}<Icon name="chev" /></Link>}
       </div>
     </section>
   )
 }
 
 function Variance({ r, table, more }: SectionProps) {
+  const { t } = useTranslation()
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: [{
-      label: 'Net selisih',
-      data: r.totals.map((t) => num(t.net)),
-      backgroundColor: r.totals.map((t) => (num(t.net) >= 0 ? css('--good') : css('--bad'))),
+      label: t('reports.netVariance'),
+      data: r.totals.map((tt) => num(tt.net)),
+      backgroundColor: r.totals.map((tt) => (num(tt.net) >= 0 ? css('--good') : css('--bad'))),
       borderRadius: 4,
     }],
   }
@@ -118,12 +124,12 @@ function Variance({ r, table, more }: SectionProps) {
 
   return (
     <section aria-labelledby="h-variance" className="section-group">
-      <div className="sec-head"><h2 id="h-variance">Pola selisih: hemat atau boros</h2></div>
+      <div className="sec-head"><h2 id="h-variance">{t('reports.varianceHead')}</h2></div>
       <div className="card">
-        {!table && <div className="chart-box"><Bar data={data} options={opts} aria-label="Grafik net selisih per periode" /></div>}
+        {!table && <div className="chart-box"><Bar data={data} options={opts} aria-label={t('reports.varianceChart')} /></div>}
         {table && <div className="rpt-scroll">
           <table className="rpt">
-            <thead><tr><th scope="col">Kebutuhan</th><PeriodHead r={r} /></tr></thead>
+            <thead><tr><th scope="col">{t('nav.needs')}</th><PeriodHead r={r} /></tr></thead>
             <tbody>
               {r.needs.map((n) => (
                 <tr key={n.need_id ?? 'lain'}>
@@ -138,49 +144,50 @@ function Variance({ r, table, more }: SectionProps) {
                 </tr>
               ))}
               <tr className="rpt-total">
-                <th scope="row">Total</th>
-                {r.totals.map((t) => (
-                  <td key={t.period}>
-                    <b className={tone(t.net)}>{rp(t.net)}</b>
-                    <Verdict v={t.verdict} />
-                    <small className="rpt-note">kembalian <Amt v={                    t.change} /></small>
-                                        <small className="rpt-note">tekor <Amt v={t.shortfall} /></small>
-                    <Backdated c={t} />
+                <th scope="row">{t('reports.total')}</th>
+                {r.totals.map((tt) => (
+                  <td key={tt.period}>
+                    <b className={tone(tt.net)}>{rp(tt.net)}</b>
+                    <Verdict v={tt.verdict} />
+                    <small className="rpt-note">{t('reports.change')} <Amt v={tt.change} /></small>
+                    <small className="rpt-note">{t('reports.shortfall')} <Amt v={tt.shortfall} /></small>
+                    <Backdated c={tt} />
                   </td>
                 ))}
               </tr>
             </tbody>
           </table>
         </div>}
-        {table ? <p className="hint">Net = total kembalian dikurangi total tekor. Positif berarti hemat, negatif berarti boros.</p> : <Link to={more} className="btn wide soft">Lihat tabel rincian<Icon name="chev" /></Link>}
+        {table ? <p className="hint">{t('reports.varianceHint')}</p> : <Link to={more} className="btn wide soft">{t('reports.seeTable')}<Icon name="chev" /></Link>}
       </div>
     </section>
   )
 }
 
 function Balance({ r, table, more }: SectionProps) {
+  const { t } = useTranslation()
   const sum = (s: Report['balances'][number], k: 'expected' | 'loan' | 'available') => s.savings.reduce((a, p) => a + num(p[k]), 0)
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: [
-      { label: 'Kantong Sisa', data: r.balances.map((s) => num(s.leftover)), borderColor: categoryPalette[0], backgroundColor: categoryPalette[0] },
-      { label: 'Tabungan tersedia', data: r.balances.map((s) => sum(s, 'available')), borderColor: css('--cat-2'), backgroundColor: css('--cat-2') },
-      { label: 'Pinjaman belum lunas', data: r.balances.map((s) => num(s.loans_outstanding)), borderColor: css('--bad'), backgroundColor: css('--bad') },
+      { label: t('pockets.groups.leftover.title'), data: r.balances.map((s) => num(s.leftover)), borderColor: categoryPalette[0], backgroundColor: categoryPalette[0] },
+      { label: t('reports.availableSavings'), data: r.balances.map((s) => sum(s, 'available')), borderColor: css('--cat-2'), backgroundColor: css('--cat-2') },
+      { label: t('reports.loansOutstanding'), data: r.balances.map((s) => num(s.loans_outstanding)), borderColor: css('--bad'), backgroundColor: css('--bad') },
     ].map((d, i) => (i === 0 ? { ...d, borderColor: css('--cat-1'), backgroundColor: css('--cat-1') } : d)),
   }
   const opts = { ...chartBase(), plugins: { ...chartBase().plugins, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${rp(c.parsed.y ?? 0)}` } } } }
 
   return (
     <section aria-labelledby="h-balance" className="section-group">
-      <div className="sec-head"><h2 id="h-balance">Perkembangan saldo</h2></div>
+      <div className="sec-head"><h2 id="h-balance">{t('reports.balanceHead')}</h2></div>
       <div className="card">
-        {!table && <div className="chart-box"><Line data={data} options={opts} aria-label="Grafik perkembangan saldo" /></div>}
+        {!table && <div className="chart-box"><Line data={data} options={opts} aria-label={t('reports.balanceChart')} /></div>}
         {table && <div className="rpt-scroll">
           <table className="rpt">
             <thead>
               <tr>
-                <th scope="col">Periode</th><th scope="col">Kantong Sisa</th><th scope="col">Seharusnya</th>
-                <th scope="col">Pinjaman</th><th scope="col">Tersedia</th>
+                <th scope="col">{t('nav.period')}</th><th scope="col">{t('pockets.groups.leftover.title')}</th><th scope="col">{t('reports.expected')}</th>
+                <th scope="col">{t('reports.loan')}</th><th scope="col">{t('reports.available')}</th>
               </tr>
             </thead>
             <tbody>
@@ -188,7 +195,7 @@ function Balance({ r, table, more }: SectionProps) {
                 <tr key={s.period}>
                   <th scope="row">
                     {short(s.period)}
-                    {r.periods[i]?.status === 'open' && <small className="rpt-note">sementara</small>}
+                    {r.periods[i]?.status === 'open' && <small className="rpt-note">{t('reports.provisional')}</small>}
                   </th>
                   <td>{rp(s.leftover)}</td>
                   <td>{rp(sum(s, 'expected'))}</td>
@@ -199,7 +206,7 @@ function Balance({ r, table, more }: SectionProps) {
             </tbody>
           </table>
         </div>}
-        {table ? <p className="hint">Saldo akhir tiap periode. Tabungan: Seharusnya, Pinjaman, dan Tersedia dijumlahkan dari semua kantong tabungan.</p> : <Link to={more} className="btn wide soft">Lihat tabel rincian<Icon name="chev" /></Link>}
+        {table ? <p className="hint">{t('reports.balanceHint')}</p> : <Link to={more} className="btn wide soft">{t('reports.seeTable')}<Icon name="chev" /></Link>}
       </div>
     </section>
   )
@@ -209,7 +216,6 @@ type Section = 'trend' | 'variance' | 'balance'
 const sectionList: Section[] = ['trend', 'variance', 'balance']
 // Nilai bagian lama di URL (/laporan/tren) dipetakan ke nilai baru.
 const LEGACY_SECTION: Record<string, Section> = { tren: 'trend', selisih: 'variance', saldo: 'balance' }
-const sectionTitle: Record<Section, string> = { trend: 'Tren token', variance: 'Selisih hemat/boros', balance: 'Saldo' }
 
 /** Pilihan tampilan disimpan di URL agar halaman rincian memuat data yang sama dengan induknya. */
 function useReportView() {
@@ -237,6 +243,7 @@ function useReportView() {
 }
 
 export default function ReportsPage() {
+  const { t } = useTranslation()
   const v = useReportView()
   const [tab, setTab] = useState<Section>('trend')
   const { data } = v
@@ -253,36 +260,36 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageTitle title="Laporan" hint="Ringkasan pemasukan dan pengeluaran" />
-      <section className="card" aria-label="Pengaturan laporan">
+      <PageTitle title={t('nav.reports')} hint={t('reports.hint')} />
+      <section className="card" aria-label={t('reports.settings')}>
         <Segmented
-          label="Rentang periode"
+          label={t('reports.range')}
           value={v.range}
           onChange={pickRange}
-          options={[{ id: '3', label: '3 bln' }, { id: '6', label: '6 bln' }, { id: '12', label: '12 bln' }, { id: 'bebas', label: 'Pilih' }]}
+          options={[{ id: '3', label: t('reports.months', { count: 3 }) }, { id: '6', label: t('reports.months', { count: 6 }) }, { id: '12', label: t('reports.months', { count: 12 }) }, { id: 'bebas', label: t('reports.pick') }]}
         />
         {v.range === 'bebas' && data && (
           <>
-            <MonthStepper label="Dari" value={v.from} min={minP} max={v.to || maxP} onChange={(x) => v.patch({ from: x })} />
-            <MonthStepper label="Sampai" value={v.to} min={v.from || minP} max={maxP} onChange={(x) => v.patch({ to: x })} />
+            <MonthStepper label={t('reports.from')} value={v.from} min={minP} max={v.to || maxP} onChange={(x) => v.patch({ from: x })} />
+                        <MonthStepper label={t('reports.until')} value={v.to} min={v.from || minP} max={maxP} onChange={(x) => v.patch({ to: x })} />
           </>
         )}
-        <Switch label="Menurut tanggal kejadian" checked={v.byEvent} onChange={(c) => v.patch({ basis: c ? 'event' : null })} />
+        <Switch label={t('reports.byEvent')} checked={v.byEvent} onChange={(c) => v.patch({ basis: c ? 'event' : null })} />
       </section>
 
       {v.failed && <ErrorState onRetry={v.retry} retrying={v.retrying} />}
       {!v.loaded && !v.failed && <ReportsSkeleton />}
       {data && data.needs.length === 0 && (
-        <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
+        <EmptyState icon="chart" title={t('reports.emptyTitle')} hint={t('reports.emptyHint')} />
       )}
       {data && data.needs.length > 0 && (
         <>
-          <section className="card" aria-label="Bagian laporan">
+          <section className="card" aria-label={t('reports.sections')}>
             <Segmented
-              label="Bagian laporan"
+              label={t('reports.sections')}
               value={tab}
               onChange={setTab}
-              options={[{ id: 'trend', label: 'Tren' }, { id: 'variance', label: 'Selisih' }, { id: 'balance', label: 'Saldo' }]}
+              options={[{ id: 'trend', label: t('reports.tabTrend') }, { id: 'variance', label: t('reports.tabVariance') }, { id: 'balance', label: t('reports.tabBalance') }]}
             />
           </section>
           <div key={tab} className="swap-in">
@@ -298,17 +305,18 @@ export default function ReportsPage() {
 
 /** Halaman rincian: tabel lengkap satu bagian laporan, dengan pilihan tampilan dari halaman induk. */
 export function ReportDetailPage() {
+  const { t } = useTranslation()
   const raw = useParams().section ?? ''
   const section = (LEGACY_SECTION[raw] ?? raw) as Section
   const v = useReportView()
-  if (!sectionList.includes(section)) return <EmptyState icon="chart" title="Bagian laporan tidak dikenal"><Link to="/reports" className="btn soft">Kembali ke Laporan<Icon name="chev" /></Link></EmptyState>
+  if (!sectionList.includes(section)) return <EmptyState icon="chart" title={t('reports.unknownSection')}><Link to="/reports" className="btn soft">{t('reports.backToReports')}<Icon name="chev" /></Link></EmptyState>
   if (v.failed) return <ErrorState onRetry={v.retry} retrying={v.retrying} />
   if (!v.loaded) return <ReportsSkeleton />
   const { data } = v
-  if (!data || data.needs.length === 0) return <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
+  if (!data || data.needs.length === 0) return <EmptyState icon="chart" title={t('reports.emptyTitle')} hint={t('reports.emptyHint')} />
   return (
     <>
-      <PageTitle title={sectionTitle[section]} />
+      <PageTitle title={t(`reports.sectionTitle.${section}`)} />
       <div key={section} className="swap-in">
         {section === 'trend' && <Trend r={data} table more="" />}
         {section === 'variance' && <Variance r={data} table more="" />}

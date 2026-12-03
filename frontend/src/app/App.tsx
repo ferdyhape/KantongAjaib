@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ApiError, fetchMe } from '@/api/api'
 import HomePage from '@/features/home/HomePage'
 import HistoryPage from '@/features/transactions/HistoryPage'
@@ -35,6 +36,7 @@ import { AuthSkeleton } from '@/components/Skeletons'
 const AUTH_HINT = 'kantong-authed'
 
 export default function App() {
+  const { t } = useTranslation()
   const { data: user, isPending, error } = useQuery({
     queryKey: ['me'],
     queryFn: () =>
@@ -56,25 +58,25 @@ export default function App() {
         <header className="topbar">
           <div className="brand">
             <span className="mark" aria-hidden="true">K</span>
-            <span className="brand-name">Kantong Ajaib</span>
+            <span className="brand-name">{t('app.name')}</span>
           </div>
         </header>
         <nav className="nav" aria-hidden="true">
-          <a><Icon name="home" /><span>Beranda</span></a>
-          <a><Icon name="wallet" /><span>Jatah</span></a>
+          <a><Icon name="home" /><span>{t('nav.home')}</span></a>
+          <a><Icon name="wallet" /><span>{t('nav.allotment')}</span></a>
           <span className="fab"><Icon name="plus" /></span>
-          <a><Icon name="bag" /><span>Tabungan</span></a>
-          <a><Icon name="gear" /><span>Pengaturan</span></a>
+          <a><Icon name="bag" /><span>{t('nav.savings')}</span></a>
+          <a><Icon name="gear" /><span>{t('nav.settings')}</span></a>
         </nav>
         <main className="shell-main">
-          <span className="sr-only" role="status" aria-busy="true">Memuat</span>
+          <span className="sr-only" role="status" aria-busy="true">{t('common.loading')}</span>
         </main>
       </div>
     )
   if (error)
     return (
       <div className="auth">
-        <p className="error" role="alert">Server tidak terjangkau: {error.message}</p>
+        <p className="error" role="alert">{t('app.serverUnreachable', { message: error.message })}</p>
       </div>
     )
   if (!user)

@@ -1,23 +1,27 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { fetchNotifPrefs, saveNotifPrefs, type NotifGroup, type NotifMode, type NotifType } from '@/api/api'
 import Icon from '@/components/Icon'
 import { ErrorState, Group, HourPicker, PageTitle, PresetChips, Segmented, SelectField, Sheet, Stepper, Switch } from '@/components/ui'
 import { SettingsSkeleton } from '@/components/Skeletons'
 
-const modes: { id: NotifMode; label: string }[] = [
-  { id: 'off', label: 'Mati' },
-  { id: 'app', label: 'Di app' },
-  { id: 'email', label: 'App + email' },
+const modeOptions = (t: TFunction): { id: NotifMode; label: string }[] => [
+  { id: 'off', label: t('notifPrefs.modeOff') },
+  { id: 'app', label: t('notifPrefs.modeApp') },
+  { id: 'email', label: t('notifPrefs.modeEmail') },
 ]
-const modeLabel = (m: NotifMode) => modes.find((o) => o.id === m)?.label ?? m
 
 export default function NotificationPrefsPage() {
+  const { t } = useTranslation()
+  const modes = modeOptions(t)
+  const modeLabel = (m: NotifMode) => modes.find((o) => o.id === m)?.label ?? m
   const { data, isPending, error, refetch, isRefetching } = useQuery({ queryKey: ['notif-prefs'], queryFn: fetchNotifPrefs })
   const qc = useQueryClient()
   const [editing, setEditing] = useState<NotifType | null>(null)
   const save = useMutation({
-    meta: { success: 'Pengaturan notifikasi disimpan' },
+    meta: { success: t('notifPrefs.saved') },
     mutationFn: saveNotifPrefs,
     onSuccess: (d) => {
       qc.setQueryData(['notif-prefs'], d)
@@ -31,45 +35,47 @@ export default function NotificationPrefsPage() {
 
   return (
     <>
-      <PageTitle title="Pengaturan notifikasi" hint="Pilih kapan dan bagaimana diingatkan" />
+      <PageTitle title={t('notifPrefs.title')} hint={t('notifPrefs.hint')} />
       {data.groups.map((g: NotifGroup) => (
         <Group key={g.key} title={g.label} list>
           <div className="notif-group-mode">
-            <Segmented label={`Mode ${g.label}`} value={g.mode} options={modes} onChange={(m) => save.mutate({ groups: { [g.key]: { mode: m } } })} />
+            <Segmented label={t('notifPrefs.modeOf', { name: g.label })} value={g.mode} options={modes} onChange={(m) => save.mutate({ groups: { [g.key]: { mode: m } } })} />
           </div>
-          {g.types.map((t) => (
-            <button key={t.key} type="button" className="link-row" onClick={() => { save.reset(); setEditing(t) }}>
+          {g.types.map((ty) => (
+            <button key={ty.key} type="button" className="link-row" onClick={() => { save.reset(); setEditing(ty) }}>
               <span className="tile-ic sm"><Icon name="bell" /></span>
               <span className="row-main">
-                <strong>{t.label}</strong>
+                <strong>{ty.label}</strong>
               </span>
-              <span className="row-icons" role="img" aria-label={`${modeLabel(t.mode)}${t.important ? ', penting' : ''}${t.custom_mode ? ', diatur sendiri' : ''}`}>
-                {t.mode === 'off' && <Icon name="close" />}
-                {t.mode === 'email' && <Icon name="mail" />}
-                {t.important && <span className="on"><Icon name="alert" /></span>}
-                {t.custom_mode && <Icon name="pencil" />}
+              <span className="row-icons" role="img" aria-label={`${modeLabel(ty.mode)}${ty.important ? t('notifPrefs.importantSuffix') : ''}${ty.custom_mode ? t('notifPrefs.customSuffix') : ''}`}>
+                {ty.mode === 'off' && <Icon name="close" />}
+                {ty.mode === 'email' && <Icon name="mail" />}
+                {ty.important && <span className="on"><Icon name="alert" /></span>}
+                {ty.custom_mode && <Icon name="pencil" />}
               </span>
               <Icon name="chev" />
             </button>
           ))}
         </Group>
       ))}
-      {editing && <TypeSheet t={editing} pending={save.isPending} error={save.error?.message} onClose={() => setEditing(null)} onSave={(p) => save.mutate({ types: { [editing.key]: p } })} />}
+      {editing && <TypeSheet type={editing} modes={modes} pending={save.isPending} error={save.error?.message} onClose={() => setEditing(null)} onSave={(p) => save.mutate({ types: { [editing.key]: p } })} />}
     </>
   )
 }
 
-function TypeSheet({ t, pending, error, onClose, onSave }: {
-  t: NotifType
+function TypeSheet({ type, modes, pending, error, onClose, onSave }: {
+  type: NotifType
+  modes: { id: NotifMode; label: string }[]
   pending: boolean
   error?: string
   onClose: () => void
   onSave: (p: { mode: NotifMode | null; important: boolean; send_hour: number | null; percent?: number | null }) => void
 }) {
-  const [mode, setMode] = useState<string>(t.custom_mode ?? '')
-  const [important, setImportant] = useState(t.important)
-  const [hour, setHour] = useState(t.send_hour === null ? '' : String(t.send_hour))
-  const [percent, setPercent] = useState(t.percent === null ? '' : String(t.percent))
+  const { t } = useTranslation()
+  const [mode, setMode] = useState<string>(type.custom_mode ?? '')
+  const [important, setImportant] = useState(type.important)
+  const [hour, setHour] = useState(type.send_hour === null ? '' : String(type.send_hour))
+  const [percent, setPercent] = useState(type.percent === null ? '' : String(type.percent))
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -77,28 +83,28 @@ function TypeSheet({ t, pending, error, onClose, onSave }: {
       mode: (mode || null) as NotifMode | null,
       important,
       send_hour: hour === '' ? null : Number(hour),
-      ...(t.has_percent ? { percent: percent === '' ? null : Number(percent) } : {}),
+      ...(type.has_percent ? { percent: percent === '' ? null : Number(percent) } : {}),
     })
   }
 
   return (
-    <Sheet title={t.label} onClose={onClose}>
+    <Sheet title={type.label} onClose={onClose}>
       <form className="sheet-form" onSubmit={submit}>
-        <p className="hint">{t.description}</p>
-        <SelectField label="Mode" value={mode} onChange={(e) => setMode(e.target.value)}>
-          <option value="">Ikut grup</option>
+        <p className="hint">{type.description}</p>
+        <SelectField label={t('notifPrefs.mode')} value={mode} onChange={(e) => setMode(e.target.value)}>
+          <option value="">{t('notifPrefs.followGroup')}</option>
           {modes.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
         </SelectField>
-        <Switch label="Penting" hint="Email dikirim langsung, tidak menunggu ringkasan harian." checked={important} onChange={setImportant} />
-        <HourPicker label="Jam kirim" defaultLabel="Pakai jam bawaan" value={hour} onChange={setHour} />
-        {t.has_percent && (
+        <Switch label={t('notifPrefs.important')} hint={t('notifPrefs.importantHint')} checked={important} onChange={setImportant} />
+        <HourPicker label={t('notifPrefs.sendHour')} defaultLabel={t('notifPrefs.defaultHour')} value={hour} onChange={setHour} />
+        {type.has_percent && (
           <>
-            <PresetChips label="Pilihan cepat" value={percent} options={[20, 50, 75, 80, 90, 100].map((n) => ({ id: String(n), label: `${n}%` }))} onChange={setPercent} />
-            <Stepper label="Ambang (%)" value={percent} min={1} max={100} step={5} unit="%" hint="Persen dari jatah periode. Ambang per kebutuhan lebih diutamakan." onChange={setPercent} />
+            <PresetChips label={t('notifPrefs.quickPick')} value={percent} options={[20, 50, 75, 80, 90, 100].map((n) => ({ id: String(n), label: `${n}%` }))} onChange={setPercent} />
+            <Stepper label={t('notifPrefs.threshold')} value={percent} min={1} max={100} step={5} unit="%" hint={t('notifPrefs.thresholdHint')} onChange={setPercent} />
           </>
         )}
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn wide" type="submit" aria-busy={pending} disabled={pending}>{pending ? 'Menyimpan...' : 'Simpan'}</button>
+        <button className="btn wide" type="submit" aria-busy={pending} disabled={pending}>{pending ? t('common.saving') : t('common.save')}</button>
       </form>
     </Sheet>
   )

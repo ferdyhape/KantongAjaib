@@ -1,7 +1,9 @@
 import { Children, isValidElement, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type RefObject, type SelectHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import Icon, { type IconName } from './Icon'
 import { rp, rpShort } from '@/lib/money'
+import { monthYear, rulesFor } from '@/lib/format'
 import { MOCK_EVENT, currentMockHeight } from './KeyboardMock'
 import { evalExpr, hasOperator, parseAmount } from '@/lib/amountInput'
 
@@ -30,7 +32,7 @@ function FieldShell({ label, hint, error, prefix, children }: FieldProps) {
   )
 }
 
-const groupThousands = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const groupThousands = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, rulesFor().thousands)
 
 type TextFieldProps = Omit<FieldProps, 'children'> &
   InputHTMLAttributes<HTMLInputElement> & {
@@ -43,6 +45,7 @@ type TextFieldProps = Omit<FieldProps, 'children'> &
   }
 
 export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal, ...rest }: TextFieldProps) {
+  const { t } = useTranslation()
   const [focused, setFocused] = useState(false)
   const [shown, setShown] = useState(false)
   const [expr, setExpr] = useState<string | null>(null)
@@ -55,7 +58,7 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
       onChange?.({ target: { value: capped }, currentTarget: { value: capped } } as unknown as ChangeEvent<HTMLInputElement>)
     }
     const editable = !others.readOnly && !others.disabled
-    const quick = [{ l: '000', f: (n: number) => n * 1000 }, ...[1, 10, 100].map((k) => ({ l: `+${k}rb`, f: (n: number) => n + k * 1000 }))]
+    const quick = [{ l: '000', f: (n: number) => n * 1000 }, ...[1, 10, 100].map((k) => ({ l: t('ui.field.quickAdd', { amount: k, unit: rulesFor().short[0] }), f: (n: number) => n + k * 1000 }))]
     return (
       <>
         <FieldShell label={label} hint={expr !== null ? `= Rp ${groupThousands(raw) || 0}` : hint} error={error} prefix={prefix}>
@@ -79,9 +82,10 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
                 return
               }
               setExpr(null)
-              const short = e.target.value.trim().match(/^(\d+)\s*(k|rb|jt)$/i)
+              const rules = rulesFor()
+              const short = e.target.value.trim().match(new RegExp(`^(\\d+)\\s*(${Object.keys(rules.suffixes).join('|')})$`, 'i'))
               const digits = short
-                ? String(Number(short[1]) * (short[2].toLowerCase() === 'jt' ? 1_000_000 : 1000))
+                ? String(Number(short[1]) * rules.suffixes[short[2].toLowerCase()])
                 : e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
               emit(digits)
             }}
@@ -91,12 +95,12 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
           />
         </FieldShell>
         {editable && (focused || fill) && (
-          <div className="quick-amt" role="group" aria-label="Pilihan nominal cepat">
+          <div className="quick-amt" role="group" aria-label={t('ui.field.quickAmounts')}>
             {fill && <button type="button" className="chip-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => emit(String(fill.value))}>{fill.label}</button>}
             {focused && quick.map((q) => (
               <button key={q.l} type="button" className="chip-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => emit(String(q.f(Number(raw || 0))))}>{q.l}</button>
             ))}
-            {focused && <button type="button" className="chip-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => emit('')}>Hapus</button>}
+            {focused && <button type="button" className="chip-btn" onMouseDown={(e) => e.preventDefault()} onClick={() => emit('')}>{t('common.delete')}</button>}
           </div>
         )}
       </>
@@ -112,7 +116,7 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
     <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
       <input {...defaults} {...rest} type={isPassword && shown ? 'text' : rest.type} placeholder={rest.placeholder ?? ' '} aria-invalid={error ? true : undefined} />
       {isPassword && (
-        <button type="button" className="fld-clear" aria-label={shown ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} aria-pressed={shown} onMouseDown={(e) => e.preventDefault()} onClick={() => setShown((s) => !s)}>
+        <button type="button" className="fld-clear" aria-label={shown ? t('ui.field.hidePassword') : t('ui.field.showPassword')} aria-pressed={shown} onMouseDown={(e) => e.preventDefault()} onClick={() => setShown((s) => !s)}>
           <Icon name={shown ? 'eye-off' : 'eye'} />
         </button>
       )}
@@ -120,7 +124,7 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
         <button
           type="button"
           className="fld-clear"
-          aria-label="Hapus isi"
+          aria-label={t('ui.field.clear')}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => rest.onChange?.({ target: { value: '' }, currentTarget: { value: '' } } as unknown as ChangeEvent<HTMLInputElement>)}
         >
@@ -193,6 +197,7 @@ function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>, centerFocus
 
 /** Daftar pilihan dalam lembar bawah. Kolom cari muncul bila opsinya banyak. */
 function PickerSheet({ title, options, value, search, onPick, onClose }: { title: string; options: Opt[]; value: string; search: boolean; onPick: (v: string) => void; onClose: () => void }) {
+  const { t } = useTranslation()
   const [q, setQ] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
   const backRef = useRef<HTMLDivElement>(null)
@@ -214,7 +219,7 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
   const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
   return createPortal(
     <div className="sheet-back picker-back" ref={backRef} onClick={onClose}>
-      <div className={      `sheet picker floating${search ? ' has-search' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div className={`sheet picker floating${search ? ' has-search' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
         </div>
@@ -227,16 +232,16 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
               </button>
             </li>
           ))}
-          {shown.length === 0 && <li className="picker-empty">Tidak ada yang cocok.</li>}
+          {shown.length === 0 && <li className="picker-empty">{t('ui.picker.empty')}</li>}
         </ul>
         <div className="picker-foot">
           {search && (
             <div className="picker-search">
               <Icon name="search" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari" aria-label={`Cari ${title}`} />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('common.search')} aria-label={t('ui.picker.search', { title })} />
             </div>
           )}
-          <button type="button" className="round" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
+          <button type="button" className="round" onClick={onClose} aria-label={t('common.close')}><Icon name="close" /></button>
         </div>
       </div>
     </div>,
@@ -306,6 +311,7 @@ export function Switch({ label, hint, checked, onChange }: { label: string; hint
 
 /** Lembar dari bawah (seperti "Add Money" di referensi). Escape dan ketukan latar menutup. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useTranslation()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -320,7 +326,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="round small" onClick={onClose} aria-label="Tutup">
+          <button type="button" className="round small" onClick={onClose} aria-label={t('common.close')}>
             <Icon name="close" />
           </button>
         </div>
@@ -388,6 +394,7 @@ const clamp = (n: number, min?: number, max?: number) => Math.min(max ?? Infinit
 
 /** K1: jumlah bulat kecil. Tombol - dan +, ketik langsung tetap boleh; nilai dibatasi min/maks. */
 export function Stepper({ label, value, onChange, min = 0, max, step = 1, hint, error, unit }: { label: string; value: string; onChange: (v: string) => void; min?: number; max?: number; step?: number; hint?: string; error?: string; unit?: string }) {
+  const { t } = useTranslation()
   const n = value === '' ? null : Number(value)
   const set = (x: number) => onChange(String(clamp(x, min, max)))
   return (
@@ -395,7 +402,7 @@ export function Stepper({ label, value, onChange, min = 0, max, step = 1, hint, 
       <div className="stepper" role="group" aria-label={label} data-invalid={error ? '' : undefined}>
         <span className="stepper-label">{label}</span>
         <div className="stepper-ctl">
-          <button type="button" className="stepper-btn" aria-label={`Kurangi ${label}`} disabled={n !== null && n <= min} onClick={() => set((n ?? min + step) - step)}><Icon name="minus" /></button>
+          <button type="button" className="stepper-btn" aria-label={t('ui.stepper.decrease', { label })} disabled={n !== null && n <= min} onClick={() => set((n ?? min + step) - step)}><Icon name="minus" /></button>
           <input
             inputMode="numeric"
             aria-label={label}
@@ -414,7 +421,7 @@ export function Stepper({ label, value, onChange, min = 0, max, step = 1, hint, 
               if (e.key === 'ArrowDown') { e.preventDefault(); set((n ?? min + step) - step) }
             }}
           />
-          <button type="button" className="stepper-btn" aria-label={`Tambah ${label}`} disabled={n !== null && max !== undefined && n >= max} onClick={() => set((n ?? min - step) + step)}><Icon name="plus" /></button>
+          <button type="button" className="stepper-btn" aria-label={t('ui.stepper.increase', { label })} disabled={n !== null && max !== undefined && n >= max} onClick={() => set((n ?? min - step) + step)}><Icon name="plus" /></button>
         </div>
         {unit && <span className="stepper-unit">{unit}</span>}
       </div>
@@ -426,6 +433,7 @@ export function Stepper({ label, value, onChange, min = 0, max, step = 1, hint, 
 
 /** Pemilih berbentuk grid sel (hari, jam) dalam lembar bawah. */
 function GridSheet({ title, cells, value, cols, extra, onPick, onClose }: { title: string; cells: Opt[]; value: string; cols: number; extra?: Opt; onPick: (v: string) => void; onClose: () => void }) {
+  const { t } = useTranslation()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -441,7 +449,7 @@ function GridSheet({ title, cells, value, cols, extra, onPick, onClose }: { titl
       <div className="sheet picker" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button type="button" className="round small" onClick={onClose} aria-label="Tutup"><Icon name="close" /></button>
+          <button type="button" className="round small" onClick={onClose} aria-label={t('common.close')}><Icon name="close" /></button>
         </div>
         <div className="grid-pick" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} role="listbox" aria-label={title}>
           {cells.map((c) => (
@@ -472,9 +480,10 @@ function GridField({ label, hint, error, display, children }: { label: string; h
 
 /** K2: pilih tanggal 1..max (grid ketuk). */
 export function DayGrid({ label, value, onChange, max = 31, hint, error }: { label: string; value: string; onChange: (v: string) => void; max?: number; hint?: string; error?: string }) {
+  const { t } = useTranslation()
   const cells = Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))
   return (
-    <GridField label={label} hint={hint} error={error} display={value ? `Tanggal ${value}` : ''}>
+    <GridField label={label} hint={hint} error={error} display={value ? t('ui.dayGrid.display', { day: value }) : ''}>
       {(close) => <GridSheet title={label} cells={cells} value={value} cols={7} onPick={onChange} onClose={close} />}
     </GridField>
   )
@@ -482,7 +491,8 @@ export function DayGrid({ label, value, onChange, max = 31, hint, error }: { lab
 
 /** K3: pilih jam 0-23 (grid ketuk); `defaultLabel` menambah opsi kosong "Bawaan". */
 export function HourPicker({ label, value, onChange, defaultLabel, hint, error }: { label: string; value: string; onChange: (v: string) => void; defaultLabel?: string; hint?: string; error?: string }) {
-  const pad = (h: number) => `${String(h).padStart(2, '0')}.00`
+  const { t } = useTranslation()
+  const pad = (h: number) => t('ui.hour', { hour: String(h).padStart(2, '0') })
   const cells = Array.from({ length: 24 }, (_, i) => ({ value: String(i), label: pad(i) }))
   const display = value === '' ? (defaultLabel ?? '') : pad(Number(value))
   return (
@@ -496,16 +506,17 @@ const todayLocal = () => new Date().toLocaleDateString('sv-SE')
 
 /** K4: tanggal dengan chip Hari ini / Kemarin. Nilai YYYY-MM-DD. */
 export function DateField({ label, value, onChange, min, max, hint, error }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string; hint?: string; error?: string }) {
+  const { t } = useTranslation()
   const day = (offset: number) => {
     const d = new Date()
     d.setDate(d.getDate() + offset)
     return d.toLocaleDateString('sv-SE')
   }
-  const chips = [{ l: 'Hari ini', v: todayLocal() }, { l: 'Kemarin', v: day(-1) }].filter((c) => (!max || c.v <= max) && (!min || c.v >= min))
+  const chips = [{ l: t('ui.date.today'), v: todayLocal() }, { l: t('ui.date.yesterday'), v: day(-1) }].filter((c) => (!max || c.v <= max) && (!min || c.v >= min))
   return (
     <>
       <TextField label={label} type="date" value={value} min={min} max={max} hint={hint} error={error} onChange={(e) => onChange(e.target.value)} />
-      <div className="quick-amt" role="group" aria-label="Pilihan tanggal cepat">
+      <div className="quick-amt" role="group" aria-label={t('ui.date.quick')}>
         {chips.map((c) => (
           <button key={c.l} type="button" className="chip-btn" aria-pressed={value === c.v} onClick={() => onChange(c.v)}>{c.l}</button>
         ))}
@@ -519,10 +530,8 @@ const shiftMonth = (tm: string, by: number) => {
   const d = new Date(t, m - 1 + by, 1)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
-const monthName = (tm: string) => new Date(`${tm}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
-
-/** K5: bulan dengan panah. Nilai YYYY-MM; `allLabel` menambah chip untuk mengosongkan (mis. "Semua bulan"). */
 export function MonthStepper({ label, value, onChange, min, max, allLabel }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string; allLabel?: string }) {
+  const { t } = useTranslation()
   const base = value || max || todayLocal().slice(0, 7)
   const prev = shiftMonth(base, -1)
   const next = shiftMonth(base, 1)
@@ -533,14 +542,14 @@ export function MonthStepper({ label, value, onChange, min, max, allLabel }: { l
       <div className="monthstep" role="group" aria-label={label}>
         <span className="stepper-label">{label}</span>
         <div className="stepper-ctl">
-          <button type="button" className="stepper-btn" aria-label="Bulan sebelumnya" disabled={!!min && prev < min} onClick={() => onChange(prev)}><Icon name="back" /></button>
-          <span className="monthstep-val" aria-live="polite">{value ? monthName(value) : (allLabel ?? 'Semua')}</span>
-          <button type="button" className="stepper-btn" aria-label="Bulan berikutnya" disabled={!!max && next > max} onClick={() => onChange(next)}><Icon name="chev" /></button>
+          <button type="button" className="stepper-btn" aria-label={t('ui.month.prev')} disabled={!!min && prev < min} onClick={() => onChange(prev)}><Icon name="back" /></button>
+          <span className="monthstep-val" aria-live="polite">{value ? monthYear(value) : (allLabel ?? t('common.all'))}</span>
+                    <button type="button" className="stepper-btn" aria-label={t('ui.month.next')} disabled={!!max && next > max} onClick={() => onChange(next)}><Icon name="chev" /></button>
         </div>
       </div>
       {((allLabel && value) || showNow) && (
         <div className="quick-amt">
-          {showNow && <button type="button" className="chip-btn" onClick={() => onChange(now)}>Bulan ini</button>}
+          {showNow && <button type="button" className="chip-btn" onClick={() => onChange(now)}>{t('ui.month.thisMonth')}</button>}
           {allLabel && value && <button type="button" className="chip-btn" aria-pressed={false} onClick={() => onChange('')}>{allLabel}</button>}
         </div>
       )}
@@ -564,19 +573,20 @@ export function PresetChips({ label, value, options, onChange }: { label: string
 
 /** K11: tombol Filter dengan lencana jumlah filter aktif, membuka lembar berisi kontrol filter. */
 export function FilterSheet({ count, onReset, children }: { count: number; onReset: () => void; children: ReactNode }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
     <>
       <button type="button" className="btn soft filter-btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        Filter
-        {count > 0 && <span className="count-badge" aria-label={`${count} filter aktif`}>{count}</span>}
+        {t('ui.filter.title')}
+        {count > 0 && <span className="count-badge" aria-label={t('ui.filter.active', { count })}>{count}</span>}
       </button>
       {open && (
-        <Sheet title="Filter" onClose={() => setOpen(false)}>
+        <Sheet title={t('ui.filter.title')} onClose={() => setOpen(false)}>
           <div className="sheet-form">
             {children}
-            <button type="button" className="btn wide" onClick={() => setOpen(false)}>Terapkan</button>
-            {count > 0 && <button type="button" className="btn wide soft" onClick={() => { onReset(); setOpen(false) }}>Hapus semua filter</button>}
+            <button type="button" className="btn wide" onClick={() => setOpen(false)}>{t('ui.filter.apply')}</button>
+            {count > 0 && <button type="button" className="btn wide soft" onClick={() => { onReset(); setOpen(false) }}>{t('ui.filter.clearAll')}</button>}
           </div>
         </Sheet>
       )}
@@ -608,24 +618,26 @@ export function TimezonePicker({ label, value, onChange, hint, error }: { label:
 
 /** Saran catatan dari riwayat: tiga teratas; saat mengetik, yang memuat teks itu (S17). Satu ketukan mengisi. */
 export function NoteChips({ notes, current, onPick }: { notes: string[]; current: string; onPick: (v: string) => void }) {
+  const { t } = useTranslation()
   const typed = current.trim().toLowerCase()
   const list = notes.filter((n) => n !== current && (!typed || n.toLowerCase().includes(typed))).slice(0, 3)
   if (list.length === 0) return null
   return (
-    <div className="quick-amt" role="group" aria-label="Catatan sebelumnya">
+    <div className="quick-amt" role="group" aria-label={t('ui.noteChips')}>
       {list.map((n) => <button key={n} type="button" className="chip-btn" onClick={() => onPick(n)}>{n}</button>)}
     </div>
   )
 }
 
 /** Keadaan gagal memuat dengan tombol coba lagi. */
-export function ErrorState({ onRetry, retrying = false, title = 'Gagal memuat', hint = 'Periksa koneksi, lalu coba lagi.' }: { onRetry: () => void; retrying?: boolean; title?: string; hint?: string }) {
+export function ErrorState({ onRetry, retrying = false, title, hint }: { onRetry: () => void; retrying?: boolean; title?: string; hint?: string }) {
+  const { t } = useTranslation()
   return (
     <div className="empty error-state" role="alert">
       <span className="tile-ic big bad"><Icon name="alert" /></span>
-      <strong>{title}</strong>
-      <p className="hint">{hint}</p>
-      <button type="button" className="btn" disabled={retrying} onClick={onRetry}>{retrying ? 'Memuat...' : 'Coba lagi'}</button>
+      <strong>{title ?? t('ui.errorState.title')}</strong>
+      <p className="hint">{hint ?? t('ui.errorState.hint')}</p>
+      <button type="button" className="btn" disabled={retrying} onClick={onRetry}>{retrying ? t('ui.errorState.loading') : t('ui.errorState.retry')}</button>
     </div>
   )
 }

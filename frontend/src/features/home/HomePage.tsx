@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from '@/api/api'
@@ -15,6 +16,7 @@ import type { ShellContext } from '@/app/Shell'
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
 
 export default function HomePage() {
+  const { t } = useTranslation()
   const pocketsQ = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const needsQ = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const billsQ = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
@@ -40,51 +42,51 @@ export default function HomePage() {
   const tokens = ofKind('token')
   const savings = ofKind('savings')
   const pocketCards = [
-    { to: '/pockets/main', title: 'Dompet Utama', note: groups.main.note, icon: groups.main.icon, amount: sum(ofKind('main')), show: true },
-    { to: '/pockets/token', title: 'Kantong Token', note: `${tokens.length} kebutuhan`, icon: groups.token.icon, amount: sum(tokens), show: true },
-    { to: '/pockets/leftover', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.leftover.icon, amount: sum(ofKind('leftover')), show: ofKind('leftover').length > 0 },
-    { to: ofKind('shortfall').length ? '/pockets/shortfall' : '/needs', title: 'Kantong Tekor', note: ofKind('shortfall').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.shortfall.icon, amount: sum(ofKind('shortfall')), show: true },
-    { to: '/savings', title: 'Kantong Tabungan', note: `${savings.length} tabungan`, icon: 'bag' as const, amount: sum(savings), show: true },
+    { to: '/pockets/main', title: t('pockets.groups.main.title'), note: t('pockets.groups.main.note'), icon: groups.main.icon, amount: sum(ofKind('main')), show: true },
+    { to: '/pockets/token', title: t('pockets.groups.token.title'), note: t('home.needsCount', { count: tokens.length }), icon: groups.token.icon, amount: sum(tokens), show: true },
+    { to: '/pockets/leftover', title: t('pockets.groups.leftover.title'), note: t('home.leftoverNote'), icon: groups.leftover.icon, amount: sum(ofKind('leftover')), show: ofKind('leftover').length > 0 },
+    { to: ofKind('shortfall').length ? '/pockets/shortfall' : '/needs', title: t('pockets.groups.shortfall.title'), note: ofKind('shortfall').length ? t('home.shortfallNote') : t('home.shortfallNone'), icon: groups.shortfall.icon, amount: sum(ofKind('shortfall')), show: true },
+    { to: '/savings', title: t('home.savingsTitle'), note: t('home.savingsCount', { count: savings.length }), icon: 'bag' as const, amount: sum(savings), show: true },
   ].filter((g) => g.show)
   return (
     <>
-      <PageTitle title="Beranda" hint="Ringkasan keuanganmu bulan ini" />
+      <PageTitle title={t('nav.home')} hint={t('home.hint')} />
       {late > 0 && !lateHidden && (
         <div className="alert-bar" role="alert">
           <Link to={lateTop ? `/bills?pay=${lateTop.need_id}` : '/bills'} className="alert-link">
             <Icon name="alert" />
             <span>
-              <strong>{late} tagihan terlambat</strong>
-              {lateTop && <small className="alert-sub">Bayar {lateTop.name} (lewat {-lateTop.days_left} hari)</small>}
+              <strong>{t('home.lateBills', { count: late })}</strong>
+              {lateTop && <small className="alert-sub">{t('home.payLate', { name: lateTop.name, days: -lateTop.days_left })}</small>}
             </span>
           </Link>
-          <button type="button" className="round small" aria-label="Sembunyikan peringatan" onClick={() => { sessionStorage.setItem('late-bills-hidden', '1'); setLateHidden(true) }}><Icon name="close" /></button>
+          <button type="button" className="round small" aria-label={t('home.hideAlert')} onClick={() => { sessionStorage.setItem('late-bills-hidden', '1'); setLateHidden(true) }}><Icon name="close" /></button>
         </div>
       )}
-      <section className="balance" aria-label="Sisa seluruh kantong">
-        <button type="button" className="jump" aria-label="Sisa seluruh kantong, lihat rincian kantong" onClick={() => document.getElementById('h-pockets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          <p className="lbl">Sisa seluruh kantong</p>
-          {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pocketsQ.isError ? '—' : rp(total)}</p>}
+      <section className="balance" aria-label={t('home.totalLabel')}>
+        <button type="button" className="jump" aria-label={t('home.totalJump')} onClick={() => document.getElementById('h-pockets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          <p className="lbl">{t('home.totalLabel')}</p>
+          {isPending ? <span className="skeleton skel-amt" aria-label={t('home.loadingBalance')} /> : <p className="amt">{pocketsQ.isError ? '—' : rp(total)}</p>}
         </button>
         <div className="acts">
-          <button type="button" className="act" onClick={() => openRecord()}><i><Icon name="pencil" /></i>Catat</button>
-          <Link to="/savings" className="act"><i><Icon name="swap" /></i>Pindah</Link>
-          <Link to="/history" className="act"><i><Icon name="clock" /></i>Riwayat</Link>
+          <button type="button" className="act" onClick={() => openRecord()}><i><Icon name="pencil" /></i>{t('home.record')}</button>
+          <Link to="/savings" className="act"><i><Icon name="swap" /></i>{t('home.move')}</Link>
+          <Link to="/history" className="act"><i><Icon name="clock" /></i>{t('home.history')}</Link>
         </div>
       </section>
 
       {!isPending && quick.length > 0 && (
         <section aria-labelledby="h-quick" className="section-group">
           <div className="sec-head">
-            <h2 id="h-quick">Catat token cepat</h2>
+            <h2 id="h-quick">{t('home.quickTitle')}</h2>
           </div>
           <ul className="rows">
             {quick.slice(0, 3).map((n) => (
               <li key={n.id} className="row" style={tone(tokenPalette[n.id % tokenPalette.length])}>
                 <span className="tile-ic"><Icon name="coin" /></span>
-                <button type="button" className="row-main row-btn" onClick={() => openRecord({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>
+                <button type="button" className="row-main row-btn" onClick={() => openRecord({ needId: n.id })} aria-label={t('home.quickEdit', { name: n.name })}>
                   <strong>{n.name}</strong>
-                  <small>{[`${rp(Number(n.token_value))}/token`, tokensLeftNote(n)].filter(Boolean).join(' · ')}</small>
+                  <small>{[t('home.perToken', { amount: rp(Number(n.token_value)) }), tokensLeftNote(t, n)].filter(Boolean).join(' · ')}</small>
                 </button>
                 <QuickTokenButton need={n} run={quickToken.run} busy={quickToken.busyId === n.id} />
               </li>
@@ -98,7 +100,7 @@ export default function HomePage() {
         <Link to="/allotment" className="link-row">
           <span className="tile-ic sm"><Icon name="wallet" /></span>
           <span className="row-main">
-            <strong>Jatah token bulanan</strong>
+            <strong>{t('home.allotmentLink')}</strong>
           </span>
           <Icon name="chev" />
         </Link>
@@ -107,9 +109,9 @@ export default function HomePage() {
           <Link to="/bills" className="link-row">
             <span className="tile-ic sm"><Icon name="calendar" /></span>
             <span className="row-main">
-              <strong>Tagihan bulan ini</strong>
+              <strong>{t('home.billsLink')}</strong>
             </span>
-            {unpaid > 0 && <span className="count-badge" aria-label={`${unpaid} belum dibayar`}>{unpaid > 9 ? '9+' : unpaid}</span>}
+            {unpaid > 0 && <span className="count-badge" aria-label={t('home.unpaidBadge', { count: unpaid })}>{unpaid > 9 ? '9+' : unpaid}</span>}
             <Icon name="chev" />
           </Link>
         ) : null}
@@ -118,27 +120,27 @@ export default function HomePage() {
           <Link to="/period-close" className="link-row">
             <span className="tile-ic sm"><Icon name="lock" /></span>
             <span className="row-main">
-              <strong>Tutup bulan {closing.target.period}</strong>
+              <strong>{t('home.closeLink', { period: closing.target.period })}</strong>
             </span>
             <Icon name="chev" />
           </Link>
         )}
       </div>}
 
-      <nav className="shortcuts" aria-label="Pintasan">
-        <Link to="/reports"><i><Icon name="chart" /></i>Laporan</Link>
-        <Link to="/log"><i><Icon name="swap" /></i>Log</Link>
-        <Link to="/period-history"><i><Icon name="calendar" /></i>Riwayat periode</Link>
+      <nav className="shortcuts" aria-label={t('home.shortcuts')}>
+        <Link to="/reports"><i><Icon name="chart" /></i>{t('nav.reports')}</Link>
+        <Link to="/log"><i><Icon name="swap" /></i>{t('home.logShort')}</Link>
+        <Link to="/period-history"><i><Icon name="calendar" /></i>{t('nav.periodHistory')}</Link>
       </nav>
 
       <section aria-labelledby="h-pockets" className="section-group">
         <div className="sec-head">
-          <h2 id="h-pockets">Kantong</h2>
+          <h2 id="h-pockets">{t('nav.pocket')}</h2>
         </div>
         {isPending ? (
           <HomePocketsSkeleton />
         ) : pocketsQ.isError ? (
-          <ErrorState onRetry={() => pocketsQ.refetch()} retrying={pocketsQ.isFetching} title="Kantong gagal dimuat" />
+          <ErrorState onRetry={() => pocketsQ.refetch()} retrying={pocketsQ.isFetching} title={t('home.pocketsFailed')} />
         ) : (
           <ul className="rows stagger">
             {pocketCards.map((g, n) => (
@@ -158,7 +160,7 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="h-history" className="section-group">
         <div className="sec-head">
-          <h2 id="h-history">Riwayat terbaru</h2>
+          <h2 id="h-history">{t('home.recent')}</h2>
         </div>
         <RecentTransactions />
       </section>

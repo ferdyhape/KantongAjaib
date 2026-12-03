@@ -1,32 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
+import type { TFunction } from 'i18next'
 import { ApiError, fetchBills, setBillDue, type Bill } from '@/api/api'
 import RecordSheet from '@/features/transactions/RecordSheet'
 import Icon from '@/components/Icon'
 import { Amt, Chip, DateField, EmptyState, ErrorState, PageTitle, Sheet } from '@/components/ui'
+import { dayLabel, monthYear } from '@/lib/format'
 import { rp } from '@/lib/money'
 import { categoryPalette, tone } from '@/lib/theme'
 import { BillsSkeleton } from '@/components/Skeletons'
 
 
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })
-const periodLabel = (key: string) => {
-  const [y, m] = key.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
-}
-
-function dueNote(b: Bill): ReactNode {
-  if (b.paid) return `Dibayar ${b.paid_on ? dayLabel(b.paid_on) : ''}${b.paid_amount ? ` · ${rp(b.paid_amount)}` : ''}`
-  const when = b.days_left < 0 ? `Lewat ${-b.days_left} hari` : b.days_left === 0 ? 'Jatuh tempo hari ini' : `Jatuh tempo ${dayLabel(b.due_on)}`
-  return b.estimate ? <>{when} · perkiraan <Amt v={b.estimate} /></> : when
+function dueNote(t: TFunction, b: Bill): ReactNode {
+  if (b.paid) return t('bills.paidNote', { date: b.paid_on ? dayLabel(b.paid_on) : '', amount: b.paid_amount ? ` · ${rp(b.paid_amount)}` : '' })
+  const when = b.days_left < 0 ? t('bills.overdueDays', { count: -b.days_left }) : b.days_left === 0 ? t('bills.dueToday') : t('bills.dueOn', { date: dayLabel(b.due_on) })
+  return b.estimate ? <>{t('bills.estimateJoin', { when })} <Amt v={b.estimate} /></> : when
 }
 
 function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const [date, setDate] = useState(bill.due_on)
   const save = useMutation({
-    meta: { success: 'Jatuh tempo disimpan' },
+    meta: { success: t('bills.dueSaved') },
     mutationFn: (due: string | null) => setBillDue(bill.need_id, due),
     onSuccess: (data) => {
       qc.setQueryData(['bills'], data)
@@ -43,12 +41,12 @@ function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
         save.mutate(date)
       }}
     >
-      <DateField label="Jatuh tempo bulan ini" min={`${bill.due_on.slice(0, 7)}-01`} max={`${bill.due_on.slice(0, 7)}-31`} value={date} onChange={setDate} error={errors.due_on?.[0]} hint="Hanya berlaku untuk periode ini." />
+      <DateField label={t('bills.dueThisMonth')} min={`${bill.due_on.slice(0, 7)}-01`} max={`${bill.due_on.slice(0, 7)}-31`} value={date} onChange={setDate} error={errors.due_on?.[0]} hint={t('bills.dueHint')} />
       {save.error && !Object.keys(errors).length && <p className="error" role="alert">{save.error.message}</p>}
-      <button className="btn wide" type="submit" aria-busy={save.isPending} disabled={save.isPending}>Simpan</button>
+      <button className="btn wide" type="submit" aria-busy={save.isPending} disabled={save.isPending}>{t('common.save')}</button>
       {bill.overridden && (
         <button className="btn wide soft" type="button" aria-busy={save.isPending} disabled={save.isPending} onClick={() => save.mutate(null)}>
-          Kembalikan ke tanggal {bill.due_day}
+          {t('bills.restoreDay', { day: bill.due_day })}
         </button>
       )}
     </form>
@@ -56,6 +54,7 @@ function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
 }
 
 export default function BillsPage() {
+  const { t } = useTranslation()
   const query = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const [paying, setPaying] = useState<Bill | null>(null)
   const [editing, setEditing] = useState<Bill | null>(null)
@@ -74,7 +73,7 @@ export default function BillsPage() {
   if (!data) {
     return (
       <>
-        <PageTitle title="Tagihan" hint="Tagihan rutin dan jatuh tempo" />
+        <PageTitle title={t('nav.bills')} hint={t('bills.hint')} />
         {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <BillsSkeleton />}
       </>
     )
@@ -84,20 +83,20 @@ export default function BillsPage() {
 
   return (
     <>
-      <PageTitle title="Tagihan" hint="Tagihan rutin dan jatuh tempo" />
-      <section className="balance" aria-label="Ringkasan tagihan">
+      <PageTitle title={t('nav.bills')} hint={t('bills.hint')} />
+      <section className="balance" aria-label={t('bills.summary')}>
         <div>
-          <p className="lbl">Dana tagihan {periodLabel(data.period)}</p>
+          <p className="lbl">{t('bills.fund', { period: monthYear(data.period) })}</p>
           <p className="amt">{rp(data.fund)}</p>
         </div>
-        <p className="lbl">{open} dari {data.bills.length} belum dibayar</p>
+        <p className="lbl">{t('bills.unpaid', { open, total: data.bills.length })}</p>
       </section>
 
       <section aria-labelledby="h-bills" className="section-group">
-        <div className="sec-head"><h2 id="h-bills">Biaya tetap</h2></div>
+        <div className="sec-head"><h2 id="h-bills">{t('bills.fixed')}</h2></div>
         {data.bills.length === 0 ? (
-          <EmptyState icon="calendar" title="Belum ada biaya tetap" hint="Tambahkan kebutuhan berjenis Tetap agar tagihannya muncul di sini.">
-            <Link to="/needs" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+          <EmptyState icon="calendar" title={t('bills.emptyTitle')} hint={t('bills.emptyHint')}>
+            <Link to="/needs" className="btn soft">{t('bills.manageNeeds')}<Icon name="chev" /></Link>
           </EmptyState>
         ) : (
           <ul className="rows">
@@ -107,14 +106,14 @@ export default function BillsPage() {
                 <Link to={`/needs/${b.need_id}`} className="row-main row-link">
                   <span className="row-title">
                     <strong>{b.name}</strong>
-                    {(b.paid || b.days_left < 0) && <Chip tone={b.paid ? 'accent' : 'bad'}>{b.paid ? 'Dibayar' : 'Terlambat'}</Chip>}
+                    {(b.paid || b.days_left < 0) && <Chip tone={b.paid ? 'accent' : 'bad'}>{b.paid ? t('bills.paid') : t('bills.late')}</Chip>}
                   </span>
-                  <small>{dueNote(b)}</small>
+                                      <small>{dueNote(t, b)}</small>
                 </Link>
                 <span className="row-acts">
-                  {!b.paid && <button type="button" className="btn small" onClick={() => setPaying(b)}>Bayar</button>}
+                                      {!b.paid && <button type="button" className="btn small" onClick={() => setPaying(b)}>{t('bills.pay')}</button>}
                   {!b.paid && (
-                    <button type="button" className="round small" onClick={() => setEditing(b)} aria-label={`Ubah jatuh tempo ${b.name}`} title="Ubah jatuh tempo">
+                                        <button type="button" className="round small" onClick={() => setEditing(b)} aria-label={t('bills.editDueFor', { name: b.name })} title={t('bills.editDue')}>
                       <Icon name="calendar" />
                     </button>
                   )}
@@ -127,7 +126,7 @@ export default function BillsPage() {
 
       {paying && <RecordSheet bill={paying} onClose={() => setPaying(null)} />}
       {editing && (
-        <Sheet title={`Jatuh tempo ${editing.name}`} onClose={() => setEditing(null)}>
+        <Sheet title={t('bills.dueTitle', { name: editing.name })} onClose={() => setEditing(null)}>
           <DueForm bill={editing} onDone={() => setEditing(null)} />
         </Sheet>
       )}

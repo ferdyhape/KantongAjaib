@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const THRESHOLD = 70
 
 /** Tarik ke bawah dari paling atas halaman untuk memuat ulang data. */
 export function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> | unknown }) {
+  const { t } = useTranslation()
   const [state, setState] = useState<'idle' | 'pull' | 'ready' | 'busy'>('idle')
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<unknown>
     }
   }, [onRefresh])
 
-  const label = state === 'busy' ? 'Memuat ulang...' : state === 'ready' ? 'Lepas untuk memuat ulang' : 'Tarik untuk memuat ulang'
+  const label = state === 'busy' ? t('ui.ptr.busy') : state === 'ready' ? t('ui.ptr.ready') : t('ui.ptr.pull')
   return (
     <div className="ptr" data-on={state !== 'idle' ? '' : undefined} role="status" aria-live="polite">
       {state !== 'idle' && label}

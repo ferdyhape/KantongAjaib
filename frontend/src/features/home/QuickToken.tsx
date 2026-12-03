@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { createTransaction, previewTransaction, reverseTransaction, type NewTxn, type Need, type Txn } from '@/api/api'
 import { useReminderGate } from './ReminderGate'
 import { useToast } from '@/components/Toast'
@@ -23,11 +25,12 @@ export function quickNeeds(needs: Need[]): Need[] {
     .map((x) => x.n)
 }
 
-export const tokensLeftNote = (n: Need) => (n.tokens_left === null ? null : `Sisa ${n.tokens_left} token`)
+export const tokensLeftNote = (t: TFunction, n: Need) => (n.tokens_left === null ? null : t('needs.tokensLeft', { count: n.tokens_left }))
 
 export function QuickTokenButton({ need, run, busy }: { need: Need; run: (n: Need) => void; busy: boolean }) {
+  const { t } = useTranslation()
   return (
-    <button type="button" className="round small quick-token" aria-busy={busy} disabled={busy} aria-label={`Catat 1 token ${need.name}`} title={`Catat 1 token ${need.name}`} onClick={() => run(need)}>
+    <button type="button" className="round small quick-token" aria-busy={busy} disabled={busy} aria-label={t('quick.logOne', { name: need.name })} title={t('quick.logOne', { name: need.name })} onClick={() => run(need)}>
       +1
     </button>
   )
@@ -39,6 +42,7 @@ export function QuickTokenButton({ need, run, busy }: { need: Need; run: (n: Nee
  */
 export function useQuickToken(openRecord: (preset?: RecordPreset) => void): { run: (need: Need) => void; busyId: number | null; gate: ReactNode } {
   const qc = useQueryClient()
+  const { t } = useTranslation()
   const toast = useToast()
   const [busyId, setBusyId] = useState<number | null>(null)
   const lastNeed = useRef<Need | null>(null)
@@ -50,19 +54,19 @@ export function useQuickToken(openRecord: (preset?: RecordPreset) => void): { ru
     (tx: Txn) => {
       refresh()
       toast({
-        text: 'Transaksi tersimpan',
-        extra: lastNeed.current ? { label: '+1 lagi', run: () => runRef.current(lastNeed.current as Need) } : undefined,
-        action: { label: 'Batalkan', run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: 'Transaksi dibatalkan' }) }, () => toast({ text: 'Gagal membatalkan' })) },
+        text: t('quick.saved'),
+        extra: lastNeed.current ? { label: t('quick.again'), run: () => runRef.current(lastNeed.current as Need) } : undefined,
+        action: { label: t('common.undo'), run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: t('quick.reversed') }) }, () => toast({ text: t('quick.reverseFailed') })) },
       })
     },
   )
 
   useEffect(() => {
     if (save.error) {
-      toast({ text: save.error.message || 'Gagal mencatat' })
+      toast({ text: save.error.message || t('quick.failed') })
       save.reset()
     }
-  }, [save, toast])
+  }, [save, toast, t])
 
   const check = useMutation({
     mutationFn: (need: Need) => {
@@ -73,7 +77,7 @@ export function useQuickToken(openRecord: (preset?: RecordPreset) => void): { ru
       if (Number(data.shortfall) > 0) openRecord({ needId: need.id })
       else save.mutate(body)
     },
-    onError: (err) => toast({ text: err.message || 'Gagal mencatat' }),
+    onError: (err) => toast({ text: err.message || t('quick.failed') }),
   })
 
   const run = (need: Need) => {

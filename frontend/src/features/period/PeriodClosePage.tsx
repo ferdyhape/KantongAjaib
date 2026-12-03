@@ -1,17 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from '@/api/api'
 import Icon from '@/components/Icon'
 import PeriodSummary, { BalanceRows } from './PeriodSummary'
 import { Amt, EmptyState, ErrorState, PageTitle, Switch, TextField } from '@/components/ui'
+import { dayLabel as fullDate } from '@/lib/format'
 import { periodLabel, rp } from '@/lib/money'
 import { categoryPalette, tone } from '@/lib/theme'
 import { PeriodCloseSkeleton } from '@/components/Skeletons'
 
-const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+const dayLabel = (iso: string) => fullDate(iso, { year: true })
 
 export default function PeriodClosePage() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const query = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
@@ -19,7 +22,7 @@ export default function PeriodClosePage() {
   const [accept, setAccept] = useState(false)
 
   const done = useMutation({
-    meta: { success: 'Periode ditutup' },
+    meta: { success: t('period.closed') },
     mutationFn: closePeriod,
     onSuccess: () => {
       qc.invalidateQueries()
@@ -31,7 +34,7 @@ export default function PeriodClosePage() {
   if (!p) {
     return (
       <>
-        <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
+        <PageTitle title={t('period.closeTitle')} hint={t('period.closeHint')} />
         {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <PeriodCloseSkeleton />}
       </>
     )
@@ -39,9 +42,9 @@ export default function PeriodClosePage() {
   if (!p.target) {
     return (
       <>
-        <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
-        <EmptyState icon="lock" title="Tidak ada periode yang perlu ditutup">
-          <Link to="/period-history" className="btn soft">Lihat riwayat periode<Icon name="chev" /></Link>
+        <PageTitle title={t('period.closeTitle')} hint={t('period.closeHint')} />
+        <EmptyState icon="lock" title={t('period.nothingToClose')}>
+          <Link to="/period-history" className="btn soft">{t('period.seeHistory')}<Icon name="chev" /></Link>
         </EmptyState>
       </>
     )
@@ -49,18 +52,18 @@ export default function PeriodClosePage() {
 
   const unpaid = p.unpaid_token_bills ?? []
   const splittable = Number(p.main?.splittable ?? 0)
-  const chosen = Object.values(split).reduce((t, v) => t + (Number(v) || 0), 0)
+  const chosen = Object.values(split).reduce((sum, v) => sum + (Number(v) || 0), 0)
   const over = chosen > splittable + 0.005
   const blocked = !p.target.closable || over || (unpaid.length > 0 && !accept)
   const errors = done.error instanceof ApiError ? done.error.errors : {}
 
   return (
     <>
-      <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
+      <PageTitle title={t('period.closeTitle')} hint={t('period.closeHint')} />
       {p.summary && <PeriodSummary s={p.summary} balanceHref="/period-close/balance" />}
 
       <section aria-labelledby="h-leftover" className="section-group">
-        <div className="sec-head"><h2 id="h-leftover">Sisa yang akan dipindah ke Kantong Sisa</h2></div>
+        <div className="sec-head"><h2 id="h-leftover">{t('period.leftoverHead')}</h2></div>
         {p.leftover && p.leftover.length > 0 ? (
           <ul className="rows">
             {p.leftover.map((l) => (
@@ -72,13 +75,13 @@ export default function PeriodClosePage() {
             ))}
           </ul>
         ) : (
-          <p className="hint">Tidak ada sisa token atau Tekor.</p>
+          <p className="hint">{t('period.noLeftover')}</p>
         )}
       </section>
 
       {unpaid.length > 0 && (
         <section aria-labelledby="h-unpaid" className="section-group">
-          <div className="sec-head"><h2 id="h-unpaid">Tagihan token belum dibayar</h2></div>
+          <div className="sec-head"><h2 id="h-unpaid">{t('period.unpaidHead')}</h2></div>
           <ul className="rows">
             {unpaid.map((b) => (
               <li key={b.need_id} className="row" style={tone(categoryPalette[2])}>
@@ -88,26 +91,26 @@ export default function PeriodClosePage() {
               </li>
             ))}
           </ul>
-          <p className="hint"><Link to="/bills">Bayar dulu</Link>, atau lanjutkan dan token-nya ikut dikonversi.</p>
-          <Switch label="Lanjutkan konversi tanpa membayar" checked={accept} onChange={setAccept} />
+          <p className="hint"><Trans i18nKey="period.payFirst" components={{ pay: <Link to="/bills" /> }} /></p>
+          <Switch label={t('period.continueUnpaid')} checked={accept} onChange={setAccept} />
         </section>
       )}
 
       <section aria-labelledby="h-main" className="section-group">
-        <div className="sec-head"><h2 id="h-main">Sisa Dompet Utama</h2></div>
+        <div className="sec-head"><h2 id="h-main">{t('period.mainLeft')}</h2></div>
         <p className="hint">
-          Bisa dibagi {rp(splittable)} (tidak termasuk pemasukan bertanggal periode baru). Bagian yang tidak dibagi tetap di Dompet Utama.
+          {t('period.splittable', { amount: rp(splittable) })}
         </p>
-        {(p.split_targets ?? []).map((t) => (
+        {(p.split_targets ?? []).map((st) => (
           <TextField
-            key={t.id}
-            label={`Ke ${t.name}`}
+            key={st.id}
+            label={t('period.toPocket', { name: st.name })}
             prefix="Rp"
-            value={split[t.id] ?? ''}
-            maxAmount={Math.max(0, splittable - chosen + (Number(split[t.id]) || 0))}
-            fill={splittable - chosen + (Number(split[t.id]) || 0) >= 1 ? { label: 'Semua sisa', value: Math.floor(splittable - chosen + (Number(split[t.id]) || 0)) } : undefined}
-            onChange={(e) => setSplit({ ...split, [t.id]: e.target.value })}
-            error={over ? 'Melebihi sisa Dompet Utama.' : errors.main_split?.[0]}
+            value={split[st.id] ?? ''}
+            maxAmount={Math.max(0, splittable - chosen + (Number(split[st.id]) || 0))}
+            fill={splittable - chosen + (Number(split[st.id]) || 0) >= 1 ? { label: t('period.allLeft'), value: Math.floor(splittable - chosen + (Number(split[st.id]) || 0)) } : undefined}
+            onChange={(e) => setSplit({ ...split, [st.id]: e.target.value })}
+            error={over ? t('period.overMain') : errors.main_split?.[0]}
           />
         ))}
         {(p.split_targets ?? []).length > 1 && splittable > 0 && (
@@ -115,20 +118,20 @@ export default function PeriodClosePage() {
             <button type="button" className="chip-btn" onClick={() => {
               const ts = p.split_targets ?? []
               const each = Math.floor(splittable / ts.length)
-              setSplit(Object.fromEntries(ts.map((t) => [t.id, String(each)])))
-            }}>Bagi rata</button>
+              setSplit(Object.fromEntries(ts.map((st) => [st.id, String(each)])))
+            }}>{t('period.splitEvenly')}</button>
           </div>
         )}
       </section>
 
       {p.leftover_suggestion && (
         <p className="hint">
-          Kantong Sisa {rp(p.leftover_suggestion.balance)} sudah melewati ambang <Amt v={p.leftover_suggestion.threshold} />. Pertimbangkan memindahkannya ke Tabungan.
+          <Trans i18nKey="period.leftoverSuggestion" values={{ balance: rp(p.leftover_suggestion.balance) }} components={{ threshold: <Amt v={p.leftover_suggestion.threshold} /> }} />
         </p>
       )}
 
       {!p.target.closable && (
-        <p className="hint">Periode {periodLabel(p.target.period)} baru bisa ditutup setelah {dayLabel(p.target.ends_on)}.</p>
+        <p className="hint">{t('period.notYetClosable', { period: periodLabel(p.target.period), date: dayLabel(p.target.ends_on) })}</p>
       )}
       {done.error && !Object.keys(errors).length && <p className="error" role="alert">{done.error.message}</p>}
       {errors.accept_unpaid && <p className="error" role="alert">{errors.accept_unpaid[0]}</p>}
@@ -145,20 +148,21 @@ export default function PeriodClosePage() {
           })
         }
       >
-        Tutup bulan {periodLabel(p.target.period)}
+        {t('period.closeMonth', { period: periodLabel(p.target.period) })}
       </button>
-      <p className="hint">Penutupan tidak bisa dibatalkan. Koreksi dilakukan lewat entri susulan.</p>
+      <p className="hint">{t('period.irreversible')}</p>
     </>
   )
 }
 
 export function PeriodCloseBalance() {
+  const { t } = useTranslation()
   const { data } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
   if (!data) return <PeriodCloseSkeleton />
   return (
     <>
-      <PageTitle title="Saldo kantong" />
-      <div className="sec-head"><h2>Saldo kantong{data.target ? ` ${periodLabel(data.target.period)}` : ''}</h2></div>
+      <PageTitle title={t('period.balanceTitle')} />
+      <div className="sec-head"><h2>{data.target ? t('period.balanceOf', { period: periodLabel(data.target.period) }) : t('period.balanceTitle')}</h2></div>
       {data.summary && <BalanceRows pockets={data.summary.pockets} showOpening />}
     </>
   )

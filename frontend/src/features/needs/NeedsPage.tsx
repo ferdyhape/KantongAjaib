@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from '@/api/api'
 import Icon from '@/components/Icon'
 import { Chip, DayGrid, EmptyState, ErrorState, PageTitle, Segmented, SelectField, Sheet, Switch, TextField } from '@/components/ui'
@@ -12,6 +13,7 @@ import { NeedsSkeleton } from '@/components/Skeletons'
 
 
 function NeedForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
   const [name, setName] = useState('')
@@ -24,7 +26,7 @@ function NeedForm({ onDone }: { onDone: () => void }) {
   const [shortfall, setShortfall] = useState(false)
 
   const add = useMutation({
-    meta: { success: 'Kebutuhan ditambahkan' },
+    meta: { success: t('needs.added') },
     mutationFn: createNeed,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['needs'] })
@@ -51,67 +53,68 @@ function NeedForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form className="sheet-form" onSubmit={submit}>
-      <TextField label="Nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoFocus autoComplete="off" enterKeyHint="next" error={errors.name?.[0]} />
-      <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-        <option value="">Pilih kategori</option>
+      <TextField label={t('needs.form.name')} value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} autoFocus autoComplete="off" enterKeyHint="next" error={errors.name?.[0]} />
+      <SelectField label={t('needs.form.category')} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
+        <option value="">{t('needs.form.pickCategory')}</option>
         {usable.map((c) => (
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </SelectField>
       <TextField
-        label="Nilai satu token"
+        label={t('needs.form.tokenValue')}
         prefix="Rp"
         inputMode="decimal"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         required
-        hint="Nominal tiap 1 token. Jatahmu dibagi dalam token dengan nilai ini."
+        hint={t('needs.form.tokenValueHint')}
         error={errors.token_value?.[0]}
       />
       <Segmented
-        label="Jenis"
-        hint={type === 'fixed' ? 'Tagihan rutin dengan tanggal jatuh tempo, mis. listrik atau langganan.' : 'Pengeluaran sehari-hari yang jumlahnya berubah-ubah, mis. makan atau ojek.'}
+        label={t('needs.form.kind')}
+        hint={type === 'fixed' ? t('needs.form.fixedHint') : t('needs.form.flexibleHint')}
         value={type}
         onChange={setType}
         options={[
-          { id: 'flexible', label: 'Fleksibel' },
-          { id: 'fixed', label: 'Tetap' },
+          { id: 'flexible', label: t('needs.form.flexible') },
+          { id: 'fixed', label: t('needs.form.fixed') },
         ]}
       />
       {type === 'fixed' ? (
         <>
           <Segmented
-            label="Cara bayar"
-            hint={payMethod === 'direct' ? 'Dibayar langsung saat jatuh tempo, tanpa memakai token.' : 'Tagihan dibayar memakai token kebutuhan ini.'}
+            label={t('needs.form.payMethod')}
+            hint={payMethod === 'direct' ? t('needs.form.directHint') : t('needs.form.tokenHint')}
             value={payMethod}
             onChange={setPayMethod}
             options={[
-              { id: 'token', label: 'Lewat token' },
-              { id: 'direct', label: 'Langsung' },
+              { id: 'token', label: t('needs.form.viaToken') },
+              { id: 'direct', label: t('needs.form.direct') },
             ]}
           />
-          <DayGrid label="Tanggal jatuh tempo" value={dueDay} onChange={setDueDay} max={31} />
+          <DayGrid label={t('needs.form.dueDay')} value={dueDay} onChange={setDueDay} max={31} />
           {payMethod === 'direct' && (
-            <TextField label="Perkiraan nominal (opsional)" prefix="Rp" inputMode="decimal" value={estimate} onChange={(e) => setEstimate(e.target.value)} error={errors.estimate?.[0]} hint="Dipakai untuk dana tagihan." />
+            <TextField label={t('needs.form.estimate')} prefix="Rp" inputMode="decimal" value={estimate} onChange={(e) => setEstimate(e.target.value)} error={errors.estimate?.[0]} hint={t('needs.form.estimateHint')} />
           )}
         </>
       ) : (
-        <Switch label="Kantong Tekor" hint="Saldonya boleh minus bila pengeluaran melebihi token." checked={shortfall} onChange={setShortfall} />
+        <Switch label={t('needs.form.shortfall')} hint={t('needs.form.shortfallHint')} checked={shortfall} onChange={setShortfall} />
       )}
       {add.error && !Object.keys(errors).length && <p className="error" role="alert">{add.error.message}</p>}
-      <button className="btn wide" type="submit" aria-busy={add.isPending} disabled={add.isPending}>Simpan</button>
+      <button className="btn wide" type="submit" aria-busy={add.isPending} disabled={add.isPending}>{t('common.save')}</button>
     </form>
   )
 }
 
 export default function NeedsPage() {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const [open, setOpen] = useState(false)
   const { openRecord } = useOutletContext<ShellContext>()
   const quickToken = useQuickToken(openRecord)
   const archive = useMutation({
-    meta: { success: 'Kebutuhan diperbarui' },
+    meta: { success: t('needs.updated') },
     mutationFn: ({ id, archived }: { id: number; archived: boolean }) => setNeedArchived(id, archived),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['needs'] })
@@ -125,7 +128,7 @@ export default function NeedsPage() {
 
   const row = (n: Need) => {
     const quick = !n.archived && n.type === 'flexible' && !n.is_shortfall
-    const note = quick ? tokensLeftNote(n) : null
+    const note = quick ? tokensLeftNote(t, n) : null
     const name = (
       <>
         <strong>{n.name}</strong>
@@ -136,7 +139,7 @@ export default function NeedsPage() {
     <li key={n.id} className={n.archived ? 'row archived' : 'row'} style={tone(tokenPalette[n.id % tokenPalette.length])}>
       <span className="tile-ic"><Icon name={n.type === 'fixed' ? 'calendar' : 'coin'} /></span>
       {quick ? (
-        <button type="button" className="row-main row-btn" onClick={() => openRecord({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>{name}</button>
+        <button type="button" className="row-main row-btn" onClick={() => openRecord({ needId: n.id })} aria-label={t('home.quickEdit', { name: n.name })}>{name}</button>
       ) : (
         <span className="row-main">{name}</span>
       )}
@@ -145,8 +148,8 @@ export default function NeedsPage() {
       <button
         type="button"
         className="round small"
-        aria-label={`${n.archived ? 'Pulihkan' : 'Arsipkan'} ${n.name}`}
-        title={n.archived ? 'Pulihkan' : 'Arsipkan'}
+        aria-label={t(n.archived ? 'needs.restoreNamed' : 'needs.archiveNamed', { name: n.name })}
+        title={n.archived ? t('needs.restore') : t('needs.archive')}
         onClick={() => archive.mutate({ id: n.id, archived: !n.archived })}
       >
         <Icon name={n.archived ? 'restore' : 'archive'} />
@@ -159,16 +162,16 @@ export default function NeedsPage() {
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   return (
     <>
-      <PageTitle title="Kebutuhan" hint="Kantong token untuk pengeluaran rutinmu" />
+      <PageTitle title={t('nav.needs')} hint={t('needs.hint')} />
       <div className="float-add">
-        <button type="button" className="round add ext" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
-          <Icon name="plus" />Kebutuhan
+        <button type="button" className="round add ext" onClick={() => setOpen(true)} aria-label={t('needs.add')} title={t('needs.add')}>
+          <Icon name="plus" />{t('nav.needs')}
         </button>
       </div>
 
       {needs.data?.length === 0 && (
-        <EmptyState icon="tag" title="Belum ada kebutuhan" hint="Tiap kebutuhan punya kantong token sendiri.">
-          <button type="button" className="btn" onClick={() => setOpen(true)}>Buat kebutuhan pertama</button>
+        <EmptyState icon="tag" title={t('needs.emptyTitle')} hint={t('needs.emptyHint')}>
+          <button type="button" className="btn" onClick={() => setOpen(true)}>{t('needs.createFirst')}</button>
         </EmptyState>
       )}
 
@@ -177,13 +180,13 @@ export default function NeedsPage() {
 
       {archived.length > 0 && (
         <details className="fold">
-          <summary className="group-title">Diarsipkan <Chip>{archived.length}</Chip><Icon name="chev" /></summary>
+          <summary className="group-title">{t('needs.archived')} <Chip>{archived.length}</Chip><Icon name="chev" /></summary>
           <ul className="rows">{archived.map(row)}</ul>
         </details>
       )}
 
       {open && (
-        <Sheet title="Kebutuhan baru" onClose={() => setOpen(false)}>
+        <Sheet title={t('needs.newTitle')} onClose={() => setOpen(false)}>
           <NeedForm onDone={() => setOpen(false)} />
         </Sheet>
       )}

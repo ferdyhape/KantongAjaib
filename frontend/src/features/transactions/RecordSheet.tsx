@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import {
   ApiError,
   createTransaction,
@@ -22,6 +23,7 @@ import { TransferForm } from '@/features/pockets/SavingsPage'
 import { freqStatus } from '@/features/needs/FreqInfo'
 import { DateField, NoteChips, Segmented, SelectField, Sheet, Stepper, TextField } from '@/components/ui'
 import { rp } from '@/lib/money'
+import { dayLabel } from '@/lib/format'
 import { useToast } from '@/components/Toast'
 import { recentNeed, TXN_KEYS } from '@/features/home/QuickToken'
 
@@ -53,10 +55,11 @@ function CloseShortfall({
   onSave: (sources: { pocket_id: number; amount: string }[]) => void
   onReduced: () => void
 }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const allotment = useQuery({ queryKey: ['allotment'], queryFn: fetchAllotment })
   const reduce = useMutation({
-    meta: { success: 'Token dikurangi' },
+    meta: { success: t('record.tokenReduced') },
     mutationFn: (v: { allotment: number; item: number; tokens: number }) => updateAllotmentItem(v.allotment, v.item, { tokens: v.tokens }),
     onSuccess: (state) => {
       qc.setQueryData(['allotment'], state)
@@ -89,8 +92,8 @@ function CloseShortfall({
       }}
     >
       <p className="shortfall-head">
-        Kurang <b>{rp(shortfall)}</b>
-        <small>Bayar {rp(preview.paid)}, jatah hanya {rp(preview.value)}. Tutup dari kantong lain.</small>
+        <Trans i18nKey="record.short" values={{ amount: rp(shortfall) }} components={{ b: <b /> }} />
+        <small>{t('record.shortDetail', { paid: rp(preview.paid), value: rp(preview.value) })}</small>
       </p>
       {rows.map((r) => (
         <TextField
@@ -98,23 +101,23 @@ function CloseShortfall({
           label={r.name}
           prefix="Rp"
           maxAmount={r.kind === 'savings' ? undefined : Math.max(0, Number(r.available))}
-          fill={Number(r.available) > 0 ? { label: 'Semua saldo', value: Number(r.available) } : undefined}
+          fill={Number(r.available) > 0 ? { label: t('savings.allBalance'), value: Number(r.available) } : undefined}
           value={amounts[r.pocket_id] ?? ''}
           onChange={(e) => setAmounts({ ...amounts, [r.pocket_id]: e.target.value })}
-          hint={`Saldo ${rp(r.available)}`}
+          hint={t('savings.balanceOf', { amount: rp(r.available) })}
         />
       ))}
       <p className={exact ? 'hint' : 'error'} role="status">
-        Terisi {rp(sum)} dari {rp(shortfall)}
+        {t('record.filled', { sum: rp(sum), total: rp(shortfall) })}
       </p>
       {borrowed > 0 && (
         <p className="hint" role="status">
-          Ini meminjam {rp(borrowed)} dari tabungan. Kembalikan nanti lewat halaman Tabungan.
+          {t('record.borrowing', { amount: rp(borrowed) })}
         </p>
       )}
       {borrowed > 0 && allotment.data?.allotment?.status === 'approved' && (
         <div className="reduce-box">
-          <p className="hint">Atau kurangi jatah supaya tidak meminjam dari tabungan:</p>
+          <p className="hint">{t('record.orReduce')}</p>
           {allotment.data.allotment.items
             .filter((i) => i.kind === 'token' && (i.reducible ?? 0) > 0)
             .map((i) => (
@@ -125,20 +128,21 @@ function CloseShortfall({
                 aria-busy={reduce.isPending} disabled={reduce.isPending}
                 onClick={() => reduce.mutate({ allotment: allotment.data!.allotment!.id, item: i.id, tokens: (i.tokens ?? 0) - 1 })}
               >
-                Kurangi 1 token {i.name} ({rp(i.token_value ?? 0)})
+                {t('record.reduceOne', { name: i.name, value: rp(i.token_value ?? 0) })}
               </button>
             ))}
         </div>
       )}
       {reduce.error && <p className="error" role="alert">{reduce.error.message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || !exact}>Simpan transaksi</button>
-      <button className="btn wide soft" type="button" onClick={onBack}>Ubah isian</button>
+      <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || !exact}>{t('record.saveTxn')}</button>
+      <button className="btn wide soft" type="button" onClick={onBack}>{t('record.edit')}</button>
     </form>
   )
 }
 
 export default function RecordSheet({ onClose, bill, preset }: { onClose: () => void; bill?: Bill; preset?: RecordPreset }) {
+  const { t } = useTranslation()
   const qc = useQueryClient()
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
@@ -178,8 +182,8 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
     refresh()
     onClose()
     toast({
-      text: 'Transaksi tersimpan',
-      action: { label: 'Batalkan', run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: 'Transaksi dibatalkan' }) }, () => toast({ text: 'Gagal membatalkan' })) },
+      text: t('record.saved'),
+      action: { label: t('common.cancel'), run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: t('txn.cancelled') }) }, () => toast({ text: t('record.cancelFailed') })) },
     })
   }
 
@@ -215,7 +219,7 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
 
   if (preview) {
     return (
-      <Sheet title="Tutup kekurangan" onClose={onClose}>
+      <Sheet title={t('record.closeShortfall')} onClose={onClose}>
         <CloseShortfall
           key={`${preview.data.shortfall}-${preview.data.plan.map((r) => r.amount).join()}-${preview.data.options.map((o) => o.available).join()}`}
           preview={preview.data}
@@ -235,13 +239,13 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
 
   const picker = bill ? null : (
     <Segmented
-      label="Jenis"
+      label={t('history.kind')}
       value={kind}
       options={[
-        { id: 'token', label: 'Token' },
-        { id: 'expense', label: 'Keluar' },
-        { id: 'income', label: 'Masuk' },
-        { id: 'transfer', label: 'Pindah' },
+        { id: 'token', label: t('history.type.token') },
+        { id: 'expense', label: t('history.type.expense') },
+        { id: 'income', label: t('history.type.income') },
+        { id: 'transfer', label: t('history.type.transfer') },
       ]}
       onChange={(k) => {
         setKind(k)
@@ -252,11 +256,11 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
 
   if (kind === 'transfer') {
     return (
-      <Sheet title="Catat transaksi" onClose={onClose}>
+      <Sheet title={t('record.title')} onClose={onClose}>
         <div className="sheet-form">
           {picker}
         </div>
-        <TransferForm pockets={pockets.data ?? []} onDone={() => { refresh(); onClose(); toast({ text: 'Pemindahan tersimpan' }) }} />
+        <TransferForm pockets={pockets.data ?? []} onDone={() => { refresh(); onClose(); toast({ text: t('record.transferSaved') }) }} />
       </Sheet>
     )
   }
@@ -264,56 +268,57 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
   if (bill) {
     const amountText = directBill ? null : rp(bill.token_value)
     return (
-      <Sheet title={`Bayar ${bill.name}`} onClose={onClose}>
+      <Sheet title={t('record.payBill', { name: bill.name })} onClose={onClose}>
         <form className="sheet-form" onSubmit={submit}>
           <dl className="kv">
-            <div><dt>Tagihan</dt><dd>{bill.name}</dd></div>
-            <div><dt>Tanggal bayar</dt><dd>{new Date(date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
-            {amountText && <div><dt>Nominal</dt><dd>{amountText}</dd></div>}
+            <div><dt>{t('record.bill')}</dt><dd>{bill.name}</dd></div>
+            <div><dt>{t('record.payDate')}</dt><dd>{dayLabel(date, { year: true })}</dd></div>
+            {amountText && <div><dt>{t('record.amountLabel')}</dt><dd>{amountText}</dd></div>}
           </dl>
           {directBill && (
-            <TextField label="Nominal" prefix="Rp" inputMode="decimal" fill={bill.estimate ? { label: 'Perkiraan', value: Number(bill.estimate) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill.estimate ? `Perkiraan ${rp(bill.estimate)}` : undefined} />
+            <TextField label={t('record.amountLabel')} prefix="Rp" inputMode="decimal" fill={bill.estimate ? { label: t('record.estimate'), value: Number(bill.estimate) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill.estimate ? t('record.estimateOf', { amount: rp(bill.estimate) }) : undefined} />
           )}
           {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
-          <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || (!directBill && !need)}>Bayar</button>
+          <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || (!directBill && !need)}>{t('record.pay')}</button>
           {save.gate}
         </form>
       </Sheet>
     )
   }
 
+  const reminder = need ? freqStatus(t, need) : null
   return (
-    <Sheet title="Catat transaksi" onClose={onClose}>
+    <Sheet title={t('record.title')} onClose={onClose}>
       <form className="sheet-form" onSubmit={submit}>
         {picker}
 
         {kind === 'token' ? (
           <>
-            <SelectField label="Kebutuhan" value={need ? String(need.id) : ''} onChange={(e) => { setNeedId(e.target.value); setPaid(null) }} required error={errors.need_id?.[0]}>
-              {usableNeeds.length === 0 && <option value="">Belum ada kebutuhan</option>}
+            <SelectField label={t('nav.needs')} value={need ? String(need.id) : ''} onChange={(e) => { setNeedId(e.target.value); setPaid(null) }} required error={errors.need_id?.[0]}>
+              {usableNeeds.length === 0 && <option value="">{t('record.noNeeds')}</option>}
               {usableNeeds.map((n) => (
-                <option key={n.id} value={n.id}>{n.name} ({rp(n.token_value)}/token)</option>
+                <option key={n.id} value={n.id}>{t('record.needOption', { name: n.name, amount: rp(n.token_value) })}</option>
               ))}
             </SelectField>
-            {need && freqStatus(need) && (
-              <p className="hint" role="status">{freqStatus(need)?.done ? `Pengingat: jatah ${need.name} sudah habis (${freqStatus(need)?.label}).` : `Pengingat: ${freqStatus(need)?.label}, sudah dipakai ${freqStatus(need)?.used}× ${freqStatus(need)?.window}.`}</p>
+            {need && reminder && (
+              <p className="hint" role="status">{reminder.done ? t('record.reminderDone', { name: need.name, label: reminder.label }) : t('record.reminderUsed', { label: reminder.label, used: reminder.used, window: reminder.window })}</p>
             )}
-            <Stepper label="Jumlah token" min={1} max={999} value={tokens} onChange={(v) => { setTokens(v); setPaid(null) }} error={errors.tokens?.[0]} />
-            <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" fill={autoPaid ? { label: 'Pas', value: autoPaid } : undefined} value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />
+            <Stepper label={t('record.tokenCount')} min={1} max={999} value={tokens} onChange={(v) => { setTokens(v); setPaid(null) }} error={errors.tokens?.[0]} />
+            <TextField label={t('record.paidMoney')} prefix="Rp" inputMode="decimal" fill={autoPaid ? { label: t('record.exact'), value: autoPaid } : undefined} value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint={t('record.paidHint')} />
           </>
         ) : directBill ? (
-          <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+          <TextField label={t('record.amount')} prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
         ) : (
           <>
-            <SelectField label="Kategori" value={categoryId} onChange={(e) => setPickedCat(e.target.value)} error={errors.category_id?.[0]}>
-              <option value="">Lainnya</option>
+            <SelectField label={t('record.category')} value={categoryId} onChange={(e) => setPickedCat(e.target.value)} error={errors.category_id?.[0]}>
+              <option value="">{t('record.other')}</option>
               {catChoices.filter((c) => c.kind !== null).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </SelectField>
-            <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+            <TextField label={t('record.amount')} prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
             {(hints.data?.[HINT_KEY[kind as 'expense' | 'income']]?.amounts ?? []).length > 0 && (
-              <div className="quick-amt" role="group" aria-label="Nominal sebelumnya">
+              <div className="quick-amt" role="group" aria-label={t('record.previousAmounts')}>
                 {hints.data![HINT_KEY[kind as 'expense' | 'income']].amounts.map((a) => (
                   <button key={a} type="button" className="chip-btn" onClick={() => setAmount(String(a))}>{rp(a)}</button>
                 ))}
@@ -325,7 +330,7 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
         {kind !== 'token' && (
           <>
             <TextField
-              label={isOther ? 'Keterangan' : 'Catatan (opsional)'}
+              label={isOther ? t('record.description') : t('savings.noteOptional')}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               required={isOther}
@@ -336,10 +341,10 @@ export default function RecordSheet({ onClose, bill, preset }: { onClose: () => 
           </>
         )}
 
-        <DateField label="Tanggal" max={today()} value={date} onChange={setDate} error={errors.occurred_on?.[0]} />
+        <DateField label={t('record.date')} max={today()} value={date} onChange={setDate} error={errors.occurred_on?.[0]} />
 
         {general && Object.keys(errors).length === 0 && <p className="error" role="alert">{general}</p>}
-        <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || (kind === 'token' && !need)}>Simpan</button>
+                <button className="btn wide" type="submit" aria-busy={busy} disabled={busy || (kind === 'token' && !need)}>{t('common.save')}</button>
         {save.gate}
       </form>
     </Sheet>

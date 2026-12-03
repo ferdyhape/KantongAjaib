@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { PullToRefresh } from '@/components/PullToRefresh'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { fetchNotifications, logout } from '@/api/api'
@@ -11,36 +13,39 @@ import { ToastProvider } from '@/components/Toast'
 /** Tombol kembali sementara disembunyikan (percobaan tanpa tombol back); ubah ke true untuk memunculkannya lagi. */
 const SHOW_BACK_LINK = false
 
-function backTarget(pathname: string): { to: string; label: string } | null {
-  if (/^\/needs\/[^/]+/.test(pathname)) return { to: '/pockets/token', label: 'Kantong Token' }
-  if (/^\/savings\/[^/]+/.test(pathname)) return { to: '/savings', label: 'Tabungan' }
-  if (/^\/reports\/[^/]+/.test(pathname)) return { to: '/reports', label: 'Laporan' }
-  if (/^\/log\/[^/]+/.test(pathname)) return { to: '/log', label: 'Log perpindahan' }
-  if (/^\/history\/[^/]+/.test(pathname)) return { to: '/history', label: 'Semua riwayat' }
-  if (/^\/period-history\/[^/]+\/balance$/.test(pathname)) return { to: pathname.replace(/\/balance$/, ''), label: 'Periode' }
-  if (pathname === '/period-close/balance') return { to: '/period-close', label: 'Tutup Bulan' }
-  if (/^\/period-history\/[^/]+/.test(pathname)) return { to: '/period-history', label: 'Riwayat periode' }
-  if (pathname.startsWith('/settings/')) return { to: '/settings', label: 'Pengaturan' }
-  if (/^\/(search|pockets|savings|bills|period-close|reports|history|period-history|notifications|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+type T = TFunction
+
+function backTarget(pathname: string, t: T): { to: string; label: string } | null {
+  if (/^\/needs\/[^/]+/.test(pathname)) return { to: '/pockets/token', label: t('nav.tokenPocket') }
+  if (/^\/savings\/[^/]+/.test(pathname)) return { to: '/savings', label: t('nav.savings') }
+  if (/^\/reports\/[^/]+/.test(pathname)) return { to: '/reports', label: t('nav.reports') }
+  if (/^\/log\/[^/]+/.test(pathname)) return { to: '/log', label: t('nav.log') }
+  if (/^\/history\/[^/]+/.test(pathname)) return { to: '/history', label: t('nav.history') }
+  if (/^\/period-history\/[^/]+\/balance$/.test(pathname)) return { to: pathname.replace(/\/balance$/, ''), label: t('nav.period') }
+  if (pathname === '/period-close/balance') return { to: '/period-close', label: t('nav.periodClose') }
+  if (/^\/period-history\/[^/]+/.test(pathname)) return { to: '/period-history', label: t('nav.periodHistory') }
+  if (pathname.startsWith('/settings/')) return { to: '/settings', label: t('nav.settings') }
+  if (/^\/(search|pockets|savings|bills|period-close|reports|history|period-history|notifications|log)(\/|$)/.test(pathname)) return { to: '/', label: t('nav.home') }
   return null
 }
 
 // Label halaman asal; null = bukan asal yang layak jadi tujuan kembali (mis. halaman detail lain).
-function originLabel(path: string): string | null {
+function originLabel(path: string, t: T): string | null {
   const fixed: Record<string, string> = {
-    '/': 'Beranda', '/allotment': 'Jatah', '/savings': 'Tabungan', '/settings': 'Pengaturan',
-    '/bills': 'Tagihan', '/period-close': 'Tutup Bulan', '/reports': 'Laporan', '/history': 'Semua riwayat',
-    '/period-history': 'Riwayat periode', '/notifications': 'Notifikasi', '/log': 'Log perpindahan', '/search': 'Cari',
-    '/needs': 'Kebutuhan', '/settings/notifications': 'Pengaturan notifikasi',
+    '/': t('nav.home'), '/allotment': t('nav.allotment'), '/savings': t('nav.savings'), '/settings': t('nav.settings'),
+    '/bills': t('nav.bills'), '/period-close': t('nav.periodClose'), '/reports': t('nav.reports'), '/history': t('nav.history'),
+    '/period-history': t('nav.periodHistory'), '/notifications': t('nav.notifications'), '/log': t('nav.log'), '/search': t('nav.search'),
+    '/needs': t('nav.needs'), '/settings/notifications': t('nav.notificationSettings'),
   }
   if (fixed[path]) return fixed[path]
-  if (path === '/pockets/token') return 'Kantong Token'
-  if (path.startsWith('/pockets/')) return 'Kantong'
+  if (path === '/pockets/token') return t('nav.tokenPocket')
+  if (path.startsWith('/pockets/')) return t('nav.pocket')
   return null
 }
 export type ShellContext = { openRecord: (preset?: RecordPreset) => void }
 
 export default function Shell() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { pathname } = useLocation()
   const refresh = useCallback(() => queryClient.refetchQueries({ type: 'active' }), [queryClient])
@@ -48,9 +53,9 @@ export default function Shell() {
   const trail = useRef({ cur: pathname, prev: null as string | null })
   if (trail.current.cur !== pathname) trail.current = { cur: pathname, prev: trail.current.cur }
   // Tombol kembali menunjuk halaman asal pengguna; tujuan induk tetap jadi cadangan (tautan langsung/refresh).
-  const parent = backTarget(pathname)
+  const parent = backTarget(pathname, t)
   const from = trail.current.prev
-  const fromLabel = from && from !== pathname ? originLabel(from) : null
+  const fromLabel = from && from !== pathname ? originLabel(from, t) : null
   const back = parent && from && fromLabel ? { to: from, label: fromLabel } : parent
   const { data: notif } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 60_000 })
   const unread = notif?.unread ?? 0
@@ -77,41 +82,41 @@ export default function Shell() {
       <header className="topbar">
         <div className="brand">
           <span className="mark" aria-hidden="true">K</span>
-          <span className="brand-name">Kantong Ajaib</span>
+          <span className="brand-name">{t('app.name')}</span>
         </div>
         <div className="topbar-actions">
-          <Link to="/search" className="round" aria-label="Cari" title="Cari">
+          <Link to="/search" className="round" aria-label={t('nav.search')} title={t('nav.search')}>
             <Icon name="search" />
           </Link>
-          <Link to="/notifications" className="round bell" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} title="Notifikasi">
+          <Link to="/notifications" className="round bell" aria-label={unread ? t('shell.notificationsUnread', { count: unread }) : t('nav.notifications')} title={t('nav.notifications')}>
             <Icon name="bell" />
             {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
           </Link>
-          <button type="button" className="round" onClick={() => out.mutate()} aria-label="Keluar" title="Keluar">
+          <button type="button" className="round" onClick={() => out.mutate()} aria-label={t('shell.logout')} title={t('shell.logout')}>
             <Icon name="out" />
           </button>
         </div>
       </header>
-      <nav className="nav" aria-label="Navigasi utama">
+      <nav className="nav" aria-label={t('shell.mainNav')}>
         <NavLink to="/" end>
           <Icon name="home" />
-          <span>Beranda</span>
+          <span>{t('nav.home')}</span>
         </NavLink>
         <NavLink to="/allotment">
           <Icon name="wallet" />
-          <span>Jatah</span>
+          <span>{t('nav.allotment')}</span>
         </NavLink>
-        <button type="button" className="fab" onClick={() => setRecord(/^\/savings(\/|$)/.test(pathname) ? { kind: 'transfer' } : /^\/(needs|pockets\/token)(\/|$)/.test(pathname) ? { kind: 'token' } : {})} aria-label="Catat transaksi" title="Catat transaksi">
+        <button type="button" className="fab" onClick={() => setRecord(/^\/savings(\/|$)/.test(pathname) ? { kind: 'transfer' } : /^\/(needs|pockets\/token)(\/|$)/.test(pathname) ? { kind: 'token' } : {})} aria-label={t('shell.record')} title={t('shell.record')}>
           <Icon name="plus" />
         </button>
         <NavLink to="/needs">
           <Icon name="tag" />
-          <span>Kebutuhan</span>
+                  <span>{t('nav.needs')}</span>
         </NavLink>
 
         <NavLink to="/settings">
           <Icon name="gear" />
-          <span>Pengaturan</span>
+                  <span>{t('nav.settings')}</span>
         </NavLink>
       </nav>
       <main className="shell-main">
