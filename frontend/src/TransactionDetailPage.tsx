@@ -10,13 +10,13 @@ import { rp } from './money'
 import { TransactionDetailSkeleton } from './Skeletons'
 
 /** Bahan sheet Catat untuk "Catat lagi" (S07): jenis, kebutuhan/kategori, jumlah, catatan; tanggal selalu hari ini. */
-const TYPE_LABEL: Record<string, string> = { masuk: 'Pemasukan', keluar: 'Pengeluaran', token: 'Token', pindah: 'Pindah' }
+const TYPE_LABEL: Record<string, string> = { income: 'Pemasukan', expense: 'Pengeluaran', token: 'Token', transfer: 'Pindah' }
 
 function again(t: Txn): CatatPreset | null {
   if (t.reversed_at) return null
   const note = t.note ?? undefined
   if (t.type === 'token' && t.need_id) return { kind: 'token', needId: t.need_id, tokens: t.tokens || 1, note }
-  if ((t.type === 'masuk' || t.type === 'keluar') && !t.need_id) {
+  if ((t.type === 'income' || t.type === 'expense') && !t.need_id) {
     return { kind: t.type, amount: String(Number(t.amount)), categoryId: t.category_id ?? undefined, note }
   }
   return null

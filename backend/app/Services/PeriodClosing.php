@@ -39,17 +39,17 @@ class PeriodClosing
         $next = $start->copy()->addMonthNoOverflow();
         $end = $next->copy()->subDay();
         $unpaid = self::unpaidTokenBills($user, $a->period);
-        $utamaId = $user->pockets()->where('kind', 'utama')->value('id');
+        $utamaId = $user->pockets()->where('kind', 'main')->value('id');
         $utama = $utamaId ? PocketBalance::of($user->id, $utamaId) : 0.0;
         $newIncome = self::newPeriodIncome($user, $next);
         $splittable = max(0.0, round($utama - $newIncome, 2));
 
-        $sisa = $user->pockets()->where('kind', 'sisa')->first();
+        $sisa = $user->pockets()->where('kind', 'leftover')->first();
         $sisaBalance = $sisa ? PocketBalance::of($user->id, $sisa->id) : 0.0;
         $threshold = $user->settings?->kantong_sisa_threshold;
 
         $leftover = [];
-        foreach ($user->pockets()->whereIn('kind', ['token', 'tekor'])->get() as $p) {
+        foreach ($user->pockets()->whereIn('kind', ['token', 'shortfall'])->get() as $p) {
             $bal = PocketBalance::of($user->id, $p->id);
             if ($bal > 0.005) {
                 $leftover[] = ['pocket_id' => $p->id, 'name' => $p->name, 'kind' => $p->kind, 'amount' => self::m($bal)];
@@ -65,7 +65,7 @@ class PeriodClosing
             'unpaid_token_bills' => $unpaid,
             'leftover' => $leftover,
             'utama' => ['balance' => self::m($utama), 'new_income' => self::m($newIncome), 'splittable' => self::m($splittable)],
-            'split_targets' => $user->pockets()->whereIn('kind', ['sisa', 'tabungan'])->whereNull('archived_at')->get(['id', 'name', 'kind'])->all(),
+            'split_targets' => $user->pockets()->whereIn('kind', ['leftover', 'savings'])->whereNull('archived_at')->get(['id', 'name', 'kind'])->all(),
             'sisa_suggestion' => $threshold !== null && $sisaBalance > (float) $threshold + 0.005
                 ? ['balance' => self::m($sisaBalance), 'threshold' => self::m((float) $threshold)] : null,
             'summary' => self::summary($user, $a->period),
@@ -93,12 +93,12 @@ class PeriodClosing
             $summary = self::summary($user, $a->period);
             $summary['unpaid_token_bills'] = array_map(fn ($b) => $b + ['catatan' => 'belum dibayar saat periode ditutup'], $unpaid);
 
-            $sisa = $user->pockets()->where('kind', 'sisa')->firstOrFail();
-            $utama = $user->pockets()->where('kind', 'utama')->firstOrFail();
+            $sisa = $user->pockets()->where('kind', 'leftover')->firstOrFail();
+            $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
             $label = 'Tutup Bulan '.$a->period;
             $moved = [];
 
-            foreach ($user->pockets()->whereIn('kind', ['token', 'tekor'])->get() as $p) {
+            foreach ($user->pockets()->whereIn('kind', ['token', 'shortfall'])->get() as $p) {
                 $bal = PocketBalance::of($user->id, $p->id);
                 if ($bal > 0.005) {
                     Ledger::record($user->id, [
@@ -118,7 +118,7 @@ class PeriodClosing
                 if ($amount <= 0) {
                     continue;
                 }
-                $target = $user->pockets()->whereIn('kind', ['sisa', 'tabungan'])->whereNull('archived_at')->find($s['pocket_id']);
+                $target = $user->pockets()->whereIn('kind', ['leftover', 'savings'])->whereNull('archived_at')->find($s['pocket_id']);
                 if (! $target) {
                     throw ValidationException::withMessages(['utama_split' => 'Kantong tujuan tidak valid.']);
                 }
@@ -160,7 +160,7 @@ class PeriodClosing
     private static function newPeriodIncome(User $user, Carbon $nextStart): float
     {
         return round((float) DB::table('transactions')->join('categories', 'categories.id', '=', 'transactions.category_id')
-            ->where('transactions.user_id', $user->id)->where('transactions.type', 'masuk')->whereNull('transactions.reversed_at')
+            ->where('transactions.user_id', $user->id)->where('transactions.type', 'income')->whereNull('transactions.reversed_at')
             ->where('categories.excluded_from_income', false)->where('transactions.occurred_on', '>=', $nextStart->toDateString())
             ->sum('transactions.amount'), 2);
     }
@@ -168,11 +168,11 @@ class PeriodClosing
     public static function summary(User $user, string $period): array
     {
         $tx = DB::table('transactions')->where('transactions.user_id', $user->id)->where('transactions.period', $period)->whereNull('transactions.reversed_at');
-        $income = (float) (clone $tx)->where('transactions.type', 'masuk')
+        $income = (float) (clone $tx)->where('transactions.type', 'income')
             ->join('categories', 'categories.id', '=', 'transactions.category_id')->where('categories.excluded_from_income', false)->sum('transactions.amount');
         $spending = DB::table('transactions')->join('categories', 'categories.id', '=', 'transactions.category_id')
             ->where('transactions.user_id', $user->id)->where('transactions.period', $period)->whereNull('transactions.reversed_at')
-            ->whereIn('transactions.type', ['token', 'keluar'])
+            ->whereIn('transactions.type', ['token', 'expense'])
             ->groupBy('categories.name')->selectRaw('categories.name as category, sum(transactions.amount) as total')->orderByDesc('total')->get()
             ->map(fn ($r) => ['category' => $r->category, 'total' => self::m((float) $r->total)])->all();
         $spent = array_sum(array_map(fn ($r) => (float) $r['total'], $spending));
@@ -205,7 +205,7 @@ class PeriodClosing
             'extra_tokens' => (int) (clone $tx)->sum('transactions.extra_tokens'),
             'loans_taken' => self::m($sum('tutup_kekurangan', fn ($l) => $flag($l, 'pinjaman'))),
             'loans_repaid' => self::m($sum('pengembalian')),
-            'loans_outstanding' => self::m((float) collect($user->pockets()->where('kind', 'tabungan')->get())
+            'loans_outstanding' => self::m((float) collect($user->pockets()->where('kind', 'savings')->get())
                 ->sum(fn ($p) => max(0.0, -PocketBalance::of($user->id, $p->id)))),
             'bills' => $bills,
             'pockets' => $closing,

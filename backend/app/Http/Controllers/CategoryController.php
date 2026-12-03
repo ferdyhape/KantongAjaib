@@ -59,7 +59,7 @@ class CategoryController extends Controller
                 'required', 'string', 'max:80',
                 Rule::unique('categories', 'name')->where('user_id', $request->user()->id)->ignore($current?->id),
             ],
-            'kind' => [$current?->locked ? 'nullable' : 'required', Rule::in(['masuk', 'keluar', 'pindah'])],
+            'kind' => [$current?->locked ? 'nullable' : 'required', Rule::in(['income', 'expense', 'transfer'])],
         ]);
     }
 }

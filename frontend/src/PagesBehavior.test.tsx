@@ -28,14 +28,14 @@ function renderAt(path: string, responses: Record<string, unknown>) {
   )
 }
 
-const pocket = (over: Record<string, unknown>) => ({ id: 1, kind: 'tabungan', name: 'x', balance: '0.00', archived: false, target: null, is_default_loan: false, ...over })
+const pocket = (over: Record<string, unknown>) => ({ id: 1, kind: 'savings', name: 'x', balance: '0.00', archived: false, target: null, is_default_loan: false, ...over })
 
 it('Tabungan: menampilkan pecahan dan pinjaman, dan membuka sheet Tarik dari Kantong Sisa', async () => {
   const user = userEvent.setup()
   renderAt('/tabungan', {
     '/api/pockets': [
-      pocket({ id: 1, kind: 'utama', name: 'Dompet Utama' }),
-      pocket({ id: 2, kind: 'sisa', name: 'Kantong Sisa', balance: '50000.00' }),
+      pocket({ id: 1, kind: 'main', name: 'Dompet Utama' }),
+      pocket({ id: 2, kind: 'leftover', name: 'Kantong Sisa', balance: '50000.00' }),
       pocket({ id: 3, name: 'Dana Darurat', balance: '300000.00', target: '1000000.00' }),
     ],
     '/api/loans': { loans: [{ pocket_id: 3, name: 'Dana Darurat', owed: '75000.00' }], total_owed: '75000.00' },
@@ -57,7 +57,7 @@ it('Jatah: menampilkan butir draf dan membuka sheet Tambah butir jatah', async (
     '/api/allotments/current': {
       period: '2027-01', can_copy: false, previous_period: null, has_template: false, blocked_by: null, utama_balance: '1000000.00',
       allotment: {
-        id: 1, period: '2027-01', status: 'draft', source: 'nol', total: '100000.00',
+        id: 1, period: '2027-01', status: 'draft', source: 'blank', total: '100000.00',
         items: [{ id: 5, kind: 'token', need_id: 7, pocket_id: null, name: 'Makan harian', category_name: 'Makan', token_value: '20000.00', tokens: 5, amount: '100000.00', inactive: false }],
       },
     },

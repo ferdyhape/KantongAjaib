@@ -755,3 +755,19 @@ Keputusan dan perubahan (semua lokal, belum menyentuh produksi):
 - **`system_key` untuk 7 kategori bawaan**: `food, transport, rent, bills, shopping, entertainment, health` (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan). `locked` kini dihitung dari kunci yang dilindungi saja (`gaji, saldo_awal, nabung, other`), jadi ketujuh kategori itu tetap bisa diubah dan diarsipkan. Migrasi backfill `2026_12_04_090000` mencocokkan per pengguna berdasarkan nama + `kind=keluar` + `system_key` kosong, mengambil id terkecil, idempoten, dan `down()` mengosongkannya. Kategori yang sudah diganti nama pengguna tidak ikut terisi (tidak bisa dikenali dengan aman). Fixture golden diperbarui (hanya 7 nilai `system_key`).
 - **Revision-log**: teks rusak (escape backslash tertelan) dipulihkan: `notification_*`, `freq_*`, `allotment_items`, `fund`, `timezone`, `theme.ts`, `auth-card`, `04-design-system.md`. Catatan urutan: entri tidak berurutan (terbaru di bawah, bukan di atas), #122/#123 tidak pernah ada, #163 mendahului #162; dibiarkan apa adanya karena riwayat append-only.
 - Hasil: backend 105 tes hijau, frontend 79 tes hijau, `tsc` bersih.
+## #182 · R3a: nilai enum tersimpan jadi Inggris (backend + kontrak API + frontend)
+
+Dikerjakan di branch `refactor/backend-english-names`, lokal saja. Karena nilai enum ikut di kontrak API, sisi backend dan frontend diubah bersamaan dan baru di-merge bila keduanya hijau (R3 dan bagian nilai R5 digabung untuk langkah ini).
+
+Pemetaan (dulu → baru), satu migrasi data yang bisa dibalik:
+- `pockets.kind`: utama→main, tekor→shortfall, sisa→leftover, tabungan→savings (token tetap).
+- `categories.kind` dan `transactions.type`: masuk→income, keluar→expense, pindah→transfer (token tetap).
+- `needs.type`: tetap→fixed, fleksibel→flexible. `needs.pay_method`: langsung→direct. `needs.threshold_unit`: rupiah→amount.
+- `allotments.source`: nol→blank, salin→copy. `allotment_items.kind`: tabungan→savings, tekor→shortfall bila ada.
+- `categories.system_key`: gaji→salary, saldo_awal→opening_balance, nabung→savings_deposit.
+- Mode notifikasi (`notification_groups.default_mode`, `notification_types.default_mode`, `notification_prefs.mode`, `notifications.mode`): mati→off.
+
+Di luar langkah ini (langkah R3 berikutnya): `pocket_logs.event`/`flags`/`reason` (D2=A, log lama tidak diubah), kunci JSON API, nama kolom, tipe/grup notifikasi, kelas dan variabel, potret `period_closings.summary`.
+## #183 · R3a selesai (lokal)
+
+Nilai enum tersimpan kini berbahasa Inggris (migrasi `2026_12_04_100000_translate_enum_values_to_english`, idempoten dan bisa dibalik, `pocket_logs` tidak disentuh). Backend 106 tes, frontend 86 tes, `tsc` bersih; golden fixture hanya berubah di nilai. Snapshot `period_closings.summary` diterjemahkan saat dibaca. URL lama `/kantong/:kind` dinormalkan. Di MySQL 3 tes gagal (urutan key Golden, `trigger_name` di LedgerInvariant); belum diketahui apakah sudah ada sebelum R3a, perlu dicek.

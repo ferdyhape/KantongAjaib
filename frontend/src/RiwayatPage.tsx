@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, MonthStepper, PageTitle, Segmented, TextField }
 
 type Jenis = 'semua' | Txn['type']
 
-const jenisLabel: Record<Txn['type'], string> = { token: 'Token', keluar: 'Keluar', masuk: 'Masuk', pindah: 'Pindah' }
+const jenisLabel: Record<Txn['type'], string> = { token: 'Token', expense: 'Keluar', income: 'Masuk', transfer: 'Pindah' }
 const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 
 export default function RiwayatPage() {
@@ -71,7 +71,7 @@ export default function RiwayatPage() {
           label="Jenis"
           value={jenis}
           onChange={(v) => { setJenis(v); setPage(1) }}
-          options={[{ id: 'semua', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'keluar', label: 'Keluar' }, { id: 'masuk', label: 'Masuk' }, { id: 'pindah', label: 'Pindah' }]}
+          options={[{ id: 'semua', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'expense', label: 'Keluar' }, { id: 'income', label: 'Masuk' }, { id: 'transfer', label: 'Pindah' }]}
         />
         <MonthStepper label="Bulan kejadian" value={month} onChange={(v) => { setMonth(v); setPage(1) }} />
       </section>

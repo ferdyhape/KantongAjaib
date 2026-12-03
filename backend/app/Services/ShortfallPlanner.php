@@ -17,7 +17,7 @@ class ShortfallPlanner
             $balances[$p->id] = PocketBalance::of($user->id, $p->id);
         }
 
-        $kinds = $includeUtama ? ['tekor', 'sisa', 'utama'] : ['tekor', 'sisa'];
+        $kinds = $includeUtama ? ['shortfall', 'leftover', 'main'] : ['shortfall', 'leftover'];
         $row = fn (Pocket $p, float $amount) => [
             'pocket_id' => $p->id,
             'name' => $p->name,
@@ -39,7 +39,7 @@ class ShortfallPlanner
         }
 
         if ($remaining > 0) {
-            $savings = $pockets->where('kind', 'tabungan');
+            $savings = $pockets->where('kind', 'savings');
             $loan = $savings->firstWhere('is_default_loan', true)
                 ?? $savings->sortByDesc(fn (Pocket $p) => $balances[$p->id])->first();
             if ($loan) {
@@ -48,7 +48,7 @@ class ShortfallPlanner
             }
         }
 
-        $options = $pockets->filter(fn (Pocket $p) => in_array($p->kind, $includeUtama ? ['tekor', 'sisa', 'utama', 'tabungan'] : ['tekor', 'sisa', 'tabungan'], true))
+        $options = $pockets->filter(fn (Pocket $p) => in_array($p->kind, $includeUtama ? ['shortfall', 'leftover', 'main', 'savings'] : ['shortfall', 'leftover', 'savings'], true))
             ->map(fn (Pocket $p) => $row($p, 0))->values()->all();
 
         return ['plan' => $plan, 'uncovered' => $remaining, 'options' => $options];

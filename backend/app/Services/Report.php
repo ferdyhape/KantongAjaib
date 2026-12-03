@@ -157,8 +157,8 @@ class Report
 
             return round($sum, 2);
         };
-        $sisa = $user->pockets()->where('kind', 'sisa')->first();
-        $tabungan = $user->pockets()->where('kind', 'tabungan')->get();
+        $sisa = $user->pockets()->where('kind', 'leftover')->first();
+        $tabungan = $user->pockets()->where('kind', 'savings')->get();
 
         return array_map(function ($p) use ($balance, $sisa, $tabungan) {
             $pockets = [];

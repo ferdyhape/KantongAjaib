@@ -24,7 +24,7 @@ class TransactionController extends Controller
 
         if ($request->filled('page')) {
             $filters = $request->validate([
-                'type' => ['nullable', 'in:token,masuk,keluar,pindah'],
+                'type' => ['nullable', 'in:token,income,expense,transfer'],
                 'month' => ['nullable', 'date_format:Y-m'],
                 'q' => ['nullable', 'string', 'max:100'],
                 'need_id' => ['nullable', 'integer'],
@@ -60,7 +60,7 @@ class TransactionController extends Controller
     public function hints(Request $request): JsonResponse
     {
         $out = [];
-        foreach (['keluar', 'masuk'] as $type) {
+        foreach (['keluar' => 'expense', 'masuk' => 'income'] as $key => $type) {
             $rows = $request->user()->transactions()
                 ->where('type', $type)->whereNull('need_id')->whereNull('reversed_at')
                 ->orderByDesc('id')->limit(60)->get(['amount', 'category_id']);
@@ -70,7 +70,7 @@ class TransactionController extends Controller
                 ->sortDesc()
                 ->keys()->take(4)->map(fn ($a) => (float) $a)->values();
 
-            $out[$type] = [
+            $out[$key] = [
                 'amounts' => $amounts,
                 'category_id' => $rows->firstWhere('category_id', '!==', null)?->category_id,
             ];
@@ -161,14 +161,14 @@ class TransactionController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'type' => ['required', 'in:token,masuk,keluar,pindah'],
+            'type' => ['required', 'in:token,income,expense,transfer'],
             'need_id' => ['required_if:type,token', 'nullable', 'integer'],
             'tokens' => ['required_if:type,token', 'nullable', 'integer', 'min:1', 'max:100000'],
             'paid' => ['required_if:type,token', 'nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
             'amount' => ['required_unless:type,token', 'nullable', 'numeric', 'gt:0', 'max:9999999999999.99'],
             'category_id' => ['nullable', 'integer'],
-            'from_pocket_id' => ['required_if:type,pindah', 'nullable', 'integer'],
-            'to_pocket_id' => ['required_if:type,pindah', 'nullable', 'integer', 'different:from_pocket_id'],
+            'from_pocket_id' => ['required_if:type,transfer', 'nullable', 'integer'],
+            'to_pocket_id' => ['required_if:type,transfer', 'nullable', 'integer', 'different:from_pocket_id'],
             'note' => ['nullable', 'string', 'max:200'],
             'occurred_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'sources' => ['nullable', 'array', 'max:20'],
@@ -219,24 +219,24 @@ class TransactionController extends Controller
         $amount = round((float) $data['amount'], 2);
         $calc['amount'] = $amount;
         $calc['paid'] = $amount;
-        $bill = $type === 'keluar' && ! empty($data['need_id']);
+        $bill = $type === 'expense' && ! empty($data['need_id']);
         if (! $bill) {
             $calc['category'] = $this->category($user, $type, $data['category_id'] ?? null, $calc['note']);
         }
 
-        if ($type === 'keluar') {
+        if ($type === 'expense') {
             if (! empty($data['need_id'])) {
-                $need = $user->needs()->where('type', 'tetap')->where('pay_method', 'langsung')->whereNull('archived_at')->find($data['need_id'])
+                $need = $user->needs()->where('type', 'fixed')->where('pay_method', 'direct')->whereNull('archived_at')->find($data['need_id'])
                     ?? throw ValidationException::withMessages(['need_id' => 'Biaya tetap tidak ditemukan.']);
                 $calc['need'] = $need;
                 $calc['category'] = $user->categories()->find($need->category_id);
             }
-            $utama = $user->pockets()->where('kind', 'utama')->firstOrFail();
+            $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
             $calc['pocket'] = $utama;
             $calc['from_utama'] = min($amount, max(0.0, PocketBalance::of($user->id, $utama->id)));
             $calc['shortfall'] = round($amount - $calc['from_utama'], 2);
-        } elseif ($type === 'masuk') {
-            $calc['pocket'] = $user->pockets()->where('kind', 'utama')->firstOrFail();
+        } elseif ($type === 'income') {
+            $calc['pocket'] = $user->pockets()->where('kind', 'main')->firstOrFail();
         } else {
             $from = $user->pockets()->whereNull('archived_at')->find($data['from_pocket_id'])
                 ?? throw ValidationException::withMessages(['from_pocket_id' => 'Kantong asal tidak ditemukan.']);
@@ -273,7 +273,7 @@ class TransactionController extends Controller
 
     private function title(array $c): string
     {
-        if ($c['type'] === 'keluar' && $c['need']) {
+        if ($c['type'] === 'expense' && $c['need']) {
             return $c['need']->name;
         }
         if ($c['type'] === 'token') {
@@ -302,8 +302,8 @@ class TransactionController extends Controller
             'plan' => $plan['plan'],
             'uncovered' => $fmt($plan['uncovered']),
             'options' => $plan['options'],
-            'borrows' => collect($plan['plan'])->contains(fn ($r) => $r['kind'] === 'tabungan'),
-            'loan_total' => $fmt(collect($plan['plan'])->where('kind', 'tabungan')->sum(fn ($r) => (float) $r['amount'])),
+            'borrows' => collect($plan['plan'])->contains(fn ($r) => $r['kind'] === 'savings'),
+            'loan_total' => $fmt(collect($plan['plan'])->where('kind', 'savings')->sum(fn ($r) => (float) $r['amount'])),
         ];
     }
 
@@ -318,7 +318,7 @@ class TransactionController extends Controller
             throw ValidationException::withMessages(['sources' => 'Kekurangan Rp '.number_format($shortfall, 0, ',', '.').' perlu ditutup dari kantong lain.']);
         }
 
-        $allowed = $c['include_utama'] ? ['tekor', 'sisa', 'utama', 'tabungan'] : ['tekor', 'sisa', 'tabungan'];
+        $allowed = $c['include_utama'] ? ['shortfall', 'leftover', 'main', 'savings'] : ['shortfall', 'leftover', 'savings'];
         $rows = [];
         $sum = 0.0;
         foreach ($given as $s) {
@@ -328,7 +328,7 @@ class TransactionController extends Controller
             }
             $amount = round((float) $s['amount'], 2);
             $balance = PocketBalance::of($user->id, $pocket->id);
-            if ($pocket->kind !== 'tabungan' && $amount > $balance + 0.005) {
+            if ($pocket->kind !== 'savings' && $amount > $balance + 0.005) {
                 throw ValidationException::withMessages(['sources' => 'Saldo '.$pocket->name.' tidak cukup.']);
             }
             $rows[] = ['pocket' => $pocket, 'amount' => $amount, 'balance' => $balance];
@@ -387,16 +387,16 @@ class TransactionController extends Controller
                         'reason' => 'Pakai token', 'reason_detail' => $tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
                 }
                 if ($c['change'] > 0) {
-                    $sisa = $user->pockets()->where('kind', 'sisa')->firstOrFail();
+                    $sisa = $user->pockets()->where('kind', 'leftover')->firstOrFail();
                     $log(['event' => 'kembalian', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $sisa->id, 'amount' => $c['change'],
                         'reason' => 'Kembalian', 'reason_detail' => $tx->title, 'reference' => $c['need']->name]);
                 }
                 break;
-            case 'masuk':
+            case 'income':
                 $log(['event' => 'masuk', 'from_pocket_id' => null, 'to_pocket_id' => $c['pocket']->id, 'amount' => $c['amount'],
                     ...$this->reason($c), 'reference' => $c['category']->name]);
                 break;
-            case 'keluar':
+            case 'expense':
                 if ($c['from_utama'] > 0) {
                     $log(['event' => 'keluar', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $c['from_utama'],
                         ...$this->reason($c), 'reference' => $c['category']->name]);
@@ -413,10 +413,10 @@ class TransactionController extends Controller
             if ($c['extra_tokens'] > 0) {
                 $extra += ['token_tambahan' => $c['extra_tokens'], 'bukan_dari_jatah' => true];
             }
-            if ($pocket->kind === 'tabungan') {
+            if ($pocket->kind === 'savings') {
                 $extra += ['pinjaman' => true, 'minus' => $s['balance'] - $s['amount'] < 0];
             }
-            if ($pocket->kind === 'sisa') {
+            if ($pocket->kind === 'leftover') {
                 $extra += ['talangan' => true];
             }
             $log(['event' => 'tutup_kekurangan', 'from_pocket_id' => $pocket->id, 'to_pocket_id' => null, 'amount' => $s['amount'],
@@ -429,11 +429,11 @@ class TransactionController extends Controller
     /** Uang yang akan keluar dari Dompet Utama; pembayaran tagihan itu sendiri tidak memicu reminder. */
     private function utamaReduction(array $c, array $sources): float
     {
-        $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'utama')->sum('amount');
+        $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'main')->sum('amount');
         return match ($c['type']) {
             'token' => (float) $fromSources,
-            'keluar' => $c['need'] ? 0.0 : (float) $c['from_utama'],
-            'pindah' => $c['from']->kind === 'utama' ? (float) $c['amount'] : 0.0,
+            'expense' => $c['need'] ? 0.0 : (float) $c['from_utama'],
+            'transfer' => $c['from']->kind === 'main' ? (float) $c['amount'] : 0.0,
             default => 0.0,
         };
     }
@@ -441,7 +441,7 @@ class TransactionController extends Controller
     private function reason(array $c): array
     {
         $note = $c['note'] ?: null;
-        if ($c['type'] === 'keluar' && $c['need']) {
+        if ($c['type'] === 'expense' && $c['need']) {
             return ['reason' => 'Tagihan '.$c['need']->name, 'reason_detail' => $note];
         }
         $label = $c['category']->system_key === 'other' ? 'Other' : $c['category']->name;

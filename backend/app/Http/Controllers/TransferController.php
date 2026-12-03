@@ -16,9 +16,9 @@ class TransferController extends Controller
 {
     /** Asal => tujuan yang diperbolehkan untuk Pindah di Fase 3 (modul 06). */
     private const ROUTES = [
-        'utama' => ['tabungan'],
-        'tabungan' => ['tabungan'],
-        'sisa' => ['utama', 'tabungan'],
+        'main' => ['savings'],
+        'savings' => ['savings'],
+        'leftover' => ['main', 'savings'],
     ];
 
     public function store(Request $request): JsonResponse
@@ -40,7 +40,7 @@ class TransferController extends Controller
 
         $log = DB::transaction(function () use ($user, $request, $from, $to, $data) {
             $this->assertEnough($user->id, $from, (float) $data['amount']);
-            $flags = BillFund::guard($user, $request, $from->kind === 'utama' ? (float) $data['amount'] : 0.0);
+            $flags = BillFund::guard($user, $request, $from->kind === 'main' ? (float) $data['amount'] : 0.0);
 
             return Ledger::record($user->id, [
                 'event' => 'pindah',
@@ -59,7 +59,7 @@ class TransferController extends Controller
     public function withdraw(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $sisa = $user->pockets()->where('kind', 'sisa')->whereNull('archived_at')->findOrFail($id);
+        $sisa = $user->pockets()->where('kind', 'leftover')->whereNull('archived_at')->findOrFail($id);
         $data = $request->validate([
             'category_id' => ['required', 'integer'],
             'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
@@ -68,7 +68,7 @@ class TransferController extends Controller
 
         $category = $user->categories()->whereNull('archived_at')->findOrFail($data['category_id']);
         $isOther = $category->system_key === 'other';
-        if ($category->kind !== 'keluar' && ! $isOther) {
+        if ($category->kind !== 'expense' && ! $isOther) {
             throw ValidationException::withMessages(['category_id' => 'Pilih kategori Keluar atau Other.']);
         }
         $note = trim((string) ($data['note'] ?? ''));
@@ -102,7 +102,7 @@ class TransferController extends Controller
 
     private function reason(Pocket $from, Pocket $to, ?string $note): array
     {
-        $base = $to->kind === 'tabungan' && $from->kind === 'utama'
+        $base = $to->kind === 'savings' && $from->kind === 'main'
             ? 'Nabung ke '.$to->name
             : 'Pindah '.$from->name.' ke '.$to->name;
         $note = trim((string) $note);

@@ -6,7 +6,7 @@ import { ErrorState, Group, HourPicker, PageTitle, PresetChips, Segmented, Selec
 import { SettingsSkeleton } from './Skeletons'
 
 const modes: { id: NotifMode; label: string }[] = [
-  { id: 'mati', label: 'Mati' },
+  { id: 'off', label: 'Mati' },
   { id: 'app', label: 'Di app' },
   { id: 'email', label: 'App + email' },
 ]
@@ -44,7 +44,7 @@ export default function NotifikasiPrefsPage() {
                 <strong>{t.label}</strong>
               </span>
               <span className="row-icons" role="img" aria-label={`${modeLabel(t.mode)}${t.important ? ', penting' : ''}${t.custom_mode ? ', diatur sendiri' : ''}`}>
-                {t.mode === 'mati' && <Icon name="close" />}
+                {t.mode === 'off' && <Icon name="close" />}
                 {t.mode === 'email' && <Icon name="mail" />}
                 {t.important && <span className="on"><Icon name="alert" /></span>}
                 {t.custom_mode && <Icon name="pencil" />}

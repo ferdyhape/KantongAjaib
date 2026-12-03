@@ -16,7 +16,7 @@ export default function PocketDetailPage() {
 
   if (pockets.isPending) return <PocketDetailSkeleton />
   if (pockets.isError) return <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
-  const p = pockets.data?.find((x) => x.id === id && x.kind === 'tabungan')
+  const p = pockets.data?.find((x) => x.id === id && x.kind === 'savings')
   if (!p) {
     return (
       <EmptyState icon="bag" title="Pecahan tidak ditemukan" hint="Pecahan ini mungkin sudah diarsipkan atau tautannya keliru.">

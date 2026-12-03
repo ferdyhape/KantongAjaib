@@ -24,7 +24,7 @@ it('menghitung dana tagihan dari perkiraan biaya tetap langsung yang belum dibay
     $res = $this->getJson('/api/bills')->assertOk()->json();
     expect($res['bills'])->toHaveCount(3)->and($res['fund'])->toBe('1500000.00');
 
-    $this->postJson('/api/transactions', ['type' => 'keluar', 'need_id' => $kos, 'amount' => '1450000'])->assertCreated();
+    $this->postJson('/api/transactions', ['type' => 'expense', 'need_id' => $kos, 'amount' => '1450000'])->assertCreated();
     $after = $this->getJson('/api/bills')->json();
     expect($after['fund'])->toBe('0.00')
         ->and(collect($after['bills'])->firstWhere('need_id', $kos)['paid'])->toBeTrue()
@@ -36,7 +36,7 @@ it('menandai tagihan lewat token sebagai dibayar setelah token dipakai dan memba
     $this->actingAs($user);
     fundUtama($user, '2000000.00');
     $net = tagihan('Internet', '10', '300000', 'token');
-    $a = $this->postJson('/api/allotments', ['source' => 'nol'])->json('allotment');
+    $a = $this->postJson('/api/allotments', ['source' => 'blank'])->json('allotment');
     $this->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $net, 'tokens' => 1])->assertOk();
     $this->postJson("/api/allotments/{$a['id']}/approve")->assertOk();
 
@@ -79,7 +79,7 @@ it('memunculkan reminder sebelum saldo Utama di bawah dana tagihan, sekali per h
     $second = $this->postJson('/api/transfers', ['amount' => '100000'] + $move)->assertCreated()->json();
     expect($second['flags']['reminder_tagihan'])->toBeTrue();
 
-    $this->postJson('/api/transactions', ['type' => 'keluar', 'need_id' => $kos, 'amount' => '1200000'])->assertCreated();
+    $this->postJson('/api/transactions', ['type' => 'expense', 'need_id' => $kos, 'amount' => '1200000'])->assertCreated();
 });
 
 it('tidak mengingatkan bila saldo setelah tindakan masih cukup untuk dana tagihan', function () {
@@ -99,11 +99,11 @@ it('mengingatkan saat Other Keluar dan saat persetujuan jatah menembus dana tagi
     tagihan('Kos', '5', '1500000');
     $makan = makeNeed('Makan harian', '20000');
 
-    $a = $this->postJson('/api/allotments', ['source' => 'nol'])->json('allotment');
+    $a = $this->postJson('/api/allotments', ['source' => 'blank'])->json('allotment');
     $this->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $makan, 'tokens' => 5])->assertOk();
     $this->postJson("/api/allotments/{$a['id']}/approve")->assertStatus(409);
 
-    $other = ['type' => 'keluar', 'amount' => '600000', 'note' => 'Hadiah'];
+    $other = ['type' => 'expense', 'amount' => '600000', 'note' => 'Hadiah'];
     $this->postJson('/api/transactions', $other)->assertStatus(409);
     $this->postJson('/api/transactions', $other + ['confirm_bill_reminder' => true])->assertCreated();
 });

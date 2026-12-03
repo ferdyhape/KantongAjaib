@@ -57,7 +57,7 @@ it('meminta persetujuan bila ada tagihan token belum dibayar dan menandainya di 
     $this->actingAs($user);
     jatahSiap($user);
     $cat = collect($this->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'];
-    $this->postJson('/api/needs', ['name' => 'Internet', 'category_id' => $cat, 'token_value' => '300000', 'type' => 'tetap', 'pay_method' => 'token', 'due_day' => 10])->assertCreated();
+    $this->postJson('/api/needs', ['name' => 'Internet', 'category_id' => $cat, 'token_value' => '300000', 'type' => 'fixed', 'pay_method' => 'token', 'due_day' => 10])->assertCreated();
 
     Carbon::setTestNow('2027-02-02 09:00:00');
     $this->postJson('/api/period/close', [])->assertStatus(422)->assertJsonValidationErrors('accept_unpaid');

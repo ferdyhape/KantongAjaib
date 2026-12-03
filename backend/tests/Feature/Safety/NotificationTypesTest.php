@@ -28,7 +28,7 @@ function userWithDefaults(): array
     $user = User::factory()->create();
     AkunDefaults::ensure($user);
 
-    return [$user, $user->pockets()->where('kind', 'utama')->first(), $user->pockets()->where('kind', 'sisa')->first()];
+    return [$user, $user->pockets()->where('kind', 'main')->first(), $user->pockets()->where('kind', 'leftover')->first()];
 }
 
 function logIn(User $user, Pocket $to, string $amount, string $event = 'masuk', ?Pocket $from = null): void
@@ -97,7 +97,7 @@ it('menandai Dompet Utama rendah bila di bawah 10 persen perkiraan gaji', functi
 it('memberi tahu pinjaman belum lunas saat kantong tabungan bersaldo minus', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
     [$user, $utama] = userWithDefaults();
-    $tabungan = $user->pockets()->save(new Pocket(['kind' => 'tabungan', 'name' => 'Dana Uji']));
+    $tabungan = $user->pockets()->save(new Pocket(['kind' => 'savings', 'name' => 'Dana Uji']));
     expect(evaluatedTypes($user))->not->toContain('pinjaman_belum_lunas');
 
     Ledger::record($user->id, ['reason' => 'uji', 'event' => 'pindah', 'from_pocket_id' => $tabungan->id, 'to_pocket_id' => $utama->id, 'amount' => '75000']);
@@ -131,8 +131,8 @@ it('memberi tahu Kantong Tekor menipis dan habis dengan jenis tersendiri', funct
     $this->actingAs($user);
     [$utama] = fundUtama($user, '1000000.00');
     $cat = collect($this->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'];
-    $need = $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'fleksibel', 'is_tekor' => true])->assertCreated()->json('id');
-    $a = $this->postJson('/api/allotments', ['source' => 'nol'])->json('allotment');
+    $need = $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'flexible', 'is_tekor' => true])->assertCreated()->json('id');
+    $a = $this->postJson('/api/allotments', ['source' => 'blank'])->json('allotment');
     $this->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $need, 'tokens' => 10])->assertOk();
     $this->postJson("/api/allotments/{$a['id']}/approve")->assertOk();
     $pocket = needPocket($need);

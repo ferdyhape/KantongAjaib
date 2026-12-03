@@ -33,17 +33,17 @@ export default function Beranda() {
   const lateTop = bills?.bills?.filter((b) => !b.paid && b.days_left < 0).sort((a, b) => a.days_left - b.days_left)[0]
   const [lateHidden, setLateHidden] = useState(() => sessionStorage.getItem('late-bills-hidden') === '1')
   const total = pockets.reduce((s, p) => s + Number(p.balance), 0)
-  const direct = new Set(needs.filter((n) => n.pay_method === 'langsung').map((n) => n.name))
+  const direct = new Set(needs.filter((n) => n.pay_method === 'direct').map((n) => n.name))
   const live = pockets.filter((p) => !p.archived)
   const sum = (list: Pocket[]) => list.reduce((s, p) => s + Number(p.balance), 0)
   const ofKind = (k: Pocket['kind']) => live.filter((p) => p.kind === k && !(k === 'token' && direct.has(p.name)))
   const tokens = ofKind('token')
-  const savings = ofKind('tabungan')
+  const savings = ofKind('savings')
   const kantong = [
-    { to: '/kantong/utama', title: 'Dompet Utama', note: groups.utama.note, icon: groups.utama.icon, amount: sum(ofKind('utama')), show: true },
+    { to: '/kantong/main', title: 'Dompet Utama', note: groups.main.note, icon: groups.main.icon, amount: sum(ofKind('main')), show: true },
     { to: '/kantong/token', title: 'Kantong Token', note: `${tokens.length} kebutuhan`, icon: groups.token.icon, amount: sum(tokens), show: true },
-    { to: '/kantong/sisa', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.sisa.icon, amount: sum(ofKind('sisa')), show: ofKind('sisa').length > 0 },
-    { to: ofKind('tekor').length ? '/kantong/tekor' : '/kebutuhan', title: 'Kantong Tekor', note: ofKind('tekor').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.tekor.icon, amount: sum(ofKind('tekor')), show: true },
+    { to: '/kantong/leftover', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.leftover.icon, amount: sum(ofKind('leftover')), show: ofKind('leftover').length > 0 },
+    { to: ofKind('shortfall').length ? '/kantong/shortfall' : '/kebutuhan', title: 'Kantong Tekor', note: ofKind('shortfall').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.shortfall.icon, amount: sum(ofKind('shortfall')), show: true },
     { to: '/tabungan', title: 'Kantong Tabungan', note: `${savings.length} tabungan`, icon: 'bag' as const, amount: sum(savings), show: true },
   ].filter((g) => g.show)
   return (

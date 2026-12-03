@@ -25,7 +25,10 @@ import { rp } from './money'
 import { useToast } from './Toast'
 import { recentNeed, TXN_KEYS } from './QuickToken'
 
-type Kind = 'token' | 'masuk' | 'keluar' | 'pindah'
+// Kunci respons /transactions/hints tetap memakai istilah lama.
+const HINT_KEY = { expense: 'keluar', income: 'masuk' } as const
+
+type Kind = 'token' | 'income' | 'expense' | 'transfer'
 export type CatatPreset = { needId?: number; kind?: Kind; tokens?: number; categoryId?: number; amount?: string; note?: string }
 
 const today = () => new Date().toLocaleDateString('sv-SE')
@@ -66,10 +69,10 @@ function CloseShortfall({
     Object.fromEntries(preview.plan.map((r) => [r.pocket_id, String(Number(r.amount))])),
   )
 
-  const rows = preview.options.filter((o) => o.kind !== 'tabungan' ? Number(o.available) > 0 : true)
+  const rows = preview.options.filter((o) => o.kind !== 'savings' ? Number(o.available) > 0 : true)
   const sum = rows.reduce((s, r) => s + (Number(amounts[r.pocket_id]) || 0), 0)
   const borrowed = rows
-    .filter((r) => r.kind === 'tabungan')
+    .filter((r) => r.kind === 'savings')
     .reduce((s, r) => s + Math.max(0, (Number(amounts[r.pocket_id]) || 0) - Math.max(0, Number(r.available))), 0)
   const exact = Math.abs(sum - shortfall) < 0.005
 
@@ -94,7 +97,7 @@ function CloseShortfall({
           key={r.pocket_id}
           label={r.name}
           prefix="Rp"
-          maxAmount={r.kind === 'tabungan' ? undefined : Math.max(0, Number(r.available))}
+          maxAmount={r.kind === 'savings' ? undefined : Math.max(0, Number(r.available))}
           fill={Number(r.available) > 0 ? { label: 'Semua saldo', value: Number(r.available) } : undefined}
           value={amounts[r.pocket_id] ?? ''}
           onChange={(e) => setAmounts({ ...amounts, [r.pocket_id]: e.target.value })}
@@ -142,9 +145,9 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
   const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const hints = useQuery({ queryKey: ['txn-hints'], queryFn: fetchTxnHints })
-  const directBill = bill?.pay_method === 'langsung'
+  const directBill = bill?.pay_method === 'direct'
 
-  const [kind, setKind] = useState<Kind>(directBill ? 'keluar' : (preset?.kind ?? 'token'))
+  const [kind, setKind] = useState<Kind>(directBill ? 'expense' : (preset?.kind ?? 'token'))
   const [needId, setNeedId] = useState(bill ? String(bill.need_id) : preset?.needId ? String(preset.needId) : '')
   const [tokens, setTokens] = useState(preset?.tokens ? String(preset.tokens) : '1')
   const [paid, setPaid] = useState<string | null>(null)
@@ -162,10 +165,10 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
   // Other (kind kosong) boleh dipakai di Masuk maupun Keluar; teksnya wajib.
   const catChoices = (cats.data ?? []).filter((c) => !c.archived && (c.kind === kind || c.kind === null))
   // Kategori bawaan = yang terakhir dipakai untuk jenis ini, selama masih aktif dan cocok (S16).
-  const lastCat = kind === 'keluar' || kind === 'masuk' ? hints.data?.[kind].category_id : null
+  const lastCat = kind === 'expense' || kind === 'income' ? hints.data?.[HINT_KEY[kind]].category_id : null
   const categoryId = pickedCat ?? (lastCat && catChoices.some((c) => c.id === lastCat && c.kind !== null) ? String(lastCat) : '')
   const chosenCat = catChoices.find((c) => String(c.id) === categoryId)
-  const isOther = !directBill && (kind === 'masuk' || kind === 'keluar') && (!categoryId || chosenCat?.kind === null)
+  const isOther = !directBill && (kind === 'income' || kind === 'expense') && (!categoryId || chosenCat?.kind === null)
 
   const toast = useToast()
   const refresh = () => {
@@ -183,8 +186,8 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
   const body = (): NewTxn => {
     const common = { note: note.trim() || undefined, occurred_on: date || undefined }
     if (kind === 'token') return { type: 'token', need_id: need?.id, tokens: Number(tokens), paid: paidValue || '0', ...common }
-    if (directBill) return { type: 'keluar', need_id: bill?.need_id, amount, ...common }
-    return { type: kind === 'pindah' ? 'keluar' : kind, amount, category_id: categoryId ? Number(categoryId) : undefined, ...common }
+    if (directBill) return { type: 'expense', need_id: bill?.need_id, amount, ...common }
+    return { type: kind === 'transfer' ? 'expense' : kind, amount, category_id: categoryId ? Number(categoryId) : undefined, ...common }
   }
 
   const save = useReminderGate((b: NewTxn, confirm) => createTransaction({ ...b, confirm_bill_reminder: confirm }), done)
@@ -236,9 +239,9 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
       value={kind}
       options={[
         { id: 'token', label: 'Token' },
-        { id: 'keluar', label: 'Keluar' },
-        { id: 'masuk', label: 'Masuk' },
-        { id: 'pindah', label: 'Pindah' },
+        { id: 'expense', label: 'Keluar' },
+        { id: 'income', label: 'Masuk' },
+        { id: 'transfer', label: 'Pindah' },
       ]}
       onChange={(k) => {
         setKind(k)
@@ -247,7 +250,7 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
     />
   )
 
-  if (kind === 'pindah') {
+  if (kind === 'transfer') {
     return (
       <Sheet title="Catat transaksi" onClose={onClose}>
         <div className="sheet-form">
@@ -309,9 +312,9 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
               ))}
             </SelectField>
             <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
-            {(hints.data?.[kind as 'keluar' | 'masuk']?.amounts ?? []).length > 0 && (
+            {(hints.data?.[HINT_KEY[kind as 'expense' | 'income']]?.amounts ?? []).length > 0 && (
               <div className="quick-amt" role="group" aria-label="Nominal sebelumnya">
-                {hints.data![kind as 'keluar' | 'masuk'].amounts.map((a) => (
+                {hints.data![HINT_KEY[kind as 'expense' | 'income']].amounts.map((a) => (
                   <button key={a} type="button" className="chip-btn" onClick={() => setAmount(String(a))}>{rp(a)}</button>
                 ))}
               </div>

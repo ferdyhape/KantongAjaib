@@ -43,7 +43,7 @@ it('menghormati pengaturan mati per jenis dan per grup', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
     tagihan('Kos', '20', '1500000');
-    $this->putJson('/api/notification-prefs', ['groups' => ['biaya_tetap' => ['mode' => 'mati']]])->assertOk();
+    $this->putJson('/api/notification-prefs', ['groups' => ['biaya_tetap' => ['mode' => 'off']]])->assertOk();
 
     NotificationEngine::evaluate($user->fresh());
     expect(Notification::where('type_key', 'jatuh_tempo')->count())->toBe(0);

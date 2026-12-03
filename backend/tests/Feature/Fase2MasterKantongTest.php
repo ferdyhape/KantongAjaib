@@ -16,7 +16,7 @@ it('menyemai kategori dan dua kantong bawaan sekali saja', function () {
     expect($cats)->toHaveCount(11);
     $this->getJson('/api/categories');
     $pockets = $this->getJson('/api/pockets')->assertOk()->json();
-    expect(collect($pockets)->pluck('kind')->all())->toBe(['utama', 'sisa']);
+    expect(collect($pockets)->pluck('kind')->all())->toBe(['main', 'leftover']);
     expect($this->getJson('/api/categories')->json())->toHaveCount(11);
 });
 
@@ -27,14 +27,14 @@ it('membuat kebutuhan beserta kantongnya dan memvalidasi aturan tetap/fleksibel'
     $this->postJson('/api/needs', needPayload(['category_id' => $cat]))->assertCreated();
     expect(Pocket::where('kind', 'token')->count())->toBe(1);
 
-    $this->postJson('/api/needs', needPayload(['category_id' => $cat, 'name' => 'Makan', 'type' => 'fleksibel']))
+    $this->postJson('/api/needs', needPayload(['category_id' => $cat, 'name' => 'Makan', 'type' => 'flexible']))
         ->assertUnprocessable();
     $this->postJson('/api/needs', needPayload(['category_id' => $cat, 'name' => 'X', 'pay_method' => 'token', 'estimate' => '1000']))
         ->assertUnprocessable();
     $this->postJson('/api/needs', needPayload(['category_id' => $cat]))->assertUnprocessable();
-    $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'fleksibel', 'is_tekor' => true])
+    $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'flexible', 'is_tekor' => true])
         ->assertCreated();
-    expect(Pocket::where('kind', 'tekor')->count())->toBe(1);
+    expect(Pocket::where('kind', 'shortfall')->count())->toBe(1);
 });
 
 it('mengarsipkan kebutuhan dan kategori aturan tidak boleh diarsipkan', function () {
@@ -63,8 +63,8 @@ it('menghitung saldo dari log dan log tidak bisa diubah atau dihapus', function 
     $user = User::factory()->create();
     $this->actingAs($user);
     $pockets = collect($this->getJson('/api/pockets')->json());
-    $utama = $pockets->firstWhere('kind', 'utama')['id'];
-    $sisa = $pockets->firstWhere('kind', 'sisa')['id'];
+    $utama = $pockets->firstWhere('kind', 'main')['id'];
+    $sisa = $pockets->firstWhere('kind', 'leftover')['id'];
 
     DB::table('pocket_logs')->insert([
         ['user_id' => $user->id, 'event' => 'saldo_awal', 'from_pocket_id' => null, 'to_pocket_id' => $utama, 'reason' => 'uji', 'amount' => '100000.00', 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now()],
@@ -72,8 +72,8 @@ it('menghitung saldo dari log dan log tidak bisa diubah atau dihapus', function 
     ]);
 
     $after = collect($this->getJson('/api/pockets')->json());
-    expect($after->firstWhere('kind', 'utama')['balance'])->toBe('70000.00');
-    expect($after->firstWhere('kind', 'sisa')['balance'])->toBe('30000.00');
+    expect($after->firstWhere('kind', 'main')['balance'])->toBe('70000.00');
+    expect($after->firstWhere('kind', 'leftover')['balance'])->toBe('30000.00');
     expect($this->getJson('/api/log?event=pindah')->json('data'))->toHaveCount(1);
 
     expect(fn () => DB::table('pocket_logs')->update(['reason' => 'uji', 'amount' => '1.00']))->toThrow(Exception::class);

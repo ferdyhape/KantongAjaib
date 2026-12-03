@@ -70,9 +70,9 @@ class NotificationController extends Controller
         $uid = $request->user()->id;
         $data = $request->validate([
             'groups' => ['sometimes', 'array'],
-            'groups.*.mode' => ['required', Rule::in(['mati', 'app', 'email'])],
+            'groups.*.mode' => ['required', Rule::in(['off', 'app', 'email'])],
             'types' => ['sometimes', 'array'],
-            'types.*.mode' => ['nullable', Rule::in(['mati', 'app', 'email'])],
+            'types.*.mode' => ['nullable', Rule::in(['off', 'app', 'email'])],
             'types.*.important' => ['nullable', 'boolean'],
             'types.*.send_hour' => ['nullable', 'integer', 'between:0,23'],
             'types.*.percent' => ['nullable', 'integer', 'between:1,100'],

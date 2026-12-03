@@ -6,7 +6,7 @@ import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
 import { PocketLogSection } from './LogList'
 import { KantongListSkeleton } from './Skeletons'
-import { groups } from './kantongGroups'
+import { groups, normalizeKind } from './kantongGroups'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { EmptyState, ErrorState, PageTitle, TextField } from './ui'
@@ -16,7 +16,8 @@ const PAGE = 20
 type Kind = keyof typeof groups
 
 export default function KantongPage() {
-  const { kind = '' } = useParams()
+  const { kind: rawKind = '' } = useParams()
+  const kind = normalizeKind(rawKind)
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds, enabled: kind === 'token' })
   const [search, setSearch] = useState('')
@@ -24,7 +25,7 @@ export default function KantongPage() {
 
   if (!(kind in groups)) return <Navigate to="/" replace />
   const group = groups[kind as Kind]
-  const direct = new Set((needs.data ?? []).filter((n) => n.pay_method === 'langsung').map((n) => n.name))
+  const direct = new Set((needs.data ?? []).filter((n) => n.pay_method === 'direct').map((n) => n.name))
   const needBy = new Map((needs.data ?? []).map((n) => [n.name, n]))
   const needId = new Map((needs.data ?? []).map((n) => [n.name, n.id]))
   const list = (pockets.data ?? []).filter((p) => p.kind === kind && !p.archived && !direct.has(p.name))
@@ -57,17 +58,17 @@ export default function KantongPage() {
         <div className="acts">
           {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
           {kind === 'token' && <Link to="/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
-          {(kind === 'utama' || kind === 'sisa') && <Link to={`/tabungan?pindah=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>Pindah</Link>}
-          {kind === 'sisa' && <Link to="/tabungan?tarik=1" className="act"><i><Icon name="coin" /></i>Tarik</Link>}
+          {(kind === 'main' || kind === 'leftover') && <Link to={`/tabungan?pindah=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+          {kind === 'leftover' && <Link to="/tabungan?tarik=1" className="act"><i><Icon name="coin" /></i>Tarik</Link>}
           {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
         </div>
       </section>
 
-      {(kind === 'utama' || kind === 'sisa') && !pockets.isError && (
+      {(kind === 'main' || kind === 'leftover') && !pockets.isError && (
         <PocketLogSection pocketId={(pockets.data ?? []).find((p) => p.kind === kind)?.id} title="Mutasi terakhir" />
       )}
 
-      {kind === 'tekor' && !pockets.isError && <PocketLogSection kind="tekor" />}
+      {kind === 'shortfall' && !pockets.isError && <PocketLogSection kind="shortfall" />}
 
       {kind === 'token' && list.length > 6 && (
         <TextField label="Cari kebutuhan" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />

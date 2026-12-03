@@ -100,7 +100,7 @@ export default function Shell() {
           <Icon name="wallet" />
           <span>Jatah</span>
         </NavLink>
-        <button type="button" className="fab" onClick={() => setCatat(/^\/tabungan(\/|$)/.test(pathname) ? { kind: 'pindah' } : /^\/(kebutuhan|kantong\/token)(\/|$)/.test(pathname) ? { kind: 'token' } : {})} aria-label="Catat transaksi" title="Catat transaksi">
+        <button type="button" className="fab" onClick={() => setCatat(/^\/tabungan(\/|$)/.test(pathname) ? { kind: 'transfer' } : /^\/(kebutuhan|kantong\/token)(\/|$)/.test(pathname) ? { kind: 'token' } : {})} aria-label="Catat transaksi" title="Catat transaksi">
           <Icon name="plus" />
         </button>
         <NavLink to="/kebutuhan">

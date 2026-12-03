@@ -20,8 +20,8 @@ it('pengaturan grup pengguna mengalahkan bawaan jenis, dan pengaturan jenis meng
 
     expect(NotificationEngine::config($user->fresh())[$type->key]['mode'])->toBe('email');
 
-    $this->putJson('/api/notification-prefs', ['groups' => [$type->group_key => ['mode' => 'mati']]])->assertOk();
-    expect(NotificationEngine::config($user->fresh())[$type->key]['mode'])->toBe('mati');
+    $this->putJson('/api/notification-prefs', ['groups' => [$type->group_key => ['mode' => 'off']]])->assertOk();
+    expect(NotificationEngine::config($user->fresh())[$type->key]['mode'])->toBe('off');
 
     $this->putJson('/api/notification-prefs', ['types' => [$type->key => ['mode' => 'app']]])->assertOk();
     expect(NotificationEngine::config($user->fresh())[$type->key]['mode'])->toBe('app');
@@ -66,14 +66,14 @@ it('tujuh kategori bawaan punya system_key tetapi tetap boleh diubah dan diarsip
 
     $food = Category::where('user_id', $user->id)->where('system_key', 'food')->first();
     expect($food->locked)->toBeFalse();
-    $this->actingAs($user)->putJson('/api/categories/'.$food->id, ['name' => 'Makanan', 'kind' => 'keluar'])->assertOk();
+    $this->actingAs($user)->putJson('/api/categories/'.$food->id, ['name' => 'Makanan', 'kind' => 'expense'])->assertOk();
     $this->postJson('/api/categories/'.$food->id.'/archive')->assertSuccessful();
 });
 
 it('migrasi backfill memberi key pada kategori lama dan bisa dibalik', function () {
     $user = User::factory()->create();
     AkunDefaults::ensure($user);
-    DB::table('categories')->whereIn('system_key', AkunDefaults::DEFAULT_KEYS)->update(['system_key' => null]);
+    DB::table('categories')->whereIn('system_key', AkunDefaults::DEFAULT_KEYS)->update(['system_key' => null, 'kind' => 'keluar']);
 
     $migration = require base_path('database/migrations/2026_12_04_090000_add_system_keys_to_default_categories.php');
     $migration->up();

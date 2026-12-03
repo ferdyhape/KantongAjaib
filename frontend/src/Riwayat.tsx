@@ -12,9 +12,9 @@ import { tone, tokPalet } from './theme'
 
 const look: Record<Txn['type'], { icon: IconName; color: string; sign: -1 | 1 }> = {
   token: { icon: 'tag', color: 'var(--accent)', sign: -1 },
-  keluar: { icon: 'up', color: 'var(--bad)', sign: -1 },
-  masuk: { icon: 'coin', color: 'var(--good)', sign: 1 },
-  pindah: { icon: 'swap', color: 'var(--accent)', sign: -1 },
+  expense: { icon: 'up', color: 'var(--bad)', sign: -1 },
+  income: { icon: 'coin', color: 'var(--good)', sign: 1 },
+  transfer: { icon: 'swap', color: 'var(--accent)', sign: -1 },
 }
 
 const dayHead = (d: string) => {

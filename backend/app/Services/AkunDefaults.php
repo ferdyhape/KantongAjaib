@@ -13,17 +13,17 @@ class AkunDefaults
     public const DEFAULT_KEYS = ['food', 'transport', 'rent', 'bills', 'shopping', 'entertainment', 'health'];
 
     private const CATEGORIES = [
-        ['Gaji', 'masuk', 'gaji', false],
-        ['Saldo Awal', 'masuk', 'saldo_awal', true],
-        ['Nabung', 'pindah', 'nabung', false],
+        ['Gaji', 'income', 'salary', false],
+        ['Saldo Awal', 'income', 'opening_balance', true],
+        ['Nabung', 'transfer', 'savings_deposit', false],
         ['Other', null, 'other', false],
-        ['Makan', 'keluar', 'food', false],
-        ['Transport', 'keluar', 'transport', false],
-        ['Sewa', 'keluar', 'rent', false],
-        ['Tagihan', 'keluar', 'bills', false],
-        ['Beli', 'keluar', 'shopping', false],
-        ['Hiburan', 'keluar', 'entertainment', false],
-        ['Kesehatan', 'keluar', 'health', false],
+        ['Makan', 'expense', 'food', false],
+        ['Transport', 'expense', 'transport', false],
+        ['Sewa', 'expense', 'rent', false],
+        ['Tagihan', 'expense', 'bills', false],
+        ['Beli', 'expense', 'shopping', false],
+        ['Hiburan', 'expense', 'entertainment', false],
+        ['Kesehatan', 'expense', 'health', false],
     ];
 
     public static function ensure(User $user): void
@@ -39,7 +39,7 @@ class AkunDefaults
             $user->categories()->save($category);
         }
 
-        $user->pockets()->save(new Pocket(['kind' => 'utama', 'name' => 'Dompet Utama']));
-        $user->pockets()->save(new Pocket(['kind' => 'sisa', 'name' => 'Kantong Sisa']));
+        $user->pockets()->save(new Pocket(['kind' => 'main', 'name' => 'Dompet Utama']));
+        $user->pockets()->save(new Pocket(['kind' => 'leftover', 'name' => 'Kantong Sisa']));
     }
 }

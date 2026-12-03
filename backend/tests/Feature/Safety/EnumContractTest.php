@@ -10,17 +10,17 @@ use Illuminate\Support\Carbon;
  * Saat rombak R3, ubah daftar di sini bersama kode: uji gagal bila ada lapisan yang tertinggal.
  */
 const ENUM_CONTRACT = [
-    'pocket_kind' => ['utama', 'token', 'tekor', 'sisa', 'tabungan'],
-    'need_type' => ['tetap', 'fleksibel'],
-    'pay_method' => ['langsung', 'token'],
+    'pocket_kind' => ['main', 'token', 'shortfall', 'leftover', 'savings'],
+    'need_type' => ['fixed', 'flexible'],
+    'pay_method' => ['direct', 'token'],
     'freq_unit' => ['hari', 'minggu', 'bulan'],
-    'allotment_source' => ['nol', 'salin', 'template'],
-    'transaction_type' => ['token', 'masuk', 'keluar', 'pindah'],
+    'allotment_source' => ['blank', 'copy', 'template'],
+    'transaction_type' => ['token', 'income', 'expense', 'transfer'],
     'log_event' => ['jatah', 'pindah', 'keluar', 'masuk', 'pakai_token', 'kembalian', 'pembalik', 'pengembalian', 'tutup_kekurangan'],
     // Tidak ditulis kode saat ini, tetapi mungkin ada di data lama dan punya label di LogList.tsx (D2).
     'log_event_legacy' => ['saldo_awal'],
     'verdict' => ['hemat', 'boros', 'seimbang'],
-    'notif_mode' => ['mati', 'app', 'email'],
+    'notif_mode' => ['off', 'app', 'email'],
 ];
 
 function apiTs(): string

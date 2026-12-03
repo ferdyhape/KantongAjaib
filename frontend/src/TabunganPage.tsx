@@ -28,9 +28,9 @@ import { TabunganSkeleton } from './Skeletons'
 function destinations(from: Pocket | undefined, pockets: Pocket[]) {
   if (!from) return []
   const usable = pockets.filter((p) => !p.archived && p.id !== from.id)
-  if (from.kind === 'utama') return usable.filter((p) => p.kind === 'tabungan')
-  if (from.kind === 'tabungan') return usable.filter((p) => p.kind === 'tabungan')
-  if (from.kind === 'sisa') return usable.filter((p) => p.kind === 'utama' || p.kind === 'tabungan')
+  if (from.kind === 'main') return usable.filter((p) => p.kind === 'savings')
+  if (from.kind === 'savings') return usable.filter((p) => p.kind === 'savings')
+  if (from.kind === 'leftover') return usable.filter((p) => p.kind === 'main' || p.kind === 'savings')
   return []
 }
 
@@ -47,7 +47,7 @@ function fieldErrors(error: unknown) {
 }
 
 export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: Pocket[]; from?: number; onDone: () => void }) {
-  const sources = pockets.filter((p) => !p.archived && ['utama', 'sisa', 'tabungan'].includes(p.kind))
+  const sources = pockets.filter((p) => !p.archived && ['main', 'leftover', 'savings'].includes(p.kind))
   const [fromId, setFromId] = useState(String(initialFrom ?? sources[0]?.id ?? ''))
   const [toPref, setToPref] = useState('')
   const [amount, setAmount] = useState('')
@@ -107,7 +107,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
   })
 
   // Other (kind kosong) dipakai untuk tujuan di luar kategori Keluar; teksnya wajib.
-  const usable = (cats.data ?? []).filter((c) => !c.archived && (c.kind === 'keluar' || c.kind === null))
+  const usable = (cats.data ?? []).filter((c) => !c.archived && (c.kind === 'expense' || c.kind === null))
   const chosen = usable.find((c) => String(c.id) === categoryId)
   const errors = fieldErrors(take.error)
 
@@ -232,9 +232,9 @@ export default function TabunganPage() {
   }, [pockets.data, loans.data, params, setParams])
 
   const all = pockets.data ?? []
-  const sisa = all.find((p) => p.kind === 'sisa')
-  const savings = all.filter((p) => p.kind === 'tabungan' && !p.archived)
-  const archived = all.filter((p) => p.kind === 'tabungan' && p.archived)
+  const sisa = all.find((p) => p.kind === 'leftover')
+  const savings = all.filter((p) => p.kind === 'savings' && !p.archived)
+  const archived = all.filter((p) => p.kind === 'savings' && p.archived)
   const total = savings.reduce((s, p) => s + Number(p.balance), 0)
 
   const row = (p: Pocket, i: number) => {
