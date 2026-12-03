@@ -113,3 +113,65 @@ it('memberi tahu Kantong Sisa menalangi kekurangan dalam 3 hari terakhir', funct
 
     expect(evaluatedTypes($user))->toContain('sisa_menalangi_tekor');
 });
+
+it('memberi tahu token tinggal sedikit lalu habis, dengan tautan ke kebutuhannya', function () {
+    Carbon::setTestNow('2027-01-10 09:00:00');
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [, , $makan] = jatahSiap($user, '1000000.00', 5);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 4, 'paid' => '80000'])->assertCreated();
+
+    expect(evaluatedTypes($user))->toContain('token_sedikit')->not->toContain('token_habis');
+    expect(Notification::where('type_key', 'token_sedikit')->value('link'))->toBe("/kebutuhan/$makan");
+});
+
+it('memberi tahu Kantong Tekor menipis dan habis dengan jenis tersendiri', function () {
+    Carbon::setTestNow('2027-01-10 09:00:00');
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [$utama] = fundUtama($user, '1000000.00');
+    $cat = collect($this->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'];
+    $need = $this->postJson('/api/needs', ['name' => 'Jajan', 'category_id' => $cat, 'token_value' => '10000', 'type' => 'fleksibel', 'is_tekor' => true])->assertCreated()->json('id');
+    $a = $this->postJson('/api/allotments', ['source' => 'nol'])->json('allotment');
+    $this->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $need, 'tokens' => 10])->assertOk();
+    $this->postJson("/api/allotments/{$a['id']}/approve")->assertOk();
+    $pocket = needPocket($need);
+
+    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'keluar', 'from_pocket_id' => $pocket, 'amount' => '85000']);
+    expect(evaluatedTypes($user))->toContain('kantong_tekor_menipis')->not->toContain('kantong_tekor_habis');
+
+    Ledger::record($user->id, ['reason' => 'uji', 'event' => 'keluar', 'from_pocket_id' => $pocket, 'amount' => '15000']);
+    expect(evaluatedTypes($user))->toContain('kantong_tekor_habis');
+});
+
+/** R1/T7: tautan yang tersimpan di notifikasi harus tetap valid sampai R9; daftar ini mencerminkan routes.test.tsx. */
+it('hanya menghasilkan tautan notifikasi dari daftar kontrak rute', function () {
+    Carbon::setTestNow('2027-01-31 09:00:00');
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [, , $makan] = jatahSiap($user, '1000000.00', 5);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 5, 'paid' => '100000'])->assertCreated();
+    tagihan('Kos', '2', '1500000');
+    setSettings($user, ['salary_day' => 31, 'kantong_sisa_threshold' => '1']);
+
+    NotificationEngine::evaluate($user->fresh());
+    $links = Notification::where('user_id', $user->id)->pluck('link')->unique();
+
+    expect($links)->not->toBeEmpty();
+    foreach ($links as $link) {
+        expect($link)->toMatch('#^(/|/\?catat=1|/tabungan\?kembalikan=1|/tagihan\?bayar=\d+|/kebutuhan/\d+|/riwayat/\d+|/kantong/(utama|sisa)|/tutup-bulan|/jatah)$#');
+    }
+});
+
+it('membuat tautan reset kata sandi ke /atur-ulang dengan token dan email', function () {
+    config(['app.frontend_url' => 'https://app.example.test/']);
+    Illuminate\Support\Facades\Notification::fake();
+    $user = User::factory()->create();
+    $this->postJson('/api/forgot-password', ['email' => $user->email])->assertOk();
+
+    Illuminate\Support\Facades\Notification::assertSentTo($user, Illuminate\Auth\Notifications\ResetPassword::class, function ($n) use ($user) {
+        $url = $n->toMail($user)->actionUrl;
+
+        return str_starts_with($url, 'https://app.example.test/atur-ulang?token=') && str_contains($url, 'email='.urlencode($user->email));
+    });
+});

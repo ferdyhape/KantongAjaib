@@ -741,3 +741,11 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 
 - Tambah AuthPages.test.tsx (7), routes.test.tsx (kontrak rute T6; query aksi ?kembalikan/?bayar dipakai lalu dibersihkan halaman), TagihanPage.test.tsx (4). Frontend: 69 lulus, tsc bersih.
 - Belum: T7 (tautan lama), CatatSheet/Jatah/Tabungan/Settings, token_sedikit+tekor backend, CI MySQL, tag baseline.
+
+## 180 — R1: tes T6/T7/T10, job CI, dan perbaikan bug CSV cadangan di MySQL
+
+- Tes baru: tipe notifikasi (token_sedikit, kantong_tekor_*), semua tautan notifikasi, URL reset sandi, `?catat`, shortcut PWA, CatatSheet, Pengaturan, Tabungan/Jatah.
+- Job CI `.github/workflows/tests.yml` (sqlite, mysql 8.0, frontend); belum terverifikasi di GitHub (belum push).
+- **Perubahan non-tes (bug nyata):** di MySQL `Schema::getTableListing()`/`getTables()` mengembalikan tabel semua database di server, sehingga `BackupController::csv` bisa 500. Kini diberi nama database sebagai skema (`BackupController` dan `MigrationTest`).
+- Hasil: backend 100 tes hijau di SQLite dan MySQL lokal; frontend 79 tes hijau, `tsc` bersih.
+- DB dev lokal dicek read-only: event semua sesuai kontrak enum; `saldo_awal` ada di 6 baris (relevan D2). DB produksi belum dicek (tanpa akses).

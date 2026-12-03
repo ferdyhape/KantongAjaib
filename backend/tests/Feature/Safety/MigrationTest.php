@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 function schemaSnapshot(): array
 {
     $snap = [];
-    foreach (Schema::getTables() as $t) {
+    foreach (Schema::getTables(DB::getDriverName() === 'mysql' ? DB::getDatabaseName() : null) as $t) {
         $name = $t['name'];
         if ($name === 'migrations') {
             continue;
@@ -38,6 +39,8 @@ it('memasang kembali trigger append-only setelah migrasi ulang', function () {
     Artisan::call('migrate:reset', ['--force' => true]);
     Artisan::call('migrate', ['--force' => true]);
 
-    $triggers = \DB::select("select name from sqlite_master where type = 'trigger' and tbl_name = 'pocket_logs'");
-    expect(collect($triggers)->pluck('name')->all())->toContain('pocket_logs_no_update', 'pocket_logs_no_delete');
-})->skip(fn () => \DB::getDriverName() !== 'sqlite', 'Trigger MySQL diuji di job CI MySQL.');
+    $triggers = DB::getDriverName() === 'sqlite'
+        ? DB::select("select name from sqlite_master where type = 'trigger' and tbl_name = 'pocket_logs'")
+        : DB::select('select trigger_name as name from information_schema.triggers where event_object_schema = ? and event_object_table = ?', [DB::getDatabaseName(), 'pocket_logs']);
+    expect(collect($triggers)->pluck('name')->map(fn ($n) => strtolower($n))->all())->toContain('pocket_logs_no_update', 'pocket_logs_no_delete');
+});
