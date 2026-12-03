@@ -636,3 +636,11 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Sheet yang isinya sampai menyentuh tepi atas menjadi layar penuh (lebar penuh, sudut siku, `data-full`); sheet pendek tetap bulat menempel bawah.
 - Pesan validasi input tanpa ikon, hanya teks merah (FieldShell dan Stepper).
 - Verifikasi: tsc bersih; tampilan dicek di browser dengan keyboard tiruan.
+
+
+## #167 - Tahap 4: S18 kalkulator, S19 tempel nominal
+
+- Modul `nominal.ts` (`evalExpr`, `parseNominal`, dengan tes). Kolom Rp menerima ekspresi (`+ - * / x`, `k`/`rb`/`jt`, mis. `25000+15000`): hasil tampil di bawah kolom (`= Rp 40.000`), nilai yang dikirim tetap angka bulat, ekspresi hilang saat kolom ditinggalkan. Hasil negatif ditolak.
+- S19: menempel ke kolom Rp membaca `Rp 1.250.000,00` dst. menjadi 1250000 (sebelumnya desimal ikut terbaca menjadi 125000000). Tombol Tempel terpisah tidak dibuat: tempel bawaan perangkat sudah memenuhi tanpa izin papan klip.
+- Keterbatasan: keyboard angka HP mungkin tidak punya tombol `+`; ekspresi paling nyaman di desktop atau lewat tempel.
+- Verifikasi: tsc bersih, vitest 27 lulus, browser: `25000+15000` menampilkan `= Rp 40.000`.

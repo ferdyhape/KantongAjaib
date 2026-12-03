@@ -124,7 +124,7 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 ### Isian (#126)
 - Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
-- Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: ikon + pesan di bawah field; nonaktif: redup.
+- Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: border/cincin merah + pesan merah di bawah field, tanpa ikon (#166); nonaktif: redup.
 - Select selalu dibuka sebagai lembar pilihan (SelectField/PickerSheet), gayanya sama: kartu melayang di atas scrim, tutup di zona jempol. Kolom cari hanya muncul bila opsi lebih dari 7; daftar pendek berukuran sesuai isi. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
 - Kolom cari (`type=search`) punya tombol hapus isi.
 
@@ -293,3 +293,9 @@ Acuan kerja dan ceklis: docs/development/input-ux-checklist.md.
 - Pintasan = jalan pendek ke aksi yang hampir pasti dimaksud; hanya mengisi nilai awal dan membuka sheet yang sudah ada. Jumlah dan keputusan uang tetap dari pemilik; server tetap penjaga aturan; selalu ada konfirmasi; tanggal bawaan hari ini; satu pintasan kontekstual per kartu.
 - Tidak dijadikan pintasan: menjalankan Tutup Bulan, pengembalian pinjaman otomatis, persetujuan jatah otomatis, melewati dialog tutup kekurangan/pinjaman, hapus, bayar massal.
 - Token: --shortcut-h, --shortcut-gap, --shortcut-pad, --shortcut-icon, --shortcut-note (alias skala yang ada). Daftar pintasan, mekanisme dan skenario uji di development/shortcut-checklist.md.
+
+### Sheet, keyboard, banner (#166)
+- Semua sheet (`Sheet` dan `PickerSheet`) memakai hook `useKeyboardInset`: `--kb` dari visualViewport menaikkan sheet di atas keyboard layar, dan kolom yang difokus di-scroll ke tengah. Sheet baru wajib memakai komponen ini, jangan menaruh sheet sendiri.
+- Tinggi sheet maksimal `100dvh - --kb`. Bila isi setinggi itu (menyentuh tepi atas), sheet menjadi layar penuh: `data-full`, lebar 100%, tanpa sudut bulat. Sheet pendek tetap menempel bawah, sudut atas bulat.
+- Uji keyboard tanpa HP: `?kb=1` (keyboard tiruan, khusus dev); emulasi DevTools tidak menampilkan keyboard.
+- Banner peringatan (`.alert-bar`): link ber-padding `--sp-3`, sub-teks berjarak `--sp-1`; jangan terlalu rapat.

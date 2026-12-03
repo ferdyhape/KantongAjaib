@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import Icon, { type IconName } from './Icon'
 import { rp, rpShort } from './money'
 import { MOCK_EVENT, currentMockHeight } from './KeyboardMock'
+import { evalExpr, hasOperator, parseNominal } from './nominal'
 
 type FieldProps = {
   label: string
@@ -44,6 +45,7 @@ type TextFieldProps = Omit<FieldProps, 'children'> &
 export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal, ...rest }: TextFieldProps) {
   const [focused, setFocused] = useState(false)
   const [shown, setShown] = useState(false)
+  const [expr, setExpr] = useState<string | null>(null)
   if (prefix === 'Rp') {
     // Nominal rupiah: tampil dengan titik ribuan, nilai ke pemanggil tetap angka murni.
     const { value, onChange, ...others } = rest
@@ -56,13 +58,27 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
     const quick = [{ l: '000', f: (n: number) => n * 1000 }, ...[1, 10, 100].map((k) => ({ l: `+${k}rb`, f: (n: number) => n + k * 1000 }))]
     return (
       <>
-        <FieldShell label={label} hint={hint} error={error} prefix={prefix}>
+        <FieldShell label={label} hint={expr !== null ? `= Rp ${groupRibu(raw) || 0}` : hint} error={error} prefix={prefix}>
           <input
             {...others}
             inputMode="numeric"
             placeholder={others.placeholder ?? ' '}
-            value={groupRibu(raw)}
+            value={expr ?? groupRibu(raw)}
+            onPaste={(e) => {
+              const n = parseNominal(e.clipboardData.getData('text'))
+              if (n === null) return
+              e.preventDefault()
+              setExpr(null)
+              emit(String(n))
+            }}
             onChange={(e) => {
+              if (hasOperator(e.target.value)) {
+                setExpr(e.target.value)
+                const v = evalExpr(e.target.value)
+                if (v !== null && v >= 0) emit(String(Math.floor(v)))
+                return
+              }
+              setExpr(null)
               const short = e.target.value.trim().match(/^(\d+)\s*(k|rb|jt)$/i)
               const digits = short
                 ? String(Number(short[1]) * (short[2].toLowerCase() === 'jt' ? 1_000_000 : 1000))
@@ -71,7 +87,7 @@ export function TextField({ label, hint, error, prefix, maxAmount, fill, reveal,
             }}
             aria-invalid={error ? true : undefined}
             onFocus={(e) => { setFocused(true); others.onFocus?.(e) }}
-            onBlur={(e) => { setFocused(false); others.onBlur?.(e) }}
+            onBlur={(e) => { setFocused(false); setExpr(null); others.onBlur?.(e) }}
           />
         </FieldShell>
         {editable && (focused || fill) && (
