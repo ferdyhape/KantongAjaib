@@ -3,9 +3,9 @@
 use App\Models\Category;
 use App\Models\Notification;
 use App\Models\User;
-use App\Services\AccountDefaults;
-use App\Services\NotificationEngine;
-use App\Services\NotificationMailer;
+use App\Services\Accounts\AccountDefaults;
+use App\Services\Notifications\NotificationEngine;
+use App\Services\Notifications\NotificationMailer;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;

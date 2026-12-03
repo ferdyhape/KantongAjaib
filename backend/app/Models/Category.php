@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\AccountDefaults;
+use App\Services\Accounts\AccountDefaults;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\LogPresenter;
-use App\Services\PocketLogVocab;
+use App\Services\Ledger\LogPresenter;
+use App\Services\Ledger\PocketLogVocab;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

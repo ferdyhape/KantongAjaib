@@ -18,7 +18,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R9 Portfolio & rilis | ⬜ |
 | R10 Halaman sistem dan galat | ⬜ |
 | R11 RBAC dan isolasi data | ⬜ |
-| R12 Struktur berkas dan direktori | ⬜ (disarankan sebelum R6) |
+| R12 Struktur berkas dan direktori | ✅ |
 
 Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 

@@ -2,12 +2,12 @@
 
 use App\Models\PocketLog;
 use App\Models\User;
-use App\Services\PocketLogVocab;
+use App\Services\Ledger\PocketLogVocab;
 use Illuminate\Support\Carbon;
 
 /**
  * R1/T8: kontrak enum lintas lapisan. Daftar kanonik ada di berkas ini (satu sumber);
- * dicocokkan ke union TS di frontend/src/api.ts, literal di kode backend, dan data hasil skenario.
+ * dicocokkan ke union TS di frontend/src/api/api.ts, literal di kode backend, dan data hasil skenario.
  * Saat rombak R3, ubah daftar di sini bersama kode: uji gagal bila ada lapisan yang tertinggal.
  */
 const ENUM_CONTRACT = [
@@ -26,7 +26,7 @@ const ENUM_CONTRACT = [
 
 function apiTs(): string
 {
-    return file_get_contents(base_path('../frontend/src/api.ts'));
+    return file_get_contents(base_path('../frontend/src/api/api.ts'));
 }
 
 function appSource(): string
@@ -68,7 +68,7 @@ it('memakai di backend hanya nilai yang ada di kontrak (event log dan jenis kant
 });
 
 it('memberi label di LogList.tsx untuk setiap event log, termasuk event warisan', function () {
-    $tsx = file_get_contents(base_path('../frontend/src/LogList.tsx'));
+    $tsx = file_get_contents(base_path('../frontend/src/features/log/LogList.tsx'));
     foreach (array_merge(ENUM_CONTRACT['log_event'], ENUM_CONTRACT['log_event_legacy']) as $event) {
         expect($tsx)->toMatch('/\b'.$event.'\s*:/');
     }

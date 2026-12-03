@@ -3,8 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
-use App\Services\NotificationEngine;
-use App\Services\NotificationMailer;
+use App\Services\Notifications\NotificationEngine;
+use App\Services\Notifications\NotificationMailer;
 use Illuminate\Console\Command;
 
 class RunNotifications extends Command

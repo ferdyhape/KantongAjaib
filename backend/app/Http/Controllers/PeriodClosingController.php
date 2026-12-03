@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PeriodClosing;
-use App\Services\SnapshotVocab;
+use App\Services\Periods\PeriodClosing;
+use App\Services\Periods\SnapshotVocab;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

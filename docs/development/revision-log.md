@@ -805,3 +805,11 @@ Sesuai glosarium: route frontend ke Inggris (/daftar->/register dst.) dengan red
 ## #190 · Rencana R10 (halaman galat), R11 (RBAC + isolasi data), R12 (struktur direktori)
 
 Atas permintaan pemilik, tiga fase ditambahkan ke roadmap dan checklist, dirinci di `docs\development\rombak-inggris\10-halaman-sistem-rbac-struktur.md`. Temuan kode: hanya ada satu middleware izin (`EnsureCanBackup`), isolasi data bergantung pada relasi milik user di tiap controller dengan tes sampel saja, `withExceptions` kosong, frontend tidak punya 404/403/500 maupun `ErrorBoundary`, `frontend/src` datar. Urutan disarankan: R12 setelah R5 dan sebelum R6; R10 dan R11 setelah R7 dan sebelum R9. Keputusan peran/izin menunggu pemilik. Tidak ada kode diubah.
+
+## #191 · R12: struktur direktori (mulai)
+
+Dijalankan setelah R5 dan sebelum R6 sesuai berkas 10. Frontend: `src` berbasis fitur, alias `@/`, tes berdampingan, `git mv` tanpa ubah isi (pemecahan berkas besar hanya bila aman). Backend: `app/Services` dikelompokkan per domain (namespace ikut), tes `Feature` dikelompokkan per domain, artefak dibersihkan. `Http/Resources`, enum PHP, `Actions` dan pemangkasan controller besar DITUNDA: berisiko mengubah perilaku tanpa manfaat bagi fase i18n; dicatat sebagai opsional di checklist. Gerbang tiap fase mulai sekarang: pint --test, pest, oxlint, tsc, vitest, build.
+
+## #192 · R12 selesai: struktur direktori
+
+Frontend src dipindah ke app/, api/, features/<fitur>/, components/, lib/, styles/, test/ dengan alias `@/` (git mv, isi tidak berubah selain import). Backend: Services dikelompokkan per domain (Ledger, Notifications, Periods, Accounts, Bills) beserta namespace; tests/Feature per domain. EnumContractTest disesuaikan ke path baru. File Vite/npm backend dan README boilerplate dibiarkan (masih dipakai welcome view). Gate: pint, 110 pest, 120 vitest, tsc, build hijau.

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Ledger;
-use App\Services\PocketBalance;
+use App\Services\Ledger\Ledger;
+use App\Services\Ledger\PocketBalance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
