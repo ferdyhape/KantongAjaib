@@ -18,7 +18,6 @@ return [
         'forbidden' => 'You do not have access to this.',
     ],
     'backup' => [
-        'forbidden' => 'This account is not allowed to download backups.',
         'mysql_only' => 'SQL backup is only available for MySQL.',
         'dump_failed' => 'Failed to create the SQL backup.',
     ],

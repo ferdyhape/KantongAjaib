@@ -6,7 +6,9 @@
             "name": "Golden",
             "email": "golden@example.test",
             "can_backup": false,
-            "locale": "id"
+            "locale": "id",
+            "role": "user",
+            "permissions": []
         }
     },
     "/api/settings": {

@@ -43,7 +43,7 @@ it('menolak tanggal mulai di luar 1-28 dan zona waktu tidak valid', function () 
 });
 
 it('cadangan butuh login dan CSV tidak memuat kata sandi', function () {
-    config(['auth.backup_emails' => ['a@b.test']]);
+    $this->user->grantPermission('backup.export');
     $this->getJson('/api/backup/csv')->assertUnauthorized();
     $this->getJson('/api/backup/sql')->assertUnauthorized();
 

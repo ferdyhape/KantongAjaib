@@ -292,7 +292,9 @@ class AllotmentController extends Controller
         $item->allotment_id = $allotment->id;
 
         if ($row['kind'] === 'token') {
-            $need = $user->needs()->with('category')->find($row['need_id']);
+            $query = $user->needs()->with('category');
+            // Mode ketat (ID dari request): milik akun lain atau tak ada => 404, bukan diabaikan diam-diam.
+            $need = $strict ? $query->findOrFail($row['need_id']) : $query->find($row['need_id']);
             if (! $need) {
                 return null;
             }
@@ -305,7 +307,8 @@ class AllotmentController extends Controller
             $this->fillFromNeed($item, $need, (int) $row['tokens']);
             $item->fill($this->freqRow($row));
         } else {
-            $pocket = $user->pockets()->where('kind', 'savings')->find($row['pocket_id']);
+            $query = $user->pockets()->where('kind', 'savings');
+            $pocket = $strict ? $query->findOrFail($row['pocket_id']) : $query->find($row['pocket_id']);
             if (! $pocket) {
                 return null;
             }

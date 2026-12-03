@@ -17,7 +17,6 @@ return [
         'forbidden' => 'Kamu tidak punya akses ke sini.',
     ],
     'backup' => [
-        'forbidden' => 'Akun ini tidak diizinkan mengunduh cadangan.',
         'mysql_only' => 'Cadangan SQL hanya untuk MySQL.',
         'dump_failed' => 'Cadangan SQL gagal dibuat.',
     ],

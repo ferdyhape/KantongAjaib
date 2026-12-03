@@ -19,3 +19,4 @@ Format: pertanyaan → opsi → rekomendasi. Jawaban dicatat di revision-log (#1
 | D13 | Tujuh kategori seed tanpa `system_key` | Beri key / biarkan tak diterjemahkan | Beri key (R2) | Beri system_key |
 | D14 | CI dengan MySQL untuk uji migrasi/trigger | Ya / hanya SQLite | Ya | CI MySQL: ya |
 | D15 | E2E dan perpustakaan i18n | `@playwright/test` + `react-i18next` / lain | Keduanya | Playwright test + react-i18next |
+| D16 | RBAC dan isolasi data (R11) | Policy per model / lookup ber-scope; `can_backup` env / izin per akun | Peran `user\|admin` + izin bernama di `config/permissions.php`; izin per akun di `user_permissions`; tanpa Policy (relasi user + `findOrFail` = 404); `BACKUP_EMAILS` hanya dibaca saat migrasi; admin tidak bisa membaca data keuangan akun lain | Sesuai kolom kiri |

@@ -87,7 +87,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const me = queryClient.getQueryData<User | null>(['me'])
-  const canBackup = me?.can_backup === true
+  const canBackup = me?.permissions ? me.permissions.includes('backup.export') : me?.can_backup === true
   const [editing, setEditing] = useState<FieldDef | null>(null)
   const [draft, setDraft] = useState('')
 

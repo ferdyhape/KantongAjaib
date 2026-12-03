@@ -33,6 +33,9 @@ class TransactionController extends Controller
                 'q' => ['nullable', 'string', 'max:100'],
                 'need_id' => ['nullable', 'integer'],
             ]);
+            if (isset($filters['need_id'])) {
+                $request->user()->needs()->findOrFail($filters['need_id']);
+            }
             $query->when($filters['need_id'] ?? null, fn ($q, $v) => $q->where('need_id', $v))
                 ->when($filters['type'] ?? null, fn ($q, $v) => $q->where('type', $v))
                 ->when($filters['month'] ?? null, fn ($q, $v) => $q->where('occurred_on', 'like', $v.'-%'))

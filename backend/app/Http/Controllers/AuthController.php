@@ -157,6 +157,10 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'can_backup' => $user->canBackup(), 'locale' => $user->preferredLocale()];
+        return [
+            'id' => $user->id, 'name' => $user->name, 'email' => $user->email,
+            'can_backup' => $user->canBackup(), 'locale' => $user->preferredLocale(),
+            'role' => $user->role ?? config('permissions.default_role'), 'permissions' => $user->permissionNames(),
+        ];
     }
 }

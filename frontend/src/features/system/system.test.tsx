@@ -120,8 +120,8 @@ describe('interseptor api.ts', () => {
     expect(events).toEqual([{ type: 'notice', message: 'Kamu tidak punya akses ke sini.' }])
 
     events.length = 0
-    vi.stubGlobal('fetch', vi.fn(async () => res({ code: 'backup.forbidden' }, 403)))
-    await expect(fetchSettings()).rejects.toMatchObject({ code: 'backup.forbidden' })
+    vi.stubGlobal('fetch', vi.fn(async () => res({ code: 'backup.mysql_only' }, 403)))
+    await expect(fetchSettings()).rejects.toMatchObject({ code: 'backup.mysql_only' })
     expect(events).toEqual([])
   })
 

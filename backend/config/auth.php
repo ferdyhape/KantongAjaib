@@ -7,7 +7,8 @@ return [
     // Pendaftaran akun terbuka; set REGISTRATION_ENABLED=false untuk menutupnya.
     'registration_enabled' => env('REGISTRATION_ENABLED', true),
 
-    // Email (pisahkan dengan koma) yang boleh mengunduh cadangan seluruh data.
+    // Email (pisahkan dengan koma) yang dimigrasikan menjadi izin backup.export saat migrasi R11 dijalankan.
+    // Setelah itu izin hanya dikelola lewat `php artisan access:grant|revoke`; nilai ini tidak dibaca lagi saat berjalan.
     'backup_emails' => array_values(array_filter(array_map(
         fn ($e) => strtolower(trim($e)),
         explode(',', (string) env('BACKUP_EMAILS', '')),

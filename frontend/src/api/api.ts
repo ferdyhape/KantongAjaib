@@ -4,7 +4,7 @@ import { emitSystemEvent } from '@/features/system/events'
 
 export type Health = { status: string }
 export type Locale = 'id' | 'en'
-export type User = { id: number; name: string; email: string; can_backup: boolean; locale?: Locale }
+export type User = { id: number; name: string; email: string; can_backup: boolean; locale?: Locale; role?: 'user' | 'admin'; permissions?: string[] }
 export type Settings = {
   period_start_day: number
   notification_email: string | null

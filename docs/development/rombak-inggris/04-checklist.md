@@ -17,7 +17,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R8 Dokumen | ⬜ |
 | R9 Portfolio & rilis | ⬜ |
 | R10 Halaman sistem dan galat | ✅ |
-| R11 RBAC dan isolasi data | ⬜ |
+| R11 RBAC dan isolasi data | ✅ |
 | R12 Struktur berkas dan direktori | ✅ |
 
 Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
@@ -125,12 +125,12 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] Teks lewat i18n; tes tiap kode galat (backend `ApiErrorsTest`, frontend `system.test.tsx`)
 
 ## R11 RBAC dan isolasi data (berkas 10)
-- [ ] Keputusan peran/izin dari pemilik dicatat (08 + revision-log)
-- [ ] `users.role` + migrasi dari `can_backup`; middleware peran/izin menggantikan `EnsureCanBackup`
-- [ ] Policy per model milik user; `exists` ber-scope user untuk ID di body
-- [ ] Tes sapuan: semua route ber-ID memberi 404 untuk data user lain; gagal bila ada route baru tak terdaftar
-- [ ] Tes ID asing di body, tes peran (403), tes akses backup
-- [ ] PRD/spesifikasi/arsitektur sinkron
+- [x] Keputusan peran/izin dari pemilik dicatat (08 D16 + revision-log #202/#203)
+- [x] `users.role` + tabel `user_permissions` (akun `BACKUP_EMAILS` dimigrasi jadi izin `backup.export`); middleware `permission:` menggantikan `EnsureCanBackup`; perintah `access:grant`/`access:revoke`
+- [ ] Policy per model milik user: sengaja dilewati (lookup lewat relasi user + `findOrFail` sudah 404 dan lebih sederhana, lihat D16); ID di body di-scope lewat relasi/`exists` ber-scope
+- [x] Tes sapuan: semua route ber-ID memberi 404 untuk data user lain; gagal bila ada route baru tak terdaftar
+- [x] Tes ID asing di body, tes peran (403), tes akses backup, tes anti-eskalasi diri
+- [x] PRD/spesifikasi/arsitektur sinkron (tidak ada bagian RBAC yang perlu diubah; glosarium diperbarui)
 
 ## R12 Struktur berkas dan direktori (berkas 10)
 - [ ] Frontend: `src` berbasis fitur + alias `@/`; tes berdampingan; `git mv` tanpa ubah isi
