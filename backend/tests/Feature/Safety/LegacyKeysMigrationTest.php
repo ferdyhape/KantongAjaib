@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\NotificationEngine;
 use App\Services\SnapshotVocab;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -20,7 +21,7 @@ it('menerjemahkan kolom dan kunci tersimpan lama ke Inggris, idempoten dan bisa 
     [$main, , $meals] = allotmentReady($user);
     $this->postJson('/api/transactions', ['type' => 'income', 'amount' => '5000', 'note' => 'hadiah'])->assertCreated();
     $this->postJson('/api/notifications')->status();
-    \App\Services\NotificationEngine::evaluate($user->fresh());
+    NotificationEngine::evaluate($user->fresh());
     $user->settings()->updateOrCreate([], ['leftover_threshold' => 123000]);
     DB::table('notifications')->insert([
         'user_id' => $user->id, 'type_key' => 'bill_due', 'title' => 't', 'body' => 'b', 'dedupe_key' => 'bill_due:9:2027-01', 'created_at' => now(), 'updated_at' => now(),

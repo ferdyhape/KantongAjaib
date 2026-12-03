@@ -1,7 +1,7 @@
 <?php
 
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 require_once __DIR__.'/Helpers.php';
 

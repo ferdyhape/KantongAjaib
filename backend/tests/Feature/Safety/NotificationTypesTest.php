@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AccountDefaults;
 use App\Services\Ledger;
 use App\Services\NotificationEngine;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Carbon;
 
 /** R1/T10: jenis notifikasi selain token_depleted dan bill_due (sudah dijaga NotificationsTest). */
@@ -169,7 +170,7 @@ it('membuat tautan reset kata sandi ke /reset-password dengan token dan email', 
     $user = User::factory()->create();
     $this->postJson('/api/forgot-password', ['email' => $user->email])->assertOk();
 
-    Illuminate\Support\Facades\Notification::assertSentTo($user, Illuminate\Auth\Notifications\ResetPassword::class, function ($n) use ($user) {
+    Illuminate\Support\Facades\Notification::assertSentTo($user, ResetPassword::class, function ($n) use ($user) {
         $url = $n->toMail($user)->actionUrl;
 
         return str_starts_with($url, 'https://app.example.test/reset-password?token=') && str_contains($url, 'email='.urlencode($user->email));

@@ -2,6 +2,7 @@
 
 use App\Models\PocketLog;
 use App\Models\User;
+use App\Services\PocketLogVocab;
 use Illuminate\Support\Carbon;
 
 /**
@@ -71,7 +72,7 @@ it('memberi label di LogList.tsx untuk setiap event log, termasuk event warisan'
     foreach (array_merge(ENUM_CONTRACT['log_event'], ENUM_CONTRACT['log_event_legacy']) as $event) {
         expect($tsx)->toMatch('/\b'.$event.'\s*:/');
     }
-    foreach (array_keys(\App\Services\PocketLogVocab::EVENTS) as $old) {
+    foreach (array_keys(PocketLogVocab::EVENTS) as $old) {
         expect($tsx)->toContain($old); // pemetaan baca untuk baris log lama
     }
 });

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Need extends Model
 {
-    protected $fillable = ['archived_at', 
+    protected $fillable = ['archived_at',
         'category_id', 'name', 'token_value', 'type', 'pay_method', 'due_day', 'estimate',
         'threshold_unit', 'threshold_value', 'note', 'color', 'sort_order',
     ];

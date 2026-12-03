@@ -3,13 +3,14 @@
 namespace App\Services;
 
 use App\Models\PocketLog;
+use App\Models\User;
 
 /** Satu pintu untuk menulis log perpindahan uang (append-only). */
 class Ledger
 {
     public static function record(int $userId, array $attrs): PocketLog
     {
-        $user = \App\Models\User::findOrFail($userId);
+        $user = User::findOrFail($userId);
         $now = now();
         $log = new PocketLog($attrs + ['reference' => null]);
         $log->user_id = $userId;

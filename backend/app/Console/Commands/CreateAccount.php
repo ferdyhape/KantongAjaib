@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Services\AccountDefaults;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -38,7 +39,7 @@ class CreateAccount extends Command
             'password' => $password,
         ]);
         $user->settings()->create();
-        \App\Services\AccountDefaults::ensure($user);
+        AccountDefaults::ensure($user);
 
         $this->info("Akun {$user->email} dibuat.");
 

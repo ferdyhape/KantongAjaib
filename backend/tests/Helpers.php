@@ -4,6 +4,7 @@ use App\Mail\VerificationCode;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Payload pendaftaran valid. */
 function registrationPayload(array $over = []): array
@@ -84,7 +85,7 @@ function fetchEndpoints(array $urls): array
         $res = test()->getJson($url);
         $body = str_contains((string) $res->headers->get('content-type'), 'json')
             ? $res->json()
-            : ($res->baseResponse instanceof \Symfony\Component\HttpFoundation\StreamedResponse ? $res->streamedContent() : $res->getContent());
+            : ($res->baseResponse instanceof StreamedResponse ? $res->streamedContent() : $res->getContent());
         $out[$url] = ['status' => $res->getStatusCode(), 'body' => $body];
     }
 

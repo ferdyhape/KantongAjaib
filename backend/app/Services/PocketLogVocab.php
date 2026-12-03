@@ -9,14 +9,23 @@ namespace App\Services;
 class PocketLogVocab
 {
     public const OPENING_BALANCE = 'opening_balance';
+
     public const TRANSFER = 'transfer';
+
     public const ALLOTMENT = 'allotment';
+
     public const USE_TOKEN = 'use_token';
+
     public const CHANGE = 'change';
+
     public const INCOME = 'income';
+
     public const EXPENSE = 'expense';
+
     public const SHORTFALL_CLOSE = 'shortfall_close';
+
     public const REPAYMENT = 'repayment';
+
     public const REVERSAL = 'reversal';
 
     /** legacy => baru */
