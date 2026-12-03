@@ -872,3 +872,7 @@ Keputusan: terjemahkan PRD, spesifikasi, arsitektur, development; ganti nama ber
 ## #205 · R8 completed: English documentation
 
 PRD, spec, architecture and development docs translated to English; PRD/spec files renamed (see docs/INDEX.md); stale codebase-map, git-workflow and architecture sections updated (i18n, error codes, RBAC, directory structure); catatan-diskusi and work-log archived under docs/archive; AGENTS.md, CLAUDE.md and copilot-instructions translated, rules G27/O5 replaced by English-artifacts policy (AGENTS.md section 4, items 11-14). The revision-log and docs/development/rombak-inggris stay in Indonesian as historical record; new entries are in English.
+
+## #206 · R9 mulai (persiapan saja): kesiapan portfolio
+
+Keputusan: README akar Inggris, LICENSE MIT, bersihkan komentar/TODO Indonesia, samarkan host/path/email pribadi di HEAD, hapus gambar rujukan pihak ketiga dari HEAD, pindai rahasia di HEAD. Pembersihan RIWAYAT git (filter-repo, D5), push, deploy, dan merge ke main TIDAK dijalankan; hanya rencana tertulis (docs/development/rombak-inggris/11-history-cleanup-plan.md).
