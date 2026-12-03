@@ -864,3 +864,7 @@ Lubang isolasi ditemukan dan ditutup (audit semua route/controller): (1) `POST /
 Perubahan: migrasi `users.role` + tabel `user_permissions` (akun `BACKUP_EMAILS` otomatis diberi `backup.export`); `config/permissions.php`; middleware `permission:` (403 `auth.forbidden`) menggantikan `EnsureCanBackup`, Gate per izin; `/api/me` menambah `role` dan `permissions` (`can_backup` tetap, diturunkan); role/izin tidak mass-assignable dan tidak diterima request; perintah `access:grant`/`access:revoke`; kode `backup.forbidden` dihapus (tak terpakai). Tes: `IsolationSweepTest` (gagal bila ada route ber-ID baru belum terdaftar; ID asing di path/body; tamu 401), `AccessControlTest`; golden `/api/me` diperbarui sengaja. Frontend: tipe `role`/`permissions`, menu backup memakai izin.
 
 Ditunda: Policy (tak perlu, lookup relasi sudah 404); UI admin. Risiko: produksi harus menjalankan migrasi dengan `BACKUP_EMAILS` terisi; mencabut izin tidak mencabut akses dari peran admin.
+
+## #204 · R8 mulai: dokumen berbahasa Inggris
+
+Keputusan: terjemahkan PRD, spesifikasi, arsitektur, development; ganti nama berkas ke Inggris, perbaiki tautan relatif dan rujukan bagian; nomor keputusan tidak berubah; ganti aturan G27/O5; perbarui AGENTS.md, CLAUDE.md, copilot-instructions, INDEX; arsipkan catatan-diskusi.md dan work-log.md. Dokumen rombak-inggris tetap Indonesia sebagai arsip proyek.
