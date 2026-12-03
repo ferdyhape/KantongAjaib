@@ -22,12 +22,12 @@ Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2
 | Fase | Modul | Status | Catatan |
 | --- | --- | --- | --- |
 | 0 Setup | — | 🟡 Sedang dikerjakan | Dikonfirmasi #94; scaffold backend dan frontend selesai; tersisa cadangan otomatis dan uji pemulihan, serta remote/branch |
-| 1 (Rilis 1) | 10 Akun dan pengaturan | 🟡 Sedang dikerjakan | Dimulai atas permintaan pemilik 2026-12-01; urutan fase belum dikonfirmasi |
-| 2 (Rilis 1) | 01 Data master, 02 Kantong dan log | ⬜ Belum dimulai | |
-| 3 (Rilis 1) | 06 Kantong Sisa dan Tabungan | ⬜ Belum dimulai | |
-| 4 (Rilis 1) | 03 Jatah token bulanan | ⬜ Belum dimulai | |
-| 5 (Rilis 1) | 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman | ⬜ Belum dimulai | |
-| 6 (Rilis 2) | 07 Biaya tetap | ⬜ Belum dimulai | |
+| 1 (Rilis 1) | 10 Akun dan pengaturan | 🟡 Kode selesai, menunggu uji manual pemilik | Termasuk pendaftaran + OTP email (#174); butuh MAIL_* di server |
+| 2 (Rilis 1) | 01 Data master, 02 Kantong dan log | 🟡 Kode selesai, menunggu uji manual pemilik | |
+| 3 (Rilis 1) | 06 Kantong Sisa dan Tabungan | 🟡 Kode selesai, menunggu uji manual pemilik | |
+| 4 (Rilis 1) | 03 Jatah token bulanan | 🟡 Kode selesai, menunggu uji manual pemilik | |
+| 5 (Rilis 1) | 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman | 🟡 Kode selesai, menunggu uji manual pemilik | |
+| 6 (Rilis 2) | 07 Biaya tetap | 🟡 Kode selesai, menunggu uji manual pemilik | |
 | 7 (Rilis 2) | 08 Tutup Bulan dan riwayat | 🟡 Sedang dikerjakan | Kode selesai, menunggu uji manual pemilik (#109) |
 | 8 (Rilis 3) | 11 Laporan | 🟡 Kode selesai, menunggu uji manual pemilik (#110) | Isi versi pertama diputuskan (#86); pustaka grafik Chart.js + react-chartjs-2 (#91) |
 | 9 (Rilis 4) | 09 Notifikasi | 🟡 Kode selesai, menunggu uji manual pemilik (#130) | In-app + email SMTP; butuh cron schedule:run dan MAIL_* di produksi |

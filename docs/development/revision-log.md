@@ -707,3 +707,10 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Notifikasi lama (pinjaman, jatuh tempo, gaji) diperbarui lewat migrasi ke tautan yang membuka dialog tujuan.
 - CSS .error.with-icon yang tak terpakai dihapus.
 - Belum: Catat lagi di baris Riwayat (perlu keputusan desain).
+
+## #176 - Dokumen disesuaikan: pendaftaran, OTP, tracker
+
+- Permintaan pemilik: perbarui PRD modul 10 (pendaftaran + OTP) dan checklist.md.
+- PRD modul 10: halaman pendaftaran dan verifikasi email OTP menggantikan aturan "tanpa halaman pendaftaran" (#76 diubah oleh #174).
+- checklist.md: status Fase 1-6 disesuaikan dengan kode yang sudah ada (menunggu uji manual pemilik).
+- Keputusan pemilik: kembali ke alur git-workflow.md (#62). Karena `main` sempat menerima commit langsung (113 commit di depan `develop`), `develop` dimajukan ke `main` (fast-forward lokal). Pekerjaan berikutnya lewat branch fitur dari `develop`, digabung `--no-ff`; `main` hanya untuk rilis. Perubahan dokumen ini dikerjakan di `docs/sinkron-pendaftaran-otp`. Belum di-push.
