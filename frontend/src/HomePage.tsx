@@ -4,17 +4,17 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
 import { Amt, ErrorState, PageTitle } from './ui'
-import { BerandaKantongSkeleton, SkRows } from './Skeletons'
+import { HomePocketsSkeleton, SkRows } from './Skeletons'
 import { rp as fmt } from './money'
-import { groups } from './kantongGroups'
-import Riwayat from './Riwayat'
-import { palet, tokPalet, tone } from './theme'
+import { groups } from './pocketGroups'
+import RecentTransactions from './TxnList'
+import { categoryPalette, tokenPalette, tone } from './theme'
 import { QuickTokenButton, quickNeeds, tokensLeftNote, useQuickToken } from './QuickToken'
 import type { ShellContext } from './Shell'
 
 const rp = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n))
 
-export default function Beranda() {
+export default function HomePage() {
   const pocketsQ = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const needsQ = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const billsQ = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
@@ -24,8 +24,8 @@ export default function Beranda() {
   const bills = billsQ.data
   const closing = closingQ.data
   const isPending = pocketsQ.isPending || needsQ.isPending || billsQ.isPending || closingQ.isPending
-  const { openCatat } = useOutletContext<ShellContext>()
-  const quickToken = useQuickToken(openCatat)
+  const { openRecord } = useOutletContext<ShellContext>()
+  const quickToken = useQuickToken(openRecord)
   const quick = quickNeeds(needs)
 
   const unpaid = bills?.bills?.filter((b) => !b.paid).length ?? 0
@@ -39,19 +39,19 @@ export default function Beranda() {
   const ofKind = (k: Pocket['kind']) => live.filter((p) => p.kind === k && !(k === 'token' && direct.has(p.name)))
   const tokens = ofKind('token')
   const savings = ofKind('savings')
-  const kantong = [
-    { to: '/kantong/main', title: 'Dompet Utama', note: groups.main.note, icon: groups.main.icon, amount: sum(ofKind('main')), show: true },
-    { to: '/kantong/token', title: 'Kantong Token', note: `${tokens.length} kebutuhan`, icon: groups.token.icon, amount: sum(tokens), show: true },
-    { to: '/kantong/leftover', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.leftover.icon, amount: sum(ofKind('leftover')), show: ofKind('leftover').length > 0 },
-    { to: ofKind('shortfall').length ? '/kantong/shortfall' : '/kebutuhan', title: 'Kantong Tekor', note: ofKind('shortfall').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.shortfall.icon, amount: sum(ofKind('shortfall')), show: true },
-    { to: '/tabungan', title: 'Kantong Tabungan', note: `${savings.length} tabungan`, icon: 'bag' as const, amount: sum(savings), show: true },
+  const pocketCards = [
+    { to: '/pockets/main', title: 'Dompet Utama', note: groups.main.note, icon: groups.main.icon, amount: sum(ofKind('main')), show: true },
+    { to: '/pockets/token', title: 'Kantong Token', note: `${tokens.length} kebutuhan`, icon: groups.token.icon, amount: sum(tokens), show: true },
+    { to: '/pockets/leftover', title: 'Kantong Sisa', note: 'Kembalian dan sisa bulan', icon: groups.leftover.icon, amount: sum(ofKind('leftover')), show: ofKind('leftover').length > 0 },
+    { to: ofKind('shortfall').length ? '/pockets/shortfall' : '/needs', title: 'Kantong Tekor', note: ofKind('shortfall').length ? 'Cadangan token yang kurang' : 'Belum dibuat, atur di Kebutuhan', icon: groups.shortfall.icon, amount: sum(ofKind('shortfall')), show: true },
+    { to: '/savings', title: 'Kantong Tabungan', note: `${savings.length} tabungan`, icon: 'bag' as const, amount: sum(savings), show: true },
   ].filter((g) => g.show)
   return (
     <>
       <PageTitle title="Beranda" hint="Ringkasan keuanganmu bulan ini" />
       {late > 0 && !lateHidden && (
         <div className="alert-bar" role="alert">
-          <Link to={lateTop ? `/tagihan?bayar=${lateTop.need_id}` : '/tagihan'} className="alert-link">
+          <Link to={lateTop ? `/bills?pay=${lateTop.need_id}` : '/bills'} className="alert-link">
             <Icon name="alert" />
             <span>
               <strong>{late} tagihan terlambat</strong>
@@ -62,27 +62,27 @@ export default function Beranda() {
         </div>
       )}
       <section className="balance" aria-label="Sisa seluruh kantong">
-        <button type="button" className="jump" aria-label="Sisa seluruh kantong, lihat rincian kantong" onClick={() => document.getElementById('h-kantong')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+        <button type="button" className="jump" aria-label="Sisa seluruh kantong, lihat rincian kantong" onClick={() => document.getElementById('h-pockets')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
           <p className="lbl">Sisa seluruh kantong</p>
           {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pocketsQ.isError ? '—' : rp(total)}</p>}
         </button>
         <div className="acts">
-          <button type="button" className="act" onClick={() => openCatat()}><i><Icon name="pencil" /></i>Catat</button>
-          <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>
-          <Link to="/riwayat" className="act"><i><Icon name="clock" /></i>Riwayat</Link>
+          <button type="button" className="act" onClick={() => openRecord()}><i><Icon name="pencil" /></i>Catat</button>
+          <Link to="/savings" className="act"><i><Icon name="swap" /></i>Pindah</Link>
+          <Link to="/history" className="act"><i><Icon name="clock" /></i>Riwayat</Link>
         </div>
       </section>
 
       {!isPending && quick.length > 0 && (
-        <section aria-labelledby="h-cepat" className="hari">
+        <section aria-labelledby="h-quick" className="section-group">
           <div className="sec-head">
-            <h2 id="h-cepat">Catat token cepat</h2>
+            <h2 id="h-quick">Catat token cepat</h2>
           </div>
           <ul className="rows">
             {quick.slice(0, 3).map((n) => (
-              <li key={n.id} className="row" style={tone(tokPalet[n.id % tokPalet.length])}>
+              <li key={n.id} className="row" style={tone(tokenPalette[n.id % tokenPalette.length])}>
                 <span className="tile-ic"><Icon name="coin" /></span>
-                <button type="button" className="row-main row-btn" onClick={() => openCatat({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>
+                <button type="button" className="row-main row-btn" onClick={() => openRecord({ needId: n.id })} aria-label={`Catat ${n.name}, ubah isian`}>
                   <strong>{n.name}</strong>
                   <small>{[`${rp(Number(n.token_value))}/token`, tokensLeftNote(n)].filter(Boolean).join(' · ')}</small>
                 </button>
@@ -95,7 +95,7 @@ export default function Beranda() {
       )}
 
       {isPending ? <SkRows n={3} link /> : <div className="rows">
-        <Link to="/jatah" className="link-row">
+        <Link to="/allotment" className="link-row">
           <span className="tile-ic sm"><Icon name="wallet" /></span>
           <span className="row-main">
             <strong>Jatah token bulanan</strong>
@@ -104,7 +104,7 @@ export default function Beranda() {
         </Link>
   
         {bills?.bills?.length ? (
-          <Link to="/tagihan" className="link-row">
+          <Link to="/bills" className="link-row">
             <span className="tile-ic sm"><Icon name="calendar" /></span>
             <span className="row-main">
               <strong>Tagihan bulan ini</strong>
@@ -115,7 +115,7 @@ export default function Beranda() {
         ) : null}
   
         {closing?.target?.closable && (
-          <Link to="/tutup-bulan" className="link-row">
+          <Link to="/period-close" className="link-row">
             <span className="tile-ic sm"><Icon name="lock" /></span>
             <span className="row-main">
               <strong>Tutup bulan {closing.target.period}</strong>
@@ -126,23 +126,23 @@ export default function Beranda() {
       </div>}
 
       <nav className="shortcuts" aria-label="Pintasan">
-        <Link to="/laporan"><i><Icon name="chart" /></i>Laporan</Link>
+        <Link to="/reports"><i><Icon name="chart" /></i>Laporan</Link>
         <Link to="/log"><i><Icon name="swap" /></i>Log</Link>
-        <Link to="/riwayat-periode"><i><Icon name="calendar" /></i>Riwayat periode</Link>
+        <Link to="/period-history"><i><Icon name="calendar" /></i>Riwayat periode</Link>
       </nav>
 
-      <section aria-labelledby="h-kantong" className="hari">
+      <section aria-labelledby="h-pockets" className="section-group">
         <div className="sec-head">
-          <h2 id="h-kantong">Kantong</h2>
+          <h2 id="h-pockets">Kantong</h2>
         </div>
         {isPending ? (
-          <BerandaKantongSkeleton />
+          <HomePocketsSkeleton />
         ) : pocketsQ.isError ? (
           <ErrorState onRetry={() => pocketsQ.refetch()} retrying={pocketsQ.isFetching} title="Kantong gagal dimuat" />
         ) : (
           <ul className="rows stagger">
-            {kantong.map((g, n) => (
-              <li key={g.to} style={{ ...tone(palet[n % palet.length]), '--i': n } as React.CSSProperties}>
+            {pocketCards.map((g, n) => (
+              <li key={g.to} style={{ ...tone(categoryPalette[n % categoryPalette.length]), '--i': n } as React.CSSProperties}>
                 <Link to={g.to} className="link-row">
                   <span className="tile-ic sm"><Icon name={g.icon} /></span>
                   <span className="row-main">
@@ -156,11 +156,11 @@ export default function Beranda() {
           </ul>
         )}
       </section>
-      <section aria-labelledby="h-riwayat" className="hari">
+      <section aria-labelledby="h-history" className="section-group">
         <div className="sec-head">
-          <h2 id="h-riwayat">Riwayat terbaru</h2>
+          <h2 id="h-history">Riwayat terbaru</h2>
         </div>
-        <Riwayat />
+        <RecentTransactions />
       </section>
     </>
   )

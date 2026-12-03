@@ -382,7 +382,7 @@
                     "period": "2027-02",
                     "title": "Jatah periode baru belum dibuat",
                     "body": "Buat jatah periode 2027-02 supaya token terisi.",
-                    "link": "/jatah",
+                    "link": "/allotment",
                     "amount": null,
                     "mode": "email",
                     "important": false,

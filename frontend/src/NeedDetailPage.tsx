@@ -4,27 +4,27 @@ import { fetchBills, fetchNeeds, fetchPockets, fetchTransactionsPage } from './a
 import Icon from './Icon'
 import { PocketLogSection } from './LogList'
 import { Chip, EmptyState, ErrorState } from './ui'
-import { TxnList } from './Riwayat'
+import { TxnList } from './TxnList'
 import { rp } from './money'
-import { KebutuhanDetailSkeleton } from './Skeletons'
+import { NeedDetailSkeleton } from './Skeletons'
 import { FreqChip, freqStatus } from './FreqInfo'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })
 
-export default function KebutuhanDetailPage() {
+export default function NeedDetailPage() {
   const id = Number(useParams().id)
   const needs = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const bills = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const txns = useQuery({ queryKey: ['transactions', 'page', 1, { need_id: id }], queryFn: () => fetchTransactionsPage(1, { need_id: id }) })
 
-  if (needs.isPending || txns.isPending || pockets.isPending || bills.isPending) return <KebutuhanDetailSkeleton />
+  if (needs.isPending || txns.isPending || pockets.isPending || bills.isPending) return <NeedDetailSkeleton />
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   const need = needs.data?.find((n) => n.id === id)
   if (!need) {
     return (
       <EmptyState icon="tag" title="Kebutuhan tidak ditemukan" hint="Kebutuhan ini mungkin sudah dihapus atau tautannya keliru.">
-        <Link to="/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+        <Link to="/needs" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
       </EmptyState>
     )
   }
@@ -43,12 +43,12 @@ export default function KebutuhanDetailPage() {
           <p className="hint">{pocket ? `Saldo kantong · 1 token = ${rp(need.token_value)}` : `1 token = ${rp(need.token_value)}`}</p>
         </div>
         <div className="acts">
-          <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>
-          <Link to="/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>
+          <Link to="/allotment" className="act"><i><Icon name="wallet" /></i>Jatah</Link>
+          <Link to="/needs" className="act"><i><Icon name="gear" /></i>Kelola</Link>
         </div>
       </section>
 
-      <section aria-labelledby="h-info" className="hari">
+      <section aria-labelledby="h-info" className="section-group">
         <div className="sec-head"><h2 id="h-info">Rincian</h2></div>
         <dl className="detail">
           <dt>Jenis</dt><dd>{need.type === 'fixed' ? 'Biaya tetap' : 'Fleksibel'}</dd>
@@ -67,7 +67,7 @@ export default function KebutuhanDetailPage() {
             <>
               <dt>Tagihan</dt>
               <dd className="stack">
-                <Link to={bill.paid ? '/tagihan' : `/tagihan?bayar=${bill.need_id}`}>{bill.paid ? `Dibayar ${bill.paid_on ? dayLabel(bill.paid_on) : ''}` : `Jatuh tempo ${dayLabel(bill.due_on)}`}</Link>
+                <Link to={bill.paid ? '/bills' : `/bills?pay=${bill.need_id}`}>{bill.paid ? `Dibayar ${bill.paid_on ? dayLabel(bill.paid_on) : ''}` : `Jatuh tempo ${dayLabel(bill.due_on)}`}</Link>
                 <Chip tone={bill.paid ? 'accent' : bill.days_left < 0 ? 'bad' : 'warn'}>{bill.paid ? 'Dibayar' : bill.days_left < 0 ? 'Terlambat' : 'Belum'}</Chip>
               </dd>
             </>
@@ -75,7 +75,7 @@ export default function KebutuhanDetailPage() {
         </dl>
       </section>
 
-      <section aria-labelledby="h-trx" className="hari">
+      <section aria-labelledby="h-trx" className="section-group">
         <div className="sec-head"><h2 id="h-trx">Transaksi terakhir</h2></div>
         {txns.isError ? (
           <ErrorState onRetry={() => txns.refetch()} retrying={txns.isFetching} title="Transaksi gagal dimuat" />
@@ -84,7 +84,7 @@ export default function KebutuhanDetailPage() {
         ) : (
           <TxnList items={items.slice(0, 4)} />
         )}
-        {items.length > 0 && <Link to={`/riwayat?need_id=${id}`} className="btn wide soft">Lihat semua<Icon name="chev" /></Link>}
+        {items.length > 0 && <Link to={`/history?need_id=${id}`} className="btn wide soft">Lihat semua<Icon name="chev" /></Link>}
       </section>
 
       {pocket && <PocketLogSection pocketId={pocket.id} title="Mutasi kantong" />}

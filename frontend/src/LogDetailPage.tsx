@@ -46,8 +46,8 @@ export default function LogDetailPage() {
           {route && <p className="hint">{route}</p>}
         </div>
       </section>
-      <section aria-labelledby="h-rinci" className="hari">
-        <div className="sec-head"><h2 id="h-rinci">Rincian</h2></div>
+      <section aria-labelledby="h-details" className="section-group">
+        <div className="sec-head"><h2 id="h-details">Rincian</h2></div>
         <dl className="detail">
           <dt>Tanggal</dt><dd>{day(l.occurred_at)}</dd>
           <dt>Jam</dt><dd>{clock(l.occurred_at)}</dd>
@@ -63,8 +63,8 @@ export default function LogDetailPage() {
       </section>
       {(l.transaction_id || l.need_id) && (
         <div className="detail-actions">
-          {l.transaction_id && <Link to={`/riwayat/${l.transaction_id}`} className="btn wide soft">Lihat transaksi<Icon name="chev" /></Link>}
-          {l.need_id && <Link to={`/kebutuhan/${l.need_id}`} className="btn wide soft">Lihat kebutuhan<Icon name="chev" /></Link>}
+          {l.transaction_id && <Link to={`/history/${l.transaction_id}`} className="btn wide soft">Lihat transaksi<Icon name="chev" /></Link>}
+          {l.need_id && <Link to={`/needs/${l.need_id}`} className="btn wide soft">Lihat kebutuhan<Icon name="chev" /></Link>}
         </div>
       )}
     </>

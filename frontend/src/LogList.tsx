@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom'
 import { fetchLogPage, fetchPocketLogs, type PocketLogRow } from './api'
 import Icon, { type IconName } from './Icon'
 import { rp } from './money'
-import { KantongListSkeleton } from './Skeletons'
-import { palet, tone } from './theme'
+import { PocketListSkeleton } from './Skeletons'
+import { categoryPalette, tone } from './theme'
 import { EmptyState, ErrorState } from './ui'
 
 export const eventLabel: Record<string, string> = {
@@ -41,14 +41,14 @@ export function PocketLogSection({ pocketId, kind, limit = 3, title = 'Mutasi te
   })
   const items = (logs.data ?? []).slice(0, limit)
   return (
-    <section aria-labelledby={`h-log-${kind ?? pocketId}`} className="hari">
+    <section aria-labelledby={`h-log-${kind ?? pocketId}`} className="section-group">
       <div className="sec-head">
         <h2 id={`h-log-${kind ?? pocketId}`}>{title}</h2>
         {pocketId !== undefined && <Link to={`/log?pocket_id=${pocketId}`}>Lihat semua</Link>}
         {byKind && <Link to={`/log?kind=${kind}`}>Lihat semua</Link>}
       </div>
       {(!byKind && pocketId === undefined) || logs.isPending ? (
-        <KantongListSkeleton />
+        <PocketListSkeleton />
       ) : logs.isError ? (
         <ErrorState onRetry={() => logs.refetch()} retrying={logs.isFetching} title="Mutasi gagal dimuat" />
       ) : items.length === 0 ? (
@@ -78,15 +78,15 @@ export default function LogList({ items, grouped = true }: { items: PocketLogRow
         const day = dayOf(l.occurred_at)
         const newDay = grouped && (n === 0 || dayOf(items[n - 1].occurred_at) !== day)
         const route = l.from_name && l.to_name ? `${l.from_name} → ${l.to_name}` : l.to_name ? `Ke ${l.to_name}` : l.from_name ? `Dari ${l.from_name}` : eventLabel[normalizeEvent(l.event)] ?? l.event
-        const color = l.direction ? (inn ? 'var(--good)' : palet[n % palet.length]) : 'var(--accent)'
+        const color = l.direction ? (inn ? 'var(--good)' : categoryPalette[n % categoryPalette.length]) : 'var(--accent)'
         const body = (
           <>
             <span className="ic"><Icon name={eventIcon[normalizeEvent(l.event)] ?? (inn ? 'coin' : 'up')} /></span>
-            <span className="ket">
-              <span className="ket-title">{route}</span>
+            <span className="trx-main">
+              <span className="trx-title">{route}</span>
               <small>{hour(l.occurred_at)}</small>
             </span>
-            <span className={inn ? 'jml masuk' : 'jml'}>{l.direction ? (inn ? '+' : '-') : ''}{rp(l.amount)}</span>
+            <span className={inn ? 'trx-amt income' : 'trx-amt'}>{l.direction ? (inn ? '+' : '-') : ''}{rp(l.amount)}</span>
           </>
         )
         const style = { ...tone(color), '--i': n } as React.CSSProperties

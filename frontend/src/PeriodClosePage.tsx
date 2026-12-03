@@ -3,15 +3,15 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
-import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
+import PeriodSummary, { BalanceRows } from './PeriodSummary'
 import { Amt, EmptyState, ErrorState, PageTitle, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
-import { palet, tone } from './theme'
-import { TutupBulanSkeleton } from './Skeletons'
+import { categoryPalette, tone } from './theme'
+import { PeriodCloseSkeleton } from './Skeletons'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export default function TutupBulanPage() {
+export default function PeriodClosePage() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const query = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
@@ -23,7 +23,7 @@ export default function TutupBulanPage() {
     mutationFn: closePeriod,
     onSuccess: () => {
       qc.invalidateQueries()
-      navigate('/riwayat-periode')
+      navigate('/period-history')
     },
   })
 
@@ -32,7 +32,7 @@ export default function TutupBulanPage() {
     return (
       <>
         <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
-        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TutupBulanSkeleton />}
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <PeriodCloseSkeleton />}
       </>
     )
   }
@@ -41,7 +41,7 @@ export default function TutupBulanPage() {
       <>
         <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
         <EmptyState icon="lock" title="Tidak ada periode yang perlu ditutup">
-          <Link to="/riwayat-periode" className="btn soft">Lihat riwayat periode<Icon name="chev" /></Link>
+          <Link to="/period-history" className="btn soft">Lihat riwayat periode<Icon name="chev" /></Link>
         </EmptyState>
       </>
     )
@@ -57,14 +57,14 @@ export default function TutupBulanPage() {
   return (
     <>
       <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
-      {p.summary && <PeriodeSummary s={p.summary} saldoHref="/tutup-bulan/saldo" />}
+      {p.summary && <PeriodSummary s={p.summary} balanceHref="/period-close/balance" />}
 
-      <section aria-labelledby="h-sisa" className="hari">
-        <div className="sec-head"><h2 id="h-sisa">Sisa yang akan dipindah ke Kantong Sisa</h2></div>
+      <section aria-labelledby="h-leftover" className="section-group">
+        <div className="sec-head"><h2 id="h-leftover">Sisa yang akan dipindah ke Kantong Sisa</h2></div>
         {p.leftover && p.leftover.length > 0 ? (
           <ul className="rows">
             {p.leftover.map((l) => (
-              <li key={l.pocket_id} className="row" style={tone(palet[0])}>
+              <li key={l.pocket_id} className="row" style={tone(categoryPalette[0])}>
                 <span className="tile-ic"><Icon name="restore" /></span>
                 <span className="row-main"><strong>{l.name}</strong></span>
                 <b className="row-amt">{rp(l.amount)}</b>
@@ -77,24 +77,24 @@ export default function TutupBulanPage() {
       </section>
 
       {unpaid.length > 0 && (
-        <section aria-labelledby="h-unpaid" className="hari">
+        <section aria-labelledby="h-unpaid" className="section-group">
           <div className="sec-head"><h2 id="h-unpaid">Tagihan token belum dibayar</h2></div>
           <ul className="rows">
             {unpaid.map((b) => (
-              <li key={b.need_id} className="row" style={tone(palet[2])}>
+              <li key={b.need_id} className="row" style={tone(categoryPalette[2])}>
                 <span className="tile-ic"><Icon name="calendar" /></span>
                 <span className="row-main"><strong>{b.name}</strong></span>
                 <span className="row-val">{dayLabel(b.due_on)}</span>
               </li>
             ))}
           </ul>
-          <p className="hint"><Link to="/tagihan">Bayar dulu</Link>, atau lanjutkan dan token-nya ikut dikonversi.</p>
+          <p className="hint"><Link to="/bills">Bayar dulu</Link>, atau lanjutkan dan token-nya ikut dikonversi.</p>
           <Switch label="Lanjutkan konversi tanpa membayar" checked={accept} onChange={setAccept} />
         </section>
       )}
 
-      <section aria-labelledby="h-utama" className="hari">
-        <div className="sec-head"><h2 id="h-utama">Sisa Dompet Utama</h2></div>
+      <section aria-labelledby="h-main" className="section-group">
+        <div className="sec-head"><h2 id="h-main">Sisa Dompet Utama</h2></div>
         <p className="hint">
           Bisa dibagi {rp(splittable)} (tidak termasuk pemasukan bertanggal periode baru). Bagian yang tidak dibagi tetap di Dompet Utama.
         </p>
@@ -152,14 +152,14 @@ export default function TutupBulanPage() {
   )
 }
 
-export function TutupBulanSaldo() {
+export function PeriodCloseBalance() {
   const { data } = useQuery({ queryKey: ['closing-preview'], queryFn: fetchClosingPreview })
-  if (!data) return <TutupBulanSkeleton />
+  if (!data) return <PeriodCloseSkeleton />
   return (
     <>
       <PageTitle title="Saldo kantong" />
       <div className="sec-head"><h2>Saldo kantong{data.target ? ` ${periodLabel(data.target.period)}` : ''}</h2></div>
-      {data.summary && <SaldoRows pockets={data.summary.pockets} showOpening />}
+      {data.summary && <BalanceRows pockets={data.summary.pockets} showOpening />}
     </>
   )
 }

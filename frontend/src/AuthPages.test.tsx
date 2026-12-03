@@ -41,7 +41,7 @@ function renderAt(path: string) {
 it('mendaftar lalu berpindah ke verifikasi dengan email di query', async () => {
   const user = userEvent.setup()
   const fetchMock = mockApi({ 'POST /api/register': () => json({ status: 'ok', email: 'a@b.test' }, 201) })
-  renderAt('/daftar')
+  renderAt('/register')
 
   await user.type(await screen.findByLabelText('Nama'), '  Budi ')
   await user.type(screen.getByLabelText('Email'), 'a@b.test')
@@ -59,7 +59,7 @@ it('mendaftar lalu berpindah ke verifikasi dengan email di query', async () => {
 it('menonaktifkan Daftar dan menampilkan pesan bila kata sandi tidak sama', async () => {
   const user = userEvent.setup()
   mockApi({})
-  renderAt('/daftar')
+  renderAt('/register')
 
   await user.type(await screen.findByLabelText('Kata sandi'), 'rahasia123')
   await user.type(screen.getByLabelText('Ulangi kata sandi'), 'beda')
@@ -73,7 +73,7 @@ it('verifikasi: hanya menerima angka, tombol aktif pada 6 digit, dan kode salah 
   const fetchMock = mockApi({
     'POST /api/verify-email': () => json({ message: 'x', errors: { code: ['Kode salah atau kedaluwarsa.'] } }, 422),
   })
-  renderAt('/verifikasi?email=a%40b.test')
+  renderAt('/verify-email?email=a%40b.test')
 
   const code = await screen.findByLabelText('Kode')
   const submit = screen.getByRole('button', { name: 'Verifikasi' })
@@ -91,7 +91,7 @@ it('verifikasi: hanya menerima angka, tombol aktif pada 6 digit, dan kode salah 
 
 it('verifikasi: kirim ulang kode baru tersedia setelah hitung mundur', async () => {
   mockApi({})
-  renderAt('/verifikasi?email=a%40b.test')
+  renderAt('/verify-email?email=a%40b.test')
   expect(await screen.findByText('Kirim ulang kode dalam 60 detik')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Kirim ulang kode' })).not.toBeInTheDocument()
 })
@@ -99,7 +99,7 @@ it('verifikasi: kirim ulang kode baru tersedia setelah hitung mundur', async () 
 it('lupa kata sandi: menampilkan pesan netral setelah kirim', async () => {
   const user = userEvent.setup()
   const fetchMock = mockApi({ 'POST /api/forgot-password': () => json({ status: 'ok' }) })
-  renderAt('/lupa')
+  renderAt('/forgot-password')
 
   await user.type(await screen.findByLabelText('Email'), 'a@b.test')
   await user.click(screen.getByRole('button', { name: 'Kirim tautan' }))
@@ -110,15 +110,15 @@ it('lupa kata sandi: menampilkan pesan netral setelah kirim', async () => {
 
 it('atur ulang: tautan tanpa token atau email diminta diulang', async () => {
   mockApi({})
-  renderAt('/atur-ulang?email=a%40b.test')
+  renderAt('/reset-password?email=a%40b.test')
   expect(await screen.findByText('Tautan tidak lengkap')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Minta tautan baru' })).toHaveAttribute('href', '/lupa')
+  expect(screen.getByRole('link', { name: 'Minta tautan baru' })).toHaveAttribute('href', '/forgot-password')
 })
 
 it('atur ulang: mengirim token, email, dan kata sandi lalu kembali ke Masuk', async () => {
   const user = userEvent.setup()
   const fetchMock = mockApi({ 'POST /api/reset-password': () => json({ status: 'ok' }) })
-  renderAt('/atur-ulang?token=tok123&email=a%40b.test')
+  renderAt('/reset-password?token=tok123&email=a%40b.test')
 
   await user.type(await screen.findByLabelText('Kata sandi baru'), 'rahasia456')
   await user.type(screen.getByLabelText('Ulangi kata sandi'), 'rahasia456')

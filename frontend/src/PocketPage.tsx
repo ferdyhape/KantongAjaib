@@ -5,17 +5,17 @@ import { FreqNote, freqStatus } from './FreqInfo'
 import { fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
 import { PocketLogSection } from './LogList'
-import { KantongListSkeleton } from './Skeletons'
-import { groups, normalizeKind } from './kantongGroups'
+import { PocketListSkeleton } from './Skeletons'
+import { groups, normalizeKind } from './pocketGroups'
 import { rp } from './money'
-import { palet, tone } from './theme'
+import { categoryPalette, tone } from './theme'
 import { EmptyState, ErrorState, PageTitle, TextField } from './ui'
 
 const PAGE = 20
 
 type Kind = keyof typeof groups
 
-export default function KantongPage() {
+export default function PocketPage() {
   const { kind: rawKind = '' } = useParams()
   const kind = normalizeKind(rawKind)
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
@@ -36,9 +36,9 @@ export default function KantongPage() {
   const loading = pockets.isPending || (kind === 'token' && needs.isPending)
 
   const row = (p: Pocket, i: number) => (
-    <li key={p.id} className="row" style={tone(palet[i % palet.length])}>
+    <li key={p.id} className="row" style={tone(categoryPalette[i % categoryPalette.length])}>
       <span className="tile-ic"><Icon name={group.icon} /></span>
-      <Link to={needId.get(p.name) ? `/kebutuhan/${needId.get(p.name)}` : `/riwayat?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
+      <Link to={needId.get(p.name) ? `/needs/${needId.get(p.name)}` : `/history?q=${encodeURIComponent(p.name)}`} className="row-main row-link">
         <strong className="row-title">{p.name}</strong>
         {needBy.get(p.name) && freqStatus(needBy.get(p.name)!)?.done && <small className="row-meta"><FreqNote need={needBy.get(p.name)!} /></small>}
       </Link>
@@ -56,10 +56,10 @@ export default function KantongPage() {
           <p className="hint">{group.note}</p>
         </div>
         <div className="acts">
-          {kind === 'token' && <Link to="/jatah" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
-          {kind === 'token' && <Link to="/kebutuhan" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
-          {(kind === 'main' || kind === 'leftover') && <Link to={`/tabungan?pindah=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>Pindah</Link>}
-          {kind === 'leftover' && <Link to="/tabungan?tarik=1" className="act"><i><Icon name="coin" /></i>Tarik</Link>}
+          {kind === 'token' && <Link to="/allotment" className="act"><i><Icon name="wallet" /></i>Jatah</Link>}
+          {kind === 'token' && <Link to="/needs" className="act"><i><Icon name="gear" /></i>Kelola</Link>}
+          {(kind === 'main' || kind === 'leftover') && <Link to={`/savings?transfer=${(pockets.data ?? []).find((p) => p.kind === kind)?.id ?? ''}`} className="act"><i><Icon name="swap" /></i>Pindah</Link>}
+          {kind === 'leftover' && <Link to="/savings?withdraw=1" className="act"><i><Icon name="coin" /></i>Tarik</Link>}
           {kind === 'token' && <Link to="/log" className="act"><i><Icon name="clock" /></i>Log</Link>}
         </div>
       </section>
@@ -75,10 +75,10 @@ export default function KantongPage() {
       )}
 
       {kind === 'token' && (
-        <section aria-labelledby="h-daftar" className="hari">
-          <div className="sec-head"><h2 id="h-daftar">{loading ? 'Kebutuhan' : `${list.length} kebutuhan`}</h2></div>
+        <section aria-labelledby="h-list" className="section-group">
+          <div className="sec-head"><h2 id="h-list">{loading ? 'Kebutuhan' : `${list.length} kebutuhan`}</h2></div>
           {loading ? (
-            <KantongListSkeleton />
+            <PocketListSkeleton />
           ) : pockets.isError ? (
             <ErrorState onRetry={() => pockets.refetch()} retrying={pockets.isFetching} />
           ) : filtered.length === 0 ? (
@@ -86,7 +86,7 @@ export default function KantongPage() {
               {q ? (
                 <button type="button" className="btn soft" onClick={() => setSearch('')}>Hapus pencarian</button>
               ) : (
-                <Link to="/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+                <Link to="/needs" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
               )}
             </EmptyState>
           ) : (

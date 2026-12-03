@@ -12,7 +12,7 @@ import {
   setPocketArchived,
   transfer,
   updateSaving,
-  withdrawSisa,
+  withdrawLeftover,
   type Loans,
   type Pocket,
 } from './api'
@@ -20,8 +20,8 @@ import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
 import { Chip, EmptyState, ErrorState, NoteChips, PageTitle, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
-import { palet, tone } from './theme'
-import { TabunganSkeleton } from './Skeletons'
+import { categoryPalette, tone } from './theme'
+import { SavingsSkeleton } from './Skeletons'
 
 
 /** Tujuan Pindah yang diperbolehkan dari tiap jenis kantong (modul 06); server tetap memeriksa ulang. */
@@ -94,7 +94,7 @@ export function TransferForm({ pockets, from: initialFrom, onDone }: { pockets: 
   )
 }
 
-function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
+function WithdrawForm({ leftover, onDone }: { leftover: Pocket; onDone: () => void }) {
   const cats = useQuery({ queryKey: ['categories'], queryFn: fetchCategories })
   const [categoryId, setCategoryId] = useState('')
   const [amount, setAmount] = useState('')
@@ -102,7 +102,7 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
   const notes = useQuery({ queryKey: ['txn-notes'], queryFn: fetchTxnNotes })
   const take = useMutation({
     meta: { success: 'Sisa ditarik' },
-    mutationFn: (v: { category_id: number; amount: string; note?: string }) => withdrawSisa(sisa.id, v),
+    mutationFn: (v: { category_id: number; amount: string; note?: string }) => withdrawLeftover(leftover.id, v),
     onSuccess: useRefresh(onDone),
   })
 
@@ -118,13 +118,13 @@ function WithdrawForm({ sisa, onDone }: { sisa: Pocket; onDone: () => void }) {
 
   return (
     <form className="sheet-form" onSubmit={submit}>
-      <SelectField label="Untuk" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required error={errors.category_id?.[0]} hint={`Saldo ${rp(sisa.balance)}`}>
+      <SelectField label="Untuk" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required error={errors.category_id?.[0]} hint={`Saldo ${rp(leftover.balance)}`}>
         <option value="">Pilih kategori</option>
         {usable.map((c) => (
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </SelectField>
-      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Math.max(0, Number(sisa.balance))} fill={Number(sisa.balance) > 0 ? { label: 'Semua saldo', value: Number(sisa.balance) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
+      <TextField label="Jumlah" prefix="Rp" inputMode="decimal" maxAmount={Math.max(0, Number(leftover.balance))} fill={Number(leftover.balance) > 0 ? { label: 'Semua saldo', value: Number(leftover.balance) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
       <TextField
         label={chosen?.kind === null ? 'Tujuan penarikan' : 'Catatan (opsional)'}
         value={note}
@@ -211,28 +211,28 @@ export function SavingForm({ saving, onDone }: { saving?: Pocket; onDone: () => 
 
 type Dialog = { kind: 'transfer'; from?: number } | { kind: 'withdraw' } | { kind: 'repay'; loan: Loans['loans'][number] } | { kind: 'saving'; saving?: Pocket } | null
 
-export default function TabunganPage() {
+export default function SavingsPage() {
   const pockets = useQuery({ queryKey: ['pockets'], queryFn: fetchPockets })
   const loans = useQuery({ queryKey: ['loans'], queryFn: fetchLoans })
   const [dialog, setDialog] = useState<Dialog>(null)
   const close = () => setDialog(null)
   const [params, setParams] = useSearchParams()
 
-  // Pintasan dari halaman lain: ?pindah=<id kantong>, ?tarik=1, ?kembalikan=1 (pinjaman terbesar dulu).
+  // Pintasan dari halaman lain: ?transfer=<id kantong>, ?withdraw=1, ?repay=1 (pinjaman terbesar dulu).
   useEffect(() => {
     if (!pockets.data || !loans.data) return
-    const from = Number(params.get('pindah'))
+    const from = Number(params.get('transfer') ?? params.get('pindah'))
     if (from) setDialog({ kind: 'transfer', from })
-    else if (params.get('tarik')) setDialog({ kind: 'withdraw' })
-    else if (params.get('kembalikan')) {
+    else if (params.get('withdraw') ?? params.get('tarik')) setDialog({ kind: 'withdraw' })
+    else if (params.get('repay') ?? params.get('kembalikan')) {
       const biggest = [...loans.data.loans].sort((a, b) => Number(b.owed) - Number(a.owed))[0]
       if (biggest) setDialog({ kind: 'repay', loan: biggest })
     }
-    if (params.has('pindah') || params.has('tarik') || params.has('kembalikan')) setParams({}, { replace: true })
+    if (['transfer', 'withdraw', 'repay', 'pindah', 'tarik', 'kembalikan'].some((k) => params.has(k))) setParams({}, { replace: true })
   }, [pockets.data, loans.data, params, setParams])
 
   const all = pockets.data ?? []
-  const sisa = all.find((p) => p.kind === 'leftover')
+  const leftover = all.find((p) => p.kind === 'leftover')
   const savings = all.filter((p) => p.kind === 'savings' && !p.archived)
   const archived = all.filter((p) => p.kind === 'savings' && p.archived)
   const total = savings.reduce((s, p) => s + Number(p.balance), 0)
@@ -241,9 +241,9 @@ export default function TabunganPage() {
     const target = p.target ? Number(p.target) : 0
     const pct = target > 0 ? Math.min(100, Math.max(0, (Number(p.balance) / target) * 100)) : 0
     return (
-      <li key={p.id} className={p.archived ? 'row arsip' : 'row'} style={tone(palet[i % palet.length])}>
+      <li key={p.id} className={p.archived ? 'row archived' : 'row'} style={tone(categoryPalette[i % categoryPalette.length])}>
         <span className="tile-ic"><Icon name="bag" /></span>
-        <Link to={`/tabungan/${p.id}`} className="row-main row-link" aria-label={`Buka ${p.name}`}>
+        <Link to={`/savings/${p.id}`} className="row-main row-link" aria-label={`Buka ${p.name}`}>
           <strong className="row-title"><span className="row-name">{p.name}</span>{p.is_default_loan && <span className="row-flag" role="img" aria-label="Pinjaman bawaan" title="Pinjaman bawaan"><Icon name="loan" /></span>}</strong>
           {target > 0 && (
             <span className="bar" role="progressbar" aria-label={`Progres ${p.name}`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
@@ -261,7 +261,7 @@ export default function TabunganPage() {
     )
   }
 
-  if (pockets.isPending || loans.isPending) return <TabunganSkeleton />
+  if (pockets.isPending || loans.isPending) return <SavingsSkeleton />
   if (pockets.isError || loans.isError) {
     return <ErrorState onRetry={() => { pockets.refetch(); loans.refetch() }} retrying={pockets.isFetching || loans.isFetching} />
   }
@@ -281,17 +281,17 @@ export default function TabunganPage() {
         </div>
       </section>
 
-      {sisa && (
-        <section aria-labelledby="h-sisa" className="hari">
-          <div className="sec-head"><h2 id="h-sisa">Kantong Sisa</h2></div>
+      {leftover && (
+        <section aria-labelledby="h-leftover" className="section-group">
+          <div className="sec-head"><h2 id="h-leftover">Kantong Sisa</h2></div>
           <ul className="rows">
             <li className="row" style={tone('var(--good)')}>
               <span className="tile-ic"><Icon name="coin" /></span>
-              <Link to="/kantong/sisa" className="row-main row-link">
-                <strong>{sisa.name}</strong>
+              <Link to="/pockets/leftover" className="row-main row-link">
+                <strong>{leftover.name}</strong>
               </Link>
-              <b className="row-amt">{rp(sisa.balance)}</b>
-              <button type="button" className="round small" aria-label="Pindah dari Kantong Sisa" title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: sisa.id })}>
+              <b className="row-amt">{rp(leftover.balance)}</b>
+              <button type="button" className="round small" aria-label="Pindah dari Kantong Sisa" title="Pindah" onClick={() => setDialog({ kind: 'transfer', from: leftover.id })}>
                 <Icon name="swap" />
               </button>
             </li>
@@ -300,8 +300,8 @@ export default function TabunganPage() {
         </section>
       )}
 
-      <section aria-labelledby="h-tabungan" className="hari">
-        <div className="sec-head"><h2 id="h-tabungan">Pecahan tabungan</h2></div>
+      <section aria-labelledby="h-savings" className="section-group">
+        <div className="sec-head"><h2 id="h-savings">Pecahan tabungan</h2></div>
         {savings.length === 0 ? (
           <EmptyState icon="bag" title="Belum ada pecahan tabungan" hint="Pisahkan uang untuk tujuan tertentu, mis. dana darurat.">
             <button type="button" className="btn" onClick={() => setDialog({ kind: 'saving' })}>Buat pecahan</button>
@@ -312,8 +312,8 @@ export default function TabunganPage() {
       </section>
 
       {loans.data && loans.data.loans.length > 0 && (
-        <section aria-labelledby="h-pinjaman" className="hari">
-          <div className="sec-head"><h2 id="h-pinjaman">Pinjaman dari tabungan</h2></div>
+        <section aria-labelledby="h-loans" className="section-group">
+          <div className="sec-head"><h2 id="h-loans">Pinjaman dari tabungan</h2></div>
           <ul className="rows">
             {loans.data.loans.map((l) => (
               <li key={l.pocket_id} className="row" style={tone('var(--bad)')}>
@@ -349,9 +349,9 @@ export default function TabunganPage() {
           <TransferForm pockets={all} from={dialog.from} onDone={close} />
         </Sheet>
       )}
-      {dialog?.kind === 'withdraw' && sisa && (
+      {dialog?.kind === 'withdraw' && leftover && (
         <Sheet title="Tarik dari Kantong Sisa" onClose={close}>
-          <WithdrawForm sisa={sisa} onDone={close} />
+          <WithdrawForm leftover={leftover} onDone={close} />
         </Sheet>
       )}
       {dialog?.kind === 'repay' && (

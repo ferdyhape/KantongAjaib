@@ -16,7 +16,7 @@ const bill = (over: Record<string, unknown>) => ({
   token_value: '0.00', paid: false, paid_on: null, paid_amount: null, days_left: 5, ...over,
 })
 
-function setup(bills: unknown[], path = '/tagihan') {
+function setup(bills: unknown[], path = '/bills') {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
     if (url === '/api/bills') return Promise.resolve(json({ period: '2027-01', bills, fund: '2000000.00' }))
@@ -54,7 +54,7 @@ it('merangkum tagihan, mengurutkan yang belum dibayar lebih dulu, dan menandai t
 it('menampilkan keadaan kosong bila belum ada biaya tetap', async () => {
   setup([])
   expect(await screen.findByText('Belum ada biaya tetap')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /Kelola kebutuhan/ })).toHaveAttribute('href', '/kebutuhan')
+  expect(screen.getByRole('link', { name: /Kelola kebutuhan/ })).toHaveAttribute('href', '/needs')
 })
 
 it('membayar tagihan langsung dengan nominal perkiraan terisi', async () => {
@@ -70,7 +70,7 @@ it('membayar tagihan langsung dengan nominal perkiraan terisi', async () => {
   expect(JSON.parse(post![1]!.body as string)).toMatchObject({ type: 'expense', need_id: 2, amount: '1500000' })
 })
 
-it('membuka sheet Bayar langsung dari tautan ?bayar= lalu membersihkan query', async () => {
-  setup([bill({ need_id: 2, name: 'Kos' }), bill({ need_id: 3, name: 'Listrik' })], '/tagihan?bayar=3')
+it('membuka sheet Bayar langsung dari tautan ?pay= lalu membersihkan query', async () => {
+  setup([bill({ need_id: 2, name: 'Kos' }), bill({ need_id: 3, name: 'Listrik' })], '/bills?pay=3')
   expect(await screen.findByRole('heading', { name: 'Bayar Listrik' })).toBeInTheDocument()
 })

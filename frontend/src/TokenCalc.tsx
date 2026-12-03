@@ -9,12 +9,12 @@ import { Segmented, Stepper, Switch } from './ui'
 export default function TokenCalc({ period, tokenValue, freq, onUse }: { period: string; tokenValue: number; freq?: FreqBody; onUse: (tokens: number, freq: FreqBody) => void }) {
   const cur = freq ? freqOfItem(freq) : null
   const [open, setOpen] = useState(false)
-  const [kali, setKali] = useState(String(cur?.times ?? 2))
-  const [setiap, setSetiap] = useState(String(cur?.every ?? 1))
+  const [times, setTimes] = useState(String(cur?.times ?? 2))
+  const [every, setEvery] = useState(String(cur?.every ?? 1))
   const [unit, setUnit] = useState<CalcUnit>(cur?.unit ?? 'day')
   const [remind, setRemind] = useState(!!cur)
   const days = daysInPeriod(period)
-  const tokens = tokensFor(Number(kali), Number(setiap), unit, days)
+  const tokens = tokensFor(Number(times), Number(every), unit, days)
 
   return (
     <div className="calc">
@@ -25,8 +25,8 @@ export default function TokenCalc({ period, tokenValue, freq, onUse }: { period:
       {open && (
         <div className="calc-body">
           <div className="calc-row">
-            <Stepper label="Kali" min={1} max={99} value={kali} onChange={setKali} />
-            <Stepper label="Setiap" min={1} max={99} value={setiap} onChange={setSetiap} />
+            <Stepper label="Kali" min={1} max={99} value={times} onChange={setTimes} />
+            <Stepper label="Setiap" min={1} max={99} value={every} onChange={setEvery} />
             <Segmented<CalcUnit> label="Satuan" value={unit} onChange={setUnit} options={[{ id: 'day', label: 'Hari' }, { id: 'week', label: 'Minggu' }, { id: 'month', label: 'Bulan' }]} />
           </div>
           <Switch label="Jadikan pengingat" checked={remind} onChange={setRemind} />
@@ -34,7 +34,7 @@ export default function TokenCalc({ period, tokenValue, freq, onUse }: { period:
             {tokens} token{tokenValue > 0 ? ` × ${rp(tokenValue)} = ${rp(tokens * tokenValue)}` : ''}
             <small>Periode {days} hari</small>
           </p>
-          <button type="button" className="btn wide" disabled={tokens < 1} onClick={() => { onUse(tokens, remind ? { freq_times: Number(kali), freq_every: Number(setiap) || 1, freq_unit: unit } : noFreq); setOpen(false) }}>
+          <button type="button" className="btn wide" disabled={tokens < 1} onClick={() => { onUse(tokens, remind ? { freq_times: Number(times), freq_every: Number(every) || 1, freq_unit: unit } : noFreq); setOpen(false) }}>
             Pakai {tokens} token
           </button>
         </div>

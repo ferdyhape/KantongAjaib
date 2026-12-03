@@ -50,7 +50,7 @@ export function RegisterPage() {
   const mismatch = confirm !== '' && confirm !== password
   const mutation = useMutation({
     mutationFn: () => register(name.trim(), email, password, confirm),
-    onSuccess: (r) => navigate(`/verifikasi?email=${encodeURIComponent(r.email)}`, { replace: true }),
+    onSuccess: (r) => navigate(`/verify-email?email=${encodeURIComponent(r.email)}`, { replace: true }),
   })
 
   function submit(e: FormEvent) {
@@ -212,7 +212,7 @@ export function ResetPage() {
       <AuthLayout title="Atur ulang" sub="Tautan tidak lengkap">
         <p className="auth-note">Buka tautan dari email, atau minta tautan baru.</p>
         <p className="auth-alt">
-          <Link to="/lupa">Minta tautan baru</Link>
+          <Link to="/forgot-password">Minta tautan baru</Link>
         </p>
       </AuthLayout>
     )

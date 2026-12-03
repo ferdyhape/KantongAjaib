@@ -25,8 +25,8 @@ import TokenCalc from './TokenCalc'
 import { noFreq } from './FreqInfo'
 import { Amt, Chip, EmptyState, ErrorState, PageTitle, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
-import { palet, tone } from './theme'
-import { JatahSkeleton } from './Skeletons'
+import { categoryPalette, tone } from './theme'
+import { AllotmentSkeleton } from './Skeletons'
 
 
 const periodLabel = (key: string) => {
@@ -192,10 +192,10 @@ function StartCard({ state }: { state: AllotmentState }) {
   ]
 
   return (
-    <section aria-labelledby="h-mulai" className="hari">
-      <div className="sec-head"><h2 id="h-mulai">Buat jatah {periodLabel(state.period)}</h2></div>
+    <section aria-labelledby="h-start" className="section-group">
+      <div className="sec-head"><h2 id="h-start">Buat jatah {periodLabel(state.period)}</h2></div>
       {loans.data && Number(loans.data.total_owed) > 0 && (
-        <Link to="/tabungan?kembalikan=1" className="link-row" role="status">
+        <Link to="/savings?repay=1" className="link-row" role="status">
           <span className="tile-ic sm"><Icon name="bag" /></span>
           <span className="row-main">
             <strong>Ada pinjaman tabungan {rp(loans.data.total_owed)}</strong>
@@ -206,7 +206,7 @@ function StartCard({ state }: { state: AllotmentState }) {
       )}
       <ul className="rows">
         {options.map((o, i) => (
-          <li key={o.id} className="row" style={tone(palet[i % palet.length])}>
+          <li key={o.id} className="row" style={tone(categoryPalette[i % categoryPalette.length])}>
             <span className="tile-ic"><Icon name={o.icon} /></span>
             <button type="button" className="row-main row-btn" aria-busy={start.isPending} disabled={start.isPending} onClick={() => start.mutate(o.id)}>
               <strong>{o.title}</strong>
@@ -221,7 +221,7 @@ function StartCard({ state }: { state: AllotmentState }) {
   )
 }
 
-export default function JatahPage() {
+export default function AllotmentPage() {
   const query = useQuery({ queryKey: ['allotment'], queryFn: fetchAllotment })
   const [dialog, setDialog] = useState<{ kind: 'add' } | { kind: 'edit'; id: number } | null>(null)
   const close = () => setDialog(null)
@@ -236,7 +236,7 @@ export default function JatahPage() {
     return (
       <>
         <PageTitle title="Jatah" hint="Atur jatah token bulan ini" />
-        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <JatahSkeleton />}
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <AllotmentSkeleton />}
       </>
     )
   }
@@ -265,8 +265,8 @@ export default function JatahPage() {
         <StartCard state={state} />
       ) : (
         <>
-          <section aria-labelledby="h-butir" className="hari">
-            <div className="sec-head"><h2 id="h-butir">Butir jatah</h2></div>
+          <section aria-labelledby="h-items" className="section-group">
+            <div className="sec-head"><h2 id="h-items">Butir jatah</h2></div>
             {a.items.length === 0 ? (
               <EmptyState icon="wallet" title="Belum ada butir" hint="Tambahkan kebutuhan atau tabungan yang akan dibagi bulan ini.">
                 <button type="button" className="btn" onClick={() => setDialog({ kind: 'add' })}>Tambah butir</button>
@@ -274,7 +274,7 @@ export default function JatahPage() {
             ) : (
               <ul className="rows">
                 {a.items.map((i, n) => (
-                  <li key={i.id} className="row" style={tone(palet[n % palet.length])}>
+                  <li key={i.id} className="row" style={tone(categoryPalette[n % categoryPalette.length])}>
                     <span className="tile-ic"><Icon name={i.kind === 'token' ? 'tag' : 'bag'} /></span>
                     <button type="button" className="row-main row-btn" onClick={() => setDialog({ kind: 'edit', id: i.id })} aria-label={`Ubah ${i.name}`}>
                       <strong>{i.name} {i.inactive && <Chip tone="bad">Nonaktif</Chip>}</strong>

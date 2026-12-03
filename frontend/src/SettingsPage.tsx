@@ -36,35 +36,35 @@ function toSettings(f: Form): Settings {
 
 type FieldDef = { name: keyof Settings; label: string; type?: 'day28' | 'day31' | 'hour' | 'money' | 'timezone' | 'email'; hint?: string; icon: IconName; show: (v: string) => string }
 
-const rupiah = (v: string) => rp(v)
-const tanggal = (v: string) => `Tanggal ${v}`
-const jam = (v: string) => `Jam ${v.padStart(2, '0')}:00`
-const apa = (v: string) => v
+const asMoney = (v: string) => rp(v)
+const dayText = (v: string) => `Tanggal ${v}`
+const hourText = (v: string) => `Jam ${v.padStart(2, '0')}:00`
+const plain = (v: string) => v
 
 const groups: { title: string; icon: IconName; fields: FieldDef[] }[] = [
   {
     title: 'Periode dan zona waktu',
     icon: 'calendar',
     fields: [
-      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: tanggal, type: 'day28', hint: 'Hari pertama periode anggaranmu. Jatah tiap kebutuhan dihitung per periode, biasanya tanggal gajian. Berlaku mulai periode berikutnya.' },
-      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: apa, type: 'timezone', hint: 'Menentukan kapan hari berganti dan jam kirim email. Pilih sesuai tempat tinggalmu. Perlu diisi agar email terkirim.' },
+      { name: 'period_start_day', label: 'Tanggal mulai periode', icon: 'calendar', show: dayText, type: 'day28', hint: 'Hari pertama periode anggaranmu. Jatah tiap kebutuhan dihitung per periode, biasanya tanggal gajian. Berlaku mulai periode berikutnya.' },
+      { name: 'timezone', label: 'Zona waktu', icon: 'globe', show: plain, type: 'timezone', hint: 'Menentukan kapan hari berganti dan jam kirim email. Pilih sesuai tempat tinggalmu. Perlu diisi agar email terkirim.' },
     ],
   },
   {
     title: 'Gaji',
     icon: 'wallet',
     fields: [
-      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: tanggal, type: 'day31', hint: 'Pada tanggal ini kamu diingatkan untuk mencatat gaji supaya Dompet Utama sesuai.' },
-      { name: 'salary_estimate', label: 'Perkiraan nominal gaji', icon: 'wallet', show: rupiah, type: 'money', hint: 'Dipakai sebagai patokan: kamu diingatkan saat saldo Dompet Utama tinggal sedikit dibanding gaji ini. Tidak dicatat sebagai pemasukan.' },
+      { name: 'salary_day', label: 'Tanggal gajian', icon: 'calendar', show: dayText, type: 'day31', hint: 'Pada tanggal ini kamu diingatkan untuk mencatat gaji supaya Dompet Utama sesuai.' },
+      { name: 'salary_estimate', label: 'Perkiraan nominal gaji', icon: 'wallet', show: asMoney, type: 'money', hint: 'Dipakai sebagai patokan: kamu diingatkan saat saldo Dompet Utama tinggal sedikit dibanding gaji ini. Tidak dicatat sebagai pemasukan.' },
     ],
   },
   {
     title: 'Pengiriman email',
     icon: 'bell',
     fields: [
-      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: apa, type: 'email', hint: 'Alamat yang menerima pengingat dan ringkasan harian lewat email. Tanpa alamat ini, notifikasi hanya tampil di app.' },
-      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: jam, type: 'hour', hint: 'Jam kirim email jika sebuah notifikasi tidak punya jam sendiri.' },
-      { name: 'leftover_threshold', label: 'Ambang saran Kantong Sisa', icon: 'coin', show: rupiah, type: 'money', hint: 'Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini.' },
+      { name: 'notification_email', label: 'Email tujuan notifikasi', icon: 'mail', show: plain, type: 'email', hint: 'Alamat yang menerima pengingat dan ringkasan harian lewat email. Tanpa alamat ini, notifikasi hanya tampil di app.' },
+      { name: 'default_send_hour', label: 'Jam pengiriman bawaan', icon: 'clock', show: hourText, type: 'hour', hint: 'Jam kirim email jika sebuah notifikasi tidak punya jam sendiri.' },
+      { name: 'leftover_threshold', label: 'Ambang saran Kantong Sisa', icon: 'coin', show: asMoney, type: 'money', hint: 'Bila saldo Kantong Sisa melewati nominal ini, kamu diingatkan bahwa sisa sudah menumpuk. Kosongkan untuk mematikan pengingat ini.' },
     ],
   },
 ]
@@ -158,7 +158,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
         </Group>
       ))}
       <Group title="Jenis notifikasi" list note="Atur notifikasi mana yang tampil di app atau dikirim lewat email.">
-        <Link to="/pengaturan/notifikasi" className="link-row">
+        <Link to="/settings/notifications" className="link-row">
           <span className="tile-ic sm"><Icon name="bell" /></span>
           <span className="row-main">
             <strong>Jenis dan saluran</strong>
@@ -167,7 +167,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
         </Link>
       </Group>
       <Group title="Data master" list note="Daftar kebutuhan yang kamu jatah tiap periode, misalnya listrik atau makan.">
-        <Link to="/kebutuhan" className="link-row">
+        <Link to="/needs" className="link-row">
           <span className="tile-ic sm">          <Icon name="tag" /></span>
           <span className="row-main">
             <strong>Kebutuhan</strong>

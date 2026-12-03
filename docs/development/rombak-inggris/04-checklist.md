@@ -68,14 +68,14 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] T7 tautan lama (hijau di kode; salinan DB produksi belum, butuh akses)
 
 ## R5 Frontend nama & route
-- [ ] Rename komponen/berkas sesuai glosarium
-- [ ] Route Inggris + redirect semua route lama (T6), `/kantong/:kind` dengan kind baru
-- [ ] Query param baru + alias lama
-- [ ] Kunci storage dipetakan
+- [x] Rename komponen/berkas sesuai glosarium
+- [x] Route Inggris + redirect semua route lama (T6), `/kantong/:kind` dengan kind baru
+- [x] Query param baru + alias lama
+- [x] Kunci storage dipetakan
 - [ ] Pencocokan kantong↔kebutuhan lewat id, bukan nama
 - [ ] Locale `id-ID` terpusat (7+ tempat); `dayLabel` duplikat disatukan
-- [ ] Manifest shortcut PWA, versi service worker
-- [ ] `tsc -b`, vitest hijau; `App.test` dipecah per halaman
+- [x] Manifest shortcut PWA, versi service worker
+- [x] `tsc -b`, vitest hijau; `App.test` dipecah per halaman
 
 ## R6 i18n infrastruktur (ID)
 - [ ] `react-i18next`, `locales/id.json`

@@ -165,9 +165,9 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 ### Notifikasi (#130)
 - Bel di topbar dengan badge angka (.bell-count, token warna bahaya); polling 60 dtk.
-- Daftar (/notifikasi): dikelompokkan per hari (.notif-day, label Hari ini/Kemarin/tanggal) dalam satu kartu .notif-list; baris .notif-item = ikon per jenis (.tile-ic, tint --tint-warm + --bad bila penting), judul (medium, semibold bila belum dibaca) + isi maks 2 baris, jam di kanan atas + titik .notif-dot (belum dibaca). Jarak seluruhnya token (--sp-2/3/4); jumlah uang hanya di teks.
-- Pengaturan (/pengaturan/notifikasi): Segmented Mati / Di app / App + email per grup, baris per jenis membuka sheet (Mode, Penting, Jam kirim, Ambang %).
-- Tautan notifikasi /?catat=1 membuka sheet Catat.
+- Daftar (/notifications): dikelompokkan per hari (.notif-day, label Hari ini/Kemarin/tanggal) dalam satu kartu .notif-list; baris .notif-item = ikon per jenis (.tile-ic, tint --tint-warm + --bad bila penting), judul (medium, semibold bila belum dibaca) + isi maks 2 baris, jam di kanan atas + titik .notif-dot (belum dibaca). Jarak seluruhnya token (--sp-2/3/4); jumlah uang hanya di teks.
+- Pengaturan (/settings/notifications): Segmented Mati / Di app / App + email per grup, baris per jenis membuka sheet (Mode, Penting, Jam kirim, Ambang %).
+- Tautan notifikasi /?record=1 membuka sheet Catat.
 
 ### Tombol kembali (#131)
 - Keputusan pemilik: tombol kembali (.back-link) di halaman sub menunjukkan halaman asal pengguna, bukan induk tetap. Contoh: masuk ke Notifikasi dari Jatah menampilkan "‹ Jatah", dari Beranda "‹ Beranda".
@@ -179,7 +179,7 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 - Dasar (latar, kartu, tombol utama) netral + ungu. Warna lain hanya bila punya arti.
 - Semantik: `--good` pemasukan, `--bad` pengeluaran/terlambat, `--warn` peringatan. Jangan dipakai untuk dekorasi.
-- Ikon token/kebutuhan: satu dari `--tok-1..6` (tanpa hijau/merah), dipilih stabil `need_id % 6` lewat `tokPalet`. Latar pastel diturunkan oleh `tone()` (16% campuran).
+- Ikon token/needs: satu dari `--tok-1..6` (tanpa hijau/merah), dipilih stabil `need_id % 6` lewat `tokenPalette`. Latar pastel diturunkan oleh `tone()` (16% campuran).
 - Navbar bawah: sudut atas membulat `--r-card` (pilihan pemilik).
 
 ### Jarak konten ke bilah bawah
@@ -193,8 +193,8 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 - Keputusan pemilik: jangan pernah memaksa halaman atau kartu menjadi sesak. Alternatifnya, buat halaman detail.
 - Halaman induk hanya menampilkan sorotan penting (angka utama, 3 baris terbaru, satu grafik). Seluruh isi (tabel, alasan, referensi, tanda) ada di halaman detail.
 - Setiap induk punya tautan jelas ke detail ("Lihat semua", "Lihat tabel rincian"); setiap detail didaftarkan di backTarget() dan originLabel() (Shell.tsx).
-- Contoh: Log -> /log/:id, Laporan -> /laporan/:bagian, Riwayat -> /riwayat/:id.
-- Tautan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> /kebutuhan/:id), bukan daftar yang difilter.
+- Contoh: Log -> /log/:id, Laporan -> /reports/:section, Riwayat -> /history/:id.
+- Tautan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> /needs/:id), bukan daftar yang difilter.
 - Ukuran berulang wajib token (--fld-h, --ctl-h, --chart-h, --deco-l/--deco-s, --nav-h); angka mentah hanya bila token belum ada, lalu tambahkan tokennya.
 
 ### Aturan lengkap tambahan (#138)
@@ -212,11 +212,11 @@ Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diinga
 
 **Tautan (anchor)**
 - Tautan dalam teks/detail memakai warna aksen tanpa garis bawah panjang; bila tujuannya entitas ber-nama panjang, teks dipotong 1-2 baris dengan elipsis (tujuan tetap utuh).
-- Tujuan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> `/kebutuhan/:id`, kantong -> `/kantong/...` atau `/tabungan/:id`, transaksi -> `/riwayat/:id`), bukan daftar yang difilter. Tautan yang membuka daftar terfilter diberi label "Lihat ...".
+- Tujuan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> `/needs/:id`, kantong -> `/pockets/...` atau `/savings/:id`, transaksi -> `/history/:id`), bukan daftar yang difilter. Tautan yang membuka daftar terfilter diberi label "Lihat ...".
 - Tautan notifikasi dan pintasan harus mengarah ke rute yang ada; periksa saat menambah rute.
 
 **Teks panjang pada hero dan detail**
-- Judul hero dan nilai di `dl.detail` dibatasi 2 baris dengan elipsis; teks lengkap tersedia di bagian rincian yang memang boleh membungkus. Nama kantong/kebutuhan yang panjang tidak boleh melebarkan hero.
+- Judul hero dan nilai di `dl.detail` dibatasi 2 baris dengan elipsis; teks lengkap tersedia di bagian rincian yang memang boleh membungkus. Nama kantong/needs yang panjang tidak boleh melebarkan hero.
 
 **Kerapian layout**
 - Item ganjil di grid 2 kolom melebar penuh (tidak menggantung sendirian).

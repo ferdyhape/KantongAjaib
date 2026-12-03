@@ -2,31 +2,32 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ApiError, fetchMe } from './api'
-import Beranda from './Beranda'
-import RiwayatPage from './RiwayatPage'
-import JatahPage from './JatahPage'
+import HomePage from './HomePage'
+import HistoryPage from './HistoryPage'
+import AllotmentPage from './AllotmentPage'
 import SearchPage from './SearchPage'
-import KantongPage from './KantongPage'
-import LaporanPage, { LaporanRincianPage } from './LaporanPage'
-import KebutuhanPage from './KebutuhanPage'
+import PocketPage from './PocketPage'
+import ReportsPage, { ReportDetailPage } from './ReportsPage'
+import NeedsPage from './NeedsPage'
 import LoginPage from './LoginPage'
 import { ForgotPage, RegisterPage, ResetPage, VerifyPage } from './AuthPages'
 import LogDetailPage from './LogDetailPage'
 import LogPage from './LogPage'
-import NotifikasiPage from './NotifikasiPage'
-import NotifikasiPrefsPage from './NotifikasiPrefsPage'
+import NotificationsPage from './NotificationsPage'
+import NotificationPrefsPage from './NotificationPrefsPage'
 import SettingsPage from './SettingsPage'
 import Shell from './Shell'
-import TabunganPage from './TabunganPage'
-import TagihanPage from './TagihanPage'
-import TutupBulanPage, { TutupBulanSaldo } from './TutupBulanPage'
+import SavingsPage from './SavingsPage'
+import BillsPage from './BillsPage'
+import PeriodClosePage, { PeriodCloseBalance } from './PeriodClosePage'
 
-import { RiwayatPeriodeDetail, RiwayatPeriodePage, RiwayatPeriodeSaldo } from './RiwayatPeriodePage'
+import { PeriodHistoryDetail, PeriodHistoryPage, PeriodHistoryBalance } from './PeriodHistoryPage'
 
-import KebutuhanDetailPage from './KebutuhanDetailPage'
+import NeedDetailPage from './NeedDetailPage'
 import PocketDetailPage from './PocketDetailPage'
 import TransactionDetailPage from './TransactionDetailPage'
 
+import { appLegacyRoutes, authLegacyRoutes } from './LegacyRedirects'
 import Icon from './Icon'
 import { AuthSkeleton } from './Skeletons'
 
@@ -79,10 +80,11 @@ export default function App() {
   if (!user)
     return (
       <Routes>
-        <Route path="/daftar" element={<RegisterPage />} />
-        <Route path="/verifikasi" element={<VerifyPage />} />
-        <Route path="/lupa" element={<ForgotPage />} />
-        <Route path="/atur-ulang" element={<ResetPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyPage />} />
+        <Route path="/forgot-password" element={<ForgotPage />} />
+        <Route path="/reset-password" element={<ResetPage />} />
+        {authLegacyRoutes()}
         <Route path="*" element={<LoginPage />} />
       </Routes>
     )
@@ -90,30 +92,30 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route path="/" element={<Beranda />} />
-        <Route path="/kantong/:kind" element={<KantongPage />} />
-        <Route path="/jatah" element={<JatahPage />} />
-        <Route path="/tabungan" element={<TabunganPage />} />
-        <Route path="/tabungan/:id" element={<PocketDetailPage />} />
-        <Route path="/riwayat/:id" element={<TransactionDetailPage />} />
-        <Route path="/kebutuhan/:id" element={<KebutuhanDetailPage />} />
-        <Route path="/tagihan" element={<TagihanPage />} />
-        <Route path="/tutup-bulan" element={<TutupBulanPage />} />
-        <Route path="/tutup-bulan/saldo" element={<TutupBulanSaldo />} />
-        <Route path="/laporan" element={<LaporanPage />} />
-        <Route path="/laporan/:bagian" element={<LaporanRincianPage />} />
-        <Route path="/riwayat" element={<RiwayatPage />} />
-        <Route path="/cari" element={<SearchPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/pockets/:kind" element={<PocketPage />} />
+        <Route path="/allotment" element={<AllotmentPage />} />
+        <Route path="/savings" element={<SavingsPage />} />
+        <Route path="/savings/:id" element={<PocketDetailPage />} />
+        <Route path="/history/:id" element={<TransactionDetailPage />} />
+        <Route path="/needs/:id" element={<NeedDetailPage />} />
+        <Route path="/bills" element={<BillsPage />} />
+        <Route path="/period-close" element={<PeriodClosePage />} />
+        <Route path="/period-close/balance" element={<PeriodCloseBalance />} />
+        <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/reports/:section" element={<ReportDetailPage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="/log" element={<LogPage />} />
         <Route path="/log/:id" element={<LogDetailPage />} />
-        <Route path="/riwayat-periode" element={<RiwayatPeriodePage />} />
-        <Route path="/riwayat-periode/:id" element={<RiwayatPeriodeDetail />} />
-        <Route path="/riwayat-periode/:id/saldo" element={<RiwayatPeriodeSaldo />} />
-        <Route path="/kebutuhan" element={<KebutuhanPage />} />
-        <Route path="/pengaturan/kebutuhan" element={<Navigate to="/kebutuhan" replace />} />
-        <Route path="/pengaturan/notifikasi" element={<NotifikasiPrefsPage />} />
-        <Route path="/notifikasi" element={<NotifikasiPage />} />
-        <Route path="/pengaturan" element={<SettingsPage />} />
+        <Route path="/period-history" element={<PeriodHistoryPage />} />
+        <Route path="/period-history/:id" element={<PeriodHistoryDetail />} />
+        <Route path="/period-history/:id/balance" element={<PeriodHistoryBalance />} />
+        <Route path="/needs" element={<NeedsPage />} />
+        <Route path="/settings/notifications" element={<NotificationPrefsPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        {appLegacyRoutes()}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

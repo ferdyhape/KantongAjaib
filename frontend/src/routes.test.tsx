@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from './App'
-import { normalizeKind } from './kantongGroups'
+import { normalizeKind } from './pocketGroups'
 
 vi.mock('react-chartjs-2', () => ({ Bar: () => <div />, Line: () => <div /> }))
 
@@ -13,10 +13,10 @@ const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json:
 
 function Probe() {
   const loc = useLocation()
-  return <output data-testid="loc">{loc.pathname + loc.search}</output>
+  return <output data-testid="loc">{loc.pathname + loc.search + loc.hash}</output>
 }
 
-function renderAt(path: string) {
+function renderAt(path: string, guest = false) {
   const responses: Record<string, unknown> = {
     '/api/me': { id: 1, name: 'P', email: 'a@b.test' },
     '/api/allotments/current': {
@@ -29,7 +29,7 @@ function renderAt(path: string) {
   }
   vi.stubGlobal(
     'fetch',
-    vi.fn((url: string) => Promise.resolve(json(responses[url.split('?')[0]] ?? []))),
+    vi.fn((url: string) => Promise.resolve(guest ? json({ message: 'Unauthenticated.' }, 401) : json(responses[url.split('?')[0]] ?? []))),
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -41,11 +41,11 @@ function renderAt(path: string) {
   )
 }
 
-/** Kontrak route (R1/T6): semua alamat ini adalah bookmark/PWA/notifikasi yang harus tetap hidup sampai R9 (D4). */
+/** Kontrak route (R5): alamat baru tetap di tempatnya; alamat lama dialihkan dengan param, query, dan hash terjaga. */
 const KEPT = [
-  '/', '/?catat=1', '/kantong/main', '/kantong/leftover', '/kantong/shortfall', '/kantong/token', '/kantong/utama', '/kantong/sisa', '/kantong/tekor', '/jatah', '/tabungan', '/tabungan/5', '/riwayat/9', '/kebutuhan/3', '/kebutuhan', '/tagihan', '/tutup-bulan', '/tutup-bulan/saldo',
-  '/laporan', '/laporan/token', '/riwayat', '/cari', '/log', '/log/7', '/riwayat-periode', '/riwayat-periode/2', '/riwayat-periode/2/saldo',
-  '/pengaturan', '/pengaturan/notifikasi', '/notifikasi',
+  '/', '/?record=1', '/pockets/main', '/pockets/leftover', '/pockets/shortfall', '/pockets/token', '/pockets/utama', '/pockets/sisa', '/pockets/tekor', '/allotment', '/savings', '/savings/5', '/history/9', '/needs/3', '/needs', '/bills', '/period-close', '/period-close/balance',
+  '/reports', '/reports/token', '/history', '/search', '/log', '/log/7', '/period-history', '/period-history/2', '/period-history/2/balance',
+  '/settings', '/settings/notifications', '/notifications',
 ]
 
 it.each(KEPT)('mempertahankan alamat %s (path dan query tidak dialihkan)', async (path) => {
@@ -56,16 +56,37 @@ it.each(KEPT)('mempertahankan alamat %s (path dan query tidak dialihkan)', async
 })
 
 // Query aksi dipakai halamannya lalu dibersihkan dari alamat; path harus tetap.
-it.each([['/tabungan?kembalikan=1', '/tabungan'], ['/tagihan?bayar=4', '/tagihan']])('menerima aksi %s lalu membersihkan query', async (path, settled) => {
+it.each([
+  ['/savings?repay=1', '/savings'], ['/bills?pay=4', '/bills'],
+  ['/savings?kembalikan=1', '/savings'], ['/savings?pindah=1', '/savings'], ['/savings?tarik=1', '/savings'], ['/tagihan?bayar=4', '/bills'],
+])('menerima aksi %s lalu membersihkan query', async (path, settled) => {
   renderAt(path)
   await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe(settled))
 })
 
-it('mengalihkan /pengaturan/kebutuhan ke /kebutuhan', async () => {
-  renderAt('/pengaturan/kebutuhan')
-  await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/kebutuhan'))
+it.each([
+  ['/daftar', '/register'], ['/verifikasi', '/verify-email'], ['/lupa', '/forgot-password'], ['/atur-ulang?token=abc', '/reset-password?token=abc'],
+])('mengalihkan %s (tamu) ke %s', async (path, to) => {
+  renderAt(path, true)
+  await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe(to))
 })
 
+it.each([
+  ['/jatah', '/allotment'], ['/tabungan', '/savings'], ['/tabungan/5', '/savings/5'], ['/riwayat', '/history'], ['/riwayat/9', '/history/9'],
+  ['/kebutuhan', '/needs'], ['/kebutuhan/3', '/needs/3'], ['/tagihan', '/bills'], ['/tutup-bulan', '/period-close'], ['/tutup-bulan/saldo', '/period-close/balance'],
+  ['/laporan', '/reports'], ['/laporan/tren', '/reports/tren'], ['/cari', '/search'], ['/riwayat-periode', '/period-history'], ['/riwayat-periode/2/saldo', '/period-history/2/balance'],
+  ['/pengaturan', '/settings'], ['/pengaturan/notifikasi', '/settings/notifications'], ['/notifikasi', '/notifications'],
+  ['/kantong/utama', '/pockets/utama'], ['/kantong/sisa', '/pockets/sisa'], ['/kantong/3', '/pockets/3'],
+  ['/tagihan#x', '/bills#x'], ['/cari?q=listrik#a', '/search?q=listrik#a'], ['/?catat=1', '/'],
+])('mengalihkan alamat lama %s ke %s', async (path, to) => {
+  renderAt(path)
+  await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe(to))
+})
+
+it('mengalihkan /pengaturan/kebutuhan ke /needs', async () => {
+  renderAt('/pengaturan/kebutuhan')
+  await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/needs'))
+})
 it('alamat tak dikenal kembali ke beranda', async () => {
   renderAt('/halaman-tidak-ada')
   await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/'))
@@ -75,7 +96,7 @@ it('memetakan jenis kantong lama di URL ke nilai baru', () => {
   expect(['utama', 'sisa', 'tekor', 'token', 'main', 'leftover', 'shortfall'].map(normalizeKind)).toEqual(['main', 'leftover', 'shortfall', 'token', 'main', 'leftover', 'shortfall'])
 })
 
-it.each([['/kantong/sisa', 'Kantong Sisa'], ['/kantong/utama', 'Dompet Utama'], ['/kantong/tekor', 'Kantong Tekor']])('membuka %s (bookmark lama) sebagai halaman %s', async (path, title) => {
+it.each([['/pockets/sisa', 'Kantong Sisa'], ['/pockets/utama', 'Dompet Utama'], ['/pockets/tekor', 'Kantong Tekor']])('membuka %s (bookmark lama) sebagai halaman %s', async (path, title) => {
   renderAt(path)
   expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
   expect(screen.getByTestId('loc').textContent).toBe(path)

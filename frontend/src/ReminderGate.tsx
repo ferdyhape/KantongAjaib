@@ -4,7 +4,7 @@ import { ApiError, type Reminder } from './api'
 import { Sheet } from './ui'
 import { rp } from './money'
 import Icon from './Icon'
-import { palet, tone } from './theme'
+import { categoryPalette, tone } from './theme'
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 
@@ -23,7 +23,7 @@ function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder;
         </dl>
         <ul className="rows">
           {reminder.bills.map((b) => (
-            <li key={b.need_id} className="row" style={tone(palet[2])}>
+            <li key={b.need_id} className="row" style={tone(categoryPalette[2])}>
               <span className="tile-ic"><Icon name="calendar" /></span>
               <span className="row-main">
                 <strong>{b.name}</strong>

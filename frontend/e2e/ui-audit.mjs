@@ -10,7 +10,7 @@ const email = `${acct}@kantongajaib.test`
 const out = 'D:/Research/Kantong-Ajaib/docs/development/ui-audit-output/'
 mkdirSync(out, { recursive: true })
 
-const seeds = ['/', '/jatah', '/tabungan', '/riwayat', '/tagihan', '/tutup-bulan', '/tutup-bulan/saldo', '/laporan', '/log', '/riwayat-periode', '/pengaturan', '/pengaturan/kebutuhan', '/pengaturan/notifikasi', '/notifikasi']
+const seeds = ['/', '/allotment', '/savings', '/history', '/bills', '/period-close', '/period-close/balance', '/reports', '/log', '/period-history', '/settings', '/needs', '/settings/notifications', '/notifications']
 const pattern = (p) => p.replace(/\/\d+/g, '/:id')
 
 const probe = () => {

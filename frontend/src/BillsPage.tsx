@@ -2,12 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
-import CatatSheet from './CatatSheet'
+import RecordSheet from './RecordSheet'
 import Icon from './Icon'
 import { Amt, Chip, DateField, EmptyState, ErrorState, PageTitle, Sheet } from './ui'
 import { rp } from './money'
-import { palet, tone } from './theme'
-import { TagihanSkeleton } from './Skeletons'
+import { categoryPalette, tone } from './theme'
+import { BillsSkeleton } from './Skeletons'
 
 
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })
@@ -55,27 +55,27 @@ function DueForm({ bill, onDone }: { bill: Bill; onDone: () => void }) {
   )
 }
 
-export default function TagihanPage() {
+export default function BillsPage() {
   const query = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
   const [paying, setPaying] = useState<Bill | null>(null)
   const [editing, setEditing] = useState<Bill | null>(null)
   const [params, setParams] = useSearchParams()
-  const bayar = Number(params.get('bayar')) || null
+  const payId = Number(params.get('pay') ?? params.get('bayar')) || null
 
   // Tautan dari banner, notifikasi, atau detail kebutuhan membuka sheet Bayar tagihan itu langsung.
   useEffect(() => {
-    if (!bayar || !query.data) return
-    const target = query.data.bills.find((b) => b.need_id === bayar && !b.paid)
+    if (!payId || !query.data) return
+    const target = query.data.bills.find((b) => b.need_id === payId && !b.paid)
     if (target) setPaying(target)
     setParams({}, { replace: true })
-  }, [bayar, query.data, setParams])
+  }, [payId, query.data, setParams])
 
   const data = query.data
   if (!data) {
     return (
       <>
         <PageTitle title="Tagihan" hint="Tagihan rutin dan jatuh tempo" />
-        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TagihanSkeleton />}
+        {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <BillsSkeleton />}
       </>
     )
   }
@@ -93,18 +93,18 @@ export default function TagihanPage() {
         <p className="lbl">{open} dari {data.bills.length} belum dibayar</p>
       </section>
 
-      <section aria-labelledby="h-tagihan" className="hari">
-        <div className="sec-head"><h2 id="h-tagihan">Biaya tetap</h2></div>
+      <section aria-labelledby="h-bills" className="section-group">
+        <div className="sec-head"><h2 id="h-bills">Biaya tetap</h2></div>
         {data.bills.length === 0 ? (
           <EmptyState icon="calendar" title="Belum ada biaya tetap" hint="Tambahkan kebutuhan berjenis Tetap agar tagihannya muncul di sini.">
-            <Link to="/kebutuhan" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
+            <Link to="/needs" className="btn soft">Kelola kebutuhan<Icon name="chev" /></Link>
           </EmptyState>
         ) : (
           <ul className="rows">
             {[...data.bills].sort((a, b) => Number(a.paid) - Number(b.paid) || a.days_left - b.days_left).map((b, n) => (
-              <li key={b.need_id} className="row" style={tone(palet[n % palet.length])}>
+              <li key={b.need_id} className="row" style={tone(categoryPalette[n % categoryPalette.length])}>
                 <span className="tile-ic"><Icon name="calendar" /></span>
-                <Link to={`/kebutuhan/${b.need_id}`} className="row-main row-link">
+                <Link to={`/needs/${b.need_id}`} className="row-main row-link">
                   <span className="row-title">
                     <strong>{b.name}</strong>
                     {(b.paid || b.days_left < 0) && <Chip tone={b.paid ? 'accent' : 'bad'}>{b.paid ? 'Dibayar' : 'Terlambat'}</Chip>}
@@ -125,7 +125,7 @@ export default function TagihanPage() {
         )}
       </section>
 
-      {paying && <CatatSheet bill={paying} onClose={() => setPaying(null)} />}
+      {paying && <RecordSheet bill={paying} onClose={() => setPaying(null)} />}
       {editing && (
         <Sheet title={`Jatuh tempo ${editing.name}`} onClose={() => setEditing(null)}>
           <DueForm bill={editing} onDone={() => setEditing(null)} />

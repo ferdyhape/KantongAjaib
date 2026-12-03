@@ -3,19 +3,19 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { fetchNeeds, fetchTransactionsPage, type Txn } from './api'
 import Icon from './Icon'
-import { Empty, SkeletonRows, TxnList } from './Riwayat'
+import { Empty, SkeletonRows, TxnList } from './TxnList'
 import { EmptyState, ErrorState, MonthStepper, PageTitle, Segmented, TextField } from './ui'
 
-type Jenis = 'semua' | Txn['type']
+type TypeFilter = 'all' | Txn['type']
 
-const jenisLabel: Record<Txn['type'], string> = { token: 'Token', expense: 'Keluar', income: 'Masuk', transfer: 'Pindah' }
+const typeLabel: Record<Txn['type'], string> = { token: 'Token', expense: 'Keluar', income: 'Masuk', transfer: 'Pindah' }
 const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 
-export default function RiwayatPage() {
+export default function HistoryPage() {
   const [page, setPage] = useState(1)
   const [params, setParams] = useSearchParams()
-  const initType = params.get('type') as Jenis | null
-  const [jenis, setJenis] = useState<Jenis>(initType ?? 'semua')
+  const initType = params.get('type') as TypeFilter | null
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>(initType ?? 'all')
   const [month, setMonth] = useState(params.get('month') ?? '')
   const [search, setSearch] = useState(params.get('q') ?? '')
   const [q, setQ] = useState((params.get('q') ?? '').trim())
@@ -32,14 +32,14 @@ export default function RiwayatPage() {
     setParams((prev) => {
       const next = new URLSearchParams(prev)
       const set = (k: string, v: string) => (v ? next.set(k, v) : next.delete(k))
-      set('type', jenis === 'semua' ? '' : jenis)
+      set('type', typeFilter === 'all' ? '' : typeFilter)
       set('month', month)
       set('q', q)
       return next
     }, { replace: true })
-  }, [jenis, month, q, setParams])
+  }, [typeFilter, month, q, setParams])
 
-  const filter = { type: jenis === 'semua' ? undefined : jenis, month: month || undefined, q: q || undefined, need_id: needId }
+  const filter = { type: typeFilter === 'all' ? undefined : typeFilter, month: month || undefined, q: q || undefined, need_id: needId }
   const { data, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ['transactions', 'page', page, filter],
     queryFn: () => fetchTransactionsPage(page, filter),
@@ -52,12 +52,12 @@ export default function RiwayatPage() {
   const needName = needs.data?.find((n) => n.id === needId)?.name ?? 'Kebutuhan'
   const active = [
     q && { key: 'q', label: `"${q}"`, clear: () => { setSearch(''); setQ(''); setPage(1) } },
-    jenis !== 'semua' && { key: 'type', label: jenisLabel[jenis], clear: () => { setJenis('semua'); setPage(1) } },
+    typeFilter !== 'all' && { key: 'type', label: typeLabel[typeFilter], clear: () => { setTypeFilter('all'); setPage(1) } },
     month && { key: 'month', label: monthLabel(month), clear: () => { setMonth(''); setPage(1) } },
     needId !== undefined && { key: 'need', label: needName, clear: () => { setParams((prev) => { const n = new URLSearchParams(prev); n.delete('need_id'); return n }, { replace: true }); setPage(1) } },
   ].filter(Boolean) as { key: string; label: string; clear: () => void }[]
   const reset = () => {
-    setSearch(''); setQ(''); setJenis('semua'); setMonth(''); setPage(1)
+    setSearch(''); setQ(''); setTypeFilter('all'); setMonth(''); setPage(1)
     setParams((prev) => { const n = new URLSearchParams(prev); n.delete('need_id'); return n }, { replace: true })
   }
 
@@ -69,9 +69,9 @@ export default function RiwayatPage() {
         <TextField label="Cari catatan" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
         <Segmented
           label="Jenis"
-          value={jenis}
-          onChange={(v) => { setJenis(v); setPage(1) }}
-          options={[{ id: 'semua', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'expense', label: 'Keluar' }, { id: 'income', label: 'Masuk' }, { id: 'transfer', label: 'Pindah' }]}
+          value={typeFilter}
+          onChange={(v) => { setTypeFilter(v); setPage(1) }}
+          options={[{ id: 'all', label: 'Semua' }, { id: 'token', label: 'Token' }, { id: 'expense', label: 'Keluar' }, { id: 'income', label: 'Masuk' }, { id: 'transfer', label: 'Pindah' }]}
         />
         <MonthStepper label="Bulan kejadian" value={month} onChange={(v) => { setMonth(v); setPage(1) }} />
       </section>
@@ -85,7 +85,7 @@ export default function RiwayatPage() {
           <button type="button" className="chip-btn reset" onClick={reset}>Reset</button>
         </div>
       )}
-      <section aria-label="Daftar transaksi" className="hari" data-busy={isFetching ? '' : undefined}>
+      <section aria-label="Daftar transaksi" className="section-group" data-busy={isFetching ? '' : undefined}>
         {isPending ? (
           <SkeletonRows />
         ) : isError ? (
@@ -99,7 +99,7 @@ export default function RiwayatPage() {
             <Empty />
           )
         ) : (
-          <TxnList key={`${page}-${jenis}-${month}-${q}-${needId}`} items={items} />
+          <TxnList key={`${page}-${typeFilter}-${month}-${q}-${needId}`} items={items} />
         )}
       </section>
       {last > 1 && (

@@ -79,6 +79,8 @@
 ## Komponen
 `Beranda→HomePage`, `JatahPage→AllotmentPage`, `KantongPage→PocketPage`, `KebutuhanPage→NeedsPage`, `KebutuhanDetailPage→NeedDetailPage`, `TagihanPage→BillsPage`, `TutupBulanPage→PeriodClosePage`, `LaporanPage→ReportsPage`, `RiwayatPage→HistoryPage`, `RiwayatPeriodePage→PeriodHistoryPage`, `TabunganPage→SavingsPage`, `NotifikasiPage→NotificationsPage`, `CatatSheet→RecordSheet`, `nominal.ts→amountInput.ts`, `kantongGroups.ts→pocketGroups.ts`.
 
+Tambahan R5 (rute/berkas lain, semua rute lama tetap dialihkan lewat `LegacyRedirects.tsx` dengan param, query, hash terjaga): `/pengaturan/notifikasi→/settings/notifications`, `/pengaturan/kebutuhan` dan `/settings/needs`→`/needs`, `/riwayat/:id→/history/:id`, `/tabungan/:id→/savings/:id`, `/tutup-bulan/saldo→/period-close/balance`, `/riwayat-periode/:id/saldo→/period-history/:id/balance`, `/laporan/:bagian→/reports/:section` (`tren/selisih/saldo→trend/variance/balance`), `/kantong/utama|sisa|tekor` masih terbaca (`normalizeKind`). Berkas/identifier: `Riwayat.tsx→TxnList.tsx` (default `RecentTransactions`), `PeriodeSummary→PeriodSummary`, `LaporanRincianPage→ReportDetailPage`, `kali/setiap→times/every`, `palet→categoryPalette`, `tokPalet→tokenPalette`, `parseNominal→parseAmount`, kelas CSS `hari→section-group`, `ket/jml/masuk→trx-main/trx-amt/income`, `arsip→archived`, `contoh→example`, `.kantong→.pocket`, `grid-kantong→grid-pockets`. Param lama (`bayar/catat/kembalikan/pindah/tarik`) tetap dibaca.
+
 ## Kolom
 `user_settings.kantong_sisa_threshold→leftover_threshold`, `needs.is_tekor→is_shortfall`.
 

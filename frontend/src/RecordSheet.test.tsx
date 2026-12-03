@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
-import CatatSheet from './CatatSheet'
+import RecordSheet from './RecordSheet'
 import { ToastProvider } from './Toast'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -26,7 +26,7 @@ function setup(previewBody = preview()) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ToastProvider>
-        <CatatSheet onClose={() => {}} />
+        <RecordSheet onClose={() => {}} />
       </ToastProvider>
     </QueryClientProvider>,
   )

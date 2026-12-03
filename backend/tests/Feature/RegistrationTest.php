@@ -104,7 +104,7 @@ it('tautan di email membuka halaman atur ulang di SPA', function () {
     Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $n) use ($user) {
         $mail = $n->toMail($user);
 
-        return str_starts_with($mail->actionUrl, 'https://kantong.test/atur-ulang?token=')
+        return str_starts_with($mail->actionUrl, 'https://kantong.test/reset-password?token=')
             && str_contains($mail->actionUrl, 'email=a%40b.test');
     });
 });

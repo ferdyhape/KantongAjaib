@@ -44,7 +44,7 @@ it('menampilkan pengaturan bila sudah login', async () => {
       Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : json(settings)),
     ),
   )
-  renderApp('/pengaturan')
+  renderApp('/settings')
   expect(await screen.findByRole('button', { name: /Tanggal mulai periode/ })).toHaveTextContent('Tanggal 1')
 })
 
@@ -87,7 +87,7 @@ it('membuat pecahan tabungan dari halaman Tabungan', async () => {
       return Promise.resolve(json(url === '/api/pockets' ? pockets : []))
     }),
   )
-  renderApp('/tabungan')
+  renderApp('/savings')
   expect(await screen.findByText('Rp 25.000')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Tambah pecahan' }))
   await user.type(await screen.findByLabelText('Nama pecahan'), 'Dana Darurat')
@@ -113,7 +113,7 @@ it('membuat jatah dari nol dan menampilkan draf', async () => {
       return Promise.resolve(json([]))
     }),
   )
-  renderApp('/jatah')
+  renderApp('/allotment')
   await user.click(await screen.findByRole('button', { name: /Mulai dari nol/ }))
   expect(await screen.findByText('Draf')).toBeInTheDocument()
   expect(screen.getByText('Belum ada butir')).toBeInTheDocument()
@@ -135,7 +135,7 @@ it('menambah kebutuhan dari halaman Kebutuhan', async () => {
       return Promise.resolve(json(url.startsWith('/api/needs') ? needs : []))
     }),
   )
-  renderApp('/kebutuhan')
+  renderApp('/needs')
   await user.click(await screen.findByRole('button', { name: 'Tambah kebutuhan' }))
   await user.type(await screen.findByLabelText('Nama'), 'Jajan')
   await user.click(screen.getByLabelText('Kategori'))
@@ -207,7 +207,7 @@ it('menampilkan daftar tagihan dan dana tagihan', async () => {
       return Promise.resolve(json([]))
     }),
   )
-  renderApp('/tagihan')
+  renderApp('/bills')
   expect(await screen.findByText('Sewa kos')).toBeInTheDocument()
   expect(screen.getByText('Rp 1.200.000')).toBeInTheDocument()
   expect(screen.getByText('1 dari 1 belum dibayar')).toBeInTheDocument()
@@ -235,7 +235,7 @@ it('menahan tindakan dengan reminder tagihan lalu mengulang dengan konfirmasi', 
       return Promise.resolve(json([]))
     }),
   )
-  renderApp('/tabungan')
+  renderApp('/savings')
   await user.click(await screen.findByRole('button', { name: 'Pindah' }))
   await user.type(await screen.findByLabelText(/Jumlah/), '600000')
   await user.click(screen.getByRole('button', { name: 'Pindahkan' }))
@@ -266,7 +266,7 @@ it('menampilkan layar Tutup Bulan dan mengunci tombol sampai tagihan token diset
       return Promise.resolve(json([]))
     }),
   )
-  renderApp('/tutup-bulan')
+  renderApp('/period-close')
   const btn = await screen.findByRole('button', { name: /Tutup bulan/ })
   expect(screen.getByText('Internet')).toBeInTheDocument()
   expect(screen.getByText('Belum ada periode sebelumnya untuk dibandingkan')).toBeInTheDocument()
@@ -292,7 +292,7 @@ it('menampilkan laporan dengan tanda sementara dan tanpa NaN', async () => {
       Promise.resolve(url === '/api/me' ? json({ id: 1, name: 'P', email: 'a@b.test' }) : url.startsWith('/api/reports') ? json(report) : json([])),
     ),
   )
-  renderApp('/laporan/tren')
+  renderApp('/reports/tren')
   expect((await screen.findAllByText('sementara')).length).toBeGreaterThan(0)
   expect(screen.getByText('+1 tambahan')).toBeInTheDocument()
   expect(document.body.textContent).not.toContain('NaN')
@@ -311,7 +311,7 @@ it('halaman Semua riwayat berpaginasi', async () => {
       ),
     ),
   )
-  renderApp('/riwayat')
+  renderApp('/history')
   expect(await screen.findByText('Jajan 1')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Berikutnya' }))
   expect(await screen.findByText('Jajan 2')).toBeInTheDocument()
@@ -338,7 +338,7 @@ it('+1 token menyimpan satu token dan menawarkan Batalkan', async () => {
   const user = userEvent.setup()
   const posts: string[] = []
   stubQuick('0.00', posts)
-  renderApp('/kebutuhan')
+  renderApp('/needs')
   expect(await screen.findByText('Sisa 9 token')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Catat 1 token Kopi' }))
   expect(await screen.findByText('Transaksi tersimpan')).toBeInTheDocument()
@@ -350,7 +350,7 @@ it('+1 token tidak menyimpan bila saldo kurang', async () => {
   const user = userEvent.setup()
   const posts: string[] = []
   stubQuick('25000.00', posts)
-  renderApp('/kebutuhan')
+  renderApp('/needs')
   await user.click(await screen.findByRole('button', { name: 'Catat 1 token Kopi' }))
   expect(await screen.findByRole('dialog')).toBeInTheDocument()
   expect(posts).toHaveLength(0)

@@ -26,8 +26,8 @@ export default defineConfig({
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Catat token', short_name: 'Catat token', description: 'Catat pemakaian token', url: '/?catat=token', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Tagihan', short_name: 'Tagihan', url: '/tagihan', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Catat token', short_name: 'Catat token', description: 'Catat pemakaian token', url: '/?record=token', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Tagihan', short_name: 'Tagihan', url: '/bills', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
       workbox: {

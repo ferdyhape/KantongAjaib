@@ -32,7 +32,7 @@ const pocket = (over: Record<string, unknown>) => ({ id: 1, kind: 'savings', nam
 
 it('Tabungan: menampilkan pecahan dan pinjaman, dan membuka sheet Tarik dari Kantong Sisa', async () => {
   const user = userEvent.setup()
-  renderAt('/tabungan', {
+  renderAt('/savings', {
     '/api/pockets': [
       pocket({ id: 1, kind: 'main', name: 'Dompet Utama' }),
       pocket({ id: 2, kind: 'leftover', name: 'Kantong Sisa', balance: '50000.00' }),
@@ -43,7 +43,7 @@ it('Tabungan: menampilkan pecahan dan pinjaman, dan membuka sheet Tarik dari Kan
   })
 
   expect(await screen.findByRole('heading', { name: 'Pecahan tabungan' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Buka Dana Darurat' })).toHaveAttribute('href', '/tabungan/3')
+  expect(screen.getByRole('link', { name: 'Buka Dana Darurat' })).toHaveAttribute('href', '/savings/3')
   expect(screen.getByRole('progressbar', { name: 'Progres Dana Darurat' })).toHaveAttribute('aria-valuenow', '30')
   expect(screen.getByRole('button', { name: 'Kembalikan pinjaman Dana Darurat' })).toBeInTheDocument()
 
@@ -53,7 +53,7 @@ it('Tabungan: menampilkan pecahan dan pinjaman, dan membuka sheet Tarik dari Kan
 
 it('Jatah: menampilkan butir draf dan membuka sheet Tambah butir jatah', async () => {
   const user = userEvent.setup()
-  renderAt('/jatah', {
+  renderAt('/allotment', {
     '/api/allotments/current': {
       period: '2027-01', can_copy: false, previous_period: null, has_template: false, blocked_by: null, main_balance: '1000000.00',
       allotment: {
@@ -74,14 +74,14 @@ it('Jatah: menampilkan butir draf dan membuka sheet Tambah butir jatah', async (
 const settings = { period_start_day: 1, notification_email: null, leftover_threshold: null, timezone: null, default_send_hour: null, salary_day: null, salary_estimate: null }
 
 it('Pengaturan: memuat kelompok notifikasi dan data master; Cadangan hanya untuk akun yang diizinkan', async () => {
-  renderAt('/pengaturan', { '/api/settings': settings })
+  renderAt('/settings', { '/api/settings': settings })
   expect(await screen.findByText('Jenis notifikasi')).toBeInTheDocument()
   expect(screen.getByText('Data master')).toBeInTheDocument()
-  expect(screen.getAllByRole('link', { name: /Kebutuhan/ }).map((a) => a.getAttribute('href'))).toContain('/kebutuhan')
+  expect(screen.getAllByRole('link', { name: /Kebutuhan/ }).map((a) => a.getAttribute('href'))).toContain('/needs')
   expect(screen.queryByText('Cadangan')).not.toBeInTheDocument()
 })
 
 it('Pengaturan: menampilkan Cadangan bila akun boleh mengunduh', async () => {
-  renderAt('/pengaturan', { '/api/settings': settings, '/api/me': { id: 1, name: 'P', email: 'a@b.test', can_backup: true } })
+  renderAt('/settings', { '/api/settings': settings, '/api/me': { id: 1, name: 'P', email: 'a@b.test', can_backup: true } })
   expect(await screen.findByText('Cadangan')).toBeInTheDocument()
 })

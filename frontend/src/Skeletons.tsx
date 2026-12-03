@@ -65,7 +65,7 @@ export function SkRows({ n = 12, icon = true, sub = true, amount = true, acts = 
 /** Satu bagian: judul + daftar baris. */
 export function SkSection(props: RowOpts) {
   return (
-    <section className="hari" aria-hidden="true">
+    <section className="section-group" aria-hidden="true">
       <SkHead />
       <SkRows {...props} />
     </section>
@@ -82,7 +82,7 @@ export function SkTrx({ days = [3, 4, 3] }: { days?: number[] }) {
           {Array.from({ length: n }, (_, i) => (
             <div key={i} className="trx">
               <span className="ic skel-ic" />
-              <span className="ket"><Bar w={60} /></span>
+              <span className="trx-main"><Bar w={60} /></span>
               <Bar w={20} />
             </div>
           ))}
@@ -95,7 +95,7 @@ export function SkTrx({ days = [3, 4, 3] }: { days?: number[] }) {
 /** Daftar rincian (.detail): label di kiri, nilai di kanan. */
 export function SkDetail({ n = 3 }: { n?: number }) {
   return (
-    <section className="hari" aria-hidden="true">
+    <section className="section-group" aria-hidden="true">
       <SkHead />
       <dl className="detail">
         {Array.from({ length: n }, (_, i) => (
@@ -127,15 +127,15 @@ function SkGroup({ n }: { n: number }) {
   )
 }
 
-export function BerandaKantongSkeleton() {
+export function HomePocketsSkeleton() {
   return <div aria-busy="true" aria-label="Memuat kantong"><SkRows n={10} link /></div>
 }
 
-export function KantongListSkeleton() {
+export function PocketListSkeleton() {
   return <div aria-busy="true" aria-label="Memuat kebutuhan"><SkRows n={12} /></div>
 }
 
-export function TabunganSkeleton() {
+export function SavingsSkeleton() {
   return (
     <Root>
       <SkHero acts={1} />
@@ -145,7 +145,7 @@ export function TabunganSkeleton() {
   )
 }
 
-export function JatahSkeleton() {
+export function AllotmentSkeleton() {
   return (
     <Root>
       <SkHero foot />
@@ -154,7 +154,7 @@ export function JatahSkeleton() {
   )
 }
 
-export function TagihanSkeleton() {
+export function BillsSkeleton() {
   return (
     <Root>
       <SkHero foot />
@@ -163,7 +163,7 @@ export function TagihanSkeleton() {
   )
 }
 
-export function NotifSkeleton() {
+export function NotificationsSkeleton() {
   return (
     <Root>
       <SkSection n={8} amount={false} />
@@ -171,7 +171,7 @@ export function NotifSkeleton() {
   )
 }
 
-export function TutupBulanSkeleton() {
+export function PeriodCloseSkeleton() {
   return (
     <Root>
       <SkHero foot />
@@ -181,7 +181,7 @@ export function TutupBulanSkeleton() {
   )
 }
 
-export function LaporanSkeleton() {
+export function ReportsSkeleton() {
   return (
     <Root label="Memuat laporan">
       <div className="card skel-card" aria-hidden="true"><Bar w={30} thin /><span className="skeleton skel-field" /></div>
@@ -201,20 +201,20 @@ export function SettingsSkeleton() {
   )
 }
 
-export function KebutuhanSkeleton() {
+export function NeedsSkeleton() {
   return <Root><SkRows n={14} acts={1} /></Root>
 }
 
-export function PeriodeListSkeleton() {
+export function PeriodListSkeleton() {
   return <Root><SkRows n={12} /></Root>
 }
 
-export function KebutuhanDetailSkeleton() {
+export function NeedDetailSkeleton() {
   return (
     <Root>
       <SkHero acts={2} foot />
       <SkDetail n={3} />
-      <section className="hari" aria-hidden="true"><SkHead /><SkTrx days={[4, 3]} /></section>
+      <section className="section-group" aria-hidden="true"><SkHead /><SkTrx days={[4, 3]} /></section>
     </Root>
   )
 }
@@ -238,7 +238,7 @@ export function TransactionDetailSkeleton() {
   )
 }
 
-export function PeriodeDetailSkeleton() {
+export function PeriodDetailSkeleton() {
   return (
     <Root>
       <SkHero foot />
