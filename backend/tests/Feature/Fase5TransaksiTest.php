@@ -22,7 +22,7 @@ it('menutup tekor dari saran urut, memecah antar kantong, dan menolak total yang
     [$utama, $sisa, $makan, $pocket] = jatahSiap($user);
     $tekorNeed = $this->postJson('/api/needs', [
         'name' => 'Tekor', 'category_id' => collect($this->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'],
-        'token_value' => '1000', 'type' => 'flexible', 'is_tekor' => true,
+        'token_value' => '1000', 'type' => 'flexible', 'is_shortfall' => true,
     ])->assertCreated()->json('id');
     $tekor = needPocket($tekorNeed);
     addBalance($user, $tekor, '5000.00');
@@ -138,7 +138,7 @@ it('menyertakan bahan pintasan Catat: nominal tersering dan kategori terakhir pe
     $cats = collect($this->getJson('/api/categories')->json());
     $makan = $cats->firstWhere('name', 'Makan')['id'];
 
-    expect($this->getJson('/api/transactions/hints')->json('keluar'))->toBe(['amounts' => [], 'category_id' => null]);
+    expect($this->getJson('/api/transactions/hints')->json('expense'))->toBe(['amounts' => [], 'category_id' => null]);
 
     foreach ([10000, 10000, 25000] as $a) {
         $this->postJson('/api/transactions', ['type' => 'expense', 'amount' => (string) $a, 'category_id' => $makan])->assertCreated();
@@ -147,8 +147,8 @@ it('menyertakan bahan pintasan Catat: nominal tersering dan kategori terakhir pe
     $this->postJson("/api/transactions/{$void}/reverse")->assertOk();
 
     $hints = $this->getJson('/api/transactions/hints')->json();
-    expect($hints['keluar']['amounts'])->toBe([10000, 25000])->and($hints['keluar']['category_id'])->toBe($makan)
-        ->and($hints['masuk']['amounts'])->toBe([]);
+    expect($hints['expense']['amounts'])->toBe([10000, 25000])->and($hints['expense']['category_id'])->toBe($makan)
+        ->and($hints['income']['amounts'])->toBe([]);
 });
 
 it('menyingkat keterangan log jatah tanpa mengulang nama kantong', function () {
@@ -199,8 +199,8 @@ it('menandai pemakaian token sesuai frekuensi pengingat di butir jatah (opsional
     $find = fn () => collect($this->getJson("/api/needs?today={$today}")->json())->firstWhere('id', $makan);
     expect($find()['freq_used'])->toBeNull();
 
-    $this->putJson("/api/allotments/{$allotment->id}/items/{$item->id}", ['tokens' => $item->tokens, 'freq_times' => 1, 'freq_every' => 1, 'freq_unit' => 'hari'])->assertOk();
-    expect($find()['freq_used'])->toBe(0)->and($find()['freq_unit'])->toBe('hari');
+    $this->putJson("/api/allotments/{$allotment->id}/items/{$item->id}", ['tokens' => $item->tokens, 'freq_times' => 1, 'freq_every' => 1, 'freq_unit' => 'day'])->assertOk();
+    expect($find()['freq_used'])->toBe(0)->and($find()['freq_unit'])->toBe('day');
     $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '20000', 'occurred_on' => $today])->assertCreated();
     expect($find()['freq_used'])->toBe(1);
 

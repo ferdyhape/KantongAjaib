@@ -74,7 +74,7 @@ class DemoSeeder extends Seeder
     {
 
         $pockets = collect($this->api('GET', '/api/pockets'));
-        $utama = $pockets->firstWhere('kind', 'utama')['id'];
+        $utama = $pockets->firstWhere('kind', 'main')['id'];
         $categories = collect($this->api('GET', '/api/categories'))->pluck('id', 'name');
 
         DB::table('pocket_logs')->insert([
@@ -89,21 +89,21 @@ class DemoSeeder extends Seeder
             ['Kopi', 'Hiburan', '25000'],
         ] as [$name, $cat, $value]) {
             $needs[$name] = $this->api('POST', '/api/needs', [
-                'name' => $name, 'category_id' => $categories[$cat], 'token_value' => $value, 'type' => 'fleksibel',
+                'name' => $name, 'category_id' => $categories[$cat], 'token_value' => $value, 'type' => 'flexible',
             ])['id'];
         }
 
         // Biaya tetap: sewa dibayar langsung dengan perkiraan, internet lewat token.
         $this->api('POST', '/api/needs', [
-            'name' => 'Sewa kos', 'category_id' => $categories['Sewa'], 'token_value' => '1', 'type' => 'tetap',
-            'pay_method' => 'langsung', 'due_day' => 5, 'estimate' => '1500000',
+            'name' => 'Sewa kos', 'category_id' => $categories['Sewa'], 'token_value' => '1', 'type' => 'fixed',
+            'pay_method' => 'direct', 'due_day' => 5, 'estimate' => '1500000',
         ]);
         $needs['Internet'] = $this->api('POST', '/api/needs', [
-            'name' => 'Internet', 'category_id' => $categories['Tagihan'], 'token_value' => '300000', 'type' => 'tetap',
+            'name' => 'Internet', 'category_id' => $categories['Tagihan'], 'token_value' => '300000', 'type' => 'fixed',
             'pay_method' => 'token', 'due_day' => 20,
         ])['id'];
         $needs['Kantong Tekor'] = $this->api('POST', '/api/needs', [
-            'name' => 'Kantong Tekor', 'category_id' => $categories['Tagihan'], 'token_value' => '100000', 'type' => 'fleksibel', 'is_tekor' => true,
+            'name' => 'Kantong Tekor', 'category_id' => $categories['Tagihan'], 'token_value' => '100000', 'type' => 'flexible', 'is_shortfall' => true,
         ])['id'];
         $darurat = $this->api('POST', '/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])['id'];
         $liburan = $this->api('POST', '/api/pockets', ['name' => 'Liburan', 'target' => '3000000'])['id'];
@@ -140,9 +140,9 @@ class DemoSeeder extends Seeder
             if ($m > 0) {
                 $this->api('POST', '/api/period/close', ['accept_unpaid' => true]);
             }
-            $this->api('POST', '/api/transactions', ['type' => 'masuk', 'title' => 'Gaji', 'note' => 'Gaji bulanan', 'amount' => '5500000']);
+            $this->api('POST', '/api/transactions', ['type' => 'income', 'title' => 'Gaji', 'note' => 'Gaji bulanan', 'amount' => '5500000']);
 
-            $allotment = $this->api('POST', '/api/allotments', ['source' => $m === 0 ? 'nol' : 'salin'])['allotment']['id'];
+            $allotment = $this->api('POST', '/api/allotments', ['source' => $m === 0 ? 'blank' : 'copy'])['allotment']['id'];
             if ($m === 0) {
                 foreach ([['Makan harian', 40], ['Transport', 20], ['Kopi', 10], ['Internet', 1], ['Kantong Tekor', 2]] as [$name, $tokens]) {
                     $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $needs[$name], 'tokens' => $tokens]);
@@ -155,7 +155,7 @@ class DemoSeeder extends Seeder
                 $day = (int) $d->day;
 
                 if ($day === 5) {
-                    $this->attempt('POST', '/api/transactions', ['type' => 'keluar', 'title' => 'Sewa kos', 'note' => 'Sewa kos', 'amount' => '1500000']);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'expense', 'title' => 'Sewa kos', 'note' => 'Sewa kos', 'amount' => '1500000']);
                 }
                 if ($day === 20) {
                     $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs['Internet'], 'tokens' => 1, 'paid' => '300000']);
@@ -174,11 +174,11 @@ class DemoSeeder extends Seeder
                 }
                 if (mt_rand(1, 100) <= 22) {
                     [$title, $lo, $hi] = $outs[mt_rand(0, count($outs) - 1)];
-                    $this->attempt('POST', '/api/transactions', ['type' => 'keluar', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'expense', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
                 }
                 if (mt_rand(1, 100) <= 7) {
                     [$title, $lo, $hi] = $ins[mt_rand(0, count($ins) - 1)];
-                    $this->attempt('POST', '/api/transactions', ['type' => 'masuk', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'income', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
                 }
             }
         }

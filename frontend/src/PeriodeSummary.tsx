@@ -54,8 +54,8 @@ export default function PeriodeSummary({ s, saldoHref }: { s: ClosingSummary; sa
         <div className="sec-head"><h2 id="h-ringkas">Ringkasan</h2></div>
         <ul className="rows">
           <Stat label="Pemasukan" value={s.income} icon="plus" n={0} />
-          <Stat label="Kembalian ke Kantong Sisa" value={s.kembalian} icon="restore" n={1} />
-          <Stat label="Tekor terpakai" value={s.tekor_used} icon="alert" n={2} />
+          <Stat label="Kembalian ke Kantong Sisa" value={          s.change} icon="restore" n={1} />
+                    <Stat label="Tekor terpakai" value={s.shortfall_used} icon="alert" n={2} />
           <Stat label="Pinjaman diambil" value={s.loans_taken} icon="out" n={3} />
           <Stat label="Pinjaman dikembalikan" value={s.loans_repaid} icon="up" n={4} />
           <Stat label="Pinjaman belum lunas" value={s.loans_outstanding} icon="clock" n={5} />
@@ -101,25 +101,25 @@ export default function PeriodeSummary({ s, saldoHref }: { s: ClosingSummary; sa
         </section>
       )}
 
-      {s.penutupan && (
+      {s.closing && (
         <section aria-labelledby="h-tutup" className="hari">
           <div className="sec-head"><h2 id="h-tutup">Saat ditutup</h2></div>
           <ul className="rows">
-            {s.penutupan.sisa_dipindah.map((m) => (
+            {s.closing.leftover_moved.map((m) => (
               <li key={m.pocket} className="row" style={tone(palet[0])}>
                 <span className="tile-ic"><Icon name="restore" /></span>
                 <span className="row-main"><strong>{m.pocket} → Kantong Sisa</strong></span>
                 <b className="row-amt">{rp(m.amount)}</b>
               </li>
             ))}
-            {s.penutupan.pecahan_utama.map((m) => (
+            {s.closing.main_buckets.map((m) => (
               <li key={m.pocket} className="row" style={tone(palet[1])}>
                 <span className="tile-ic"><Icon name="swap" /></span>
                 <span className="row-main"><strong>Dompet Utama → {m.pocket}</strong></span>
                 <b className="row-amt">{rp(m.amount)}</b>
               </li>
             ))}
-            <Stat label="Terbawa di Dompet Utama" value={s.penutupan.utama_terbawa} icon="wallet" n={1} />
+            <Stat label="Terbawa di Dompet Utama" value={s.closing.main_carried} icon="wallet" n={1} />
           </ul>
         </section>
       )}

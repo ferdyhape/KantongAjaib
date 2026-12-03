@@ -9,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
 
-const need = { id: 7, category_id: 1, name: 'Makan harian', token_value: '20000.00', type: 'flexible', pay_method: null, due_day: null, is_tekor: false, estimate: null, archived: false, freq_times: null, freq_every: null, freq_unit: null, freq_used: null, uses_60d: 0, last_used_on: null, tokens_left: 5 }
+const need = { id: 7, category_id: 1, name: 'Makan harian', token_value: '20000.00', type: 'flexible', pay_method: null, due_day: null, is_shortfall: false, estimate: null, archived: false, freq_times: null, freq_every: null, freq_unit: null, freq_used: null, uses_60d: 0, last_used_on: null, tokens_left: 5 }
 const preview = (over: Record<string, unknown> = {}) => ({ title: 'x', value: '0', paid: '0', used_tokens: 0, extra_tokens: 0, change: '0', shortfall: '0', plan: [], uncovered: '0', options: [], borrows: false, ...over })
 
 function setup(previewBody = preview()) {
@@ -17,7 +17,7 @@ function setup(previewBody = preview()) {
     const path = url.split('?')[0]
     if (path === '/api/needs') return Promise.resolve(json([need]))
     if (path === '/api/categories') return Promise.resolve(json([{ id: 1, name: 'Makan', kind: 'expense', archived: false, locked: false }, { id: 2, name: 'Lainnya', kind: null, archived: false, locked: true }]))
-    if (path === '/api/transactions/hints') return Promise.resolve(json({ keluar: {}, masuk: {} }))
+    if (path === '/api/transactions/hints') return Promise.resolve(json({ expense: {}, income: {} }))
     if (path === '/api/transactions/preview') return Promise.resolve(json(previewBody))
     if (path === '/api/transactions' && init?.method === 'POST') return Promise.resolve(json({ id: 1 }, 201))
     return Promise.resolve(json([]))

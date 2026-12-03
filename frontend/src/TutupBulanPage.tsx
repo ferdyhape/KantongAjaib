@@ -48,7 +48,7 @@ export default function TutupBulanPage() {
   }
 
   const unpaid = p.unpaid_token_bills ?? []
-  const splittable = Number(p.utama?.splittable ?? 0)
+  const splittable = Number(p.main?.splittable ?? 0)
   const chosen = Object.values(split).reduce((t, v) => t + (Number(v) || 0), 0)
   const over = chosen > splittable + 0.005
   const blocked = !p.target.closable || over || (unpaid.length > 0 && !accept)
@@ -107,7 +107,7 @@ export default function TutupBulanPage() {
             maxAmount={Math.max(0, splittable - chosen + (Number(split[t.id]) || 0))}
             fill={splittable - chosen + (Number(split[t.id]) || 0) >= 1 ? { label: 'Semua sisa', value: Math.floor(splittable - chosen + (Number(split[t.id]) || 0)) } : undefined}
             onChange={(e) => setSplit({ ...split, [t.id]: e.target.value })}
-            error={over ? 'Melebihi sisa Dompet Utama.' : errors.utama_split?.[0]}
+            error={over ? 'Melebihi sisa Dompet Utama.' : errors.main_split?.[0]}
           />
         ))}
         {(p.split_targets ?? []).length > 1 && splittable > 0 && (
@@ -121,9 +121,9 @@ export default function TutupBulanPage() {
         )}
       </section>
 
-      {p.sisa_suggestion && (
+      {p.leftover_suggestion && (
         <p className="hint">
-          Kantong Sisa {rp(p.sisa_suggestion.balance)} sudah melewati ambang <Amt v={p.sisa_suggestion.threshold} />. Pertimbangkan memindahkannya ke Tabungan.
+          Kantong Sisa {rp(p.leftover_suggestion.balance)} sudah melewati ambang <Amt v={p.leftover_suggestion.threshold} />. Pertimbangkan memindahkannya ke Tabungan.
         </p>
       )}
 
@@ -141,7 +141,7 @@ export default function TutupBulanPage() {
         onClick={() =>
           done.mutate({
             accept_unpaid: accept,
-            utama_split: Object.entries(split).filter(([, v]) => Number(v) > 0).map(([id, amount]) => ({ pocket_id: Number(id), amount })),
+            main_split: Object.entries(split).filter(([, v]) => Number(v) > 0).map(([id, amount]) => ({ pocket_id: Number(id), amount })),
           })
         }
       >

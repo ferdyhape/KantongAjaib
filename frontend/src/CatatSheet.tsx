@@ -26,7 +26,7 @@ import { useToast } from './Toast'
 import { recentNeed, TXN_KEYS } from './QuickToken'
 
 // Kunci respons /transactions/hints tetap memakai istilah lama.
-const HINT_KEY = { expense: 'keluar', income: 'masuk' } as const
+const HINT_KEY = { expense: 'expense', income: 'income' } as const
 
 type Kind = 'token' | 'income' | 'expense' | 'transfer'
 export type CatatPreset = { needId?: number; kind?: Kind; tokens?: number; categoryId?: number; amount?: string; note?: string }
@@ -157,7 +157,7 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
   const [date, setDate] = useState(today)
   const [preview, setPreview] = useState<{ body: NewTxn; data: TxnPreview } | null>(null)
 
-  const usableNeeds = (needs.data ?? []).filter((n) => !n.archived && !n.is_tekor)
+  const usableNeeds = (needs.data ?? []).filter((n) => !n.archived && !n.is_shortfall)
   const need = usableNeeds.find((n) => String(n.id) === needId) ?? recentNeed(usableNeeds)
   const autoPaid = need ? String(Number(need.token_value) * (Number(tokens) || 0)) : ''
   const paidValue = paid ?? autoPaid

@@ -11,7 +11,7 @@ export default function TokenCalc({ period, tokenValue, freq, onUse }: { period:
   const [open, setOpen] = useState(false)
   const [kali, setKali] = useState(String(cur?.times ?? 2))
   const [setiap, setSetiap] = useState(String(cur?.every ?? 1))
-  const [unit, setUnit] = useState<CalcUnit>(cur?.unit ?? 'hari')
+  const [unit, setUnit] = useState<CalcUnit>(cur?.unit ?? 'day')
   const [remind, setRemind] = useState(!!cur)
   const days = daysInPeriod(period)
   const tokens = tokensFor(Number(kali), Number(setiap), unit, days)
@@ -27,7 +27,7 @@ export default function TokenCalc({ period, tokenValue, freq, onUse }: { period:
           <div className="calc-row">
             <Stepper label="Kali" min={1} max={99} value={kali} onChange={setKali} />
             <Stepper label="Setiap" min={1} max={99} value={setiap} onChange={setSetiap} />
-            <Segmented<CalcUnit> label="Satuan" value={unit} onChange={setUnit} options={[{ id: 'hari', label: 'Hari' }, { id: 'minggu', label: 'Minggu' }, { id: 'bulan', label: 'Bulan' }]} />
+            <Segmented<CalcUnit> label="Satuan" value={unit} onChange={setUnit} options={[{ id: 'day', label: 'Hari' }, { id: 'week', label: 'Minggu' }, { id: 'month', label: 'Bulan' }]} />
           </div>
           <Switch label="Jadikan pengingat" checked={remind} onChange={setRemind} />
           <p className="calc-result" role="status">

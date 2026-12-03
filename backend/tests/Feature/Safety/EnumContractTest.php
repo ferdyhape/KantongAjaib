@@ -13,13 +13,13 @@ const ENUM_CONTRACT = [
     'pocket_kind' => ['main', 'token', 'shortfall', 'leftover', 'savings'],
     'need_type' => ['fixed', 'flexible'],
     'pay_method' => ['direct', 'token'],
-    'freq_unit' => ['hari', 'minggu', 'bulan'],
+    'freq_unit' => ['day', 'week', 'month'],
     'allotment_source' => ['blank', 'copy', 'template'],
     'transaction_type' => ['token', 'income', 'expense', 'transfer'],
     'log_event' => ['allotment', 'transfer', 'expense', 'income', 'use_token', 'change', 'reversal', 'repayment', 'shortfall_close'],
     // Tidak ditulis kode app saat ini (hanya seeder/data), tetapi punya label di LogList.tsx.
     'log_event_legacy' => ['opening_balance'],
-    'verdict' => ['hemat', 'boros', 'seimbang'],
+    'verdict' => ['under_budget', 'over_budget', 'on_budget'],
     'notif_mode' => ['off', 'app', 'email'],
 ];
 

@@ -13,7 +13,7 @@
         "body": {
             "period_start_day": null,
             "notification_email": null,
-            "kantong_sisa_threshold": null,
+            "leftover_threshold": null,
             "timezone": null,
             "default_send_hour": null,
             "salary_day": null,
@@ -213,7 +213,7 @@
                 "estimate": null,
                 "threshold_unit": null,
                 "threshold_value": null,
-                "is_tekor": false,
+                "is_shortfall": false,
                 "note": null,
                 "color": null,
                 "sort_order": 0,
@@ -239,7 +239,7 @@
                 "estimate": "150000.00",
                 "threshold_unit": null,
                 "threshold_value": null,
-                "is_tekor": false,
+                "is_shortfall": false,
                 "note": null,
                 "color": null,
                 "sort_order": 0,
@@ -295,7 +295,7 @@
             "previous_period": null,
             "has_template": false,
             "blocked_by": null,
-            "utama_balance": "898000.00"
+            "main_balance": "898000.00"
         }
     },
     "/api/transactions": {
@@ -366,11 +366,11 @@
     "/api/transactions/hints": {
         "status": 200,
         "body": {
-            "keluar": {
+            "expense": {
                 "amounts": [],
                 "category_id": null
             },
-            "masuk": {
+            "income": {
                 "amounts": [],
                 "category_id": null
             }
@@ -601,12 +601,12 @@
         "body": {
             "groups": [
                 {
-                    "key": "pinjaman",
+                    "key": "loans",
                     "label": "Pinjaman",
                     "mode": "email",
                     "types": [
                         {
-                            "key": "pinjaman_belum_lunas",
+                            "key": "loan_outstanding",
                             "label": "Pinjaman belum lunas",
                             "description": "Awal periode dan tiap 7 hari selama masih ada pinjaman.",
                             "mode": "email",
@@ -624,7 +624,7 @@
                     "mode": "app",
                     "types": [
                         {
-                            "key": "token_sedikit",
+                            "key": "token_low",
                             "label": "Token tinggal sedikit",
                             "description": "Sekali per kebutuhan per periode saat mencapai ambang.",
                             "mode": "app",
@@ -635,7 +635,7 @@
                             "has_percent": true
                         },
                         {
-                            "key": "token_habis",
+                            "key": "token_depleted",
                             "label": "Token habis",
                             "description": "Sekali per kebutuhan per periode saat token nol.",
                             "mode": "app",
@@ -648,12 +648,12 @@
                     ]
                 },
                 {
-                    "key": "kantong",
+                    "key": "pockets",
                     "label": "Kantong",
                     "mode": "app",
                     "types": [
                         {
-                            "key": "kantong_sisa_menumpuk",
+                            "key": "leftover_accumulating",
                             "label": "Kantong Sisa menumpuk",
                             "description": "Saat saldo melewati ambang di Pengaturan, lalu tiap Tutup Bulan.",
                             "mode": "app",
@@ -664,7 +664,7 @@
                             "has_percent": false
                         },
                         {
-                            "key": "kantong_tekor_menipis",
+                            "key": "shortfall_pocket_low",
                             "label": "Kantong Tekor menipis",
                             "description": "Saat saldo Kantong Tekor turun di bawah ambang.",
                             "mode": "app",
@@ -675,7 +675,7 @@
                             "has_percent": true
                         },
                         {
-                            "key": "kantong_tekor_habis",
+                            "key": "shortfall_pocket_depleted",
                             "label": "Kantong Tekor habis",
                             "description": "Saat saldo Kantong Tekor nol.",
                             "mode": "app",
@@ -686,7 +686,7 @@
                             "has_percent": false
                         },
                         {
-                            "key": "sisa_menalangi_tekor",
+                            "key": "leftover_covering_shortfall",
                             "label": "Kantong Sisa menalangi Tekor",
                             "description": "Saat Kantong Sisa dipakai menutup kekurangan.",
                             "mode": "app",
@@ -697,7 +697,7 @@
                             "has_percent": false
                         },
                         {
-                            "key": "utama_rendah",
+                            "key": "main_balance_low",
                             "label": "Saldo Dompet Utama rendah",
                             "description": "Saat saldo di bawah ambang persen dari perkiraan gaji.",
                             "mode": "app",
@@ -710,12 +710,12 @@
                     ]
                 },
                 {
-                    "key": "biaya_tetap",
+                    "key": "fixed_costs",
                     "label": "Biaya Tetap",
                     "mode": "email",
                     "types": [
                         {
-                            "key": "jatuh_tempo",
+                            "key": "bill_due",
                             "label": "Pengingat jatuh tempo",
                             "description": "H-3 dan H-0, lalu H+1 bila belum dibayar.",
                             "mode": "email",
@@ -728,12 +728,12 @@
                     ]
                 },
                 {
-                    "key": "jadwal",
+                    "key": "schedule",
                     "label": "Jadwal",
                     "mode": "email",
                     "types": [
                         {
-                            "key": "tutup_bulan",
+                            "key": "period_close_due",
                             "label": "Waktunya Tutup Bulan",
                             "description": "Di akhir periode bila belum ditutup.",
                             "mode": "email",
@@ -744,7 +744,7 @@
                             "has_percent": false
                         },
                         {
-                            "key": "jatah_belum_dibuat",
+                            "key": "allotment_missing",
                             "label": "Jatah periode baru belum dibuat",
                             "description": "Periode sebelumnya sudah ditutup tapi jatah baru belum ada.",
                             "mode": "email",
@@ -755,7 +755,7 @@
                             "has_percent": false
                         },
                         {
-                            "key": "gaji",
+                            "key": "salary_reminder",
                             "label": "Pengingat gaji",
                             "description": "Pada tanggal gaji: Gaji sudah masuk?",
                             "mode": "email",
@@ -789,7 +789,7 @@
                     "amount": "40000.00"
                 }
             ],
-            "utama": {
+            "main": {
                 "balance": "898000.00",
                 "new_income": "0.00",
                 "splittable": "898000.00"
@@ -802,14 +802,14 @@
                     "archived": false
                 }
             ],
-            "sisa_suggestion": null,
+            "leftover_suggestion": null,
             "summary": {
                 "period": "2026-12",
                 "income": "0.00",
                 "spending_total": "0.00",
                 "spending_by_category": [],
-                "kembalian": "3000.00",
-                "tekor_used": "2000.00",
+                "change": "3000.00",
+                "shortfall_used": "2000.00",
                 "extra_tokens": 0,
                 "loans_taken": "0.00",
                 "loans_repaid": "0.00",
@@ -884,16 +884,16 @@
                     "cells": [
                         {
                             "period": "2026-12",
-                            "jatah_tokens": 5,
-                            "jatah_amount": "100000.00",
+                            "allotment_tokens": 5,
+                            "allotment_amount": "100000.00",
                             "used_tokens": 3,
                             "extra_tokens": 0,
-                            "kembalian": "3000.00",
-                            "tekor": "2000.00",
+                            "change": "3000.00",
+                            "shortfall": "2000.00",
                             "net": "1000.00",
-                            "verdict": "hemat",
-                            "susulan_count": 0,
-                            "susulan_amount": "0.00"
+                            "verdict": "under_budget",
+                            "backdated_count": 0,
+                            "backdated_amount": "0.00"
                         }
                     ]
                 }
@@ -901,19 +901,19 @@
             "totals": [
                 {
                     "period": "2026-12",
-                    "kembalian": "3000.00",
-                    "tekor": "2000.00",
+                    "change": "3000.00",
+                    "shortfall": "2000.00",
                     "net": "1000.00",
-                    "verdict": "hemat",
-                    "susulan_count": 0,
-                    "susulan_amount": "0.00"
+                    "verdict": "under_budget",
+                    "backdated_count": 0,
+                    "backdated_amount": "0.00"
                 }
             ],
-            "saldo": [
+            "balances": [
                 {
                     "period": "2026-12",
-                    "sisa": "3000.00",
-                    "tabungan": [],
+                    "leftover": "3000.00",
+                    "savings": [],
                     "loans_outstanding": "0.00"
                 }
             ]

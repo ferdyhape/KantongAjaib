@@ -17,11 +17,11 @@ it('menghitung laporan per kebutuhan, selisih, dan saldo tanpa mengubah data', f
     $cell = collect($r['needs'])->firstWhere('need_id', $makan)['cells'][0];
 
     expect($r['periods'])->toHaveCount(1)->and($r['periods'][0]['status'])->toBe('open')
-        ->and($cell['jatah_tokens'])->toBe(5)->and($cell['used_tokens'])->toBe(1)
-        ->and($cell['kembalian'])->toBe('5000.00')->and($cell['tekor'])->toBe('0.00')
-        ->and($cell['verdict'])->toBe('hemat')
+        ->and($cell['allotment_tokens'])->toBe(5)->and($cell['used_tokens'])->toBe(1)
+        ->and($cell['change'])->toBe('5000.00')->and($cell['shortfall'])->toBe('0.00')
+        ->and($cell['verdict'])->toBe('under_budget')
         ->and($r['totals'][0]['net'])->toBe('5000.00')
-        ->and($r['saldo'][0]['sisa'])->toBe('5000.00');
+        ->and($r['balances'][0]['leftover'])->toBe('5000.00');
     expect($this->getJson('/api/log')->json())->toEqual($logs);
 });
 
@@ -38,11 +38,11 @@ it('menaruh catatan susulan di periode pencatatan atau tanggal kejadian sesuai p
     expect(array_column($rec['periods'], 'period'))->toBe(['2027-01', '2027-02']);
     $cells = collect($rec['needs'])->firstWhere('need_id', $makan)['cells'];
     expect($cells[0]['used_tokens'])->toBe(0)
-        ->and($cells[1]['used_tokens'])->toBe(1)->and($cells[1]['susulan_count'])->toBe(1);
+        ->and($cells[1]['used_tokens'])->toBe(1)->and($cells[1]['backdated_count'])->toBe(1);
 
     $ev = $this->getJson('/api/reports?basis=event')->assertOk()->json();
     $cells = collect($ev['needs'])->firstWhere('need_id', $makan)['cells'];
-    expect($cells[0]['used_tokens'])->toBe(1)->and($cells[0]['susulan_count'])->toBe(1)
+    expect($cells[0]['used_tokens'])->toBe(1)->and($cells[0]['backdated_count'])->toBe(1)
         ->and($cells[1]['used_tokens'])->toBe(0);
 
     $one = $this->getJson('/api/reports?from=2027-02&to=2027-02')->assertOk()->json();

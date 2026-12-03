@@ -46,7 +46,7 @@ class PeriodClosing
 
         $sisa = $user->pockets()->where('kind', 'leftover')->first();
         $sisaBalance = $sisa ? PocketBalance::of($user->id, $sisa->id) : 0.0;
-        $threshold = $user->settings?->kantong_sisa_threshold;
+        $threshold = $user->settings?->leftover_threshold;
 
         $leftover = [];
         foreach ($user->pockets()->whereIn('kind', ['token', 'shortfall'])->get() as $p) {
@@ -64,9 +64,9 @@ class PeriodClosing
             ],
             'unpaid_token_bills' => $unpaid,
             'leftover' => $leftover,
-            'utama' => ['balance' => self::m($utama), 'new_income' => self::m($newIncome), 'splittable' => self::m($splittable)],
+            'main' => ['balance' => self::m($utama), 'new_income' => self::m($newIncome), 'splittable' => self::m($splittable)],
             'split_targets' => $user->pockets()->whereIn('kind', ['leftover', 'savings'])->whereNull('archived_at')->get(['id', 'name', 'kind'])->all(),
-            'sisa_suggestion' => $threshold !== null && $sisaBalance > (float) $threshold + 0.005
+            'leftover_suggestion' => $threshold !== null && $sisaBalance > (float) $threshold + 0.005
                 ? ['balance' => self::m($sisaBalance), 'threshold' => self::m((float) $threshold)] : null,
             'summary' => self::summary($user, $a->period),
         ];
@@ -91,7 +91,7 @@ class PeriodClosing
             }
 
             $summary = self::summary($user, $a->period);
-            $summary['unpaid_token_bills'] = array_map(fn ($b) => $b + ['catatan' => 'belum dibayar saat periode ditutup'], $unpaid);
+            $summary['unpaid_token_bills'] = array_map(fn ($b) => $b + ['note' => 'belum dibayar saat periode ditutup'], $unpaid);
 
             $sisa = $user->pockets()->where('kind', 'leftover')->firstOrFail();
             $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
@@ -113,18 +113,18 @@ class PeriodClosing
             $splittable = max(0.0, round(PocketBalance::of($user->id, $utama->id) - self::newPeriodIncome($user, $next), 2));
             $splitTotal = 0.0;
             $splitOut = [];
-            foreach ($data['utama_split'] ?? [] as $s) {
+            foreach ($data['main_split'] ?? [] as $s) {
                 $amount = round((float) $s['amount'], 2);
                 if ($amount <= 0) {
                     continue;
                 }
                 $target = $user->pockets()->whereIn('kind', ['leftover', 'savings'])->whereNull('archived_at')->find($s['pocket_id']);
                 if (! $target) {
-                    throw ValidationException::withMessages(['utama_split' => 'Kantong tujuan tidak valid.']);
+                    throw ValidationException::withMessages(['main_split' => 'Kantong tujuan tidak valid.']);
                 }
                 $splitTotal += $amount;
                 if ($splitTotal > $splittable + 0.005) {
-                    throw ValidationException::withMessages(['utama_split' => 'Pecahan melebihi sisa Dompet Utama Rp '.number_format($splittable, 0, ',', '.').'.']);
+                    throw ValidationException::withMessages(['main_split' => 'Pecahan melebihi sisa Dompet Utama Rp '.number_format($splittable, 0, ',', '.').'.']);
                 }
                 Ledger::record($user->id, [
                     'event' => 'transfer', 'from_pocket_id' => $utama->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
@@ -134,9 +134,9 @@ class PeriodClosing
                 $splitOut[] = ['pocket' => $target->name, 'amount' => self::m($amount)];
             }
 
-            $summary['penutupan'] = [
-                'sisa_dipindah' => $moved, 'pecahan_utama' => $splitOut,
-                'utama_terbawa' => self::m($splittable - $splitTotal),
+            $summary['closing'] = [
+                'leftover_moved' => $moved, 'main_buckets' => $splitOut,
+                'main_carried' => self::m($splittable - $splitTotal),
             ];
 
             $now = now();
@@ -200,8 +200,8 @@ class PeriodClosing
             'income' => self::m($income),
             'spending_total' => self::m($spent),
             'spending_by_category' => $spending,
-            'kembalian' => self::m($sum('change')),
-            'tekor_used' => self::m($sum('shortfall_close')),
+            'change' => self::m($sum('change')),
+            'shortfall_used' => self::m($sum('shortfall_close')),
             'extra_tokens' => (int) (clone $tx)->sum('transactions.extra_tokens'),
             'loans_taken' => self::m($sum('shortfall_close', fn ($l) => $flag($l, 'loan'))),
             'loans_repaid' => self::m($sum('repayment')),

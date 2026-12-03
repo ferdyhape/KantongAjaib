@@ -49,8 +49,8 @@ it('memperlakukan log berisi nilai lama dan baru secara setara di log, laporan, 
         ->and($oldFilter)->toHaveCount(1)->and($newFilter)->toHaveCount(1);
 
     $cell = fn ($r, $need) => collect($r['needs'])->firstWhere('need_id', $need)['cells'][0];
-    expect($cell($oldReport, $oldNeed)['kembalian'])->toBe($cell($newReport, $newNeed)['kembalian'])->toBe('7000.00')
-        ->and($cell($oldReport, $oldNeed)['tekor'])->toBe($cell($newReport, $newNeed)['tekor'])->toBe('3000.00')
+    expect($cell($oldReport, $oldNeed)['change'])->toBe($cell($newReport, $newNeed)['change'])->toBe('7000.00')
+        ->and($cell($oldReport, $oldNeed)['shortfall'])->toBe($cell($newReport, $newNeed)['shortfall'])->toBe('3000.00')
         ->and($oldReport['totals'])->toBe($newReport['totals']);
 });
 

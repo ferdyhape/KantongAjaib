@@ -241,7 +241,7 @@ class AllotmentController extends Controller
         return [
             'freq_times' => ['nullable', 'required_with:freq_unit', 'integer', 'between:1,99'],
             'freq_every' => ['nullable', 'integer', 'between:1,99'],
-            'freq_unit' => ['nullable', 'required_with:freq_times', Rule::in(['hari', 'minggu', 'bulan'])],
+            'freq_unit' => ['nullable', 'required_with:freq_times', Rule::in(['day', 'week', 'month'])],
         ];
     }
 
@@ -463,7 +463,7 @@ class AllotmentController extends Controller
             'previous_period' => $previous?->period,
             'has_template' => DB::table('allotment_templates')->where('user_id', $user->id)->exists(),
             'blocked_by' => $open?->period,
-            'utama_balance' => number_format(PocketBalance::of($user->id, $this->utamaId($user)), 2, '.', ''),
+            'main_balance' => number_format(PocketBalance::of($user->id, $this->utamaId($user)), 2, '.', ''),
         ];
     }
 

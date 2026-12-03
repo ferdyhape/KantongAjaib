@@ -56,11 +56,12 @@
 | --- | --- |
 | `pocket_logs.event` | saldo_awal→`opening_balance`, pindah→`transfer`, kembalian→`change`, keluar→`expense`, jatah→`allotment`, tutup_kekurangan→`shortfall_close`, pembalik→`reversal`, masuk→`income`, pakai_token→`use_token`, pengembalian→`repayment` (pemetaan baca tunggal: `App\Services\PocketLogVocab`; baris lama tidak diubah, D2=A) |
 | `flags` kunci | saran→`suggestion` (diterima→`accepted`, dipilih_sendiri→`self_selected`), talangan→`covered`, bukan_dari_jatah→`not_from_allotment`, token_tambahan→`extra_token`, pinjaman→`loan`, minus→`negative`, susulan→`backdated`, tanggal_asli→`original_date`, reminder_tagihan→`bill_reminder`, pengembalian→`repayment`, pembalik→`reversal`, tutup_bulan→`period_close` |
-| `needs.freq_unit` | hari/minggu/bulan → `day`/`week`/`month` |
-| Verdict laporan | hemat/boros/pas → `under_budget`/`over_budget`/`on_budget` |
-| Notifikasi | `token_habis`→`token_depleted`; grup `biaya_tetap`→`fixed_costs` |
-| Potret JSON | kembalian→`change`, tekor_used→`shortfall_used`, pecahan_utama→`main_buckets`, utama_split→`main_split`, catatan→`note` |
-| Kunci API | utama_balance→`main_balance`, from_utama→`from_main`, jatah_tokens→`allotment_tokens` |
+| `needs.freq_unit` (disimpan di `allotment_items.freq_unit`, dan JSON kebutuhan) | hari/minggu/bulan → `day`/`week`/`month` |
+| Verdict laporan | hemat/boros/seimbang → `under_budget`/`over_budget`/`on_budget` (nilai lama sebenarnya `seimbang`, bukan "pas") |
+| Notifikasi (R3c, dimigrasi) | pinjaman_belum_lunas→`loan_outstanding`, jatuh_tempo→`bill_due`, jatah_belum_dibuat→`allotment_missing`, kantong_sisa_menumpuk→`leftover_accumulating`, sisa_menalangi_tekor→`leftover_covering_shortfall`, utama_rendah→`main_balance_low`, tutup_bulan→`period_close_due`, gaji→`salary_reminder`, token_habis→`token_depleted`, token_sedikit→`token_low`, kantong_tekor_menipis→`shortfall_pocket_low`, kantong_tekor_habis→`shortfall_pocket_depleted`; grup biaya_tetap→`fixed_costs`, pinjaman→`loans`, kantong→`pockets`, jadwal→`schedule` (`token` tetap); prefix `dedupe_key` ikut diterjemahkan |
+| Potret JSON | kembalian→`change`, tekor_used→`shortfall_used`, penutupan→`closing`, sisa_dipindah→`leftover_moved`, pecahan_utama→`main_buckets`, utama_terbawa→`main_carried`, catatan→`note` (dibaca lewat `App\Services\SnapshotVocab`; potret lama tidak ditulis ulang) |
+| Kunci API | utama_balance→`main_balance`, from_utama→`from_main`, jatah_tokens→`allotment_tokens`, jatah_amount→`allotment_amount`, kembalian→`change`, tekor→`shortfall`, susulan_count/amount→`backdated_count`/`backdated_amount`, utama_split→`main_split` (request), preview utama→`main`, sisa_suggestion→`leftover_suggestion`, hints keluar/masuk→`expense`/`income` |
+| Laporan | saldo→`balances`, sisa→`leftover`, tabungan→`savings`, seharusnya→`expected`, pinjaman→`loan`, tersedia→`available` |
 | 7 kategori seed | diberi `system_key` baru (D13) |
 
 ## Format tampilan (D10, D11)

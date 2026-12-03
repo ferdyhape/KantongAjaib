@@ -15,7 +15,7 @@ function renderAt(path: string, responses: Record<string, unknown>) {
   const all: Record<string, unknown> = {
     '/api/me': { id: 1, name: 'P', email: 'a@b.test' },
     '/api/notifications': { unread: 0, items: [] },
-    '/api/transactions/hints': { keluar: {}, masuk: {} },
+    '/api/transactions/hints': { expense: {}, income: {} },
     ...responses,
   }
   vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(json(all[url.split('?')[0]] ?? []))))
@@ -55,7 +55,7 @@ it('Jatah: menampilkan butir draf dan membuka sheet Tambah butir jatah', async (
   const user = userEvent.setup()
   renderAt('/jatah', {
     '/api/allotments/current': {
-      period: '2027-01', can_copy: false, previous_period: null, has_template: false, blocked_by: null, utama_balance: '1000000.00',
+      period: '2027-01', can_copy: false, previous_period: null, has_template: false, blocked_by: null, main_balance: '1000000.00',
       allotment: {
         id: 1, period: '2027-01', status: 'draft', source: 'blank', total: '100000.00',
         items: [{ id: 5, kind: 'token', need_id: 7, pocket_id: null, name: 'Makan harian', category_name: 'Makan', token_value: '20000.00', tokens: 5, amount: '100000.00', inactive: false }],
@@ -71,7 +71,7 @@ it('Jatah: menampilkan butir draf dan membuka sheet Tambah butir jatah', async (
   expect(await screen.findByRole('heading', { name: 'Tambah butir jatah' })).toBeInTheDocument()
 })
 
-const settings = { period_start_day: 1, notification_email: null, kantong_sisa_threshold: null, timezone: null, default_send_hour: null, salary_day: null, salary_estimate: null }
+const settings = { period_start_day: 1, notification_email: null, leftover_threshold: null, timezone: null, default_send_hour: null, salary_day: null, salary_estimate: null }
 
 it('Pengaturan: memuat kelompok notifikasi dan data master; Cadangan hanya untuk akun yang diizinkan', async () => {
   renderAt('/pengaturan', { '/api/settings': settings })

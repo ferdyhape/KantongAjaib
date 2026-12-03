@@ -37,9 +37,9 @@ function chartBase() {
   }
 }
 
-function Susulan({ c }: { c: Pick<ReportCell, 'susulan_count' | 'susulan_amount'> }) {
-  if (!c.susulan_count) return null
-  return <small className="rpt-note">{c.susulan_count} susulan · <Amt v={c.susulan_amount} tap /></small>
+function Susulan({ c }: { c: Pick<ReportCell, 'backdated_count' | 'backdated_amount'> }) {
+  if (!c.backdated_count) return null
+  return <small className="rpt-note">{c.backdated_count} susulan · <Amt v={c.backdated_amount} tap /></small>
 }
 
 function PeriodHead({ r }: { r: Report }) {
@@ -56,8 +56,8 @@ function PeriodHead({ r }: { r: Report }) {
 }
 
 function Verdict({ v }: { v: ReportCell['verdict'] }) {
-  if (v === 'seimbang') return <small className="rpt-note">seimbang</small>
-  return <Chip tone={v === 'hemat' ? 'accent' : 'bad'}>{v === 'hemat' ? 'Hemat' : 'Boros'}</Chip>
+  if (v === 'on_budget') return <small className="rpt-note">seimbang</small>
+  return <Chip tone={v === 'under_budget' ? 'accent' : 'bad'}>{v === 'under_budget' ? 'Hemat' : 'Boros'}</Chip>
 }
 
 function Trend({ r, table, more }: SectionProps) {
@@ -87,7 +87,7 @@ function Trend({ r, table, more }: SectionProps) {
                   <th scope="row"><span className="rpt-name">{n.need_id ? <Link to={`/kebutuhan/${n.need_id}`}>{n.name}</Link> : n.name}</span></th>
                   {n.cells.map((c) => (
                     <td key={c.period}>
-                      <b>{c.used_tokens}</b>{n.need_id !== null && <span> / {c.jatah_tokens}</span>}
+                      <b>{c.used_tokens}</b>{n.need_id !== null && <span> / {c.allotment_tokens}</span>}
                       {c.extra_tokens > 0 && <small className="rpt-note">+{c.extra_tokens} tambahan</small>}
                       <Susulan c={c} />
                     </td>
@@ -143,8 +143,8 @@ function Selisih({ r, table, more }: SectionProps) {
                   <td key={t.period}>
                     <b className={tone(t.net)}>{rp(t.net)}</b>
                     <Verdict v={t.verdict} />
-                    <small className="rpt-note">kembalian <Amt v={t.kembalian} /></small>
-                    <small className="rpt-note">tekor <Amt v={t.tekor} /></small>
+                    <small className="rpt-note">kembalian <Amt v={                    t.change} /></small>
+                                        <small className="rpt-note">tekor <Amt v={t.shortfall} /></small>
                     <Susulan c={t} />
                   </td>
                 ))}
@@ -159,13 +159,13 @@ function Selisih({ r, table, more }: SectionProps) {
 }
 
 function Saldo({ r, table, more }: SectionProps) {
-  const sum = (s: Report['saldo'][number], k: 'seharusnya' | 'pinjaman' | 'tersedia') => s.tabungan.reduce((a, p) => a + num(p[k]), 0)
+  const sum = (s: Report['balances'][number], k: 'expected' | 'loan' | 'available') => s.savings.reduce((a, p) => a + num(p[k]), 0)
   const data = {
     labels: r.periods.map((p) => short(p.period)),
     datasets: [
-      { label: 'Kantong Sisa', data: r.saldo.map((s) => num(s.sisa)), borderColor: palet[0], backgroundColor: palet[0] },
-      { label: 'Tabungan tersedia', data: r.saldo.map((s) => sum(s, 'tersedia')), borderColor: css('--cat-2'), backgroundColor: css('--cat-2') },
-      { label: 'Pinjaman belum lunas', data: r.saldo.map((s) => num(s.loans_outstanding)), borderColor: css('--bad'), backgroundColor: css('--bad') },
+      { label: 'Kantong Sisa', data: r.balances.map((s) => num(s.leftover)), borderColor: palet[0], backgroundColor: palet[0] },
+      { label: 'Tabungan tersedia', data: r.balances.map((s) => sum(s, 'available')), borderColor: css('--cat-2'), backgroundColor: css('--cat-2') },
+      { label: 'Pinjaman belum lunas', data: r.balances.map((s) => num(s.loans_outstanding)), borderColor: css('--bad'), backgroundColor: css('--bad') },
     ].map((d, i) => (i === 0 ? { ...d, borderColor: css('--cat-1'), backgroundColor: css('--cat-1') } : d)),
   }
   const opts = { ...chartBase(), plugins: { ...chartBase().plugins, tooltip: { callbacks: { label: (c: { dataset: { label?: string }; parsed: { y: number | null } }) => `${c.dataset.label}: ${rp(c.parsed.y ?? 0)}` } } } }
@@ -184,16 +184,16 @@ function Saldo({ r, table, more }: SectionProps) {
               </tr>
             </thead>
             <tbody>
-              {r.saldo.map((s, i) => (
+              {r.balances.map((s, i) => (
                 <tr key={s.period}>
                   <th scope="row">
                     {short(s.period)}
                     {r.periods[i]?.status === 'open' && <small className="rpt-note">sementara</small>}
                   </th>
-                  <td>{rp(s.sisa)}</td>
-                  <td>{rp(sum(s, 'seharusnya'))}</td>
-                  <td><span className={sum(s, 'pinjaman') < 0 ? 'bad' : ''}>{rp(sum(s, 'pinjaman'))}</span></td>
-                  <td>{rp(sum(s, 'tersedia'))}</td>
+                  <td>{rp(s.leftover)}</td>
+                  <td>{rp(sum(s, 'expected'))}</td>
+                  <td><span className={sum(s, 'loan') < 0 ? 'bad' : ''}>{rp(sum(s, 'loan'))}</span></td>
+                  <td>{rp(sum(s, 'available'))}</td>
                 </tr>
               ))}
             </tbody>

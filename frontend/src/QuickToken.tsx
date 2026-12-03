@@ -17,7 +17,7 @@ export function recentNeed(needs: Need[]): Need | undefined {
 /** Kebutuhan fleksibel yang bisa dicatat satu ketukan, yang sering dipakai di atas (S08). */
 export function quickNeeds(needs: Need[]): Need[] {
   return needs
-    .filter((n) => n.type === 'flexible' && !n.archived && !n.is_tekor)
+    .filter((n) => n.type === 'flexible' && !n.archived && !n.is_shortfall)
     .map((n, i) => ({ n, i }))
     .sort((a, b) => b.n.uses_60d - a.n.uses_60d || (b.n.last_used_on ?? '').localeCompare(a.n.last_used_on ?? '') || a.i - b.i)
     .map((x) => x.n)
