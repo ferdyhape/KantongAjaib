@@ -736,3 +736,8 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - T8 kontrak enum: Safety/EnumContractTest.php menyimpan daftar enum kanonik (jenis kantong, tipe kebutuhan, metode bayar, satuan frekuensi, sumber jatah, tipe transaksi, event log, vonis, mode notifikasi) lalu mencocokkannya dengan union di frontend/src/api.ts, literal di app/, label LogList.tsx, dan data hasil skenario. Event 'saldo_awal' dicatat sebagai event warisan (tidak ditulis kode, hanya data lama dan label), relevan untuk D2.
 - tests/Unit/ServicesTest.php (Pest.php kini memuat folder Unit): PeriodService (tanggal mulai 1/15/25/28, batas 31 dan 0, lintas tahun), PocketBalance (selisih masuk-keluar, terpisah per akun), Ledger (periode dan waktu), ShortfallPlanner (urutan Tekor, Sisa, Utama, tabungan).
 - T10 celah backend: Safety/NotificationTypesTest.php (tutup_bulan, jatah_belum_dibuat, gaji, kantong_sisa_menumpuk, utama_rendah, pinjaman_belum_lunas, sisa_menalangi_tekor) dan Safety/PeriodAndCommandsTest.php (penutupan ganda, period_start_day 15, perintah account:reset-password). Belum: token_sedikit, kantong_tekor_menipis dan kantong_tekor_habis.
+
+### #179 - R1: tes frontend (auth, kontrak rute, halaman Tagihan)
+
+- Tambah AuthPages.test.tsx (7), routes.test.tsx (kontrak rute T6; query aksi ?kembalikan/?bayar dipakai lalu dibersihkan halaman), TagihanPage.test.tsx (4). Frontend: 69 lulus, tsc bersih.
+- Belum: T7 (tautan lama), CatatSheet/Jatah/Tabungan/Settings, token_sedikit+tekor backend, CI MySQL, tag baseline.
