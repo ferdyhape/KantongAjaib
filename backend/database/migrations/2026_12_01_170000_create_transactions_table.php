@@ -38,6 +38,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('pocket_logs', function (Blueprint $table) {
+            $table->dropIndex(['transaction_id']);
             $table->dropColumn('transaction_id');
         });
         Schema::dropIfExists('transactions');

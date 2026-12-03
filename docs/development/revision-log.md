@@ -723,3 +723,29 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Dikerjakan di docs/rencana-inggris-i18n. Fase kode menunggu persetujuan glosarium dan D1-D9.
 - Revisi: pemindaian ulang penuh per berkas (11 audit, 250 berkas terlacak, hasil di rombak-inggris/audit/), bukan berbasis pola. Roadmap diperbarui menjadi R0-R9 dengan fase jaring pengaman uji (R1) sebelum kode berubah; strategi uji di 09-strategi-pengujian.md. Baseline: backend 65 uji, frontend 27 uji lulus. Keputusan baru D10-D15 ditambahkan.
 - Jawaban pemilik: D1 Shortfall/Leftover/Bucket; D2 A (log lama tidak diubah, dibaca lewat pemetaan); D3 ikut browser, cadangan Inggris; D4 redirect sampai R9; D5 filter-repo, arsip catatan-diskusi dan work-log; D6 tetap rupiah; D7 nama tetap + subjudul Inggris; D8 commit/branch Inggris mulai R1; D9 semua dokumen aktif; D10 format angka per bahasa; D11 EN K/M/B; D13 beri system_key; D14/D15 CI MySQL, Playwright test, react-i18next. D12 (parseNominal per bahasa) memakai rekomendasi, belum ditanyakan.
+
+## #178 - R1 jaring pengaman uji: langkah awal
+
+- Mulai fase R1 rombak (rombak-inggris/03-roadmap.md) di branch test/safety-net-baseline dari develop. Hanya uji dan helper uji yang berubah, tidak ada kode aplikasi.
+- Helper uji global dipindah dari berkas Fase*/Akun* ke backend/tests/Helpers.php (dimuat dari Pest.php), supaya uji tidak bergantung urutan muat berkas.
+- Ditambah backend/tests/Feature/Safety/LedgerInvariantTest.php: invarian ledger (total saldo = masuk luar - keluar luar, saldo API = hitungan log, tidak ada log tanpa asal/tujuan atau jumlah <= 0) dan keberadaan trigger append-only. Baseline backend: 67 lulus.
+- Sisa R1: golden snapshot API, uji migrasi, trigger MySQL, potret periode, kontrak enum, celah cakupan, tests/Unit, frontend.
+- T1 golden snapshot: backend/tests/Feature/Safety/GoldenApiTest.php membekukan waktu, menjalankan skenario kanonik, lalu membandingkan respons 17 endpoint GET dengan backend/tests/Fixtures/golden/canonical.json (perbarui sengaja dengan UPDATE_GOLDEN=1). Backend: 68 lulus.
+- T5 potret periode: GoldenApiTest menambah skenario Tutup Bulan dan fixture period-closing.json (daftar + detail penutupan, CSV, kantong, log, laporan, notifikasi). Helper assertGolden dan fetchEndpoints dipindah ke Helpers.php.
+- T3 uji migrasi: Safety/MigrationTest.php menjalankan rollback, reset, lalu migrate dan membandingkan skema (tabel + kolom) serta trigger append-only. Menemukan bug nyata: down() migrasi create_transactions_table gagal di SQLite (kolom pocket_logs.transaction_id masih berindeks); diperbaiki dengan dropIndex sebelum dropColumn. Satu-satunya perubahan di luar uji.
+- T8 kontrak enum: Safety/EnumContractTest.php menyimpan daftar enum kanonik (jenis kantong, tipe kebutuhan, metode bayar, satuan frekuensi, sumber jatah, tipe transaksi, event log, vonis, mode notifikasi) lalu mencocokkannya dengan union di frontend/src/api.ts, literal di app/, label LogList.tsx, dan data hasil skenario. Event 'saldo_awal' dicatat sebagai event warisan (tidak ditulis kode, hanya data lama dan label), relevan untuk D2.
+- tests/Unit/ServicesTest.php (Pest.php kini memuat folder Unit): PeriodService (tanggal mulai 1/15/25/28, batas 31 dan 0, lintas tahun), PocketBalance (selisih masuk-keluar, terpisah per akun), Ledger (periode dan waktu), ShortfallPlanner (urutan Tekor, Sisa, Utama, tabungan).
+- T10 celah backend: Safety/NotificationTypesTest.php (tutup_bulan, jatah_belum_dibuat, gaji, kantong_sisa_menumpuk, utama_rendah, pinjaman_belum_lunas, sisa_menalangi_tekor) dan Safety/PeriodAndCommandsTest.php (penutupan ganda, period_start_day 15, perintah account:reset-password). Belum: token_sedikit, kantong_tekor_menipis dan kantong_tekor_habis.
+
+### #179 - R1: tes frontend (auth, kontrak rute, halaman Tagihan)
+
+- Tambah AuthPages.test.tsx (7), routes.test.tsx (kontrak rute T6; query aksi ?kembalikan/?bayar dipakai lalu dibersihkan halaman), TagihanPage.test.tsx (4). Frontend: 69 lulus, tsc bersih.
+- Belum: T7 (tautan lama), CatatSheet/Jatah/Tabungan/Settings, token_sedikit+tekor backend, CI MySQL, tag baseline.
+
+## 180 — R1: tes T6/T7/T10, job CI, dan perbaikan bug CSV cadangan di MySQL
+
+- Tes baru: tipe notifikasi (token_sedikit, kantong_tekor_*), semua tautan notifikasi, URL reset sandi, `?catat`, shortcut PWA, CatatSheet, Pengaturan, Tabungan/Jatah.
+- Job CI `.github/workflows/tests.yml` (sqlite, mysql 8.0, frontend); belum terverifikasi di GitHub (belum push).
+- **Perubahan non-tes (bug nyata):** di MySQL `Schema::getTableListing()`/`getTables()` mengembalikan tabel semua database di server, sehingga `BackupController::csv` bisa 500. Kini diberi nama database sebagai skema (`BackupController` dan `MigrationTest`).
+- Hasil: backend 100 tes hijau di SQLite dan MySQL lokal; frontend 79 tes hijau, `tsc` bersih.
+- DB dev lokal dicek read-only: event semua sesuai kontrak enum; `saldo_awal` ada di 6 baris (relevan D2). DB produksi belum dicek (tanpa akses).

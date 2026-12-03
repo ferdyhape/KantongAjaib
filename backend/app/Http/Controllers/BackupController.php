@@ -47,7 +47,7 @@ class BackupController extends Controller
         $zip = new ZipArchive;
         $zip->open($path, ZipArchive::OVERWRITE);
 
-        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+        foreach (Schema::getTableListing(DB::getDriverName() === 'mysql' ? DB::getDatabaseName() : null, schemaQualified: false) as $table) {
             if (in_array($table, self::SKIP, true)) {
                 continue;
             }

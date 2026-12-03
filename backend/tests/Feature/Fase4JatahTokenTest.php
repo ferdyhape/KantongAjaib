@@ -3,18 +3,6 @@
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-function makeNeed(string $name, string $value, string $category = 'Makan'): int
-{
-    $cat = collect(test()->getJson('/api/categories')->json())->firstWhere('name', $category)['id'];
-
-    return test()->postJson('/api/needs', ['name' => $name, 'category_id' => $cat, 'token_value' => $value, 'type' => 'fleksibel'])->assertCreated()->json('id');
-}
-
-function needPocket(int $needId): int
-{
-    return collect(test()->getJson('/api/pockets')->json())->firstWhere('need_id', $needId)['id'];
-}
-
 it('menyusun draf dari nol, menyimpannya, lalu menyetujui dan memindahkan uang secara atomik', function () {
     $user = User::factory()->create();
     $this->actingAs($user);

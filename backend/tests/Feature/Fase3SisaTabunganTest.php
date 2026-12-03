@@ -3,24 +3,6 @@
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-function fundUtama(User $user, string $amount = '500000.00'): array
-{
-    $pockets = collect(test()->getJson('/api/pockets')->json());
-    $utama = $pockets->firstWhere('kind', 'utama')['id'];
-    $sisa = $pockets->firstWhere('kind', 'sisa')['id'];
-    DB::table('pocket_logs')->insert([
-        'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $utama, 'reason' => 'uji',
-        'amount' => $amount, 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now(),
-    ]);
-
-    return [$utama, $sisa];
-}
-
-function balanceOf(int $id): string
-{
-    return collect(test()->getJson('/api/pockets')->json())->firstWhere('id', $id)['balance'];
-}
-
 it('membuat, mengubah, dan menandai satu pecahan pinjaman bawaan', function () {
     $this->actingAs(User::factory()->create());
     $a = $this->postJson('/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])

@@ -26,14 +26,14 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [ ] Branch fitur dari `develop`
 
 ## R1 Jaring pengaman uji
-- [ ] T9 higiene: helper global → `tests/Helpers`, factory, waktu dibekukan
-- [ ] T1 golden snapshot API
-- [ ] T2 invarian ledger (+ dijalankan pada salinan DB produksi)
-- [ ] T3 uji migrasi naik-turun (kerangka)
-- [ ] T4 trigger append-only SQLite + MySQL
-- [ ] T5 potret periode lama beku
+- [x] T9 (sebagian) helper global → `tests/Helpers.php`; factory dan pembekuan waktu menyusul
+- [x] T1 golden snapshot API (17 endpoint GET, skenario kanonik)
+- [x] T2 (sebagian) invarian ledger di `Safety/LedgerInvariantTest`; salinan DB produksi menyusul
+- [x] T3 uji migrasi naik-turun (juga hijau di MySQL lokal)
+- [x] T4 trigger diuji di SQLite dan MySQL lokal
+- [x] T5 potret periode lama beku
 - [ ] T8 kontrak enum lintas lapisan
-- [ ] T10 celah cakupan: AuthPages, CatatSheet, JatahPage, TabunganPage, TagihanPage, SettingsPage, ResetPassword, tipe notifikasi, `period_start_day`≠1
+- [x] T10 celah cakupan (SettingsPage Cadangan, CatatSheet, Tagihan, Auth, Tabungan, Jatah, tipe notifikasi): AuthPages, CatatSheet, JatahPage, TabunganPage, TagihanPage, SettingsPage, ResetPassword, tipe notifikasi, `period_start_day`≠1
 - [ ] `tests/Unit` untuk PocketBalance, Ledger, ShortfallPlanner, PeriodService, Report
 - [ ] Semua hijau; tag `baseline-pre-overhaul`
 
@@ -65,7 +65,7 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [ ] Format `Rp` (5 tempat) dan label/nama berkas CSV
 - [ ] Migrasi teks lama + `link` notifikasi; alias route sebagai jaring
 - [ ] Label/deskripsi notifikasi keluar dari DB
-- [ ] T7 tautan lama; hijau pada salinan DB produksi
+- [x] T7 tautan lama (hijau di kode; salinan DB produksi belum, butuh akses)
 
 ## R5 Frontend nama & route
 - [ ] Rename komponen/berkas sesuai glosarium

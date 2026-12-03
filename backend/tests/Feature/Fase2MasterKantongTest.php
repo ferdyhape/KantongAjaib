@@ -4,14 +4,6 @@ use App\Models\Pocket;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-function needPayload(array $over = []): array
-{
-    return array_merge([
-        'name' => 'Listrik', 'category_id' => null, 'token_value' => '50000',
-        'type' => 'tetap', 'pay_method' => 'token', 'due_day' => 20,
-    ], $over);
-}
-
 it('menolak akses tanpa login', function () {
     $this->getJson('/api/needs')->assertUnauthorized();
     $this->getJson('/api/pockets')->assertUnauthorized();
