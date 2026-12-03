@@ -292,7 +292,7 @@ export default function CatatSheet({ onClose, bill }: { onClose: () => void; bil
             <TextField label="Uang yang dibayar" prefix="Rp" inputMode="decimal" fill={autoPaid ? { label: 'Pas', value: autoPaid } : undefined} value={paidValue} onChange={(e) => setPaid(e.target.value)} required error={errors.paid?.[0]} hint="Kurang dari nilai token menghasilkan kembalian; lebih perlu ditutup." />
           </>
         ) : directBill ? (
-          <TextField label="Jumlah" prefix="Rp" inputMode="decimal" fill={bill?.estimate ? { label: 'Perkiraan', value: Number(bill.estimate) } : undefined} value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} hint={bill?.estimate ? `Perkiraan ${rp(bill.estimate)}` : undefined} />
+          <TextField label="Jumlah" prefix="Rp" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required error={errors.amount?.[0]} />
         ) : (
           <>
             <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} error={errors.category_id?.[0]}>
