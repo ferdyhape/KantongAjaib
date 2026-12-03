@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,7 +27,7 @@ class Category extends Model
     /** Kategori aturan (Gaji, Saldo Awal, Nabung, Other) tidak boleh diarsipkan. */
     public function getLockedAttribute(): bool
     {
-        return $this->system_key !== null && ! in_array($this->system_key, AkunDefaults::DEFAULT_KEYS, true);
+        return $this->system_key !== null && ! in_array($this->system_key, AccountDefaults::DEFAULT_KEYS, true);
     }
 
     public function user(): BelongsTo

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,7 +12,7 @@ class CategoryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        AkunDefaults::ensure($request->user());
+        AccountDefaults::ensure($request->user());
 
         return response()->json($request->user()->categories()->orderBy('id')->get());
     }

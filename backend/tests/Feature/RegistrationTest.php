@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
-use App\Mail\KodeVerifikasi;
+use App\Mail\VerificationCode;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Password;
 
 it('mendaftar, memverifikasi email dengan kode, lalu masuk dan menyiapkan data awal akun', function () {
     Mail::fake();
-    $this->withHeader('Referer', 'http://localhost')->postJson('/api/register', daftar())
+    $this->withHeader('Referer', 'http://localhost')->postJson('/api/register', registrationPayload())
         ->assertStatus(202)->assertJsonPath('status', 'verify');
     $this->getJson('/api/me')->assertUnauthorized();
-    $kode = kodeTerkirim();
-    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $kode])
+    $code = sentCode();
+    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $code])
         ->assertOk()->assertJsonPath('email', 'rina@example.test');
 
     $user = User::where('email', 'rina@example.test')->firstOrFail();
@@ -27,28 +27,28 @@ it('mendaftar, memverifikasi email dengan kode, lalu masuk dan menyiapkan data a
 
 it('menolak kode salah, kedaluwarsa, dan terlalu banyak percobaan', function () {
     Mail::fake();
-    $this->postJson('/api/register', daftar())->assertStatus(202);
-    $kode = kodeTerkirim();
-    $salah = $kode === '000000' ? '111111' : '000000';
+    $this->postJson('/api/register', registrationPayload())->assertStatus(202);
+    $code = sentCode();
+    $wrong = $code === '000000' ? '111111' : '000000';
 
-    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $salah])->assertUnprocessable()->assertJsonValidationErrors('code');
+    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $wrong])->assertUnprocessable()->assertJsonValidationErrors('code');
     $this->travel(11)->minutes();
-    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $kode])->assertUnprocessable();
+    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $code])->assertUnprocessable();
     $this->travelBack();
 
     $this->postJson('/api/verify-email/resend', ['email' => 'rina@example.test'])->assertUnprocessable();
     $this->travel(2)->minutes();
     $this->postJson('/api/verify-email/resend', ['email' => 'rina@example.test'])->assertOk();
-    $baru = null;
-    Mail::assertSent(KodeVerifikasi::class, function ($m) use (&$baru) {
-        $baru = $m->kode;
+    $fresh = null;
+    Mail::assertSent(VerificationCode::class, function ($m) use (&$fresh) {
+        $fresh = $m->code;
 
         return true;
     });
     for ($i = 0; $i < 5; $i++) {
-        $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $salah === $baru ? '222222' : $salah])->assertUnprocessable();
+        $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $wrong === $fresh ? '222222' : $wrong])->assertUnprocessable();
     }
-    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $baru])->assertUnprocessable();
+    $this->postJson('/api/verify-email', ['email' => 'rina@example.test', 'code' => $fresh])->assertUnprocessable();
 });
 
 it('login akun belum terverifikasi dijawab 409 dan mengirim kode', function () {
@@ -56,31 +56,31 @@ it('login akun belum terverifikasi dijawab 409 dan mengirim kode', function () {
     User::factory()->unverified()->create(['email' => 'rina@example.test', 'password' => 'rahasia123']);
 
     $this->withHeader('Referer', 'http://localhost')->postJson('/api/login', ['email' => 'rina@example.test', 'password' => 'rahasia123'])->assertStatus(409);
-    Mail::assertSent(KodeVerifikasi::class);
+    Mail::assertSent(VerificationCode::class);
     $this->getJson('/api/me')->assertUnauthorized();
 });
 
 it('mendaftar dengan email akun yang belum terverifikasi menimpa akun kosong itu', function () {
     Mail::fake();
-    $lama = User::factory()->unverified()->create(['email' => 'rina@example.test', 'name' => 'Lama']);
+    $old = User::factory()->unverified()->create(['email' => 'rina@example.test', 'name' => 'Lama']);
 
-    $this->postJson('/api/register', daftar())->assertStatus(202);
+    $this->postJson('/api/register', registrationPayload())->assertStatus(202);
     expect(User::where('email', 'rina@example.test')->count())->toBe(1)
-        ->and($lama->fresh()->name)->toBe('Rina');
+        ->and($old->fresh()->name)->toBe('Rina');
 });
 
 it('menolak pendaftaran tidak valid atau email ganda', function () {
     User::factory()->create(['email' => 'rina@example.test']);
 
-    $this->postJson('/api/register', daftar())->assertUnprocessable()->assertJsonValidationErrors('email');
-    $this->postJson('/api/register', daftar(['email' => 'baru@example.test', 'password' => 'pendek', 'password_confirmation' => 'pendek']))->assertUnprocessable()->assertJsonValidationErrors('password');
-    $this->postJson('/api/register', daftar(['name' => '', 'email' => 'x']))->assertUnprocessable()->assertJsonValidationErrors(['name', 'email']);
+    $this->postJson('/api/register', registrationPayload())->assertUnprocessable()->assertJsonValidationErrors('email');
+    $this->postJson('/api/register', registrationPayload(['email' => 'baru@example.test', 'password' => 'pendek', 'password_confirmation' => 'pendek']))->assertUnprocessable()->assertJsonValidationErrors('password');
+    $this->postJson('/api/register', registrationPayload(['name' => '', 'email' => 'x']))->assertUnprocessable()->assertJsonValidationErrors(['name', 'email']);
 });
 
 it('menutup pendaftaran lewat konfigurasi', function () {
     config(['auth.registration_enabled' => false]);
 
-    $this->postJson('/api/register', daftar())->assertForbidden();
+    $this->postJson('/api/register', registrationPayload())->assertForbidden();
     $this->getJson('/api/health')->assertJsonPath('registration', false);
 });
 
@@ -160,11 +160,11 @@ it('menjaga data tiap akun tertutup dari akun lain', function () {
 
 it('hanya email yang diizinkan di env yang boleh mengunduh cadangan', function () {
     config(['auth.backup_emails' => ['admin@example.test']]);
-    $biasa = User::factory()->create(['email' => 'biasa@example.test']);
+    $regular = User::factory()->create(['email' => 'biasa@example.test']);
     $admin = User::factory()->create(['email' => 'Admin@Example.test']);
 
     $this->getJson('/api/backup/csv')->assertUnauthorized();
-    $this->actingAs($biasa)->getJson('/api/me')->assertJsonPath('can_backup', false);
+    $this->actingAs($regular)->getJson('/api/me')->assertJsonPath('can_backup', false);
     $this->getJson('/api/backup/csv')->assertForbidden();
     $this->getJson('/api/backup/sql')->assertForbidden();
 
@@ -173,9 +173,9 @@ it('hanya email yang diizinkan di env yang boleh mengunduh cadangan', function (
 });
 
 it('semua rute data wajib login kecuali auth dan health', function () {
-    $terbuka = ['api/health', 'api/login', 'api/register', 'api/verify-email', 'api/verify-email/resend', 'api/forgot-password', 'api/reset-password'];
+    $open = ['api/health', 'api/login', 'api/register', 'api/verify-email', 'api/verify-email/resend', 'api/forgot-password', 'api/reset-password'];
     foreach (app('router')->getRoutes() as $route) {
-        if (! str_starts_with($route->uri(), 'api/') || in_array($route->uri(), $terbuka, true)) {
+        if (! str_starts_with($route->uri(), 'api/') || in_array($route->uri(), $open, true)) {
             continue;
         }
         $this->assertStringContainsString('auth:sanctum', implode(',', $route->gatherMiddleware()), $route->uri());
@@ -190,5 +190,5 @@ it('semua rute data wajib login kecuali auth dan health', function () {
 
 
 it('pendaftaran menolak konfirmasi sandi yang berbeda', function () {
-    $this->postJson('/api/register', daftar(['password_confirmation' => 'beda12345']))->assertUnprocessable()->assertJsonValidationErrors('password');
+    $this->postJson('/api/register', registrationPayload(['password_confirmation' => 'beda12345']))->assertUnprocessable()->assertJsonValidationErrors('password');
 });

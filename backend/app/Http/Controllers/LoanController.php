@@ -38,7 +38,7 @@ class LoanController extends Controller
 
         $log = DB::transaction(function () use ($user, $data) {
             $pocket = $user->pockets()->where('kind', 'savings')->whereNull('archived_at')->findOrFail($data['pocket_id']);
-            $utama = $user->pockets()->where('kind', 'main')->firstOrFail();
+            $main = $user->pockets()->where('kind', 'main')->firstOrFail();
             $owed = max(0.0, -PocketBalance::of($user->id, $pocket->id));
             $amount = round((float) $data['amount'], 2);
 
@@ -48,7 +48,7 @@ class LoanController extends Controller
             if ($amount > $owed + 0.005) {
                 throw ValidationException::withMessages(['amount' => 'Pinjaman hanya Rp '.number_format($owed, 0, ',', '.').'.']);
             }
-            if (PocketBalance::of($user->id, $utama->id) + 0.005 < $amount) {
+            if (PocketBalance::of($user->id, $main->id) + 0.005 < $amount) {
                 throw ValidationException::withMessages(['amount' => 'Saldo Dompet Utama tidak cukup.']);
             }
 
@@ -56,7 +56,7 @@ class LoanController extends Controller
 
             return Ledger::record($user->id, [
                 'event' => 'repayment',
-                'from_pocket_id' => $utama->id,
+                'from_pocket_id' => $main->id,
                 'to_pocket_id' => $pocket->id,
                 'amount' => $amount,
                 'reason' => 'Kembalikan pinjaman ke '.$pocket->name,

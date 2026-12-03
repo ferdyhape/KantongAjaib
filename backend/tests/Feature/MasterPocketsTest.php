@@ -63,12 +63,12 @@ it('menghitung saldo dari log dan log tidak bisa diubah atau dihapus', function 
     $user = User::factory()->create();
     $this->actingAs($user);
     $pockets = collect($this->getJson('/api/pockets')->json());
-    $utama = $pockets->firstWhere('kind', 'main')['id'];
-    $sisa = $pockets->firstWhere('kind', 'leftover')['id'];
+    $main = $pockets->firstWhere('kind', 'main')['id'];
+    $leftover = $pockets->firstWhere('kind', 'leftover')['id'];
 
     DB::table('pocket_logs')->insert([
-        ['user_id' => $user->id, 'event' => 'saldo_awal', 'from_pocket_id' => null, 'to_pocket_id' => $utama, 'reason' => 'uji', 'amount' => '100000.00', 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now()],
-        ['user_id' => $user->id, 'event' => 'pindah', 'from_pocket_id' => $utama, 'to_pocket_id' => $sisa, 'reason' => 'uji', 'amount' => '30000.00', 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now()],
+        ['user_id' => $user->id, 'event' => 'saldo_awal', 'from_pocket_id' => null, 'to_pocket_id' => $main, 'reason' => 'uji', 'amount' => '100000.00', 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now()],
+        ['user_id' => $user->id, 'event' => 'pindah', 'from_pocket_id' => $main, 'to_pocket_id' => $leftover, 'reason' => 'uji', 'amount' => '30000.00', 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now()],
     ]);
 
     $after = collect($this->getJson('/api/pockets')->json());

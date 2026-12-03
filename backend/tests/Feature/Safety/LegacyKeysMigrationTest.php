@@ -17,7 +17,7 @@ function pocketLogTriggers(): array
 it('menerjemahkan kolom dan kunci tersimpan lama ke Inggris, idempoten dan bisa dibalik', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama, , $makan] = jatahSiap($user);
+    [$main, , $meals] = allotmentReady($user);
     $this->postJson('/api/transactions', ['type' => 'income', 'amount' => '5000', 'note' => 'hadiah'])->assertCreated();
     $this->postJson('/api/notifications')->status();
     \App\Services\NotificationEngine::evaluate($user->fresh());
@@ -74,7 +74,7 @@ it('membaca potret periode lama dengan kunci Indonesia sebagai kunci Inggris', f
         ->and($new)->not->toHaveKeys(['kembalian', 'tekor_used', 'penutupan'])
         ->and(SnapshotVocab::modernize($new))->toBe($new);
 
-    jatahSiap($user);
+    allotmentReady($user);
     $id = DB::table('period_closings')->insertGetId([
         'user_id' => $user->id, 'period' => '2027-01', 'allotment_id' => DB::table('allotments')->value('id'),
         'summary' => json_encode($legacy), 'closed_at' => now(), 'created_at' => now(), 'updated_at' => now(),

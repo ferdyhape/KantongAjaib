@@ -13,8 +13,8 @@ it('membuat notifikasi token habis sekali per periode dan menandainya terbaca', 
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [, , $makan] = jatahSiap($user, '1000000.00', 2);
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 2, 'paid' => '30000'])->assertCreated();
+    [, , $meals] = allotmentReady($user, '1000000.00', 2);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 2, 'paid' => '30000'])->assertCreated();
 
     $res = $this->getJson('/api/notifications')->assertOk()->json();
     $types = collect($res['items'])->pluck('type_key');
@@ -31,7 +31,7 @@ it('memberi pengingat jatuh tempo H-3 dan tidak mengulang di hari yang sama', fu
     Carbon::setTestNow('2027-01-17 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    tagihan('Kos', '20', '1500000');
+    makeBill('Kos', '20', '1500000');
 
     NotificationEngine::evaluate($user->fresh());
     NotificationEngine::evaluate($user->fresh());
@@ -42,7 +42,7 @@ it('menghormati pengaturan mati per jenis dan per grup', function () {
     Carbon::setTestNow('2027-01-17 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    tagihan('Kos', '20', '1500000');
+    makeBill('Kos', '20', '1500000');
     $this->putJson('/api/notification-prefs', ['groups' => ['fixed_costs' => ['mode' => 'off']]])->assertOk();
 
     NotificationEngine::evaluate($user->fresh());
@@ -59,7 +59,7 @@ it('mengirim email penting langsung dan sisanya ringkasan, hanya jika timezone t
     $user = User::factory()->create();
     $this->actingAs($user);
     $user->settings()->create(['notification_email' => 'a@example.test', 'default_send_hour' => 9]);
-    tagihan('Kos', '20', '1500000');
+    makeBill('Kos', '20', '1500000');
 
     NotificationEngine::evaluate($user->fresh());
     expect(NotificationMailer::send($user->fresh()))->toBe(0);

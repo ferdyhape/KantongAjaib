@@ -9,12 +9,12 @@ it('menghitung laporan per kebutuhan, selisih, dan saldo tanpa mengubah data', f
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama, $sisa, $makan] = jatahSiap($user, '1000000.00', 5);
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '15000'])->assertCreated();
+    [$main, $leftover, $meals] = allotmentReady($user, '1000000.00', 5);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '15000'])->assertCreated();
     $logs = $this->getJson('/api/log')->json();
 
     $r = $this->getJson('/api/reports')->assertOk()->json();
-    $cell = collect($r['needs'])->firstWhere('need_id', $makan)['cells'][0];
+    $cell = collect($r['needs'])->firstWhere('need_id', $meals)['cells'][0];
 
     expect($r['periods'])->toHaveCount(1)->and($r['periods'][0]['status'])->toBe('open')
         ->and($cell['allotment_tokens'])->toBe(5)->and($cell['used_tokens'])->toBe(1)
@@ -29,19 +29,19 @@ it('menaruh catatan susulan di periode pencatatan atau tanggal kejadian sesuai p
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    [, , $makan] = jatahSiap($user, '1000000.00', 5);
+    [, , $meals] = allotmentReady($user, '1000000.00', 5);
 
     Carbon::setTestNow('2027-02-02 09:00:00');
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '15000', 'occurred_on' => '2027-01-28'])->assertCreated();
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '15000', 'occurred_on' => '2027-01-28'])->assertCreated();
 
     $rec = $this->getJson('/api/reports')->assertOk()->json();
     expect(array_column($rec['periods'], 'period'))->toBe(['2027-01', '2027-02']);
-    $cells = collect($rec['needs'])->firstWhere('need_id', $makan)['cells'];
+    $cells = collect($rec['needs'])->firstWhere('need_id', $meals)['cells'];
     expect($cells[0]['used_tokens'])->toBe(0)
         ->and($cells[1]['used_tokens'])->toBe(1)->and($cells[1]['backdated_count'])->toBe(1);
 
     $ev = $this->getJson('/api/reports?basis=event')->assertOk()->json();
-    $cells = collect($ev['needs'])->firstWhere('need_id', $makan)['cells'];
+    $cells = collect($ev['needs'])->firstWhere('need_id', $meals)['cells'];
     expect($cells[0]['used_tokens'])->toBe(1)->and($cells[0]['backdated_count'])->toBe(1)
         ->and($cells[1]['used_tokens'])->toBe(0);
 

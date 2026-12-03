@@ -48,15 +48,15 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 
 ## R3 Backend nama & nilai
 - [ ] Revision-log sebelum kode
-- [ ] Rename kelas: VerificationCode, EmailVerification, AccountDefaults, RegularAccountSeeder (+ deploy.yml)
-- [ ] Rename variabel Indonesia
+- [x] Rename kelas: VerificationCode, EmailVerification, AccountDefaults, RegularAccountSeeder (+ deploy.yml)
+- [x] Rename variabel Indonesia
 - [ ] Migrasi nilai: pockets.kind, kategori kind/system_key, transactions.type, needs.type/pay_method/threshold_unit/freq_unit, allotments.source, event, flags, tipe/grup/mode notifikasi, verdict
 - [ ] Rename kolom `leftover_threshold`, `is_shortfall`; kunci JSON API (`utama_*`, `jatah_tokens`, `tekor_used`, `kembalian`)
 - [ ] Potret `period_closings.summary`: pemetaan kunci tanpa ubah angka (T5)
 - [ ] Trigger utuh; D2 dijalankan (T4)
 - [ ] Nama migrasi Indonesia ditangani (aman untuk `migrations`)
 - [ ] Golden dipetakan (T1), invarian sama (T2), migrasi naik-turun (T3), salinan DB produksi
-- [ ] Suite hijau; rename berkas uji
+- [x] Suite hijau; rename berkas uji
 
 ## R4 Teks tersimpan → kunci
 - [ ] Rancang `reason_key` + params, notifikasi `type_key` + params

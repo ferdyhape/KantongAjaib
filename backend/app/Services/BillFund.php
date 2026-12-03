@@ -78,8 +78,8 @@ class BillFund
             return [];
         }
         $fund = self::fund($user);
-        $utamaId = $user->pockets()->where('kind', 'main')->value('id');
-        $balance = $utamaId ? PocketBalance::of($user->id, $utamaId) : 0.0;
+        $mainId = $user->pockets()->where('kind', 'main')->value('id');
+        $balance = $mainId ? PocketBalance::of($user->id, $mainId) : 0.0;
         $after = round($balance - $reduction, 2);
         if ($fund['total'] <= 0 || $after >= $fund['total'] - 0.005) {
             return [];

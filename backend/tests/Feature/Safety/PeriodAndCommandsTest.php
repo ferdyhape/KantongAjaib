@@ -12,7 +12,7 @@ it('menolak penutupan ganda untuk periode yang sama', function () {
     Carbon::setTestNow('2027-01-10 09:00:00');
     $user = User::factory()->create();
     $this->actingAs($user);
-    jatahSiap($user);
+    allotmentReady($user);
 
     Carbon::setTestNow('2027-02-02 09:00:00');
     $this->postJson('/api/period/close', ['main_split' => []])->assertCreated();
@@ -26,7 +26,7 @@ it('menutup periode berdasarkan tanggal mulai periode akun (bukan tanggal 1)', f
     $user = User::factory()->create();
     $this->actingAs($user);
     $user->settings()->updateOrCreate([], ['period_start_day' => 15]);
-    jatahSiap($user);
+    allotmentReady($user);
 
     $target = $this->getJson('/api/period/close')->assertOk()->json('target');
     expect($target['period'])->toBe('2027-01')->and($target['closable'])->toBeFalse();

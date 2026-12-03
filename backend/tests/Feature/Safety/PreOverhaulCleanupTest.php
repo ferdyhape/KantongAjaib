@@ -3,7 +3,7 @@
 use App\Models\Category;
 use App\Models\Notification;
 use App\Models\User;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use App\Services\NotificationEngine;
 use App\Services\NotificationMailer;
 use Illuminate\Support\Carbon;
@@ -34,7 +34,7 @@ it('email notifikasi menaut ke frontend_url, bukan app.url', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
     $user->settings()->create(['notification_email' => 'a@example.test', 'default_send_hour' => 9, 'timezone' => 'Asia/Jakarta']);
-    tagihan('Kos', '20', '1500000');
+    makeBill('Kos', '20', '1500000');
     NotificationEngine::evaluate($user->fresh());
 
     NotificationMailer::send($user->fresh());
@@ -59,10 +59,10 @@ it('cadangan CSV tidak memuat tabel kode verifikasi', function () {
 
 it('tujuh kategori bawaan punya system_key tetapi tetap boleh diubah dan diarsipkan', function () {
     $user = User::factory()->create();
-    AkunDefaults::ensure($user);
+    AccountDefaults::ensure($user);
 
     $keys = Category::where('user_id', $user->id)->whereNotNull('system_key')->pluck('system_key')->all();
-    expect($keys)->toContain(...AkunDefaults::DEFAULT_KEYS);
+    expect($keys)->toContain(...AccountDefaults::DEFAULT_KEYS);
 
     $food = Category::where('user_id', $user->id)->where('system_key', 'food')->first();
     expect($food->locked)->toBeFalse();
@@ -72,8 +72,8 @@ it('tujuh kategori bawaan punya system_key tetapi tetap boleh diubah dan diarsip
 
 it('migrasi backfill memberi key pada kategori lama dan bisa dibalik', function () {
     $user = User::factory()->create();
-    AkunDefaults::ensure($user);
-    DB::table('categories')->whereIn('system_key', AkunDefaults::DEFAULT_KEYS)->update(['system_key' => null, 'kind' => 'keluar']);
+    AccountDefaults::ensure($user);
+    DB::table('categories')->whereIn('system_key', AccountDefaults::DEFAULT_KEYS)->update(['system_key' => null, 'kind' => 'keluar']);
 
     $migration = require base_path('database/migrations/2026_12_04_090000_add_system_keys_to_default_categories.php');
     $migration->up();
@@ -84,5 +84,5 @@ it('migrasi backfill memberi key pada kategori lama dan bisa dibalik', function 
     expect(DB::table('categories')->where('user_id', $user->id)->where('system_key', 'food')->count())->toBe(1);
 
     $migration->down();
-    expect(DB::table('categories')->where('user_id', $user->id)->whereIn('system_key', AkunDefaults::DEFAULT_KEYS)->count())->toBe(0);
+    expect(DB::table('categories')->where('user_id', $user->id)->whereIn('system_key', AccountDefaults::DEFAULT_KEYS)->count())->toBe(0);
 });

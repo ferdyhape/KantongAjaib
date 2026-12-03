@@ -43,11 +43,11 @@ class Report
             return $needId;
         };
 
-        $jatah = DB::table('allotment_items')->join('allotments', 'allotments.id', '=', 'allotment_items.allotment_id')
+        $allotment = DB::table('allotment_items')->join('allotments', 'allotments.id', '=', 'allotment_items.allotment_id')
             ->where('allotments.user_id', $user->id)->where('allotments.status', 'approved')->where('allotment_items.kind', 'token')
             ->whereNotNull('allotment_items.need_id')
             ->get(['allotment_items.need_id', 'allotment_items.tokens', 'allotment_items.amount', 'allotments.period']);
-        foreach ($jatah as $r) {
+        foreach ($allotment as $r) {
             $cell((int) $r->need_id, $r->period);
             $cells[$r->need_id][$r->period]['allotment_tokens'] += (int) $r->tokens;
             $cells[$r->need_id][$r->period]['allotment_amount'] += (float) $r->amount;
@@ -158,13 +158,13 @@ class Report
 
             return round($sum, 2);
         };
-        $sisa = $user->pockets()->where('kind', 'leftover')->first();
-        $tabungan = $user->pockets()->where('kind', 'savings')->get();
+        $leftover = $user->pockets()->where('kind', 'leftover')->first();
+        $savings = $user->pockets()->where('kind', 'savings')->get();
 
-        return array_map(function ($p) use ($balance, $sisa, $tabungan) {
+        return array_map(function ($p) use ($balance, $leftover, $savings) {
             $pockets = [];
             $loans = 0.0;
-            foreach ($tabungan as $pk) {
+            foreach ($savings as $pk) {
                 $bal = $balance($pk->id, $p);
                 $owed = max(0.0, -$bal);
                 $loans += $owed;
@@ -172,7 +172,7 @@ class Report
                     'loan' => self::m(-$owed), 'available' => self::m($bal)];
             }
 
-            return ['period' => $p, 'leftover' => self::m($sisa ? $balance($sisa->id, $p) : 0.0), 'savings' => $pockets, 'loans_outstanding' => self::m($loans)];
+            return ['period' => $p, 'leftover' => self::m($leftover ? $balance($leftover->id, $p) : 0.0), 'savings' => $pockets, 'loans_outstanding' => self::m($loans)];
         }, $inRange);
     }
 

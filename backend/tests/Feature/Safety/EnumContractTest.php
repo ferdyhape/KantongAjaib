@@ -80,9 +80,9 @@ it('menyimpan hanya nilai kontrak pada data hasil skenario', function () {
     Carbon::setTestNow(Carbon::parse('2026-12-15 10:00:00', 'Asia/Jakarta'));
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama, , $makan] = jatahSiap($user);
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '20000'])->assertCreated();
-    tagihan('Listrik', '20', '150000');
+    [$main, , $meals] = allotmentReady($user);
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '20000'])->assertCreated();
+    makeBill('Listrik', '20', '150000');
 
     expect(PocketLog::pluck('event')->unique()->diff(array_merge(ENUM_CONTRACT['log_event'], ENUM_CONTRACT['log_event_legacy']))->all())->toBe([])
         ->and(collect($this->getJson('/api/pockets')->json())->pluck('kind')->unique()->diff(ENUM_CONTRACT['pocket_kind'])->all())->toBe([])

@@ -7,7 +7,7 @@ use App\Models\Pocket;
 use App\Models\User;
 
 /** Data awal per akun (#77): kategori bawaan serta Dompet Utama dan Kantong Sisa. Aman dipanggil berulang. */
-class AkunDefaults
+class AccountDefaults
 {
     /** Kunci kategori bawaan yang diisi saat dibuat. */
     public const DEFAULT_KEYS = ['food', 'transport', 'rent', 'bills', 'shopping', 'entertainment', 'health'];

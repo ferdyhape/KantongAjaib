@@ -12,19 +12,19 @@ function userWithLogs(bool $legacy): array
 {
     $user = User::factory()->create();
     test()->actingAs($user);
-    [$utama, $sisa, $makan] = jatahSiap($user, '1000000.00', 5);
-    $savings = collect(test()->getJson('/api/pockets')->json())->firstWhere('kind', 'savings')['id'] ?? $sisa;
+    [$main, $leftover, $meals] = allotmentReady($user, '1000000.00', 5);
+    $savings = collect(test()->getJson('/api/pockets')->json())->firstWhere('kind', 'savings')['id'] ?? $leftover;
     $row = fn (string $oldEvent, string $newEvent, array $flags, array $o) => DB::table('pocket_logs')->insert($o + [
-        'user_id' => $user->id, 'event' => $legacy ? $oldEvent : $newEvent, 'reason' => 'uji', 'need_id' => $makan, 'period' => '2027-01',
+        'user_id' => $user->id, 'event' => $legacy ? $oldEvent : $newEvent, 'reason' => 'uji', 'need_id' => $meals, 'period' => '2027-01',
         'flags' => $flags ? json_encode($legacy ? $flags['old'] : $flags['new']) : null, 'occurred_at' => now(), 'created_at' => now(),
     ]);
-    $row('kembalian', 'change', [], ['from_pocket_id' => $utama, 'to_pocket_id' => $sisa, 'amount' => '7000.00']);
+    $row('kembalian', 'change', [], ['from_pocket_id' => $main, 'to_pocket_id' => $leftover, 'amount' => '7000.00']);
     $row('tutup_kekurangan', 'shortfall_close', ['old' => ['saran' => 'diterima', 'pinjaman' => true], 'new' => ['suggestion' => 'accepted', 'loan' => true]],
         ['from_pocket_id' => $savings, 'amount' => '3000.00']);
     $row('pengembalian', 'repayment', ['old' => ['pengembalian' => true], 'new' => ['repayment' => true]],
-        ['from_pocket_id' => $utama, 'to_pocket_id' => $savings, 'amount' => '1000.00']);
+        ['from_pocket_id' => $main, 'to_pocket_id' => $savings, 'amount' => '1000.00']);
 
-    return [$user, $utama, $makan];
+    return [$user, $main, $meals];
 }
 
 it('memperlakukan log berisi nilai lama dan baru secara setara di log, laporan, dan filter', function () {

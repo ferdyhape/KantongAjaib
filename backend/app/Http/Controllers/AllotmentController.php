@@ -7,7 +7,7 @@ use App\Models\AllotmentItem;
 use App\Models\Need;
 use App\Models\Pocket;
 use App\Models\User;
-use App\Services\AkunDefaults;
+use App\Services\AccountDefaults;
 use App\Services\BillFund;
 use App\Services\Ledger;
 use App\Services\PeriodService;
@@ -24,7 +24,7 @@ class AllotmentController extends Controller
     public function current(Request $request): JsonResponse
     {
         $user = $request->user();
-        AkunDefaults::ensure($user);
+        AccountDefaults::ensure($user);
         $period = PeriodService::keyFor($user);
         $allotment = $user->allotments()->where('period', $period)->first();
         if ($allotment?->status === 'draft') {
@@ -37,7 +37,7 @@ class AllotmentController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
-        AkunDefaults::ensure($user);
+        AccountDefaults::ensure($user);
         $data = $request->validate(['source' => ['required', 'in:blank,copy,template']]);
         $period = PeriodService::keyFor($user);
 
@@ -98,7 +98,7 @@ class AllotmentController extends Controller
                 : ['kind' => 'savings', 'pocket_id' => $data['pocket_id'], 'amount' => $data['amount']];
             $item = $this->makeItem($user, $allotment, $row, strict: true);
             if ($allotment->status === 'approved') {
-                $this->assertEnoughUtama($user, (float) $item->amount);
+                $this->assertEnoughMain($user, (float) $item->amount);
                 $this->billFlags = BillFund::guard($user, $request, (float) $item->amount);
                 $this->moveIn($user, $allotment, $item, (float) $item->amount, 'ditambah');
             }
@@ -125,7 +125,7 @@ class AllotmentController extends Controller
                 $value = (float) $item->token_value;
                 if ($allotment->status === 'approved' && $delta > 0) {
                     $this->assertActive($item);
-                    $this->assertEnoughUtama($user, $delta * $value);
+                    $this->assertEnoughMain($user, $delta * $value);
                     $this->billFlags = BillFund::guard($user, $request, $delta * $value);
                     $this->moveIn($user, $allotment, $item, $delta * $value, 'ditambah', $delta);
                 } elseif ($allotment->status === 'approved' && $delta < 0) {
@@ -143,7 +143,7 @@ class AllotmentController extends Controller
                     throw ValidationException::withMessages(['amount' => 'Baris tabungan tidak bisa dikurangi; gunakan Pindah di halaman Tabungan.']);
                 }
                 if ($diff > 0) {
-                    $this->assertEnoughUtama($user, $diff);
+                    $this->assertEnoughMain($user, $diff);
                     $this->billFlags = BillFund::guard($user, $request, $diff);
                     $this->moveIn($user, $allotment, $item, $diff, 'ditambah');
                 }
@@ -365,7 +365,7 @@ class AllotmentController extends Controller
         }
     }
 
-    private function utamaId(User $user): int
+    private function mainId(User $user): int
     {
         return (int) $user->pockets()->where('kind', 'main')->value('id');
     }
@@ -377,9 +377,9 @@ class AllotmentController extends Controller
             : (int) $item->pocket_id;
     }
 
-    private function assertEnoughUtama(User $user, float $amount): void
+    private function assertEnoughMain(User $user, float $amount): void
     {
-        $balance = PocketBalance::of($user->id, $this->utamaId($user));
+        $balance = PocketBalance::of($user->id, $this->mainId($user));
         if ($amount > $balance + 0.00001) {
             throw ValidationException::withMessages(['amount' => 'Saldo Dompet Utama '.$this->rp($balance).' tidak cukup untuk '.$this->rp($amount).'.']);
         }
@@ -393,7 +393,7 @@ class AllotmentController extends Controller
         $detail = $isToken && $tokens ? $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value) : $item->name;
         Ledger::record($user->id, [
             'event' => $isToken ? 'allotment' : 'transfer',
-            'from_pocket_id' => $this->utamaId($user),
+            'from_pocket_id' => $this->mainId($user),
             'to_pocket_id' => $this->targetPocketId($item),
             'amount' => round($amount, 2),
             'reason' => $isToken ? 'Jatah '.$verb : 'Nabung '.$verb.' (jatah)',
@@ -414,7 +414,7 @@ class AllotmentController extends Controller
         Ledger::record($user->id, [
             'event' => 'allotment',
             'from_pocket_id' => $this->targetPocketId($item),
-            'to_pocket_id' => $this->utamaId($user),
+            'to_pocket_id' => $this->mainId($user),
             'amount' => round($tokens * (float) $item->token_value, 2),
             'reason' => 'Jatah dikurangi',
             'reason_detail' => $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value),
@@ -463,7 +463,7 @@ class AllotmentController extends Controller
             'previous_period' => $previous?->period,
             'has_template' => DB::table('allotment_templates')->where('user_id', $user->id)->exists(),
             'blocked_by' => $open?->period,
-            'main_balance' => number_format(PocketBalance::of($user->id, $this->utamaId($user)), 2, '.', ''),
+            'main_balance' => number_format(PocketBalance::of($user->id, $this->mainId($user)), 2, '.', ''),
         ];
     }
 

@@ -59,7 +59,7 @@ class TransferController extends Controller
     public function withdraw(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $sisa = $user->pockets()->where('kind', 'leftover')->whereNull('archived_at')->findOrFail($id);
+        $leftover = $user->pockets()->where('kind', 'leftover')->whereNull('archived_at')->findOrFail($id);
         $data = $request->validate([
             'category_id' => ['required', 'integer'],
             'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
@@ -76,12 +76,12 @@ class TransferController extends Controller
             throw ValidationException::withMessages(['note' => 'Tujuan penarikan wajib diisi untuk Other.']);
         }
 
-        $log = DB::transaction(function () use ($user, $sisa, $category, $data, $note) {
-            $this->assertEnough($user->id, $sisa, (float) $data['amount']);
+        $log = DB::transaction(function () use ($user, $leftover, $category, $data, $note) {
+            $this->assertEnough($user->id, $leftover, (float) $data['amount']);
 
             return Ledger::record($user->id, [
                 'event' => 'expense',
-                'from_pocket_id' => $sisa->id,
+                'from_pocket_id' => $leftover->id,
                 'to_pocket_id' => null,
                 'amount' => $data['amount'],
                 'reason' => $category->name,

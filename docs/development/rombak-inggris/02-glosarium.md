@@ -81,3 +81,18 @@
 
 ## Kolom
 `user_settings.kantong_sisa_threshold→leftover_threshold`, `needs.is_tekor→is_shortfall`.
+
+## Nama kelas (R3d, backend)
+| Dulu | Sekarang |
+| --- | --- |
+| `Mail\KodeVerifikasi` (`kode`, `menit`) | `Mail\VerificationCode` (`code`, `minutes`) |
+| `Services\VerifikasiEmail` (`kirim`, `periksa`, `tandai`) | `Services\EmailVerification` (`send`, `check`, `markVerified`) |
+| `Services\AkunDefaults` | `Services\AccountDefaults` |
+| `Seeders\AkunNormalSeeder` (`$nama`, `$bolehDiProduksi`) | `Seeders\RegularAccountSeeder` (`$accountName`, `$allowInProduction`) |
+| Helper uji `daftar`, `kodeTerkirim`, `fundUtama`, `jatahSiap`, `tagihan` | `registrationPayload`, `sentCode`, `fundMain`, `allotmentReady`, `makeBill` |
+| Uji `AkunDaftarTest`, `AkunPengaturanTest` | `RegistrationTest`, `AccountSettingsTest` |
+| Uji `Fase2MasterKantongTest`, `Fase3SisaTabunganTest`, `Fase4JatahTokenTest` | `MasterPocketsTest`, `LeftoverSavingsTest`, `AllotmentTokenTest` |
+| Uji `Fase5TransaksiTest`, `Fase6BiayaTetapTest`, `Fase7TutupBulanTest` | `TransactionsTest`, `FixedBillsTest`, `PeriodCloseTest` |
+| Uji `Fase8LaporanTest`, `Fase9NotifikasiTest` | `ReportsTest`, `NotificationsTest` |
+
+Migrasi `perbarui_tautan_notifikasi_lama` tidak diganti namanya (nama berkas tercatat di tabel `migrations`).

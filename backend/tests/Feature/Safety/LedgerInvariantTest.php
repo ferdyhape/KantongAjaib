@@ -27,13 +27,13 @@ function ledgerSnapshot(User $user): array
 it('menjaga invarian ledger setelah serangkaian transaksi', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    [$utama, $sisa, $makan, $pocket] = jatahSiap($user);
+    [$main, $leftover, $meals, $pocket] = allotmentReady($user);
 
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '17000'])->assertCreated();
-    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '20000'])->assertCreated();
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '17000'])->assertCreated();
+    $this->postJson('/api/transactions', ['type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '20000'])->assertCreated();
     $this->postJson('/api/transactions', [
-        'type' => 'token', 'need_id' => $makan, 'tokens' => 1, 'paid' => '22000',
-        'sources' => [['pocket_id' => $utama, 'amount' => '2000']],
+        'type' => 'token', 'need_id' => $meals, 'tokens' => 1, 'paid' => '22000',
+        'sources' => [['pocket_id' => $main, 'amount' => '2000']],
     ])->assertCreated();
 
     $snap = ledgerSnapshot($user);
@@ -54,7 +54,7 @@ it('menjaga invarian ledger setelah serangkaian transaksi', function () {
 it('menolak mengubah atau menghapus log, dan trigger append-only tetap terpasang', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
-    jatahSiap($user);
+    allotmentReady($user);
     expect(DB::table('pocket_logs')->count())->toBeGreaterThan(0);
 
     expect(fn () => DB::table('pocket_logs')->update(['amount' => '1.00']))->toThrow(Exception::class);
