@@ -714,3 +714,12 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - PRD modul 10: halaman pendaftaran dan verifikasi email OTP menggantikan aturan "tanpa halaman pendaftaran" (#76 diubah oleh #174).
 - checklist.md: status Fase 1-6 disesuaikan dengan kode yang sudah ada (menunggu uji manual pemilik).
 - Keputusan pemilik: kembali ke alur git-workflow.md (#62). Karena `main` sempat menerima commit langsung (113 commit di depan `develop`), `develop` dimajukan ke `main` (fast-forward lokal). Pekerjaan berikutnya lewat branch fitur dari `develop`, digabung `--no-ff`; `main` hanya untuk rilis. Perubahan dokumen ini dikerjakan di `docs/sinkron-pendaftaran-otp`. Belum di-push.
+
+## #177 - Rencana rombak ke bahasa Inggris dan multi bahasa
+
+- Permintaan pemilik: seluruh kode, nama teknis, dan dokumen menjadi bahasa Inggris (proyek akan menjadi portfolio); aplikasi mendukung bahasa Indonesia dan Inggris.
+- Baru perencanaan, belum ada kode berubah. Pemindaian, glosarium usulan, roadmap (R0-R7), checklist, rencana migrasi data, rancangan i18n, kesiapan portfolio, dan keputusan terbuka (D1-D9) ada di docs/development/rombak-inggris/.
+- Urutan: glosarium dan keputusan, nama + enum backend, teks tersimpan menjadi kunci, nama + route frontend, i18n (ID), bahasa Inggris + pemilih, dokumen, portfolio.
+- Dikerjakan di docs/rencana-inggris-i18n. Fase kode menunggu persetujuan glosarium dan D1-D9.
+- Revisi: pemindaian ulang penuh per berkas (11 audit, 250 berkas terlacak, hasil di rombak-inggris/audit/), bukan berbasis pola. Roadmap diperbarui menjadi R0-R9 dengan fase jaring pengaman uji (R1) sebelum kode berubah; strategi uji di 09-strategi-pengujian.md. Baseline: backend 65 uji, frontend 27 uji lulus. Keputusan baru D10-D15 ditambahkan.
+- Jawaban pemilik: D1 Shortfall/Leftover/Bucket; D2 A (log lama tidak diubah, dibaca lewat pemetaan); D3 ikut browser, cadangan Inggris; D4 redirect sampai R9; D5 filter-repo, arsip catatan-diskusi dan work-log; D6 tetap rupiah; D7 nama tetap + subjudul Inggris; D8 commit/branch Inggris mulai R1; D9 semua dokumen aktif; D10 format angka per bahasa; D11 EN K/M/B; D13 beri system_key; D14/D15 CI MySQL, Playwright test, react-i18next. D12 (parseNominal per bahasa) memakai rekomendasi, belum ditanyakan.
