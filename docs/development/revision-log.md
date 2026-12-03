@@ -779,3 +779,7 @@ Baris `pocket_logs` baru ditulis dengan event dan kunci flags berbahasa Inggris.
 ## #185 · R3b selesai (lokal)
 
 Event dan flags `pocket_logs` baru berbahasa Inggris lewat `PocketLogVocab` (pemetaan baca legacy->baru, baris lama tidak diubah). Event/flag di luar glosarium ditambahkan ke glosarium (masuk, pakai_token, pengembalian, pembalik, tutup_bulan). Backend 108 tes, frontend 86 tes, `tsc` bersih, angka laporan tidak berubah.
+
+## #186 · R3c: key JSON, kolom, key notifikasi, freq_unit, verdict
+
+Sesuai glosarium: kolom `kantong_sisa_threshold`->`leftover_threshold` dan `is_tekor`->`is_shortfall` (migrasi, reversible, tanpa menyentuh `pocket_logs`); nilai `needs.freq_unit`, key jenis dan grup notifikasi tersimpan (type_key, group, prefs, notifications) lewat migrasi data; key JSON API (utama_balance, from_utama, jatah_tokens, kembalian, tekor, dst) dan verdict laporan. Snapshot `period_closings.summary` tidak ditulis ulang: dibaca lewat pemetaan legacy->baru, snapshot baru memakai key Inggris. Backend dan frontend berubah bersama.
