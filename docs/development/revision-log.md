@@ -788,3 +788,7 @@ Sesuai glosarium: kolom `kantong_sisa_threshold`->`leftover_threshold` dan `is_t
 ## #187 · R3c selesai (lokal)
 
 Kolom `leftover_threshold` dan `is_shortfall` (migrasi 2026_12_04_110000, reversible, `pocket_logs` dan trigger tidak tersentuh), nilai `freq_unit`, key jenis/grup notifikasi beserta prefix `dedupe_key`, verdict laporan, dan key JSON API/payload berbahasa Inggris; backend dan frontend berubah bersama. Potret `period_closings.summary` lama dibaca lewat `SnapshotVocab` (tidak ditulis ulang). Catatan: cadangan (BackupController) hanya ekspor, tidak ada importer; header CSV ekspor lama tetap memakai nama kolom lama. Backend 110 tes, frontend 86 tes, `tsc` bersih, golden hanya berubah nama key/nilai.
+
+## #188 · R3d: identifier backend berbahasa Inggris
+
+Nama kelas, method, variabel, nama berkas tes dan helper tes di backend diganti ke Inggris (contoh `VerificationCode`, `EmailVerification`, `AccountDefaults`, `RegularAccountSeeder` beserta `deploy.yml`). Nama berkas migrasi lama TIDAK diganti (tabel `migrations`). Route path dan teks UI tidak berubah (fase berikutnya). Perilaku tidak boleh berubah; tes menjadi bukti.
