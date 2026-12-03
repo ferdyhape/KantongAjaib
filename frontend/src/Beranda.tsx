@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBills, fetchClosingPreview, fetchNeeds, fetchPockets, type Pocket } from './api'
 import Icon from './Icon'
-import { Amt, ErrorState } from './ui'
+import { Amt, ErrorState, PageTitle } from './ui'
 import { BerandaKantongSkeleton, SkRows } from './Skeletons'
 import { rp as fmt } from './money'
 import { groups } from './kantongGroups'
@@ -48,7 +48,7 @@ export default function Beranda() {
   ].filter((g) => g.show)
   return (
     <>
-      <h1 className="sr-only">Beranda</h1>
+      <PageTitle title="Beranda" hint="Ringkasan keuanganmu bulan ini" />
       {late > 0 && !lateHidden && (
         <div className="alert-bar" role="alert">
           <Link to={lateTop ? `/tagihan?bayar=${lateTop.need_id}` : '/tagihan'} className="alert-link">

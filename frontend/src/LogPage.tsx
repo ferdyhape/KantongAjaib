@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { fetchLogPage, fetchPockets } from './api'
 import LogList, { eventLabel } from './LogList'
 import { KantongListSkeleton } from './Skeletons'
-import { EmptyState, ErrorState, FilterSheet, MonthStepper, SelectField } from './ui'
+import { EmptyState, ErrorState, FilterSheet, MonthStepper, PageTitle, SelectField } from './ui'
 
 
 /** Log perpindahan: seluruh mutasi antarkantong, kronologis, dengan filter kantong, jenis, dan bulan. Filter disimpan di URL. */
@@ -39,7 +39,7 @@ export default function LogPage() {
 
   return (
     <>
-      <h1 className="sr-only">Log perpindahan</h1>
+      <PageTitle title="Log perpindahan" hint="Perpindahan uang antar kantong" />
       <section className="filters log-filters" aria-label="Saring log">
         <FilterSheet count={[pocketId !== undefined, event !== '', period !== ''].filter(Boolean).length} onReset={reset}>
         <SelectField label="Kantong" value={pocketId ?? ''} onChange={(e) => set('pocket_id', e.target.value)}>

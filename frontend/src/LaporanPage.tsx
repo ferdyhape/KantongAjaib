@@ -9,7 +9,7 @@ import { fetchReport, type Report, type ReportCell } from './api'
 import Icon from './Icon'
 import { periodLabel, rp } from './money'
 import { palet } from './theme'
-import { Amt, Chip, EmptyState, ErrorState, MonthStepper, Segmented, Switch } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, MonthStepper, PageTitle, Segmented, Switch } from './ui'
 import { LaporanSkeleton } from './Skeletons'
 
 ChartJS.register(BarElement, CategoryScale, Legend, LinearScale, LineElement, PointElement, Tooltip)
@@ -251,7 +251,7 @@ export default function LaporanPage() {
 
   return (
     <>
-      <h1 className="sr-only">Laporan</h1>
+      <PageTitle title="Laporan" hint="Ringkasan pemasukan dan pengeluaran" />
       <section className="card" aria-label="Pengaturan laporan">
         <Segmented
           label="Rentang periode"
@@ -305,7 +305,7 @@ export function LaporanRincianPage() {
   if (!data || data.needs.length === 0) return <EmptyState icon="chart" title="Belum ada data untuk dilaporkan" hint="Laporan muncul setelah ada periode yang ditutup." />
   return (
     <>
-      <h1 className="sr-only">{bagianTitle[bagian]}</h1>
+      <PageTitle title={bagianTitle[bagian]} />
       <div key={bagian} className="swap-in">
         {bagian === 'tren' && <Trend r={data} table more="" />}
         {bagian === 'selisih' && <Selisih r={data} table more="" />}

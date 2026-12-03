@@ -18,7 +18,7 @@ import {
 } from './api'
 import { useReminderGate } from './ReminderGate'
 import Icon from './Icon'
-import { Chip, EmptyState, ErrorState, NoteChips, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, EmptyState, ErrorState, NoteChips, PageTitle, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TabunganSkeleton } from './Skeletons'
@@ -267,7 +267,7 @@ export default function TabunganPage() {
   }
   return (
     <>
-      <h1 className="sr-only">Tabungan</h1>
+      <PageTitle title="Tabungan" hint="Tujuan dan saldo tabunganmu" />
       <section className="balance" aria-label="Total tabungan">
         <div>
           <p className="lbl">Total tabungan</p>

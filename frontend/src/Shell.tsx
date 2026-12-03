@@ -8,6 +8,9 @@ import Icon from './Icon'
 import { ToastProvider } from './Toast'
 
 // Halaman detail (di luar tab navigasi) selalu punya satu tombol kembali yang seragam.
+/** Tombol kembali sementara disembunyikan (percobaan tanpa tombol back); ubah ke true untuk memunculkannya lagi. */
+const SHOW_BACK_LINK = false
+
 function backTarget(pathname: string): { to: string; label: string } | null {
   if (/^\/kebutuhan\/[^/]+/.test(pathname)) return { to: '/kantong/token', label: 'Kantong Token' }
   if (/^\/tabungan\/[^/]+/.test(pathname)) return { to: '/tabungan', label: 'Tabungan' }
@@ -111,7 +114,7 @@ export default function Shell() {
         </NavLink>
       </nav>
       <main className="shell-main">
-        {back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
+        {SHOW_BACK_LINK && back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
         <div key={pathname} className="page-in">
         <PullToRefresh onRefresh={refresh} />
         <Outlet context={{ openCatat: (preset) => setCatat(preset ?? {}) } satisfies ShellContext} />

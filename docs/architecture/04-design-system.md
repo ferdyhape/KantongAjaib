@@ -299,3 +299,9 @@ Acuan kerja dan ceklis: docs/development/input-ux-checklist.md.
 - Tinggi sheet maksimal `100dvh - --kb`. Bila isi setinggi itu (menyentuh tepi atas), sheet menjadi layar penuh: `data-full`, lebar 100%, tanpa sudut bulat. Sheet pendek tetap menempel bawah, sudut atas bulat.
 - Uji keyboard tanpa HP: `?kb=1` (keyboard tiruan, khusus dev); emulasi DevTools tidak menampilkan keyboard.
 - Banner peringatan (`.alert-bar`): link ber-padding `--sp-3`, sub-teks berjarak `--sp-1`; jangan terlalu rapat.
+
+
+### Judul halaman (#173)
+
+- Setiap halaman memakai PageTitle (judul + keterangan opsional, tanpa ikon dan tombol), dengan garis aksen pendek di atasnya. Jangan memakai kotak atau ikon karena terbaca sebagai konten.
+- Tombol kembali disembunyikan lewat SHOW_BACK_LINK di Shell.tsx.

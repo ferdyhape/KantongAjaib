@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, fetchSettings, saveSettings, type Settings, type User } from './api'
 import Icon, { type IconName } from './Icon'
-import { DayGrid, ErrorState, Group, HourPicker, Sheet, TextField, TimezonePicker } from './ui'
+import { DayGrid, ErrorState, Group, HourPicker, PageTitle, Sheet, TextField, TimezonePicker } from './ui'
 import { rp } from './money'
 import { SettingsSkeleton } from './Skeletons'
 
@@ -137,7 +137,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const unset = groups.flatMap((g) => g.fields).filter((f) => current[f.name] === '').length
   return (
     <>
-      <h1 className="sr-only">Pengaturan</h1>
+      <PageTitle title="Pengaturan" hint="Atur akun dan preferensi" />
       {unset > 0 && (
         <p className="hint onboard" role="note">
           <Icon name="alert" /> Lengkapi {unset} pengaturan di bawah supaya jatah dan pengingat berjalan tepat.

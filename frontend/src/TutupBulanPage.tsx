@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, closePeriod, fetchClosingPreview } from './api'
 import Icon from './Icon'
 import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
-import { Amt, EmptyState, ErrorState, Switch, TextField } from './ui'
+import { Amt, EmptyState, ErrorState, PageTitle, Switch, TextField } from './ui'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
 import { TutupBulanSkeleton } from './Skeletons'
@@ -31,7 +31,7 @@ export default function TutupBulanPage() {
   if (!p) {
     return (
       <>
-        <h1 className="sr-only">Tutup Bulan</h1>
+        <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
         {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TutupBulanSkeleton />}
       </>
     )
@@ -39,7 +39,7 @@ export default function TutupBulanPage() {
   if (!p.target) {
     return (
       <>
-        <h1 className="sr-only">Tutup Bulan</h1>
+        <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
         <EmptyState icon="lock" title="Tidak ada periode yang perlu ditutup">
           <Link to="/riwayat-periode" className="btn soft">Lihat riwayat periode<Icon name="chev" /></Link>
         </EmptyState>
@@ -56,7 +56,7 @@ export default function TutupBulanPage() {
 
   return (
     <>
-      <h1 className="sr-only">Tutup Bulan</h1>
+      <PageTitle title="Tutup Bulan" hint="Tutup periode dan rapikan saldo" />
       {p.summary && <PeriodeSummary s={p.summary} saldoHref="/tutup-bulan/saldo" />}
 
       <section aria-labelledby="h-sisa" className="hari">
@@ -157,7 +157,7 @@ export function TutupBulanSaldo() {
   if (!data) return <TutupBulanSkeleton />
   return (
     <>
-      <h1 className="sr-only">Saldo kantong</h1>
+      <PageTitle title="Saldo kantong" />
       <div className="sec-head"><h2>Saldo kantong{data.target ? ` ${periodLabel(data.target.period)}` : ''}</h2></div>
       {data.summary && <SaldoRows pockets={data.summary.pockets} showOpening />}
     </>

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, fetchBills, setBillDue, type Bill } from './api'
 import CatatSheet from './CatatSheet'
 import Icon from './Icon'
-import { Amt, Chip, DateField, EmptyState, ErrorState, Sheet } from './ui'
+import { Amt, Chip, DateField, EmptyState, ErrorState, PageTitle, Sheet } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { TagihanSkeleton } from './Skeletons'
@@ -74,7 +74,7 @@ export default function TagihanPage() {
   if (!data) {
     return (
       <>
-        <h1 className="sr-only">Tagihan</h1>
+        <PageTitle title="Tagihan" hint="Tagihan rutin dan jatuh tempo" />
         {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <TagihanSkeleton />}
       </>
     )
@@ -84,7 +84,7 @@ export default function TagihanPage() {
 
   return (
     <>
-      <h1 className="sr-only">Tagihan</h1>
+      <PageTitle title="Tagihan" hint="Tagihan rutin dan jatuh tempo" />
       <section className="balance" aria-label="Ringkasan tagihan">
         <div>
           <p className="lbl">Dana tagihan {periodLabel(data.period)}</p>

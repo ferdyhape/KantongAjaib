@@ -361,6 +361,18 @@ export function Chip({ tone = 'neutral', children }: { tone?: 'neutral' | 'accen
 }
 
 /** Keadaan kosong seragam: ikon, judul, penjelasan, dan satu aksi bila ada. `compact` untuk di dalam bagian kecil. */
+/** Judul halaman yang terlihat: satu `h1` per halaman, dengan keterangan singkat di bawahnya. */
+export function PageTitle({ title, hint }: { title: string; hint?: ReactNode }) {
+  return (
+    <header className="page-title">
+      <div className="page-title-text">
+        <h1>{title}</h1>
+        {hint && <p>{hint}</p>}
+      </div>
+    </header>
+  )
+}
+
 export function EmptyState({ icon, title, hint, compact = false, children }: { icon: IconName; title: string; hint?: ReactNode; compact?: boolean; children?: ReactNode }) {
   return (
     <div className={compact ? 'empty compact' : 'empty'}>

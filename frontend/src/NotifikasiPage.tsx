@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { fetchNotifications, readAllNotifications, readNotification, type Notif } from './api'
 import Icon from './Icon'
-import { EmptyState, ErrorState } from './ui'
+import { EmptyState, ErrorState, PageTitle } from './ui'
 import { NotifSkeleton } from './Skeletons'
 
 const ICONS: Record<string, string> = {
@@ -63,7 +63,7 @@ export default function NotifikasiPage() {
 
   return (
     <div className="notif-page">
-      <h1 className="sr-only">Notifikasi</h1>
+      <PageTitle title="Notifikasi" hint="Kabar terbaru untukmu" />
       <div className="sec-head">
         <h2>{data.unread > 0 ? `${data.unread} belum dibaca` : 'Semua sudah dibaca'}</h2>
         {data.unread > 0 && (

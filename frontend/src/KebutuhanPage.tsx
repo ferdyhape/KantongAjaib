@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { ApiError, createNeed, fetchCategories, fetchNeeds, setNeedArchived, type Need, type NewNeed } from './api'
 import Icon from './Icon'
-import { Chip, DayGrid, EmptyState, ErrorState, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
+import { Chip, DayGrid, EmptyState, ErrorState, PageTitle, Segmented, SelectField, Sheet, Switch, TextField } from './ui'
 import { rp } from './money'
 import { tokPalet, tone } from './theme'
 import { useOutletContext } from 'react-router-dom'
@@ -159,7 +159,7 @@ export default function KebutuhanPage() {
   if (needs.isError) return <ErrorState onRetry={() => needs.refetch()} retrying={needs.isFetching} />
   return (
     <>
-      <h1 className="sr-only">Kebutuhan</h1>
+      <PageTitle title="Kebutuhan" hint="Kantong token untuk pengeluaran rutinmu" />
       <div className="float-add">
         <button type="button" className="round add ext" onClick={() => setOpen(true)} aria-label="Tambah kebutuhan" title="Tambah kebutuhan">
           <Icon name="plus" />Kebutuhan

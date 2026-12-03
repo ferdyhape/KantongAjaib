@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { PeriodeDetailSkeleton, PeriodeListSkeleton } from './Skeletons'
 import { fetchClosing, fetchClosings } from './api'
 import Icon from './Icon'
-import { EmptyState, ErrorState } from './ui'
+import { EmptyState, ErrorState, PageTitle } from './ui'
 import PeriodeSummary, { SaldoRows } from './PeriodeSummary'
 import { periodLabel, rp } from './money'
 import { palet, tone } from './theme'
@@ -14,7 +14,7 @@ export function RiwayatPeriodePage() {
 
   return (
     <>
-      <h1 className="sr-only">Riwayat periode</h1>
+      <PageTitle title="Riwayat periode" hint="Periode yang sudah ditutup" />
       <section aria-labelledby="h-periode" className="hari">
         <div className="sec-head"><h2 id="h-periode">Pengeluaran per periode yang ditutup</h2></div>
         {isError && !data ? (
@@ -51,7 +51,7 @@ export function RiwayatPeriodeDetail() {
   if (!data?.summary) {
     return (
       <>
-        <h1 className="sr-only">Detail periode</h1>
+        <PageTitle title="Detail periode" />
         {isError ? <ErrorState onRetry={() => refetch()} retrying={isFetching} /> : <PeriodeDetailSkeleton />}
       </>
     )
@@ -59,7 +59,7 @@ export function RiwayatPeriodeDetail() {
 
   return (
     <>
-      <h1 className="sr-only">Periode {periodLabel(data.period)}</h1>
+      <PageTitle title={`Periode ${periodLabel(data.period)}`} />
       <PeriodeSummary s={data.summary} saldoHref={`/riwayat-periode/${data.id}/saldo`} />
       <a className="btn wide soft" href={`/api/period/closings/${data.id}/csv`} download>Unduh CSV</a>
     </>
@@ -72,7 +72,7 @@ export function RiwayatPeriodeSaldo() {
   if (!data?.summary) return isError ? <ErrorState onRetry={() => refetch()} retrying={isFetching} /> : <PeriodeDetailSkeleton />
   return (
     <>
-      <h1 className="sr-only">Saldo kantong {periodLabel(data.period)}</h1>
+      <PageTitle title={`Saldo kantong ${periodLabel(data.period)}`} />
       <div className="sec-head"><h2>Saldo kantong {periodLabel(data.period)}</h2></div>
       <SaldoRows pockets={data.summary.pockets} showOpening />
     </>

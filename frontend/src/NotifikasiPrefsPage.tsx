@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { fetchNotifPrefs, saveNotifPrefs, type NotifGroup, type NotifMode, type NotifType } from './api'
 import Icon from './Icon'
-import { ErrorState, Group, HourPicker, PresetChips, Segmented, Sheet, SelectField, Stepper, Switch } from './ui'
+import { ErrorState, Group, HourPicker, PageTitle, PresetChips, Segmented, SelectField, Sheet, Stepper, Switch } from './ui'
 import { SettingsSkeleton } from './Skeletons'
 
 const modes: { id: NotifMode; label: string }[] = [
@@ -31,7 +31,7 @@ export default function NotifikasiPrefsPage() {
 
   return (
     <>
-      <h1 className="sr-only">Pengaturan notifikasi</h1>
+      <PageTitle title="Pengaturan notifikasi" hint="Pilih kapan dan bagaimana diingatkan" />
       {data.groups.map((g: NotifGroup) => (
         <Group key={g.key} title={g.label} list>
           <div className="notif-group-mode">

@@ -23,7 +23,7 @@ import Icon from './Icon'
 import { useReminderGate } from './ReminderGate'
 import TokenCalc from './TokenCalc'
 import { noFreq } from './FreqInfo'
-import { Amt, Chip, EmptyState, ErrorState, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
+import { Amt, Chip, EmptyState, ErrorState, PageTitle, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
 import { palet, tone } from './theme'
 import { JatahSkeleton } from './Skeletons'
@@ -235,7 +235,7 @@ export default function JatahPage() {
   if (!state) {
     return (
       <>
-        <h1 className="sr-only">Jatah</h1>
+        <PageTitle title="Jatah" hint="Atur jatah token bulan ini" />
         {query.isError ? <ErrorState onRetry={() => query.refetch()} retrying={query.isFetching} /> : <JatahSkeleton />}
       </>
     )
@@ -248,7 +248,7 @@ export default function JatahPage() {
 
   return (
     <>
-      <h1 className="sr-only">Jatah</h1>
+      <PageTitle title="Jatah" hint="Atur jatah token bulan ini" />
       <section className="balance" aria-label="Ringkasan jatah">
         <div>
           <p className="lbl">Jatah {periodLabel(state.period)} {a && <Chip tone={draft ? 'warn' : 'accent'}>{draft ? 'Draf' : 'Disetujui'}</Chip>}</p>

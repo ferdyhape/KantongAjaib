@@ -686,3 +686,12 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Workflow Deploy punya opsi `seed` yang menjalankannya sekali di server.
 - Verifikasi: seeder jalan lokal (214 transaksi), php artisan test 62 lulus. Uji di HP belum.
 - Deploy pertama gagal (Sanctum::actingAs butuh Mockery, tidak ada di produksi). Seeder kini memakai token Sanctum asli (dihapus setelah selesai), memakai ulang akun setengah jadi tanpa data, dan dilewati bila akun sudah berisi data. Diuji di sqlite sementara: 214 transaksi, jalan kedua dilewati.
+
+
+## #173 - Judul halaman di semua halaman
+
+- Keputusan pemilik: setiap halaman punya judul terlihat (PageTitle di ui.tsx): judul + keterangan singkat, rata kiri, tanpa tombol aksi dan tanpa ikon (ikon dibuang karena menyerupai konten). Hiasan satu-satunya: garis aksen pendek (28x3px) di atas judul.
+- Ukuran: judul di antara --fs-l dan --fs-xl, keterangan --fs-s, jarak judul-keterangan --sp-1.
+- Dipasang di semua halaman yang tadinya sr-only; halaman detail dengan h1 berisi nominal tidak diubah.
+- Tombol kembali di Shell.tsx disembunyikan sementara lewat SHOW_BACK_LINK = false (percobaan pemilik).
+- Verifikasi: tsc bersih, vitest 27 lulus; ditinjau di browser hanya Beranda, Jatah, Kebutuhan.

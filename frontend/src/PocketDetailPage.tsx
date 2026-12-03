@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { fetchPockets } from './api'
 import Icon from './Icon'
 import { PocketLogSection } from './LogList'
-import { Chip, EmptyState, ErrorState, Sheet } from './ui'
+import { Chip, EmptyState, ErrorState, PageTitle, Sheet } from './ui'
 import { rp } from './money'
 import { PocketDetailSkeleton } from './Skeletons'
 import { SavingForm, TransferForm } from './TabunganPage'
@@ -31,7 +31,7 @@ export default function PocketDetailPage() {
 
   return (
     <>
-      <h1 className="sr-only">{p.name}</h1>
+      <PageTitle title={p.name} />
       <section className="balance" aria-label={p.name}>
         <div>
           <p className="lbl">{p.name}</p>

@@ -9,7 +9,7 @@ import { KantongListSkeleton } from './Skeletons'
 import { groups } from './kantongGroups'
 import { rp } from './money'
 import { palet, tone } from './theme'
-import { EmptyState, ErrorState, TextField } from './ui'
+import { EmptyState, ErrorState, PageTitle, TextField } from './ui'
 
 const PAGE = 20
 
@@ -47,7 +47,7 @@ export default function KantongPage() {
 
   return (
     <>
-      <h1 className="sr-only">{group.title}</h1>
+      <PageTitle title={group.title} hint="Kantong dan saldonya" />
       <section className="balance" aria-label={group.title}>
         <div>
           <p className="lbl">{group.title}</p>

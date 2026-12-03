@@ -5,7 +5,7 @@ import { fetchBills, fetchNeeds, fetchTransactionsPage } from './api'
 import Icon from './Icon'
 import { rp } from './money'
 import { TxnList } from './Riwayat'
-import { EmptyState, TextField } from './ui'
+import { EmptyState, PageTitle, TextField } from './ui'
 
 const has = (text: string, q: string) => text.toLowerCase().includes(q.toLowerCase())
 
@@ -32,7 +32,7 @@ export default function SearchPage() {
 
   return (
     <>
-      <h1 className="sr-only">Cari</h1>
+      <PageTitle title="Cari" hint="Temukan catatan dengan cepat" />
       <TextField label="Cari transaksi, kebutuhan, tagihan" type="search" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
       {empty && <EmptyState icon="clock" title="Tidak ada yang cocok" hint="Coba kata lain, mis. nama kebutuhan atau isi catatan." />}
       {needs.length > 0 && (

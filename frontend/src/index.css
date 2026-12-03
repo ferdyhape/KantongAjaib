@@ -581,6 +581,44 @@ a {
   box-shadow: none;
 }
 
+/* Judul halaman */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: calc(var(--sp-4) - var(--sp-5));
+}
+
+.page-title-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.page-title-text::before {
+  content: '';
+  width: 28px;
+  height: 3px;
+  margin-bottom: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+
+.page-title h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc((var(--fs-l) + var(--fs-xl)) / 2);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+.page-title p {
+  margin: var(--sp-1) 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+
 /* Halaman, baris, kelompok */
 .page-head {
   display: flex;
