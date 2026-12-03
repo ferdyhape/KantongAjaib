@@ -6,9 +6,9 @@ use App\Services\Ledger\PocketLogVocab;
 use Illuminate\Support\Carbon;
 
 /**
- * R1/T8: kontrak enum lintas lapisan. Daftar kanonik ada di berkas ini (satu sumber);
- * dicocokkan ke union TS di frontend/src/api/api.ts, literal di kode backend, dan data hasil skenario.
- * Saat rombak R3, ubah daftar di sini bersama kode: uji gagal bila ada lapisan yang tertinggal.
+ * R1/T8: cross-layer enum contract. The canonical lists live in this file (single source);
+ * they are matched against the TS unions in frontend/src/api/api.ts, literals in backend code, and scenario output.
+ * When changing enums (R3), update the lists here together with the code: the test fails if any layer is left behind.
  */
 const ENUM_CONTRACT = [
     'pocket_kind' => ['main', 'token', 'shortfall', 'leftover', 'savings'],
@@ -18,7 +18,7 @@ const ENUM_CONTRACT = [
     'allotment_source' => ['blank', 'copy', 'template'],
     'transaction_type' => ['token', 'income', 'expense', 'transfer'],
     'log_event' => ['allotment', 'transfer', 'expense', 'income', 'use_token', 'change', 'reversal', 'repayment', 'shortfall_close'],
-    // Tidak ditulis kode app saat ini (hanya seeder/data), tetapi punya label di katalog i18n (log.events).
+    // Not written by current app code (only seeders/data), but has a label in the i18n catalog (log.events).
     'log_event_legacy' => ['opening_balance'],
     'verdict' => ['under_budget', 'over_budget', 'on_budget'],
     'notif_mode' => ['off', 'app', 'email'],
@@ -74,7 +74,7 @@ it('memberi label di LogList.tsx untuk setiap event log, termasuk event warisan'
         expect($events)->toHaveKey($event);
     }
     foreach (array_keys(PocketLogVocab::EVENTS) as $old) {
-        expect($tsx)->toContain($old); // pemetaan baca untuk baris log lama
+        expect($tsx)->toContain($old); // read mapping for old log rows
     }
 });
 

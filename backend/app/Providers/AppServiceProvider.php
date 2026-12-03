@@ -26,12 +26,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Batas API terautentikasi: longgar di lokal (uji berulang), 240/menit di server.
+        // Authenticated API limit: relaxed locally (repeated testing), 240/minute on the server.
         RateLimiter::for('app-api', fn (Request $request) => app()->environment('local')
             ? Limit::none()
             : Limit::perMinute(240)->by($request->user()?->id ?: $request->ip()));
 
-        // Izin bernama juga bisa dicek lewat Gate/`can:` (mis. $user->can('backup.export')).
+        // Named permissions can also be checked through Gate/`can:` (e.g. $user->can('backup.export')).
         foreach (array_keys(config('permissions.permissions')) as $permission) {
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
         }

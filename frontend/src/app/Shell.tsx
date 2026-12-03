@@ -10,8 +10,8 @@ import Icon from '@/components/Icon'
 import { ToastProvider } from '@/components/Toast'
 import ErrorBoundary from '@/features/system/ErrorBoundary'
 
-// Halaman detail (di luar tab navigasi) selalu punya satu tombol kembali yang seragam.
-/** Tombol kembali sementara disembunyikan (percobaan tanpa tombol back); ubah ke true untuk memunculkannya lagi. */
+// Detail pages (outside the navigation tabs) always have one uniform back button.
+/** The back button is temporarily hidden (experiment without a back button); set to true to show it again. */
 const SHOW_BACK_LINK = false
 
 type T = TFunction
@@ -30,7 +30,7 @@ function backTarget(pathname: string, t: T): { to: string; label: string } | nul
   return null
 }
 
-// Label halaman asal; null = bukan asal yang layak jadi tujuan kembali (mis. halaman detail lain).
+// Label of the origin page; null = not an origin worth going back to (e.g. another detail page).
 function originLabel(path: string, t: T): string | null {
   const fixed: Record<string, string> = {
     '/': t('nav.home'), '/allotment': t('nav.allotment'), '/savings': t('nav.savings'), '/settings': t('nav.settings'),
@@ -53,7 +53,7 @@ export default function Shell() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const trail = useRef({ cur: pathname, prev: null as string | null })
   if (trail.current.cur !== pathname) trail.current = { cur: pathname, prev: trail.current.cur }
-  // Tombol kembali menunjuk halaman asal pengguna; tujuan induk tetap jadi cadangan (tautan langsung/refresh).
+  // The back button points to the user's origin page; the parent destination stays as a fallback (direct link/refresh).
   const parent = backTarget(pathname, t)
   const from = trail.current.prev
   const fromLabel = from && from !== pathname ? originLabel(from, t) : null
@@ -63,7 +63,7 @@ export default function Shell() {
   const [record, setRecord] = useState<RecordPreset | false>(false)
   const { search } = useLocation()
   const navigate = useNavigate()
-  // Tautan dari notifikasi (/?record=1) membuka sheet Catat lalu membersihkan alamat.
+  // A link from a notification (/?record=1) opens the Record sheet, then cleans the address.
   useEffect(() => {
     const params = new URLSearchParams(search)
     const c = params.get('record') ?? params.get('catat')

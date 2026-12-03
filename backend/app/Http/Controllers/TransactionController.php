@@ -54,7 +54,7 @@ class TransactionController extends Controller
         return response()->json($request->user()->transactions()->findOrFail($id));
     }
 
-    /** Teks Other yang pernah dipakai, agar penulisan seragam (#84). */
+    /** "Other" texts used before, so the wording stays consistent (#84). */
     public function notes(Request $request): JsonResponse
     {
         $notes = $request->user()->transactions()->whereNotNull('note')->whereNull('need_id')
@@ -63,7 +63,7 @@ class TransactionController extends Controller
         return response()->json($notes);
     }
 
-    /** Bahan pintasan Catat Keluar/Masuk: nominal tersering dan kategori terakhir dari riwayat sendiri (S15, S16). */
+    /** Material for the Record Expense/Income shortcuts: most frequent amounts and last category from the user's own history (S15, S16). */
     public function hints(Request $request): JsonResponse
     {
         $out = [];
@@ -110,7 +110,7 @@ class TransactionController extends Controller
         return response()->json($tx, 201);
     }
 
-    /** Koreksi lewat entri pembalik; log asli tidak diubah (#52). */
+    /** Correction through a reversing entry; the original log is not changed (#52). */
     public function reverse(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -187,7 +187,7 @@ class TransactionController extends Controller
         ]);
     }
 
-    /** Hitung seluruh angka transaksi di server (batasan keras 1); belum menulis apa pun. */
+    /** Computes every transaction figure on the server (hard constraint 1); writes nothing yet. */
     private function calculate(User $user, array $data): array
     {
         $type = $data['type'];
@@ -317,7 +317,7 @@ class TransactionController extends Controller
         ];
     }
 
-    /** Sumber penutup dari pemilik wajib pas dengan kekurangan; tiap bagian ditandai saran atau pilihan sendiri (#92). */
+    /** The owner's cover sources must exactly match the shortfall; each part is marked as suggested or the owner's own choice (#92). */
     private function checkedSources(User $user, array $c, array $given): array
     {
         $shortfall = $c['shortfall'];
@@ -436,7 +436,7 @@ class TransactionController extends Controller
         return $tx;
     }
 
-    /** Uang yang akan keluar dari Dompet Utama; pembayaran tagihan itu sendiri tidak memicu reminder. */
+    /** Money that will leave the Main Wallet; paying the bill itself does not trigger a reminder. */
     private function mainReduction(array $c, array $sources): float
     {
         $fromSources = collect($sources)->filter(fn ($s) => $s['pocket']->kind === 'main')->sum('amount');

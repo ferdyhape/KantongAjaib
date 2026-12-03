@@ -47,7 +47,7 @@ const dayText = (v: string, t: TFunction) => t('settings.dayText', { day: v })
 const hourText = (v: string, t: TFunction) => t('settings.hourText', { time: `${v.padStart(2, '0')}:00` })
 const plain = (v: string) => v
 
-// Label dan petunjuk tiap kolom ada di katalog: settings.fields.<name>.label / .hint.
+// The label and hint of each field are in the catalog: settings.fields.<name>.label / .hint.
 const groups: { id: string; icon: IconName; fields: FieldDef[] }[] = [
   {
     id: 'period',
@@ -109,7 +109,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       queryClient.setQueryData<User | null>(['me'], (u) => (u ? { ...u, locale: code } : u))
     },
   })
-  // Bahasa berganti seketika di layar; penyimpanan ke akun menyusul lewat API.
+  // The language changes instantly on screen; saving to the account follows through the API.
   function pickLocale(code: Locale) {
     void setLocale(code)
     languageMutation.mutate(code)

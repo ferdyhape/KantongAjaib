@@ -11,8 +11,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Data uji untuk pengembangan: akun, saldo, kebutuhan, tabungan, jatah bulan ini, dan beberapa transaksi.
- * Semua lewat endpoint API supaya aturan bisnis yang sama berlaku. Jalankan: php artisan db:seed --class=DemoSeeder
+ * Development test data: account, balances, needs, savings, this month's allotment, and a few transactions.
+ * Everything goes through the API endpoints so the same business rules apply. Run: php artisan db:seed --class=DemoSeeder
+ * Login: demo@kantongajaib.test / password (fictional demo data).
  * Login: demo@kantongajaib.test / password
  */
 class DemoSeeder extends Seeder
@@ -25,7 +26,7 @@ class DemoSeeder extends Seeder
 
     private ?string $token = null;
 
-    /** DEMO_TUTUP_BULAN=1 menyiapkan data di bulan lalu sehingga periodenya sudah bisa ditutup. */
+    /** DEMO_TUTUP_BULAN=1 prepares data in the previous month so its period can already be closed. */
     public function run(): void
     {
         if (filter_var(env('DEMO_TUTUP_BULAN', false), FILTER_VALIDATE_BOOLEAN)) {
@@ -55,12 +56,12 @@ class DemoSeeder extends Seeder
         }
 
         Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
-        // Akun setengah jadi dari percobaan gagal (tanpa data) dipakai ulang, bukan dibuat ganda.
+        // A half-finished account from a failed attempt (no data) is reused, not duplicated.
         $user ??= User::create(['name' => $this->accountName, 'email' => $this->email, 'password' => 'password']);
         $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
         $user->settings()->firstOrCreate([]);
         AccountDefaults::ensure($user);
-        // Token asli, bukan Sanctum::actingAs (butuh Mockery, dev dependency yang tidak ada di produksi).
+        // A real token, not Sanctum::actingAs (needs Mockery, a dev dependency absent in production).
         $this->token = $user->createToken('seeder')->plainTextToken;
         try {
             $this->isi($user, $end);
@@ -93,7 +94,7 @@ class DemoSeeder extends Seeder
             ])['id'];
         }
 
-        // Biaya tetap: sewa dibayar langsung dengan perkiraan, internet lewat token.
+        // Fixed costs: rent is paid directly with an estimate, internet through tokens.
         $this->api('POST', '/api/needs', [
             'name' => 'Sewa kos', 'category_id' => $categories['Sewa'], 'token_value' => '1', 'type' => 'fixed',
             'pay_method' => 'direct', 'due_day' => 5, 'estimate' => '1500000',
@@ -120,8 +121,8 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Lima bulan berjalan: tiap bulan gaji masuk, jatah disetujui, belasan sampai puluhan transaksi,
-     * tagihan dibayar, tabungan diisi; bulan sebelum bulan ini ditutup. Acak tetap (seed 42) agar bisa diulang.
+     * Five running months: each month salary comes in, the allotment is approved, a dozen to dozens of transactions,
+     * bills are paid, savings are filled; months before this one are closed. Fixed randomness (seed 42) so it is repeatable.
      */
     private function history(Carbon $end, array $needs, int $main, int $emergency, int $vacation): void
     {
@@ -185,7 +186,7 @@ class DemoSeeder extends Seeder
         Carbon::setTestNow($end);
     }
 
-    /** Seperti api(), tapi penolakan aturan bisnis (mis. token habis) dilewati agar data tetap wajar. */
+    /** Like api(), but business-rule rejections (e.g. out of tokens) are skipped so the data stays plausible. */
     protected function attempt(string $method, string $uri, array $data = []): ?array
     {
         try {
@@ -195,7 +196,7 @@ class DemoSeeder extends Seeder
         }
     }
 
-    /** Memanggil endpoint API di dalam proses sebagai akun yang sedang login. */
+    /** Calls an API endpoint in-process as the logged-in account. */
     protected function api(string $method, string $uri, array $data = []): array
     {
         $request = Request::create($uri, $method, [], [], [], array_filter([

@@ -6,7 +6,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
-/** R10: setiap galat API berbentuk {message, code}; 422 memuat errors; produksi (APP_DEBUG=false) tidak membocorkan apa pun. */
+/** R10: every API error has the shape {message, code}; 422 includes errors; production (APP_DEBUG=false) leaks nothing. */
 beforeEach(function () {
     config(['app.debug' => false]);
     Route::middleware('api')->prefix('api/_t')->group(function () {

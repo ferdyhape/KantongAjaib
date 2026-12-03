@@ -15,7 +15,7 @@ const flagKey: Record<string, string> = {
   covered: 'covered', talangan: 'covered', bill_reminder: 'billReminder', reminder_tagihan: 'billReminder',
 }
 
-/** Rincian satu entri log: semua keterangan yang tidak muat di daftar. */
+/** Details of one log entry: all information that does not fit in the list. */
 export default function LogDetailPage() {
   const { t } = useTranslation()
   const id = Number(useParams().id)

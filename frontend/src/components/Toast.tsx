@@ -20,7 +20,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(t)
   }, [toast])
 
-  // Mutasi yang menyertakan meta.success otomatis memunculkan toast saat berhasil.
+  // Mutations that include meta.success automatically show a toast on success.
   const cache = useQueryClient().getMutationCache()
   useEffect(
     () =>

@@ -1,6 +1,6 @@
 import { generatePath, Navigate, Route, useLocation, useParams } from 'react-router-dom'
 
-/** Route lama (bookmark, email notifikasi, PWA) -> route baru. Nama parameter sama di kedua sisi. */
+/** Old routes (bookmarks, notification emails, PWA) -> new routes. Parameter names are the same on both sides. */
 const AUTH_LEGACY: [string, string][] = [
   ['/daftar', '/register'],
   ['/verifikasi', '/verify-email'],

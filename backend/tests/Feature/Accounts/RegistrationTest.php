@@ -121,7 +121,7 @@ it('mengatur ulang kata sandi dengan token sah dan menolak token salah', functio
     $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])->assertOk();
     $this->withHeader('Referer', 'http://localhost')->postJson('/api/login', ['email' => 'a@b.test', 'password' => 'baru12345', 'password_confirmation' => 'baru12345'])->assertOk();
 
-    // Token hanya sekali pakai.
+    // The token is single-use.
     $this->postJson('/api/reset-password', ['token' => $token, 'email' => 'a@b.test', 'password' => 'lain12345', 'password_confirmation' => 'lain12345'])->assertUnprocessable();
 });
 

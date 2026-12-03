@@ -2,7 +2,7 @@
 
 **Status:** Partially decided (Decision #95, 2026-12-01); detailed values marked `(assumed, confirm)`
 
-Source: the owner's six references in [../frontend-reference/](../frontend-reference/). What is taken from the references is the **structure and hierarchy**, not the style: the references use gradients, frosted glass, and uniform cards, which are exactly what make a look generic. The owner does not want an "AI slop" look.
+Source: six third-party UI references the owner collected (not redistributed in this repository). What is taken from the references is the **structure and hierarchy**, not the style: the references use gradients, frosted glass, and uniform cards, which are exactly what make a look generic. The owner does not want an "AI slop" look.
 
 ## 1. Principles
 

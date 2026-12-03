@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class PocketController extends Controller
 {
-    /** Mutasi satu kantong, terbaru dulu (#125). */
+    /** Movements of one pocket, newest first (#125). */
     public function logs(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -27,7 +27,7 @@ class PocketController extends Controller
         return response()->json($rows);
     }
 
-    /** Saldo selalu dihitung dari log (#8, #52): masuk ke kantong dikurangi keluar dari kantong. */
+    /** The balance is always computed from the log (#8, #52): money into the pocket minus money out of it. */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -90,7 +90,7 @@ class PocketController extends Controller
         return response()->json($this->withBalance($pocket->refresh(), $user->id));
     }
 
-    /** Pecahan tidak dihapus, hanya diarsipkan, dan hanya bila saldonya nol (#52). */
+    /** A bucket is never deleted, only archived, and only when its balance is zero (#52). */
     public function archive(Request $request, int $id): JsonResponse
     {
         $user = $request->user();

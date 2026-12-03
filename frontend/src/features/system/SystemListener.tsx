@@ -5,7 +5,7 @@ import { onSystemEvent } from './events'
 
 const NOTICE_MS = 6000
 
-/** Satu pendengar di puncak aplikasi: sesi berakhir, banner offline, dan toast galat dari lapisan API. */
+/** One listener at the top of the app: expired session, offline banner, and error toasts from the API layer. */
 export default function SystemListener() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -19,7 +19,7 @@ export default function SystemListener() {
       else if (e.type === 'online') setOffline(false)
       else if (e.type === 'notice') show(e.message)
       else {
-        // 401: sesi dibersihkan; alamat tetap, jadi setelah masuk pengguna kembali ke halaman yang dituju.
+        // 401: the session is cleared; the address stays, so after login the user returns to the intended page.
         queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
         queryClient.setQueryData(['me'], null)
         show(t('system.sessionExpired'))

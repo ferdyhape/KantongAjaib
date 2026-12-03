@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-/** Notifikasi lama menaut ke halaman polos; tautan baru langsung membuka dialog yang dituju. */
+/** Old notifications link to a plain page; the new links open the target dialog directly. */
 return new class extends Migration
 {
     public function up(): void

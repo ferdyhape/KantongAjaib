@@ -7,9 +7,9 @@ let blobUrl: string | null = null
 const absolute = (value: unknown) => (typeof value === 'string' ? new URL(value, location.origin).href : value)
 
 /**
- * Manifest PWA per bahasa: manifest statis (bahasa cadangan, Inggris) diambil, nama, deskripsi, dan judul
- * pintasannya diganti dari katalog, lalu dipasang sebagai blob. Hanya di build produksi dan bila browser mendukung;
- * kegagalan diabaikan sehingga manifest statis tetap berlaku.
+ * PWA manifest per language: the static manifest (fallback language, English) is fetched, its name, description, and shortcut
+ * titles are replaced from the catalog, then installed as a blob. Only in production builds and when the browser supports it;
+ * failures are ignored so the static manifest stays in effect.
  */
 export async function localizeManifest(code: string): Promise<void> {
   if (!import.meta.env.PROD || typeof document === 'undefined') return

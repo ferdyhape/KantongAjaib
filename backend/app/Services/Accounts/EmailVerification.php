@@ -17,7 +17,7 @@ class EmailVerification
 
     public const MAX_WRONG_ATTEMPTS = 5;
 
-    /** Kirim kode baru. Mengembalikan false bila masih dalam jeda kirim ulang. */
+    /** Sends a new code. Returns false while still within the resend cooldown. */
     public static function send(User $user): bool
     {
         $row = DB::table('email_verifications')->where('user_id', $user->id)->first();
@@ -37,14 +37,14 @@ class EmailVerification
         try {
             Mail::to($user->email)->send(new VerificationCode($code, self::MINUTES_VALID, $user->preferredLocale()));
         } catch (\Throwable $e) {
-            // Pengguna masih bisa minta kirim ulang; kegagalan SMTP tercatat di log.
+            // The user can still request a resend; SMTP failures are logged.
             report($e);
         }
 
         return true;
     }
 
-    /** true bila kode benar (dan email ditandai terverifikasi). */
+    /** True if the code is correct (and the email is marked verified). */
     public static function check(User $user, string $code): bool
     {
         $row = DB::table('email_verifications')->where('user_id', $user->id)->first();

@@ -2,7 +2,7 @@ import { rulesFor, type LocaleRules } from './format'
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** Pola bilangan untuk locale: angka dengan titik/koma lalu akhiran pengali opsional (id: k/rb/jt, en: k/m/b). */
+/** Number pattern per locale: digits with dot/comma then an optional multiplier suffix (id: k/rb/jt, en: k/m/b). */
 function patterns(rules: LocaleRules) {
   const num = `[\\d.,]+(?:${Object.keys(rules.suffixes).sort((a, b) => b.length - a.length).join('|')})?`
   return {
@@ -31,7 +31,7 @@ function normalize(s: string): string {
 
 export const hasOperator = (s: string) => OP.test(s.trim().replace(/^rp/i, ''))
 
-/** Hitung ekspresi sederhana (+ - * / dengan prioritas), mis. "25.000+15rb*2". Null bila belum utuh/tidak valid. */
+/** Evaluates a simple expression (+ - * / with precedence), e.g. "25.000+15rb*2". Null if incomplete/invalid. */
 export function evalExpr(input: string, locale?: string): number | null {
   const rules = rulesFor(locale)
   const p = patterns(rules)
@@ -54,7 +54,7 @@ export function evalExpr(input: string, locale?: string): number | null {
   return Number.isFinite(total) ? total : null
 }
 
-/** Ubah teks tempelan ("Rp 1.250.000,00", "1,5jt", "25.000+5.000") menjadi angka bulat tak negatif, atau null. Pemisah ribuan/desimal mengikuti locale (en: "1,250,000.00"). */
+/** Turns pasted text ("Rp 1.250.000,00", "1,5jt", "25.000+5.000") into a non-negative whole number, or null. Thousands/decimal separators follow the locale (en: "1,250,000.00"). */
 export function parseAmount(input: string, locale?: string): number | null {
   const rules = rulesFor(locale)
   if (hasOperator(input)) {
@@ -68,7 +68,7 @@ export function parseAmount(input: string, locale?: string): number | null {
     const v = toNumber(s, rules)
     return Number.isFinite(v) ? Math.floor(v) : null
   }
-  // Buang desimal di ujung: ",00" (id) atau ".5"; pemisah ribuan 3 digit tidak dianggap desimal.
+  // Strip trailing decimals: ",00" (id) or ".5"; a 3-digit thousands separator group is not treated as decimals.
   const trimmed = s
     .replace(new RegExp(`${escapeRe(rules.decimal)}\\d{1,2}$`), '')
     .replace(new RegExp(`${escapeRe(rules.thousands)}\\d{1,2}$`), '')

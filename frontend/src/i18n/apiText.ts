@@ -4,9 +4,9 @@ type Params = Record<string, unknown> | null | undefined
 export type ReasonRow = { reason: string; reason_detail: string | null; reason_key?: string | null; reason_params?: Params }
 
 /**
- * Teks galat API dari katalog (`errors.<kode>`), atau undefined bila kode tidak dikenal.
- * Kode adalah kontrak dengan backend (backend/lang/en/errors.php); tes backend memastikan keduanya sama.
- * Parameter rupiah dikirim mentah dan diformat lewat `{{nama, rupiah}}` di katalog.
+ * API error text from the catalog (`errors.<code>`), or undefined if the code is unknown.
+  * The code is a contract with the backend (backend/lang/en/errors.php); a backend test ensures both match.
+  * Rupiah parameters are sent raw and formatted via `{{name, rupiah}}` in the catalog.
  */
 export function errorText(code: string | undefined, params: Record<string, unknown> = {}): string | undefined {
   const key = code ? `errors.${code}` : undefined
@@ -39,7 +39,7 @@ function reversalReason(p: Record<string, unknown>): string {
   return i18n.t('reasons.reversal', { original })
 }
 
-/** Alasan log: baris lama tanpa kunci memakai teks tersimpan apa adanya; kunci dirender dari katalog (`reasons.<kunci>`). */
+/** Log reason: old rows without a key use the stored text as-is; keys are rendered from the catalog (`reasons.<key>`). */
 export function reasonText(row: ReasonRow): string {
   const key = row.reason_key
   if (!key) return row.reason
@@ -48,7 +48,7 @@ export function reasonText(row: ReasonRow): string {
   return i18n.exists(path) ? i18n.t(path, asParams(row.reason_params)) : row.reason
 }
 
-/** Keterangan: catatan pengguna/data tersimpan bila ada, jika tidak diturunkan dari parameter kunci. */
+/** Description: the user's note/stored data if present, otherwise derived from the key parameters. */
 export function reasonDetailText(row: ReasonRow): string | null {
   if (row.reason_detail) return row.reason_detail
   const key = row.reason_key

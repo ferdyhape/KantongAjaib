@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * R11: users.role (user|admin) dan izin per akun. Akun yang selama ini boleh mengunduh cadangan
- * (daftar BACKUP_EMAILS) dipindahkan menjadi izin backup.export agar aksesnya tidak hilang.
+ * R11: users.role (user|admin) and per-account permissions. Accounts that were allowed to download backups
+ * (the BACKUP_EMAILS list) are converted to the backup.export permission so their access is not lost.
  */
 return new class extends Migration
 {

@@ -25,7 +25,7 @@ import { categoryPalette, tone } from '@/lib/theme'
 import { SavingsSkeleton } from '@/components/Skeletons'
 
 
-/** Tujuan Pindah yang diperbolehkan dari tiap jenis kantong (modul 06); server tetap memeriksa ulang. */
+/** Allowed Transfer destinations from each pocket kind (module 06); the server re-checks anyway. */
 function destinations(from: Pocket | undefined, pockets: Pocket[]) {
   if (!from) return []
   const usable = pockets.filter((p) => !p.archived && p.id !== from.id)
@@ -109,7 +109,7 @@ function WithdrawForm({ leftover, onDone }: { leftover: Pocket; onDone: () => vo
     onSuccess: useRefresh(onDone),
   })
 
-  // Other (kind kosong) dipakai untuk tujuan di luar kategori Keluar; teksnya wajib.
+  // Other (empty kind) is used for destinations outside the Spend category; the text is required.
   const usable = (cats.data ?? []).filter((c) => !c.archived && (c.kind === 'expense' || c.kind === null))
   const chosen = usable.find((c) => String(c.id) === categoryId)
   const errors = fieldErrors(take.error)
@@ -224,7 +224,7 @@ export default function SavingsPage() {
   const close = () => setDialog(null)
   const [params, setParams] = useSearchParams()
 
-  // Pintasan dari halaman lain: ?transfer=<id kantong>, ?withdraw=1, ?repay=1 (pinjaman terbesar dulu).
+  // Shortcuts from other pages: ?transfer=<pocket id>, ?withdraw=1, ?repay=1 (largest loan first).
   useEffect(() => {
     if (!pockets.data || !loans.data) return
     const from = Number(params.get('transfer') ?? params.get('pindah'))

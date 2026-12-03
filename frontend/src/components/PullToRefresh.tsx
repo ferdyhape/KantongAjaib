@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 const THRESHOLD = 70
 
-/** Tarik ke bawah dari paling atas halaman untuk memuat ulang data. */
+/** Pull down from the very top of the page to reload data. */
 export function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> | unknown }) {
   const { t } = useTranslation()
   const [state, setState] = useState<'idle' | 'pull' | 'ready' | 'busy'>('idle')

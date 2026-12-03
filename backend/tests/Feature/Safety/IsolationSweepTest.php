@@ -5,18 +5,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 /*
- * R11: sapuan isolasi data lintas akun.
- * - Setiap rute api ber-parameter ID wajib terdaftar di ID_ROUTES (atau EXEMPT dengan alasan); rute baru memaksa keputusan.
- * - Akun A memanggil tiap rute dengan ID milik akun B: wajib 404, jawabannya identik dengan ID yang tidak ada
- *   (tidak membocorkan keberadaan), dan basis data tidak berubah.
- * - ID asing di body ditolak (404/422) tanpa efek.
- * - Tamu mendapat 401 di semua rute terlindungi.
+ * R11: cross-account data isolation sweep.
+ * - Every api route with an ID parameter must be registered in ID_ROUTES (or EXEMPT with a reason); a new route forces a decision.
+ * - Account A calls each route with an ID owned by account B: must be 404, the response identical to a nonexistent ID
+ *   (does not leak existence), and the database is unchanged.
+ * - A foreign ID in the body is rejected (404/422) with no effect.
+ * - Guests get 401 on all protected routes.
  */
 
 /** Rute terbuka (tanpa login). */
 const OPEN_ROUTES = ['GET api/health', 'POST api/login', 'POST api/register', 'POST api/verify-email', 'POST api/verify-email/resend', 'POST api/forgot-password', 'POST api/reset-password'];
 
-/** Rute ber-ID yang dicakup sapuan; kuncinya "METHOD uri". Nilai: kunci sumber daya milik B untuk tiap parameter. */
+/** ID routes covered by the sweep; the key is "METHOD uri". Value: B's resource key for each parameter. */
 const ID_ROUTES = [
     'POST api/notifications/{id}/read' => ['id' => 'notification'],
     'PUT api/categories/{id}' => ['id' => 'category'],
@@ -44,12 +44,12 @@ const ID_ROUTES = [
     'GET api/log/{id}' => ['id' => 'log'],
 ];
 
-/** Pengecualian (rute ber-ID yang tidak harus 404 untuk akun lain) beserta alasannya. Kosong: tidak ada. */
+/** Exceptions (ID routes that need not 404 for another account) with reasons. Empty: none. */
 const EXEMPT = [];
 
 const MISSING_ID = 999999999;
 
-/** Body "cukup valid" agar validasi tidak menjadi alasan penolakan; ID di dalamnya milik B. */
+/** A "valid enough" body so validation is not the reason for rejection; the IDs in it belong to B. */
 function sweepBody(array $b): array
 {
     return [
@@ -59,7 +59,7 @@ function sweepBody(array $b): array
     ];
 }
 
-/** Dunia akun B: satu contoh tiap sumber daya milik pengguna. */
+/** Account B's world: one example of each user-owned resource. */
 function seedOwnerB(User $b): array
 {
     test()->actingAs($b);
@@ -88,7 +88,7 @@ function seedOwnerB(User $b): array
     ];
 }
 
-/** Snapshot isi seluruh tabel data (tanpa tabel sesi/cache/token), untuk membuktikan tidak ada efek. */
+/** Snapshot of all data tables (excluding session/cache/token tables), to prove there is no effect. */
 function dataSnapshot(): array
 {
     $skip = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'personal_access_tokens', 'password_reset_tokens'];
@@ -174,7 +174,7 @@ it('ID milik B di body ditolak (404/422) tanpa efek, dan jawabannya sama dengan 
     $ownMain = collect($this->getJson('/api/pockets')->json())->firstWhere('kind', 'main')['id'];
     $ownLeftover = collect($this->getJson('/api/pockets')->json())->firstWhere('kind', 'leftover')['id'];
 
-    // Tiap kasus menerima ID (milik B atau tidak ada) dan mengembalikan [method, url, body].
+    // Each case takes an ID (B's or nonexistent) and returns [method, url, body].
     $cases = [
         'transfer from' => fn ($x) => ['POST', '/api/transfers', ['from_pocket_id' => $x['pocket'], 'to_pocket_id' => $ownPocket, 'amount' => '1000']],
         'transfer to' => fn ($x) => ['POST', '/api/transfers', ['from_pocket_id' => $ownMain, 'to_pocket_id' => $x['pocket'], 'amount' => '1000']],

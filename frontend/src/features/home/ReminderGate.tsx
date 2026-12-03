@@ -41,7 +41,7 @@ function ReminderSheet({ reminder, busy, onGo, onCancel }: { reminder: Reminder;
   )
 }
 
-/** Menjalankan tindakan; bila server minta konfirmasi reminder tagihan (409), tampilkan dialog lalu ulangi dengan konfirmasi. */
+/** Runs the action; if the server asks for bill-reminder confirmation (409), shows the dialog and repeats with confirmation. */
 export function useReminderGate<V, R>(run: (v: V, confirm: boolean) => Promise<R>, onSuccess: (data: R) => void, success?: string) {
   const [held, setHeld] = useState<{ v: V; reminder: Reminder } | null>(null)
   const m = useMutation({

@@ -30,7 +30,7 @@ export default function HistoryPage() {
     return () => clearTimeout(timer)
   }, [search])
 
-  // Filter tersimpan di URL agar bisa ditautkan dan bertahan saat dimuat ulang.
+  // Filters are kept in the URL so they can be linked and survive a reload.
   useEffect(() => {
     setParams((prev) => {
       const next = new URLSearchParams(prev)

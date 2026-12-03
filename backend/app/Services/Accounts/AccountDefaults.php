@@ -6,10 +6,10 @@ use App\Models\Category;
 use App\Models\Pocket;
 use App\Models\User;
 
-/** Data awal per akun (#77): kategori bawaan serta Dompet Utama dan Kantong Sisa. Aman dipanggil berulang. */
+/** Initial per-account data (#77): default categories plus the Main Wallet and the Leftover Pocket. Safe to call repeatedly. */
 class AccountDefaults
 {
-    /** Kunci kategori bawaan yang diisi saat dibuat. */
+    /** Keys of the default categories created on setup. */
     public const DEFAULT_KEYS = ['food', 'transport', 'rent', 'bills', 'shopping', 'entertainment', 'health'];
 
     private const CATEGORIES = [
@@ -26,7 +26,7 @@ class AccountDefaults
         ['expense', 'health', false],
     ];
 
-    /** Nama bawaan ditulis dalam bahasa akun (atau $locale) saat dibuat; setelah itu menjadi data biasa yang bisa diganti nama. */
+    /** Default names are written in the account's language (or $locale) on creation; afterwards they are ordinary, renamable data. */
     public static function ensure(User $user, ?string $locale = null): void
     {
         if ($user->pockets()->exists()) {

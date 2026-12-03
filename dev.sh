@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Menjalankan backend (Laravel) dan frontend (Vite) sekaligus dengan port bebas yang dipilih otomatis.
-# Pakai: ./dev.sh          (hanya bisa dibuka dari komputer ini)
-#        ./dev.sh --lan    (juga bisa dibuka dari perangkat lain di jaringan yang sama)
-# Ctrl+C untuk menghentikan keduanya.
+# Runs the backend (Laravel) and the frontend (Vite) together, on free ports picked automatically.
+# Usage: ./dev.sh          (reachable only from this computer)
+#        ./dev.sh --lan    (also reachable from other devices on the same network)
+# Ctrl+C stops both.
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Node pasti ada (dibutuhkan frontend); minta OS memberi port kosong.
+# Node is always present (the frontend needs it); ask the OS for a free port.
 free_port() {
   node -e "const s=require('net').createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})"
 }
@@ -15,11 +15,11 @@ lan=0
 for arg in "$@"; do
   case "$arg" in
     --lan) lan=1 ;;
-    *) echo "Opsi tidak dikenal: $arg (yang tersedia: --lan)" >&2; exit 1 ;;
+    *) echo "Unknown option: $arg (available: --lan)" >&2; exit 1 ;;
   esac
 done
 
-# Alamat IPv4 LAN komputer ini (bukan loopback), satu per baris.
+# IPv4 LAN addresses of this computer (not loopback), one per line.
 lan_ips() {
   node -e "for(const l of Object.values(require('os').networkInterfaces()))for(const i of l||[])if(i.family==='IPv4'&&!i.internal)console.log(i.address)"
 }
@@ -27,7 +27,7 @@ lan_ips() {
 api_port="$(free_port)"
 web_port="$(free_port)"
 
-# Env proses menimpa .env: Sanctum perlu tahu host SPA agar cookie sesi aktif.
+# Process env overrides .env: Sanctum needs to know the SPA host so the session cookie works.
 stateful="localhost:${web_port},127.0.0.1:${web_port}"
 web_host="localhost"
 if [ "$lan" = 1 ]; then
@@ -53,12 +53,12 @@ pids+=($!)
 pids+=($!)
 
 echo
-echo "Buka aplikasi : http://localhost:${web_port}"
+echo "Open the app : http://localhost:${web_port}"
 if [ "$lan" = 1 ]; then
-  for ip in $(lan_ips | tr -d '\r'); do echo "Dari LAN      : http://${ip}:${web_port}"; done
-  echo "(Jika tidak bisa dibuka, izinkan Node.js di firewall untuk jaringan privat.)"
+  for ip in $(lan_ips | tr -d '\r'); do echo "From LAN      : http://${ip}:${web_port}"; done
+  echo "(If it does not open, allow Node.js through the firewall for private networks.)"
 fi
 echo "API (backend) : http://127.0.0.1:${api_port}"
-echo "Ctrl+C untuk berhenti."
+echo "Ctrl+C to stop."
 
 wait

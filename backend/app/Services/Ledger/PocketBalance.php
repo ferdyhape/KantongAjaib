@@ -4,7 +4,7 @@ namespace App\Services\Ledger;
 
 use Illuminate\Support\Facades\DB;
 
-/** Saldo kantong dihitung dari log (#8, #52): masuk dikurangi keluar. */
+/** Pocket balance is computed from the log (#8, #52): money in minus money out. */
 class PocketBalance
 {
     public static function of(int $userId, int $pocketId): float

@@ -30,7 +30,7 @@ class CategoryController extends Controller
     {
         $category = $request->user()->categories()->findOrFail($id);
         $data = $this->validated($request, $category);
-        // Jenis Transaksi kategori aturan tidak boleh diubah.
+        // The transaction type of a rule category must not change.
         $category->update($category->locked ? ['name' => $data['name']] : $data);
 
         return response()->json($category->refresh());

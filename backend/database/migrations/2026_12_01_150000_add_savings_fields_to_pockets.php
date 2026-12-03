@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('pockets', function (Blueprint $table) {
-            $table->decimal('target', 15, 2)->nullable()->after('need_id'); // hanya pecahan tabungan
+            $table->decimal('target', 15, 2)->nullable()->after('need_id'); // savings buckets only
             $table->boolean('is_default_loan')->default(false)->after('target');
         });
     }

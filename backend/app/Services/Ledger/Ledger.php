@@ -6,7 +6,7 @@ use App\Models\PocketLog;
 use App\Models\User;
 use App\Services\Periods\PeriodService;
 
-/** Satu pintu untuk menulis log perpindahan uang (append-only). */
+/** The single entry point for writing the money-movement log (append-only). */
 class Ledger
 {
     public static function record(int $userId, array $attrs): PocketLog

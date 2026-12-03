@@ -8,8 +8,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Laporan lintas periode (modul 11, #110). Hanya membaca log dan transaksi, tidak mengubah data.
- * Periode ditutup tidak bisa berubah karena transaksinya tidak bisa dibatalkan (#109), jadi angkanya sama dengan potret.
+ * Cross-period report (module 11, #110). Only reads the log and transactions, never changes data.
+ * A closed period cannot change because its transactions cannot be cancelled (#109), so the numbers equal the snapshot.
  */
 class Report
 {
@@ -146,7 +146,7 @@ class Report
         ];
     }
 
-    /** Saldo akhir tiap periode: kumulatif log sampai periode itu (#110, per periode bukan per hari). */
+    /** Closing balance of each period: cumulative log up to that period (#110, per period, not per day). */
     private static function balances(User $user, array $inRange, array $delta): array
     {
         $balance = function (int $pocketId, string $period) use ($delta) {

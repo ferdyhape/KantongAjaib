@@ -4,12 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Nilai enum tersimpan diterjemahkan ke Inggris. pocket_logs sengaja tidak disentuh (append-only, trigger).
- * Aman diulang: tiap UPDATE hanya mengenai baris yang masih bernilai lama.
+ * Stored enum values are translated to English. pocket_logs is deliberately left untouched (append-only, trigger).
+ * Safe to repeat: each UPDATE only hits rows that still have the old value.
  */
 return new class extends Migration
 {
-    /** tabel => kolom => [nilai lama => nilai baru]. */
+    /** table => column => [old value => new value]. */
     private const MAP = [
         'pockets' => [
             'kind' => ['utama' => 'main', 'tekor' => 'shortfall', 'sisa' => 'leftover', 'tabungan' => 'savings'],

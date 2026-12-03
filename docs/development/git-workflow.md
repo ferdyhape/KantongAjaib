@@ -6,7 +6,7 @@
 
 ## 1. Repository and History
 
-- The remote is GitHub `Kantong-Ajaib`, owned by `ferdyhape`, as `origin` (`https://github.com/ferdyhape/Kantong-Ajaib.git`). The first push (`main` and `develop`) was made on 2026-12-01 at the owner's request.
+- The remote is GitHub `Kantong-Ajaib`, owned by the repository owner, as `origin` (`https://github.com/<owner>/Kantong-Ajaib.git`). The first push (`main` and `develop`) was made on 2026-12-01 at the owner's request.
 - Branch strategy (Decision #62): `main` + `develop` + feature branches cut from `develop`.
   - `main` is for releases and is what gets deployed (the Deploy workflow in GitHub Actions is started manually).
   - `develop` collects the work.

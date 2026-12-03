@@ -3,7 +3,7 @@ import SystemPage from './SystemPage'
 
 type Props = { onRetry?: () => void }
 
-/** Tanpa router dan tanpa detail galat: dipakai ErrorBoundary di luar maupun di dalam rute. */
+/** No router and no error details: used by ErrorBoundary both outside and inside routes. */
 export default function ServerErrorPage({ onRetry }: Props) {
   const { t } = useTranslation()
   return (

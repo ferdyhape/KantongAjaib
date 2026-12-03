@@ -1,6 +1,6 @@
 import { currentLocale, DEFAULT_LOCALE } from '@/i18n'
 
-/** Aturan format per bahasa. Menambah bahasa cukup menambah satu entri di sini dan satu berkas locales/<kode>.json. */
+/** Format rules per language. Adding a language just means adding one entry here and one locales/<code>.json file. */
 export type LocaleRules = {
   /** Kode BCP 47 untuk Intl. */
   intl: string
@@ -8,7 +8,7 @@ export type LocaleRules = {
   decimal: string
   /** Singkatan ribu, juta, miliar untuk nominal ringkas. */
   short: [string, string, string]
-  /** Akhiran pengali yang dikenali saat membaca nominal (huruf kecil). */
+  /** Multiplier suffixes recognized when parsing an amount (lowercase). */
   suffixes: Record<string, number>
 }
 
@@ -25,7 +25,7 @@ const toDate = (iso: string) => new Date(`${iso}`.length === 10 ? `${iso}T00:00:
 
 export type DayOptions = { weekday?: boolean; year?: boolean; shortMonth?: boolean }
 
-/** Tanggal "3 Desember" (opsional hari, tahun, bulan singkat) dari `YYYY-MM-DD` atau waktu ISO. */
+/** Date "3 December" (optional weekday, year, short month) from `YYYY-MM-DD` or an ISO time. */
 export function dayLabel(iso: string, { weekday, year, shortMonth }: DayOptions = {}, locale?: string): string {
   return toDate(iso).toLocaleDateString(rulesFor(locale).intl, {
     ...(weekday && { weekday: 'long' as const }),
@@ -35,7 +35,7 @@ export function dayLabel(iso: string, { weekday, year, shortMonth }: DayOptions 
   })
 }
 
-/** "Desember 2026" dari `YYYY-MM` (atau tanggal penuh). */
+/** "December 2026" from `YYYY-MM` (or a full date). */
 export function monthYear(ym: string, locale?: string): string {
   const [y, m] = ym.split('-').map(Number)
   return new Date(y, m - 1, 1).toLocaleDateString(rulesFor(locale).intl, { month: 'long', year: 'numeric' })
@@ -50,8 +50,8 @@ export function clock(iso: string, { seconds }: { seconds?: boolean } = {}, loca
   })
 }
 
-/** `YYYY-MM-DD` ke `DD-MM-YYYY`, dipakai di pesan galat. */
+/** `YYYY-MM-DD` to `DD-MM-YYYY`, used in error messages. */
 export const reverseDate = (iso: string) => iso.split('-').reverse().join('-')
 
-/** Label periode ringkas untuk sumbu grafik, mis. "Des 26". */
+/** Compact period label for the chart axis, e.g. "Dec 26". */
 export const shortPeriod = (ym: string, locale?: string) => `${monthYear(ym, locale).slice(0, 3)} ${ym.slice(2, 4)}`

@@ -61,7 +61,7 @@ class NeedController extends Controller
         return response()->json($need->refresh());
     }
 
-    /** Boleh walau masih punya jatah di periode berjalan; berlaku mulai jatah berikutnya (#98). */
+    /** Allowed even if it still has an allotment in the current period; takes effect from the next allotment (#98). */
     public function archive(Request $request, int $id): JsonResponse
     {
         $need = $request->user()->needs()->findOrFail($id);
@@ -79,8 +79,8 @@ class NeedController extends Controller
     }
 
     /**
-     * Pengingat frekuensi diambil dari butir jatah periode berjalan (bisa beda tiap bulan, #128).
-     * Jendela bergulir sepanjang freq_every satuan sampai hari ini; hanya informasi.
+     * The frequency reminder comes from the current period's allotment items (can differ each month, #128).
+     * A rolling window of freq_every units up to today; informational only.
      */
     private function withUsage(Request $request, Need $need): array
     {
@@ -152,7 +152,7 @@ class NeedController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
             'color' => ['nullable', 'string', 'max:20'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
-            // Penanda Kantong Tekor ditetapkan saat dibuat dan tidak berubah.
+            // The Shortfall Pocket marker is set on creation and never changes.
             'is_shortfall' => $current === null ? ['sometimes', 'boolean'] : ['prohibited'],
         ]);
     }

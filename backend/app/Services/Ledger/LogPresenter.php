@@ -5,7 +5,7 @@ namespace App\Services\Ledger;
 use App\Models\PocketLog;
 use App\Models\User;
 
-/** Bentuk baris log untuk layar: nama kantong asal/tujuan dan arah relatif terhadap kantong yang dilihat. */
+/** Shapes a log row for the screen: source/destination pocket names and the direction relative to the pocket being viewed. */
 class LogPresenter
 {
     public const COLUMNS = ['id', 'event', 'from_pocket_id', 'to_pocket_id', 'amount', 'reason', 'reason_detail', 'reason_key', 'reason_params', 'reference', 'flags', 'occurred_at', 'period', 'transaction_id', 'reverses_id', 'need_id'];
@@ -16,7 +16,7 @@ class LogPresenter
         return $user->pockets()->pluck('name', 'id')->all();
     }
 
-    /** Log jatah lama menyimpan "Nama · N token × Rp"; nama kantong sudah tampil di Dari/Ke, jadi disingkat saat ditampilkan. */
+    /** Old allotment logs store "Name · N token × Rp"; the pocket name already shows in From/To, so it is shortened when displayed. */
     private static function detail(PocketLog $log, array $names): ?string
     {
         $detail = $log->reason_detail;

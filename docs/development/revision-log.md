@@ -872,3 +872,16 @@ Keputusan: terjemahkan PRD, spesifikasi, arsitektur, development; ganti nama ber
 ## #205 · R8 completed: English documentation
 
 PRD, spec, architecture and development docs translated to English; PRD/spec files renamed (see docs/INDEX.md); stale codebase-map, git-workflow and architecture sections updated (i18n, error codes, RBAC, directory structure); catatan-diskusi and work-log archived under docs/archive; AGENTS.md, CLAUDE.md and copilot-instructions translated, rules G27/O5 replaced by English-artifacts policy (AGENTS.md section 4, items 11-14). The revision-log and docs/development/rombak-inggris stay in Indonesian as historical record; new entries are in English.
+
+## #206 · R9 mulai (persiapan saja): kesiapan portfolio
+
+Keputusan: README akar Inggris, LICENSE MIT, bersihkan komentar/TODO Indonesia, samarkan host/path/email pribadi di HEAD, hapus gambar rujukan pihak ketiga dari HEAD, pindai rahasia di HEAD. Pembersihan RIWAYAT git (filter-repo, D5), push, deploy, dan merge ke main TIDAK dijalankan; hanya rencana tertulis (docs/development/rombak-inggris/11-history-cleanup-plan.md).
+
+## #207 · R9 selesai (persiapan): portfolio readiness in HEAD
+
+- Added a root English README, MIT LICENSE, and replaced the backend/frontend boilerplate READMEs.
+- Removed the 6 third-party reference images (`docs/frontend-reference`) and the unused template `frontend/public/icons.svg` from HEAD (still in history).
+- HEAD scan found no real secrets; production host/user/paths in `deploy/*.sh` and `deploy.yml` now come from variables (`DOMAIN`, `DEPLOY_OWNER`, `vars.DEPLOY_PATH`); docs use placeholders. Historical revision-log entries and the audit docs still mention them.
+- Translated leftover Indonesian comments (backend, database, tests, frontend, `dev.sh`) to English; comments only.
+- CI: `tests.yml` now runs pint, artisan test, npm ci, lint, `tsc -b`, vitest and build; `deploy.yml` cleaned up. Not run locally.
+- Written, NOT executed: `11-history-cleanup-plan.md` (D5). Git history cleanup, backup/restore drill, deploy and the develop to main merge remain open.

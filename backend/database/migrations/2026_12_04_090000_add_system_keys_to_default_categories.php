@@ -3,7 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
-/** Tujuh kategori bawaan mendapat system_key agar bisa diterjemahkan lewat kunci, bukan lewat nama. */
+/** The seven default categories get a system_key so they can be translated by key, not by name. */
 return new class extends Migration
 {
     private const MAP = [

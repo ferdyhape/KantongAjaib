@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-// Ikon garis sederhana (gaya Feather). Dekoratif: label selalu ada di teks atau aria-label.
+// Simple line icons (Feather style). Decorative: a label is always present in text or aria-label.
 const paths: Record<string, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   home: <path d="M3 11l9-8 9 8M5 10v10h14V10" />,

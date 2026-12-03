@@ -4,9 +4,9 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 
 /**
- * Golden snapshot API (R1/T1, T5): respons endpoint GET untuk skenario kanonik.
- * Setelah rombak, fixture dibandingkan lewat tabel pemetaan lama→baru, bukan dihapus.
- * Perbarui sengaja dengan: UPDATE_GOLDEN=1 php artisan test --filter=GoldenApiTest
+ * Golden snapshot API (R1/T1, T5): GET endpoint responses for the canonical scenario.
+ * After the overhaul, fixtures are compared through the old-to-new mapping table, not deleted.
+ * Update deliberately with: UPDATE_GOLDEN=1 php artisan test --filter=GoldenApiTest
  */
 afterEach(fn () => Carbon::setTestNow());
 

@@ -9,8 +9,8 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
-#[Signature('account:create {email : Email login} {--name=Pemilik : Nama tampilan}')]
-#[Description('Membuat akun (cadangan bila pendaftaran di aplikasi ditutup)')]
+#[Signature('account:create {email : Login email} {--name=Pemilik : Display name}')]
+#[Description('Create an account (fallback when in-app sign-up is closed)')]
 class CreateAccount extends Command
 {
     public function handle(): int

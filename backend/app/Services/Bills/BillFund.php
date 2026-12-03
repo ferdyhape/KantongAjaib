@@ -11,10 +11,10 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** Tagihan biaya tetap periode berjalan, dana tagihan, dan reminder sebelum saldo Utama menembusnya (modul 07). */
+/** Fixed-cost bills of the current period, the bill fund, and the reminder before the Main balance dips into it (module 07). */
 class BillFund
 {
-    /** Tanggal kalender jatuh tempo di dalam periode; tanggal 29–31 jatuh di hari terakhir bulan pendek (#79). */
+    /** Calendar due date within the period; days 29–31 fall on the last day of shorter months (#79). */
     public static function dueDate(User $user, string $period, int $dueDay): Carbon
     {
         $startDay = max(1, min(28, (int) ($user->settings?->period_start_day ?? 1)));
@@ -28,7 +28,7 @@ class BillFund
         return $due;
     }
 
-    /** Tagihan semua biaya tetap aktif; "dibayar" bila ada transaksi aktif untuk kebutuhan itu di periode ini. */
+    /** Bills of all active fixed costs; "paid" when an active transaction exists for that need in this period. */
     public static function bills(User $user, ?string $period = null): array
     {
         $period ??= PeriodService::keyFor($user);
@@ -61,7 +61,7 @@ class BillFund
         })->all();
     }
 
-    /** Dana tagihan: perkiraan semua biaya tetap langsung yang belum dibayar; tanpa perkiraan tidak dihitung (#69). */
+    /** Bill fund: the estimate of all unpaid direct fixed costs; without an estimate it is not counted (#69). */
     public static function fund(User $user, ?array $bills = null): array
     {
         $bills ??= self::bills($user);
@@ -71,8 +71,8 @@ class BillFund
     }
 
     /**
-     * Dipanggil sebelum tindakan yang mengurangi Dompet Utama sebesar $reduction.
-     * Mengembalikan penanda log; melempar 409 berisi reminder bila perlu konfirmasi pemilik (#69, #70).
+     * Called before an action that reduces the Main Wallet by $reduction.
+     * Returns the log marker; throws a 409 with a reminder when the owner must confirm (#69, #70).
      */
     public static function guard(User $user, Request $request, float $reduction): array
     {

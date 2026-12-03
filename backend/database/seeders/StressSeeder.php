@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 
 /**
- * Data beban untuk uji UI/UX: ±500 transaksi, nama dan catatan dari sangat pendek sampai terpanjang yang diizinkan,
- * banyak kategori, kebutuhan, dan tabungan. Semua lewat API. Akun terpisah dari demo:
+ * Load data for UI/UX testing: ~500 transactions, names and notes from very short to the longest allowed,
+ * many categories, needs, and savings. Everything goes through the API. Separate account from the demo:
  * php artisan db:seed --class=StressSeeder  →  stress@kantongajaib.test / password
  */
 class StressSeeder extends DemoSeeder
@@ -47,7 +47,7 @@ class StressSeeder extends DemoSeeder
         return rtrim(substr($s, 0, $len));
     }
 
-    /** Catatan: kosong, pendek, panjang maksimal, satu kata tanpa spasi, emoji, karakter khusus. */
+    /** Notes: empty, short, maximum length, one word without spaces, emoji, special characters. */
     private function note(): ?string
     {
         return match (mt_rand(0, 9)) {

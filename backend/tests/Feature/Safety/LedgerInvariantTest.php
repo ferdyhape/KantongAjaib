@@ -5,8 +5,8 @@ use App\Services\Ledger\PocketBalance;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Jaring pengaman rombak (R1/T2, T4): uang tidak boleh berubah satu sen pun, dan log tetap append-only.
- * Uji ini harus hijau sebelum dan sesudah tiap fase rombak.
+ * Overhaul safety net (R1/T2, T4): money must not change by a single cent, and the log stays append-only.
+ * This test must be green before and after every phase of the overhaul.
  */
 function ledgerSnapshot(User $user): array
 {
@@ -38,15 +38,15 @@ it('menjaga invarian ledger setelah serangkaian transaksi', function () {
 
     $snap = ledgerSnapshot($user);
 
-    // Uang di sistem = uang masuk dari luar dikurangi uang keluar ke luar; perpindahan internal saling meniadakan.
+    // Money in the system = money in from outside minus money out to outside; internal transfers cancel out.
     expect($snap['total'])->toBe(round($snap['inflow'] - $snap['outflow'], 2));
 
-    // Setiap saldo di API sama dengan hitungan langsung dari log.
+    // Every balance in the API equals the direct computation from the log.
     foreach ($snap['balances'] as $id => $balance) {
         expect((float) $balance)->toBe(PocketBalance::of($user->id, (int) $id));
     }
 
-    // Tidak ada log tanpa asal dan tujuan, dan tidak ada jumlah nol atau negatif.
+    // No log without a source and destination, and no zero or negative amounts.
     expect(DB::table('pocket_logs')->whereNull('from_pocket_id')->whereNull('to_pocket_id')->count())->toBe(0)
         ->and(DB::table('pocket_logs')->where('amount', '<=', 0)->count())->toBe(0);
 });

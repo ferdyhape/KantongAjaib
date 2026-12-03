@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class LogController extends Controller
 {
-    /** Satu entri log lengkap untuk halaman rincian. */
+    /** One full log entry for the detail page. */
     public function show(Request $request, int $id): JsonResponse
     {
         $log = $request->user()->pocketLogs()->findOrFail($id, LogPresenter::COLUMNS);
@@ -17,7 +17,7 @@ class LogController extends Controller
         return response()->json(LogPresenter::row($log, LogPresenter::names($request->user())));
     }
 
-    /** Daftar kronologis (terbaru dulu) dengan filter kantong, jenis peristiwa, dan periode (#43). */
+    /** Chronological list (newest first) filtered by pocket, event type, and period (#43). */
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([

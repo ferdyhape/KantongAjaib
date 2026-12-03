@@ -5,17 +5,17 @@ import { Chip } from '@/components/ui'
 
 export type FreqUnit = 'day' | 'week' | 'month'
 
-/** "2× per 3 hari": satuan mengikuti jumlah (`freq.unit.<satuan>` dengan plural). */
+/** "2× per 3 hari": the unit follows the quantity (`freq.unit.<unit>` with plural). */
 export const freqLabel = (t: TFunction, times: number, every: number, unit: string) =>
   t(every > 1 ? 'freq.labelEvery' : 'freq.labelOne', { times, every, unit: t(`freq.unit.${unit}`, { count: every, defaultValue: unit }) })
 
-/** Pengingat dari butir jatah (null bila tidak diatur) dalam bentuk isian kalkulator. */
+/** Reminder from an allotment item (null if not set) in calculator input form. */
 export const freqOfItem = (i: { freq_times?: number | null; freq_every?: number | null; freq_unit?: FreqUnit | null }) =>
   i.freq_times && i.freq_unit ? { times: i.freq_times, every: i.freq_every ?? 1, unit: i.freq_unit } : null
 
 export const noFreq: FreqBody = { freq_times: null, freq_every: null, freq_unit: null }
 
-/** Status pemakaian di jendela frekuensi; null bila pengingat tidak diatur. */
+/** Usage status in the frequency window; null if no reminder is set. */
 export function freqStatus(t: TFunction, n: Need) {
   if (!n.freq_times || !n.freq_unit || n.freq_used == null) return null
   const every = n.freq_every ?? 1
@@ -27,7 +27,7 @@ export function freqStatus(t: TFunction, n: Need) {
   return { used, times: n.freq_times, done, window, text, label: freqLabel(t, n.freq_times, every, n.freq_unit) }
 }
 
-/** Versi teks polos untuk baris daftar; chip hanya untuk status yang perlu menonjol (habis). */
+/** Plain-text version for list rows; a chip only for statuses that need to stand out (used up). */
 export function FreqNote({ need }: { need: Need }) {
   const { t } = useTranslation()
   const s = freqStatus(t, need)

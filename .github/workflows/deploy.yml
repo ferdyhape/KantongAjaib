@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'auto = bandingkan dengan rilis terakhir di server; frontend = hanya SPA; full = semuanya'
+        description: 'auto = compare with the last release on the server; frontend = SPA only; full = everything'
         type: choice
         default: auto
         options: [auto, frontend, full]
       seed:
-        description: 'Isi akun contoh normal@kantongajaib.test (sekali; dilewati bila akun sudah ada, data lain tidak disentuh)'
+        description: 'Seed the fictional demo account normal@kantongajaib.test (once; skipped if it exists, other data is untouched)'
         type: boolean
         default: false
 
@@ -17,8 +17,11 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+# Required repository configuration (Settings > Secrets and variables > Actions):
+#   secrets: DEPLOY_KEY (SSH private key), DEPLOY_HOST, DEPLOY_USER
+#   variables: DEPLOY_PATH (absolute site root on the server)
 env:
-  SITE: /www/wwwroot/kantong-ajaib.ferdyhape.com
+  SITE: ${{ vars.DEPLOY_PATH }}
 
 jobs:
   deploy:
@@ -33,12 +36,13 @@ jobs:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
+          [ -n "$SITE" ] || { echo "Repository variable DEPLOY_PATH is not set"; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy
           chmod 600 ~/.ssh/deploy
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
 
-      - name: Tentukan cakupan
+      - name: Determine scope
         id: scope
         env:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -57,7 +61,7 @@ jobs:
             fi
           fi
           echo "fe=$fe" >> "$GITHUB_OUTPUT"; echo "be=$be" >> "$GITHUB_OUTPUT"
-          echo "Cakupan: frontend=$fe backend=$be"
+          echo "Scope: frontend=$fe backend=$be"
 
       - uses: shivammathur/setup-php@v2
         if: steps.scope.outputs.be == 'true'
@@ -66,7 +70,7 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Backend dependencies (tanpa dev)
+      - name: Backend dependencies (no dev)
         if: steps.scope.outputs.be == 'true'
         working-directory: backend
         run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
@@ -97,7 +101,7 @@ jobs:
 
           $SSH "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $SITE/backend/public/assets"
 
-          # SPA: aset berhash dibersihkan; berkas akar (index.html, sw.js, ikon) ditimpa
+          # SPA: hashed assets are pruned; root files (index.html, sw.js, icons) are overwritten
           $RS -e "$SSH" --delete frontend/dist/assets/ "$DEST/backend/public/assets/"
           $RS -e "$SSH" --exclude=/assets/ frontend/dist/ "$DEST/backend/public/"
 
@@ -111,7 +115,7 @@ jobs:
           DEST="$DEPLOY_USER@$DEPLOY_HOST:$SITE"
           RS="rsync -rlpt --no-owner --no-group --chmod=Dg+rwxs,Fg+rw"
 
-          # Laravel: .env dan storage milik server; berkas SPA di public dilindungi dari --delete
+          # Laravel: .env and storage belong to the server; SPA files in public are protected from --delete
           $RS -e "$SSH" --delete \
             --filter='P /public/***' --filter='P /.env' --filter='P /storage/***' --filter='P /bootstrap/cache/***' \
             --exclude=/.env --exclude=/storage/ --exclude=/bootstrap/cache/ \
@@ -120,21 +124,21 @@ jobs:
 
           $RS -e "$SSH" --delete deploy/ "$DEST/deploy/"
 
-      - name: Rilis backend
+      - name: Release backend
         if: steps.scope.outputs.be == 'true'
         env:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "bash $SITE/deploy/release.sh"
 
-      - name: Isi akun contoh
+      - name: Seed demo account
         if: inputs.seed
         env:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: ssh -i ~/.ssh/deploy "$DEPLOY_USER@$DEPLOY_HOST" "cd $SITE/backend && sudo -u www /www/server/php/83/bin/php -d disable_functions= artisan db:seed --class=RegularAccountSeeder --force"
 
-      - name: Catat rilis
+      - name: Record release
         if: inputs.mode != 'frontend'
         env:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}

@@ -8,8 +8,8 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-#[Signature('account:reset-password {email : Email akun}')]
-#[Description('Mengatur ulang kata sandi akun yang lupa kata sandi')]
+#[Signature('account:reset-password {email : Account email}')]
+#[Description('Reset the password of an account whose owner forgot it')]
 class ResetPassword extends Command
 {
     public function handle(): int

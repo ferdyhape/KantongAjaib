@@ -9,7 +9,7 @@ import { PocketListSkeleton } from '@/components/Skeletons'
 import { EmptyState, ErrorState, FilterSheet, MonthStepper, PageTitle, SelectField } from '@/components/ui'
 
 
-/** Log perpindahan: seluruh mutasi antarkantong, kronologis, dengan filter kantong, jenis, dan bulan. Filter disimpan di URL. */
+/** Movement log: all movements between pockets, chronological, with pocket, type, and month filters. Filters are kept in the URL. */
 export default function LogPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()

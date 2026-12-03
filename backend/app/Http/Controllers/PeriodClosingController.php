@@ -41,7 +41,7 @@ class PeriodClosingController extends Controller
         return response()->json($rows);
     }
 
-    /** Cuplikan lama menyimpan kunci/nilai Indonesia; dinormalkan saat dibaca tanpa mengubah angka yang tersimpan. */
+    /** Old snapshots store Indonesian keys/values; normalized on read without changing the stored numbers. */
     private function modernize(?array $s): ?array
     {
         return SnapshotVocab::modernize($s);

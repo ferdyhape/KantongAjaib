@@ -3,8 +3,8 @@
 namespace App\Services\Ledger;
 
 /**
- * Satu-satunya pemetaan kosakata pocket_logs (event dan kunci flags). Baris lama (Indonesia) tidak boleh diubah
- * karena tabel append-only (D2=A); penulis memakai nilai Inggris, pembaca menormalkan lewat kelas ini.
+ * The single mapping of the pocket_logs vocabulary (event and flags keys). Old (Indonesian) rows must not be changed
+ * because the table is append-only (D2=A); writers use the English values, readers normalize through this class.
  */
 class PocketLogVocab
 {
@@ -58,7 +58,7 @@ class PocketLogVocab
         'tutup_bulan' => 'period_close',
     ];
 
-    /** legacy => baru, untuk nilai flags.suggestion */
+    /** legacy => new, for the flags.suggestion value */
     public const SUGGESTION_VALUES = ['diterima' => 'accepted', 'dipilih_sendiri' => 'self_selected'];
 
     public static function event(?string $event): ?string
@@ -66,7 +66,7 @@ class PocketLogVocab
         return $event === null ? null : (self::EVENTS[$event] ?? $event);
     }
 
-    /** Semua ejaan (baru + lama) satu event, untuk whereIn. @return array<int, string> */
+    /** All spellings (new + legacy) of one event, for whereIn. @return array<int, string> */
     public static function eventSpellings(string $event): array
     {
         $new = self::event($event);
@@ -80,7 +80,7 @@ class PocketLogVocab
         return array_values(array_unique(array_merge(...array_map(fn ($e) => self::eventSpellings($e), $events))));
     }
 
-    /** Normalkan kunci (dan nilai saran) flags; null tetap null. */
+    /** Normalizes the flags keys (and suggestion value); null stays null. */
     public static function flags(?array $flags): ?array
     {
         if ($flags === null) {
@@ -98,7 +98,7 @@ class PocketLogVocab
         return $out;
     }
 
-    /** Baca flags mentah (JSON string/array dari DB) dan kembalikan yang sudah dinormalkan. */
+    /** Reads raw flags (JSON string/array from the DB) and returns them normalized. */
     public static function decodeFlags(mixed $raw): array
     {
         $arr = is_string($raw) ? json_decode($raw, true) : $raw;

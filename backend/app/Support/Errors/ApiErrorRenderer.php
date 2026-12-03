@@ -12,13 +12,13 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * Bentuk galat API yang seragam: {message, code, params?} (+ errors untuk 422).
- * ApiException dan ValidationError sudah merender dirinya sendiri; kelas ini menangani sisanya
- * (framework, 404 rute, throttle, CSRF, galat tak terduga) tanpa membocorkan jejak, kelas, atau SQL.
+ * Uniform API error shape: {message, code, params?} (+ errors for 422).
+ * ApiException and ValidationError already render themselves; this class handles the rest
+ * (framework, route 404, throttle, CSRF, unexpected errors) without leaking traces, classes, or SQL.
  */
 class ApiErrorRenderer
 {
-    /** Kode galat sistem; bagian dari kontrak katalog (backend lang/*, frontend id.json dan en.json). */
+    /** System error codes; part of the catalog contract (backend lang/*, frontend id.json and en.json). */
     public const CODES = [
         'auth.unauthenticated', 'auth.forbidden', 'resource.not_found', 'route.not_found', 'route.method_not_allowed',
         'csrf.token_mismatch', 'validation.failed', 'rate.too_many_requests', 'http.client_error', 'server.error',
@@ -34,7 +34,7 @@ class ApiErrorRenderer
         if (! self::wants($request)) {
             return null;
         }
-        // Galat tak terduga: saat debug dinyalakan eksplisit, biarkan halaman debug bawaan Laravel.
+        // Unexpected error: when debug is explicitly on, let Laravel's own debug page through.
         if (config('app.debug') && ! $e instanceof HttpExceptionInterface && ! $e instanceof AuthenticationException && ! $e instanceof ValidationException) {
             return null;
         }
@@ -86,13 +86,13 @@ class ApiErrorRenderer
         );
     }
 
-    /** Rute tak dikenal tidak melewati middleware SetLocale, jadi bahasa ditentukan di sini. */
+    /** Unknown routes skip the SetLocale middleware, so the language is determined here. */
     private static function applyLocale(Request $request): void
     {
         try {
             app()->setLocale(SetLocale::resolve($request));
         } catch (Throwable) {
-            // basis data/sesi mungkin sedang bermasalah: pakai bahasa bawaan
+            // the database/session may be having problems: use the default language
         }
     }
 }

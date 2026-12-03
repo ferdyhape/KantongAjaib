@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * R1/T3: migrasi bisa naik, turun, dan naik lagi dengan skema yang sama.
- * Dasar untuk migrasi data R3 (nama dan nilai berbahasa Inggris).
+ * R1/T3: migrations can go up, down, and up again with the same schema.
+ * Foundation for the R3 data migrations (English names and values).
  */
 function schemaSnapshot(): array
 {

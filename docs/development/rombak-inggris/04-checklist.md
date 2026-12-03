@@ -15,7 +15,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R6 i18n infrastruktur (ID) | ✅ |
 | R7 Inggris + pemilih | ⬜ |
 | R8 Dokumen | ✅ |
-| R9 Portfolio & rilis | ⬜ |
+| R9 Portfolio & rilis | 🟨 persiapan HEAD selesai; riwayat git, backup, deploy, merge belum |
 | R10 Halaman sistem dan galat | ✅ |
 | R11 RBAC dan isolasi data | ✅ |
 | R12 Struktur berkas dan direktori | ✅ |
@@ -110,8 +110,9 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [ ] `catatan-diskusi.md` dan `work-log.md`: arsipkan (D5)
 
 ## R9 Portfolio & rilis
-- [ ] Butir berkas 07
-- [ ] CI (T16), LICENSE, README akar
+- [x] Persiapan HEAD berkas 07 selesai (#207); butir riwayat git tetap terbuka
+- [ ] Pembersihan riwayat git (D5): rencana tertulis di berkas 11, BELUM dijalankan
+- [x] CI (T16) diperbaiki (belum bisa dijalankan di sini), LICENSE MIT, README akar/backend/frontend Inggris
 - [ ] Cadangan produksi + latihan restore
 - [ ] Deploy `mode=full`, verifikasi alur utama
 - [ ] Merge `develop` → `main`
