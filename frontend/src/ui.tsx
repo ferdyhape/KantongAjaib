@@ -146,6 +146,14 @@ function readOptions(children: ReactNode): Opt[] {
   return out
 }
 
+/** Kunci gulir halaman di belakang lembar yang terbuka (dihitung, karena lembar bisa bertumpuk). */
+let scrollLocks = 0
+function useScrollLock() {
+  useEffect(() => {
+    if (scrollLocks++ === 0) document.body.style.overflow = 'hidden'
+    return () => { if (--scrollLocks === 0) document.body.style.overflow = '' }
+  }, [])
+}
 /** Keyboard layar: angkat lembar sebesar bagian layar yang tertutup, dan gulir kolom yang difokus ke tengah. */
 function useKeyboardInset(backRef: RefObject<HTMLDivElement | null>, centerFocus = true) {
   useEffect(() => {
@@ -201,6 +209,7 @@ function PickerSheet({ title, options, value, search, onPick, onClose }: { title
   }, [onClose])
 
   useKeyboardInset(backRef, false)
+  useScrollLock()
 
   const shown = q.trim() ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
   return createPortal(
@@ -301,6 +310,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   }, [onClose])
   const backRef = useRef<HTMLDivElement>(null)
   useKeyboardInset(backRef)
+  useScrollLock()
 
   return (
     <div className="sheet-back" ref={backRef} onClick={onClose}>

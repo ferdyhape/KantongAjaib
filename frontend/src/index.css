@@ -919,6 +919,7 @@ a {
   align-items: flex-end;
   justify-content: center;
   background: var(--scrim);
+  overscroll-behavior: contain;
   padding-bottom: var(--kb, 0px);
   animation: fade var(--dur-base);
 }
@@ -927,6 +928,7 @@ a {
   width: min(100%, var(--w-page));
   max-height: calc(100dvh - var(--kb, 0px));
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--sp-5) var(--sp-4) var(--sp-6);
   background: var(--surface);
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;

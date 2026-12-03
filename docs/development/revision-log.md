@@ -663,3 +663,10 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Perbaikan: `picker-back` mengikuti viewport visual (`--vv-top`, `--vv-h`) saat keyboard terbuka, sehingga tingginya fleksibel mengikuti layar. Pemilih tidak lagi memicu gulir-ke-tengah pada kolom cari.
 - Daftar, judul, dan kolom cari menempel ke bawah (`justify-content: flex-end`), dengan atau tanpa keyboard.
 - Verifikasi: tsc bersih, vitest 27 lulus, browser dengan keyboard tiruan; HP asli belum diuji.
+
+
+## #170 - Kunci gulir halaman saat lembar terbuka
+
+- Masalah (HP): menggulir saat modal terbuka malah menggulir halaman di belakangnya.
+- Perbaikan: `useScrollLock` (dihitung, aman untuk lembar bertumpuk) mengunci `body` di `Sheet` dan `PickerSheet`; `.sheet` dan `.sheet-back` memakai `overscroll-behavior: contain`.
+- Verifikasi: tsc bersih, vitest 27 lulus, browser: body `hidden` saat terbuka dan kembali saat ditutup. HP asli belum diuji.
