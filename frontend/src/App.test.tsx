@@ -316,3 +316,42 @@ it('halaman Semua riwayat berpaginasi', async () => {
   await user.click(screen.getByRole('button', { name: 'Berikutnya' }))
   expect(await screen.findByText('Jajan 2')).toBeInTheDocument()
 })
+const quickNeed = { id: 7, name: 'Kopi', type: 'fleksibel', token_value: '25000.00', archived: false, is_tekor: false, pay_method: 'token', uses_60d: 3, last_used_on: '2026-12-02', tokens_left: 9 }
+
+function stubQuick(shortfall: string, posts: string[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/me') return Promise.resolve(json({ id: 1, name: 'P', email: 'a@b.test' }))
+      if (url.startsWith('/api/needs')) return Promise.resolve(json([quickNeed]))
+      if (url === '/api/transactions/preview') return Promise.resolve(json({ shortfall }))
+      if (url === '/api/transactions' && init?.method === 'POST') {
+        posts.push(String(init.body))
+        return Promise.resolve(json({ id: 55 }, 201))
+      }
+      return Promise.resolve(json([]))
+    }),
+  )
+}
+
+it('+1 token menyimpan satu token dan menawarkan Batalkan', async () => {
+  const user = userEvent.setup()
+  const posts: string[] = []
+  stubQuick('0.00', posts)
+  renderApp('/kebutuhan')
+  expect(await screen.findByText('Sisa 9 token')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Catat 1 token Kopi' }))
+  expect(await screen.findByText('Transaksi tersimpan')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Batalkan' })).toBeInTheDocument()
+  expect(JSON.parse(posts[0])).toMatchObject({ type: 'token', need_id: 7, tokens: 1 })
+})
+
+it('+1 token tidak menyimpan bila saldo kurang', async () => {
+  const user = userEvent.setup()
+  const posts: string[] = []
+  stubQuick('25000.00', posts)
+  renderApp('/kebutuhan')
+  await user.click(await screen.findByRole('button', { name: 'Catat 1 token Kopi' }))
+  expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  expect(posts).toHaveLength(0)
+})

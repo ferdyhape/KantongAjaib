@@ -1677,14 +1677,17 @@ html:has(.skel-page), body:has(.skel-page) { overflow: hidden; }
   animation: spin 0.7s linear infinite;
 }
 .toast-act {
-  background: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--glass-on-accent, rgba(255, 255, 255, 0.16));
   color: inherit;
   font: inherit;
-  font-weight: var(--fw-bold);
-  text-decoration: underline;
+  font-weight: var(--fw-semibold);
   cursor: pointer;
-  padding: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3);
+  flex: none;
 }
+.toast-act:active { opacity: 0.7; }
 .float-add .round.ext {
   width: auto;
   padding: 0 var(--sp-4);
