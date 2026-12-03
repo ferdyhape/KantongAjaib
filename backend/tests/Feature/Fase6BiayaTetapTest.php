@@ -3,17 +3,6 @@
 use App\Models\User;
 use App\Services\BillFund;
 
-function tagihan(string $name, string $day, ?string $estimate, string $method = 'langsung'): int
-{
-    $cat = collect(test()->getJson('/api/categories')->json())->firstWhere('name', 'Makan')['id'];
-    $body = ['name' => $name, 'category_id' => $cat, 'token_value' => $estimate ?? '100000', 'type' => 'tetap', 'pay_method' => $method, 'due_day' => $day];
-    if ($method === 'langsung' && $estimate) {
-        $body['estimate'] = $estimate;
-    }
-
-    return test()->postJson('/api/needs', $body)->assertCreated()->json('id');
-}
-
 it('menempatkan tanggal jatuh tempo di dalam periode dan menggeser tanggal 31 ke akhir bulan', function () {
     $user = User::factory()->create();
     $user->settings()->create(['period_start_day' => 25]);

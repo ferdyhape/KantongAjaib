@@ -3,28 +3,6 @@
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-/** Siapkan akun: Dompet Utama terisi, satu kebutuhan Makan 20.000 dengan jatah $tokens token yang sudah disetujui. */
-function jatahSiap(User $user, string $utama = '1000000.00', int $tokens = 5): array
-{
-    [$u, $sisa] = fundUtama($user, $utama);
-    $makan = makeNeed('Makan harian', '20000');
-    if ($tokens > 0) {
-        $a = test()->postJson('/api/allotments', ['source' => 'nol'])->json('allotment');
-        test()->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $makan, 'tokens' => $tokens])->assertOk();
-        test()->postJson("/api/allotments/{$a['id']}/approve")->assertOk();
-    }
-
-    return [$u, $sisa, $makan, needPocket($makan)];
-}
-
-function addBalance(User $user, int $pocketId, string $amount): void
-{
-    DB::table('pocket_logs')->insert([
-        'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $pocketId, 'reason' => 'uji',
-        'amount' => $amount, 'period' => '2026-12', 'occurred_at' => now(), 'created_at' => now(),
-    ]);
-}
-
 it('mencatat pemakaian token dengan kembalian ke Kantong Sisa', function () {
     $user = User::factory()->create();
     $this->actingAs($user);

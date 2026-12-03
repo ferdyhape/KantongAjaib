@@ -723,3 +723,10 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Dikerjakan di docs/rencana-inggris-i18n. Fase kode menunggu persetujuan glosarium dan D1-D9.
 - Revisi: pemindaian ulang penuh per berkas (11 audit, 250 berkas terlacak, hasil di rombak-inggris/audit/), bukan berbasis pola. Roadmap diperbarui menjadi R0-R9 dengan fase jaring pengaman uji (R1) sebelum kode berubah; strategi uji di 09-strategi-pengujian.md. Baseline: backend 65 uji, frontend 27 uji lulus. Keputusan baru D10-D15 ditambahkan.
 - Jawaban pemilik: D1 Shortfall/Leftover/Bucket; D2 A (log lama tidak diubah, dibaca lewat pemetaan); D3 ikut browser, cadangan Inggris; D4 redirect sampai R9; D5 filter-repo, arsip catatan-diskusi dan work-log; D6 tetap rupiah; D7 nama tetap + subjudul Inggris; D8 commit/branch Inggris mulai R1; D9 semua dokumen aktif; D10 format angka per bahasa; D11 EN K/M/B; D13 beri system_key; D14/D15 CI MySQL, Playwright test, react-i18next. D12 (parseNominal per bahasa) memakai rekomendasi, belum ditanyakan.
+
+## #178 - R1 jaring pengaman uji: langkah awal
+
+- Mulai fase R1 rombak (rombak-inggris/03-roadmap.md) di branch test/safety-net-baseline dari develop. Hanya uji dan helper uji yang berubah, tidak ada kode aplikasi.
+- Helper uji global dipindah dari berkas Fase*/Akun* ke backend/tests/Helpers.php (dimuat dari Pest.php), supaya uji tidak bergantung urutan muat berkas.
+- Ditambah backend/tests/Feature/Safety/LedgerInvariantTest.php: invarian ledger (total saldo = masuk luar - keluar luar, saldo API = hitungan log, tidak ada log tanpa asal/tujuan atau jumlah <= 0) dan keberadaan trigger append-only. Baseline backend: 67 lulus.
+- Sisa R1: golden snapshot API, uji migrasi, trigger MySQL, potret periode, kontrak enum, celah cakupan, tests/Unit, frontend.

@@ -8,24 +8,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 
-function daftar(array $over = []): array
-{
-    return $over + ['name' => 'Rina', 'email' => 'rina@example.test', 'password' => 'rahasia123', 'password_confirmation' => 'rahasia123'];
-}
-
-function kodeTerkirim(): string
-{
-    Mail::assertSent(KodeVerifikasi::class);
-    $kode = null;
-    Mail::assertSent(KodeVerifikasi::class, function (KodeVerifikasi $m) use (&$kode) {
-        $kode = $m->kode;
-
-        return true;
-    });
-
-    return $kode;
-}
-
 it('mendaftar, memverifikasi email dengan kode, lalu masuk dan menyiapkan data awal akun', function () {
     Mail::fake();
     $this->withHeader('Referer', 'http://localhost')->postJson('/api/register', daftar())
