@@ -2179,3 +2179,12 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 .lang-switch { display: inline-flex; gap: var(--sp-1); margin-left: auto; padding: var(--sp-1); border-radius: var(--r-pill); background: var(--glass-on-accent); }
 .lang-switch button { min-width: var(--touch-min); min-height: var(--touch-min); padding: 0 var(--sp-3); border: 0; border-radius: var(--r-pill); background: transparent; color: var(--on-accent); font: var(--fw-semibold) var(--fs-s) var(--font); cursor: pointer; }
 .lang-switch button[aria-pressed='true'] { background: var(--on-accent); color: var(--accent-text); }
+
+/* Halaman sistem (404, 403, 500, offline) dan banner offline. */
+.system-page { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-3); padding: var(--sp-7) var(--sp-5); }
+.system-page h1 { margin: 0; font-size: var(--type-page); font-weight: var(--fw-bold); color: var(--ink); }
+.system-code { margin: 0; font-size: var(--type-balance); font-weight: var(--fw-extrabold); color: var(--accent-text); letter-spacing: 0.04em; }
+.system-text { margin: 0; max-width: 32ch; font-size: var(--type-row); color: var(--ink-2); }
+.system-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); margin-top: var(--sp-3); }
+.system-actions .btn { text-decoration: none; }
+.offline-banner { position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-toast); padding: var(--sp-2) var(--sp-4); background: var(--warn); color: #fff; text-align: center; font-size: var(--type-note); font-weight: var(--fw-semibold); }

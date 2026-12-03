@@ -845,3 +845,11 @@ Backend: migrasi `user_settings.locale` (string(5), default `id`; akun lama teta
 ## #200 · R10 mulai: halaman sistem dan penanganan error
 
 Keputusan: JSON error seragam di API (404/401/403/419/422/429/500, tanpa trace), cek APP_DEBUG; frontend: halaman 404/403/500/offline, ErrorBoundary, interceptor api.ts; semua teks lewat i18n (id+en). Catatan terbuka dari R7: lang/id/validation.php belum ada (pesan validasi bawaan Laravel jatuh ke Inggris untuk id) - ikut dikerjakan di sini.
+
+## #201 · R10 selesai: halaman sistem dan penanganan galat
+
+Backend: `App\Support\Errors\ApiErrorRenderer` dipasang di `withExceptions`; semua galat `api/*` atau expectsJson menjadi JSON `{message, code}` (+`errors` untuk 422, `params`/`retry_after` untuk 429). Kode baru: `auth.unauthenticated`, `auth.forbidden`, `resource.not_found`, `route.not_found`, `route.method_not_allowed`, `csrf.token_mismatch`, `validation.failed`, `rate.too_many_requests`, `http.client_error`, `server.error`; ada di `lang/{id,en}/errors.php` dan katalog frontend (kontrak tiga tempat diperluas di `StoredTextKeysTest`; kode auth OTP yang sebelumnya hilang di frontend ikut ditambahkan). 5xx selalu memakai teks katalog tanpa trace/SQL; halaman debug Laravel hanya bila `app.debug` true. Tamu ke endpoint terlindung kini 401 JSON (sebelumnya 500 karena tak ada route `login`). `lang/{id,en}/validation.php` dibuat. `.env.example` `APP_DEBUG` diubah ke `false`. Tes: `ApiErrorsTest` (401/403/404/405/419/422/429/500/503, tanpa kebocoran dengan debug=false).
+
+Frontend: `features/system/` (NotFound, Forbidden, ServerError, Offline, ErrorBoundary, SystemListener, event bus). `*` untuk pengguna masuk kini 404 (tidak lagi ke `/`); tamu tetap ke halaman masuk. ErrorBoundary di `main.tsx` dan per rute di `Shell`. Interseptor `api.ts` menangani 401, 419 (sekali ulang), 403, 5xx, dan jaringan gagal (status 0, banner offline). Tes `system.test.tsx`; tes `routes.test.tsx` diperbarui.
+
+Belum/ditunda: 403 API hanya toast; penyeragaman "data tidak ditemukan" per halaman; halaman galat web non-API memakai bawaan Laravel. Risiko: bawaan `APP_DEBUG` di `.env.example` berubah; toast 403/5xx bisa ganda dengan pesan inline.

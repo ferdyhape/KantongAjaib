@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Services\Accounts\AccountDefaults;
 use App\Services\Notifications\NotificationText;
+use App\Support\Errors\ApiErrorRenderer;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -23,23 +24,26 @@ function backendErrorCodes(): array
 
 it('setiap kode galat di kode backend terdaftar di katalog Inggris dan sebaliknya', function () {
     $catalog = array_keys(Arr::dot(require base_path('lang/en/errors.php')));
-    $used = backendErrorCodes();
+    $used = array_values(array_unique([...backendErrorCodes(), ...ApiErrorRenderer::CODES]));
 
     expect($used)->not->toBeEmpty()
         ->and(array_values(array_diff($used, $catalog)))->toBe([], 'kode dipakai tapi tidak ada di katalog')
         ->and(array_values(array_diff($catalog, $used)))->toBe([], 'kode di katalog tidak dipakai');
 });
 
-it('setiap kode galat punya teks Indonesia sementara di frontend (errorMessages.ts)', function () {
-    $file = base_path('../frontend/src/api/errorMessages.ts');
-    if (! file_exists($file)) {
-        $this->markTestSkipped('frontend tidak tersedia');
-    }
-    preg_match_all("/^\s*'([a-z_]+\.[a-z_]+)':/m", file_get_contents($file), $m);
+it('setiap kode galat ada di tiga tempat: lang/id, katalog frontend id.json, dan en.json', function () {
     $catalog = array_keys(Arr::dot(require base_path('lang/en/errors.php')));
+    $idCatalog = array_keys(Arr::dot(require base_path('lang/id/errors.php')));
+    expect($idCatalog)->toEqualCanonicalizing($catalog);
 
-    expect(array_values(array_diff($catalog, $m[1])))->toBe([], 'kode belum ada di peta frontend')
-        ->and(array_values(array_diff($m[1], $catalog)))->toBe([], 'peta frontend punya kode yatim');
+    foreach (['id', 'en'] as $locale) {
+        $file = base_path("../frontend/src/i18n/locales/{$locale}.json");
+        if (! file_exists($file)) {
+            $this->markTestSkipped('frontend tidak tersedia');
+        }
+        $front = Arr::dot(json_decode(file_get_contents($file), true)['errors']);
+        expect(array_values(array_diff($catalog, array_keys($front))))->toBe([], "kode belum ada di frontend {$locale}.json");
+    }
 });
 
 it('galat validasi memuat message Inggris, code, params, dan errors', function () {

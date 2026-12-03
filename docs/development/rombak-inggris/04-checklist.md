@@ -16,7 +16,7 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | R7 Inggris + pemilih | ⬜ |
 | R8 Dokumen | ⬜ |
 | R9 Portfolio & rilis | ⬜ |
-| R10 Halaman sistem dan galat | ⬜ |
+| R10 Halaman sistem dan galat | ✅ |
 | R11 RBAC dan isolasi data | ⬜ |
 | R12 Struktur berkas dan direktori | ✅ |
 
@@ -117,12 +117,12 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [ ] Merge `develop` → `main`
 
 ## R10 Halaman sistem dan galat (berkas 10)
-- [ ] Respons galat API seragam (401/403/404/419/422/429/500) + kode stabil; 500 tanpa jejak
-- [ ] `APP_DEBUG=false` di produksi diverifikasi
-- [ ] Halaman 404, 403, 500, offline; route tak dikenal tidak lagi diam-diam ke `/`
-- [ ] `ErrorBoundary` tingkat atas dan per rute
-- [ ] Interseptor `api.ts` (401 ke login, 419 muat ulang token)
-- [ ] Teks lewat i18n; tes tiap kode galat
+- [x] Respons galat API seragam (401/403/404/405/419/422/429/500) + kode stabil; 500 tanpa jejak. `lang/id/validation.php` ikut dibuat
+- [x] `APP_DEBUG=false` bawaan `.env.example` diverifikasi tes (nilai produksi sebenarnya tetap dicek saat deploy)
+- [x] Halaman 404, 403 (`/forbidden`), 500, offline; route tak dikenal (sudah masuk) menampilkan 404. Tamu tetap ke halaman masuk. 403 dari API berupa toast, belum pengalihan ke halaman 403
+- [x] `ErrorBoundary` tingkat atas (`main.tsx`) dan per rute (`Shell`)
+- [x] Interseptor `api.ts`: 401 mengosongkan sesi (URL dipertahankan, kembali setelah masuk), 419 ambil CSRF lalu ulang sekali, 403/5xx toast, jaringan gagal menjadi status offline
+- [x] Teks lewat i18n; tes tiap kode galat (backend `ApiErrorsTest`, frontend `system.test.tsx`)
 
 ## R11 RBAC dan isolasi data (berkas 10)
 - [ ] Keputusan peran/izin dari pemilik dicatat (08 + revision-log)
