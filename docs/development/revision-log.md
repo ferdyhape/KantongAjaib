@@ -161,14 +161,9 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ## #130 · Fase 9 Notifikasi: lingkup dan nilai bawaan
 
 - **Keputusan pemilik:** sekaligus di dalam app dan email SMTP (termasuk ringkasan harian); semua jenis termasuk yang usulan, nilai bawaan dari saya.
-- Grup dan jenis (
-otification_groups, 
-otification_types) adalah data di DB (di-seed), bukan kode. Preferensi dua tingkat (grup lalu jenis) di 
-otification_prefs: mati / app / app+email, plus jam kirim dan penanda penting per jenis.
-- Daftar notifikasi (
-otifications) punya status baca, tautan, dan kunci dedup per jenis per periode (atau per aturan frekuensi sendiri). Hanya informasi, tidak mengubah data.
-- Pemicu dihitung server lewat perintah terjadwal tiap jam (
-otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikumpulkan jadi ringkasan harian. Tanpa 	imezone email tidak dikirim. Email tanpa total saldo.
+- Grup dan jenis (notification_groups, notification_types) adalah data di DB (di-seed), bukan kode. Preferensi dua tingkat (grup lalu jenis) di notification_prefs: mati / app / app+email, plus jam kirim dan penanda penting per jenis.
+- Daftar notifikasi (notifications) punya status baca, tautan, dan kunci dedup per jenis per periode (atau per aturan frekuensi sendiri). Hanya informasi, tidak mengubah data.
+- Pemicu dihitung server lewat perintah terjadwal tiap jam (notifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikumpulkan jadi ringkasan harian. Tanpa timezone email tidak dikirim. Email tanpa total saldo.
 - Nilai bawaan: tinggal sedikit 20%, Tekor menipis 30%, Dompet Utama rendah 10% dari gaji perkiraan (nonaktif jika kosong), jatuh tempo H-3 dan H-0 lalu H+1, pinjaman tiap 7 hari. Penting: pinjaman, Tekor habis, jatuh tempo, Tutup Bulan.
 
 ## #129 · Audit design token + dokumentasi keputusan desain
@@ -179,8 +174,8 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 ## #128 · Pengingat frekuensi token di butir Jatah (opsional) + perapian toggle
 
 - **Keputusan:** frekuensi ditempel pada butir jatah saat tokenisasi (bukan pada Kebutuhan), karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" lewat sakelar "Jadikan pengingat frekuensi"; isian Berapa kali / Setiap / Satuan dipakai bersama.
-- Kolom opsional req_times/freq_every/freq_unit di llotment_items; ikut tersalin ke jatah salinan/templat. Murni informasi, tidak memengaruhi perhitungan.
-- GET /api/needs?today= menurunkan req_* dan req_used dari butir jatah periode berjalan; req_used = token transaksi non-batal dalam jendela bergulir (hari=1, minggu=7, bulan=30 hari).
+- Kolom opsional freq_times/freq_every/freq_unit di allotment_items; ikut tersalin ke jatah salinan/templat. Murni informasi, tidak memengaruhi perhitungan.
+- GET /api/needs?today= menurunkan freq_* dan freq_used dari butir jatah periode berjalan; freq_used = token transaksi non-batal dalam jendela bergulir (hari=1, minggu=7, bulan=30 hari).
 - Chip "Sisa n / Habis" di Kantong Token, baris Frekuensi (hanya baca) di detail Kebutuhan, dan pengingat di Catat.
 - Rincian detail: nilai berlapis (frekuensi, tagihan) ditumpuk rata kanan.
 - Toggle: knob dipusatkan vertikal dan geser penuh sampai tepi kanan.
@@ -296,7 +291,7 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 
 - **Jenis:** Revisi (permintaan pemilik)
 - **Pernyataan/revisi:** Tidak boleh pernah tampil NaN; setiap isian nominal uang harus otomatis diberi titik ribuan ala Indonesia (10.000); semua halaman wajib memakai design token secara konsisten.
-- **Keputusan (#108):** (1) Satu pemformat rupiah bersama money.ts (nilai tidak valid tampil Rp 0). (2) Semua TextField berawalan Rp menampilkan titik ribuan sambil menyimpan angka murni. (3) Palet kategori dan warna kantong dipusatkan di token --cat-1..6 dan 	heme.ts, urutan sama di semua halaman. (4) Sisa warna, bayangan, dan ukuran huruf mentah di index.css dipindah ke token. (5) Perbaikan bug: API tagihan mengirim und sebagai string sedangkan SPA membaca und.total (penyebab NaN di layar Tagihan).
+- **Keputusan (#108):** (1) Satu pemformat rupiah bersama money.ts (nilai tidak valid tampil Rp 0). (2) Semua TextField berawalan Rp menampilkan titik ribuan sambil menyimpan angka murni. (3) Palet kategori dan warna kantong dipusatkan di token --cat-1..6 dan 	heme.ts, urutan sama di semua halaman. (4) Sisa warna, bayangan, dan ukuran huruf mentah di index.css dipindah ke token. (5) Perbaikan bug: API tagihan mengirim fund sebagai string sedangkan SPA membaca fund.total (penyebab NaN di layar Tagihan).
 - **Dokumen yang diperbarui:** revision-log.
 - **Dampak kode:** money.ts, 	heme.ts, ui.tsx, 	okens.css, index.css, halaman Beranda, Jatah, Kebutuhan, Tabungan, Tagihan, Riwayat, Catat.
 
@@ -617,7 +612,7 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 
 ## #164 — Audit design token
 
-- Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati uth-card dihapus. Aturan ditambah ke  4-design-system.md.
+- Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati auth-card dihapus. Aturan ditambah ke 04-design-system.md.
 - Perbaikan: tombol di .row-acts (mis. Bayar di Tagihan) tertutup lapisan ketuk-seluruh-baris (#142) sehingga membuka detail kebutuhan. .row-acts kini position: relative; z-index: 1.
 - Perbaikan lanjutan: baris yang tautan judulnya adalah `.row-main` sendiri (Tagihan) kini juga menjadi acuan posisi lapisan ketuk-baris (`.row:has(> a.row-link)`); sebelumnya lapisan melebar ke seluruh kartu. Diperiksa otomatis di 14 rute: 0 elemen tertutup.
 
@@ -742,10 +737,21 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Tambah AuthPages.test.tsx (7), routes.test.tsx (kontrak rute T6; query aksi ?kembalikan/?bayar dipakai lalu dibersihkan halaman), TagihanPage.test.tsx (4). Frontend: 69 lulus, tsc bersih.
 - Belum: T7 (tautan lama), CatatSheet/Jatah/Tabungan/Settings, token_sedikit+tekor backend, CI MySQL, tag baseline.
 
-## 180 — R1: tes T6/T7/T10, job CI, dan perbaikan bug CSV cadangan di MySQL
+## #180 · R1: tes T6/T7/T10, job CI, dan perbaikan bug CSV cadangan di MySQL
 
 - Tes baru: tipe notifikasi (token_sedikit, kantong_tekor_*), semua tautan notifikasi, URL reset sandi, `?catat`, shortcut PWA, CatatSheet, Pengaturan, Tabungan/Jatah.
 - Job CI `.github/workflows/tests.yml` (sqlite, mysql 8.0, frontend); belum terverifikasi di GitHub (belum push).
 - **Perubahan non-tes (bug nyata):** di MySQL `Schema::getTableListing()`/`getTables()` mengembalikan tabel semua database di server, sehingga `BackupController::csv` bisa 500. Kini diberi nama database sebagai skema (`BackupController` dan `MigrationTest`).
 - Hasil: backend 100 tes hijau di SQLite dan MySQL lokal; frontend 79 tes hijau, `tsc` bersih.
 - DB dev lokal dicek read-only: event semua sesuai kontrak enum; `saldo_awal` ada di 6 baris (relevan D2). DB produksi belum dicek (tanpa akses).
+## #181 · R2: pembersihan pra-rombak
+
+Keputusan dan perubahan (semua lokal, belum menyentuh produksi):
+
+- **Prioritas mode notifikasi** (`NotificationEngine::config`): pengaturan jenis pengguna > pengaturan grup pengguna > bawaan jenis > bawaan grup. Sebelumnya bawaan jenis mengalahkan pengaturan grup pengguna, sehingga mematikan satu grup tidak berefek pada jenis yang punya bawaan sendiri.
+- **Email notifikasi** menaut ke `frontend_url` (sebelumnya `app.url`, host API).
+- **Cadangan CSV**: tabel `email_verifications` (hash OTP) masuk `SKIP`. Ekspor memuat data semua pengguna; itu disengaja karena cadangan hanya untuk akun `can_backup` (pemilik), jadi tidak diubah.
+- **Detail transaksi** menampilkan label Indonesia untuk jenis (bukan nilai mentah `masuk`/`keluar`/`token`).
+- **`system_key` untuk 7 kategori bawaan**: `food, transport, rent, bills, shopping, entertainment, health` (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan). `locked` kini dihitung dari kunci yang dilindungi saja (`gaji, saldo_awal, nabung, other`), jadi ketujuh kategori itu tetap bisa diubah dan diarsipkan. Migrasi backfill `2026_12_04_090000` mencocokkan per pengguna berdasarkan nama + `kind=keluar` + `system_key` kosong, mengambil id terkecil, idempoten, dan `down()` mengosongkannya. Kategori yang sudah diganti nama pengguna tidak ikut terisi (tidak bisa dikenali dengan aman). Fixture golden diperbarui (hanya 7 nilai `system_key`).
+- **Revision-log**: teks rusak (escape backslash tertelan) dipulihkan: `notification_*`, `freq_*`, `allotment_items`, `fund`, `timezone`, `theme.ts`, `auth-card`, `04-design-system.md`. Catatan urutan: entri tidak berurutan (terbaru di bawah, bukan di atas), #122/#123 tidak pernah ada, #163 mendahului #162; dibiarkan apa adanya karena riwayat append-only.
+- Hasil: backend 105 tes hijau, frontend 79 tes hijau, `tsc` bersih.

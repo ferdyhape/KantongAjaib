@@ -52,7 +52,7 @@ class NotificationMailer
 
     private static function url(Notification $n): string
     {
-        return rtrim((string) config('app.url'), '/').($n->link ?? '/');
+        return rtrim((string) config('app.frontend_url'), '/').($n->link ?? '/');
     }
 
     private static function mail(string $to, string $subject, string $text): void
