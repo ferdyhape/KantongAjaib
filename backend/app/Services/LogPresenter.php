@@ -20,6 +20,9 @@ class LogPresenter
     private static function detail(PocketLog $log, array $names): ?string
     {
         $detail = $log->reason_detail;
+        if ($detail !== null && mb_strtolower(trim($detail)) === mb_strtolower(trim((string) $log->reason))) {
+            return null;
+        }
         if ($detail === null || $log->event !== 'jatah') {
             return $detail;
         }

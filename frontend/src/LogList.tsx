@@ -37,6 +37,7 @@ export function PocketLogSection({ pocketId, kind, limit = 3, title = 'Mutasi te
       <div className="sec-head">
         <h2 id={`h-log-${kind ?? pocketId}`}>{title}</h2>
         {pocketId !== undefined && <Link to={`/log?pocket_id=${pocketId}`}>Lihat semua</Link>}
+        {byKind && <Link to={`/log?kind=${kind}`}>Lihat semua</Link>}
       </div>
       {(!byKind && pocketId === undefined) || logs.isPending ? (
         <KantongListSkeleton />

@@ -700,3 +700,10 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 
 - Keputusan pemilik: pendaftar wajib memverifikasi email dengan kode 6 digit. SMTP sudah ada, tinggal diisi di .env server. Akun lama ditandai terverifikasi otomatis. Setelah daftar pengguna belum login: masuk ke layar kode dan baru masuk aplikasi setelah kode benar.
 - Keputusan saya (bisa diubah): kode berlaku 10 menit, maksimal 5 kali salah, kirim ulang dengan jeda 60 detik. Login akun belum terverifikasi mengirim kode baru dan diarahkan ke layar kode. Mendaftar dengan email milik akun yang belum terverifikasi menimpa akun kosong itu (agar pemilik email asli tidak terkunci). Atur ulang kata sandi yang berhasil juga menandai email terverifikasi.
+## #175 - Perbaikan masalah kecil yang tercatat
+
+- Log: keterangan yang sama dengan alasan (mis. Other/Other) tidak ditampilkan dua kali.
+- Log tekor: tombol Lihat semua membuka /log?kind=tekor; Log mendukung filter kind.
+- Notifikasi lama (pinjaman, jatuh tempo, gaji) diperbarui lewat migrasi ke tautan yang membuka dialog tujuan.
+- CSS .error.with-icon yang tak terpakai dihapus.
+- Belum: Catat lagi di baris Riwayat (perlu keputusan desain).

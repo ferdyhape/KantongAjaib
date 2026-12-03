@@ -1569,8 +1569,9 @@ button.trx {
 }
 
 .btn.small {
-  min-height: var(--size-l);
-  padding: 0 var(--sp-4);
+  min-height: var(--size-m);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-s);
 }
 
 .reduce-box {
@@ -1960,8 +1961,6 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 .fld-clear { flex: none; display: grid; place-items: center; width: var(--touch-min); height: var(--touch-min); margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
 .fld-clear svg { width: var(--icon-glyph); height: var(--icon-glyph); }
 .fld input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-.error.with-icon { display: flex; align-items: flex-start; gap: var(--sp-1); }
-.error.with-icon svg { flex: none; width: var(--icon-glyph); height: var(--icon-glyph); margin-top: var(--nudge); }
 .fld:has(input:disabled, select:disabled, .fld-pick:disabled) { opacity: .55; cursor: not-allowed; }
 .fld:has(input:read-only:not([type='date'])) { background: transparent; border-color: var(--line); }
 .picker-back { z-index: var(--z-picker); padding-bottom: var(--kb, 0px); }
