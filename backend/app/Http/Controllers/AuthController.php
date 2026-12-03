@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Services\AccountDefaults;
-use App\Services\EmailVerification;
+use App\Services\Accounts\AccountDefaults;
+use App\Services\Accounts\EmailVerification;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

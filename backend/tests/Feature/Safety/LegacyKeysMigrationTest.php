@@ -1,8 +1,8 @@
 <?php
 
 use App\Models\User;
-use App\Services\NotificationEngine;
-use App\Services\SnapshotVocab;
+use App\Services\Notifications\NotificationEngine;
+use App\Services\Periods\SnapshotVocab;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 

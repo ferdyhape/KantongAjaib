@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\BillFund;
-use App\Services\PeriodService;
+use App\Services\Bills\BillFund;
+use App\Services\Periods\PeriodService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

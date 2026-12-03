@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use App\Services\PocketBalance;
+use App\Services\Ledger\PocketBalance;
 use Illuminate\Support\Facades\DB;
 
 /**

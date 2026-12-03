@@ -2,11 +2,11 @@
 
 use App\Models\Pocket;
 use App\Models\User;
-use App\Services\AccountDefaults;
-use App\Services\Ledger;
-use App\Services\PeriodService;
-use App\Services\PocketBalance;
-use App\Services\ShortfallPlanner;
+use App\Services\Accounts\AccountDefaults;
+use App\Services\Bills\ShortfallPlanner;
+use App\Services\Ledger\Ledger;
+use App\Services\Ledger\PocketBalance;
+use App\Services\Periods\PeriodService;
 use Illuminate\Support\Carbon;
 
 afterEach(fn () => Carbon::setTestNow());

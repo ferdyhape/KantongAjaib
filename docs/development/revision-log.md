@@ -809,3 +809,7 @@ Atas permintaan pemilik, tiga fase ditambahkan ke roadmap dan checklist, dirinci
 ## #191 · R12: struktur direktori (mulai)
 
 Dijalankan setelah R5 dan sebelum R6 sesuai berkas 10. Frontend: `src` berbasis fitur, alias `@/`, tes berdampingan, `git mv` tanpa ubah isi (pemecahan berkas besar hanya bila aman). Backend: `app/Services` dikelompokkan per domain (namespace ikut), tes `Feature` dikelompokkan per domain, artefak dibersihkan. `Http/Resources`, enum PHP, `Actions` dan pemangkasan controller besar DITUNDA: berisiko mengubah perilaku tanpa manfaat bagi fase i18n; dicatat sebagai opsional di checklist. Gerbang tiap fase mulai sekarang: pint --test, pest, oxlint, tsc, vitest, build.
+
+## #192 · R12 selesai: struktur direktori
+
+Frontend src dipindah ke app/, api/, features/<fitur>/, components/, lib/, styles/, test/ dengan alias `@/` (git mv, isi tidak berubah selain import). Backend: Services dikelompokkan per domain (Ledger, Notifications, Periods, Accounts, Bills) beserta namespace; tests/Feature per domain. EnumContractTest disesuaikan ke path baru. File Vite/npm backend dan README boilerplate dibiarkan (masih dipakai welcome view). Gate: pint, 110 pest, 120 vitest, tsc, build hijau.
