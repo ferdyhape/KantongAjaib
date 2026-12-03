@@ -1,0 +1,77 @@
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { fetchBills, fetchNeeds, fetchTransactionsPage } from './api'
+import Icon from './Icon'
+import { rp } from './money'
+import { TxnList } from './Riwayat'
+import { EmptyState, TextField } from './ui'
+
+const has = (text: string, q: string) => text.toLowerCase().includes(q.toLowerCase())
+
+export default function SearchPage() {
+  const [text, setText] = useState('')
+  const [q, setQ] = useState('')
+  useEffect(() => {
+    const t = setTimeout(() => setQ(text.trim()), 300)
+    return () => clearTimeout(t)
+  }, [text])
+
+  const needsQ = useQuery({ queryKey: ['needs'], queryFn: fetchNeeds })
+  const billsQ = useQuery({ queryKey: ['bills'], queryFn: fetchBills })
+  const txnQ = useQuery({
+    queryKey: ['transactions', 'page', 1, { q }],
+    queryFn: () => fetchTransactionsPage(1, { q }),
+    enabled: q !== '',
+  })
+
+  const needs = q ? (needsQ.data ?? []).filter((n) => !n.archived && has(n.name, q)) : []
+  const bills = q ? (billsQ.data?.bills ?? []).filter((b) => has(b.name, q)) : []
+  const txns = q && Array.isArray(txnQ.data?.data) ? txnQ.data.data : []
+  const empty = q !== '' && !txnQ.isPending && needs.length + bills.length + txns.length === 0
+
+  return (
+    <>
+      <h1 className="sr-only">Cari</h1>
+      <TextField label="Cari transaksi, kebutuhan, tagihan" type="search" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
+      {empty && <EmptyState icon="clock" title="Tidak ada yang cocok" hint="Coba kata lain, mis. nama kebutuhan atau isi catatan." />}
+      {needs.length > 0 && (
+        <section aria-labelledby="h-cari-kebutuhan" className="hari">
+          <div className="sec-head"><h2 id="h-cari-kebutuhan">Kebutuhan</h2></div>
+          <div className="rows">
+            {needs.map((n) => (
+              <Link key={n.id} to={`/kebutuhan/${n.id}`} className="link-row">
+                <span className="tile-ic sm"><Icon name="coin" /></span>
+                <span className="row-main"><strong>{n.name}</strong><small>{rp(Number(n.token_value))}/token</small></span>
+                <Icon name="chev" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {bills.length > 0 && (
+        <section aria-labelledby="h-cari-tagihan" className="hari">
+          <div className="sec-head"><h2 id="h-cari-tagihan">Tagihan bulan ini</h2></div>
+          <div className="rows">
+            {bills.map((b) => (
+              <Link key={b.need_id} to={b.paid ? '/tagihan' : `/tagihan?bayar=${b.need_id}`} className="link-row">
+                <span className="tile-ic sm"><Icon name="calendar" /></span>
+                <span className="row-main"><strong>{b.name}</strong><small>{b.paid ? 'Sudah dibayar' : 'Belum dibayar, ketuk untuk bayar'}</small></span>
+                <Icon name="chev" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {txns.length > 0 && (
+        <section aria-labelledby="h-cari-riwayat" className="hari">
+          <div className="sec-head">
+            <h2 id="h-cari-riwayat">Transaksi</h2>
+            <Link to={`/riwayat?q=${encodeURIComponent(q)}`}>Lihat semua</Link>
+          </div>
+          <TxnList key={q} items={txns} />
+        </section>
+      )}
+    </>
+  )
+}

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { createTransaction, previewTransaction, reverseTransaction, type NewTxn, type Need, type Txn } from './api'
 import { useReminderGate } from './ReminderGate'
 import { useToast } from './Toast'
@@ -41,6 +41,8 @@ export function useQuickToken(openCatat: (preset?: CatatPreset) => void): { run:
   const qc = useQueryClient()
   const toast = useToast()
   const [busyId, setBusyId] = useState<number | null>(null)
+  const lastNeed = useRef<Need | null>(null)
+  const runRef = useRef<(n: Need) => void>(() => {})
   const refresh = () => TXN_KEYS.forEach((key) => qc.invalidateQueries({ queryKey: [key] }))
 
   const save = useReminderGate(
@@ -49,6 +51,7 @@ export function useQuickToken(openCatat: (preset?: CatatPreset) => void): { run:
       refresh()
       toast({
         text: 'Transaksi tersimpan',
+        extra: lastNeed.current ? { label: '+1 lagi', run: () => runRef.current(lastNeed.current as Need) } : undefined,
         action: { label: 'Batalkan', run: () => reverseTransaction(tx.id).then(() => { refresh(); toast({ text: 'Transaksi dibatalkan' }) }, () => toast({ text: 'Gagal membatalkan' })) },
       })
     },
@@ -73,11 +76,15 @@ export function useQuickToken(openCatat: (preset?: CatatPreset) => void): { run:
     onError: (err) => toast({ text: err.message || 'Gagal mencatat' }),
   })
 
+  const run = (need: Need) => {
+    lastNeed.current = need
+    setBusyId(need.id)
+    check.mutate(need)
+  }
+  runRef.current = run
+
   return {
-    run: (need) => {
-      setBusyId(need.id)
-      check.mutate(need)
-    },
+    run,
     busyId: check.isPending || save.isPending ? busyId : null,
     gate: save.gate,
   }

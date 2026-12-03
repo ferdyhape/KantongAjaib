@@ -62,10 +62,10 @@ export default function Beranda() {
         </div>
       )}
       <section className="balance" aria-label="Sisa seluruh kantong">
-        <div>
+        <button type="button" className="jump" aria-label="Sisa seluruh kantong, lihat rincian kantong" onClick={() => document.getElementById('h-kantong')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
           <p className="lbl">Sisa seluruh kantong</p>
           {isPending ? <span className="skeleton skel-amt" aria-label="Memuat saldo" /> : <p className="amt">{pocketsQ.isError ? '—' : rp(total)}</p>}
-        </div>
+        </button>
         <div className="acts">
           <button type="button" className="act" onClick={() => openCatat()}><i><Icon name="pencil" /></i>Catat</button>
           <Link to="/tabungan" className="act"><i><Icon name="swap" /></i>Pindah</Link>

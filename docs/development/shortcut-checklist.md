@@ -76,9 +76,9 @@ Tujuan awal aplikasi: mencatat pengeluaran berbasis token harus semudah mungkin.
 | ID | Pintasan | Dari | Setelah | Terisi | Tetap dari pemilik | Penjaga | Prioritas | Status |
 |---|---|---|---|---|---|---|---|---|
 | S08 | **Token cepat +1** | Baris kebutuhan berbasis token di Beranda dan halaman Kebutuhan (tombol +1) | Satu ketukan menyimpan 1 token; toast "Transaksi tersimpan" + Batalkan. Ketuk-tahan atau tombol "ubah" membuka form (S02) untuk jumlah lain atau bayar tidak pas | Jenis = Token, Kebutuhan, jumlah 1, uang dibayar = nilai token (pas), tanggal = hari ini | Ketukan itu sendiri (input pemilik); jumlah lain lewat form | Server tetap menghitung; kekurangan atau token habis memicu dialog tutup kekurangan, tidak dilewati; Batalkan = entri pembalik | P1 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
-| S09 | **Tambah 1 lagi** | Toast setelah S08 | Toast menawarkan "+1 lagi" untuk token beruntun | Sama dengan S08 | Ketukan | Sama dengan S08 | P2 | [ ] |
+| S09 | **Tambah 1 lagi** | Toast setelah S08 | Toast menawarkan "+1 lagi" untuk token beruntun | Sama dengan S08 | Ketukan | Sama dengan S08 | P2 | [x] #168 (menunggu uji pemilik) |
 | S10 | **Kebutuhan terakhir diingat** | FAB, jenis Token | Kebutuhan bawaan = yang terakhir dicatat (S08 mengurutkan kebutuhan tersering ke atas) | Kebutuhan | Semua isian lain | Sama dengan Catat biasa | P1 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
-| S11 | **Pintasan ikon PWA** | Tekan lama ikon aplikasi | "Catat token" membuka Catat berjenis Token | Jenis | Semua isian lain | Perlu login; sama dengan Catat biasa | P2 | [ ] |
+| S11 | **Pintasan ikon PWA** | Tekan lama ikon aplikasi | "Catat token" membuka Catat berjenis Token | Jenis | Semua isian lain | Perlu login; sama dengan Catat biasa | P2 | [x] #168 (menunggu uji pemilik) |
 | S12 | **Pengeluaran umum berulang** | Beranda, chip pola yang sering (kategori + nominal biasa) | Ketuk chip membuka Catat terisi; konfirmasi Simpan | Jenis, kategori, nominal | Konfirmasi Simpan | Sama dengan Catat biasa | P3 | [ ] |
 | S13 | **Catat dari notifikasi pengingat** | Notifikasi/pengingat | Tombol "Catat" membuka form terisi | Jenis, kebutuhan | Jumlah, konfirmasi | Reminder gate tetap | P3 | [ ] |
 | S14 | **Geser untuk +1** | Baris kebutuhan | Gestur geser menjalankan S08 dengan Batalkan | Sama dengan S08 | Gestur | Sama dengan S08; wajib ada alternatif tombol (aksesibilitas) | P3 | [ ] |
@@ -93,12 +93,12 @@ Uji tiap butir: hanya mengisi atau menavigasi; tidak menyimpan tanpa ketukan pem
 |---|---|---|---|---|---|---|---|---|
 | S15 | **Chip nominal cepat** | Catat Keluar/Masuk | Beberapa chip nominal yang sering dipakai (dari riwayat sendiri) di bawah kolom jumlah | Isi kolom jumlah | Ketuk chip, bisa diubah, Simpan | Validasi nominal di server | P1 | [x] #163 (menunggu uji pemilik) |
 | S16 | **Kategori terakhir diingat** | Catat Keluar/Masuk | Kategori bawaan = yang paling sering/terakhir dipakai untuk jenis itu | Kategori | Bisa diganti, Simpan | Kategori harus aktif (server) | P1 | [x] #163 (menunggu uji pemilik) |
-| S17 | **Saran catatan** | Kolom Catatan | Saran dari catatan sendiri sebelumnya saat mengetik | Teks catatan | Memilih saran | Tidak ada efek keuangan | P3 | [ ] |
+| S17 | **Saran catatan** | Kolom Catatan | Saran dari catatan sendiri sebelumnya saat mengetik | Teks catatan | Memilih saran | Tidak ada efek keuangan | P3 | [x] #168 (menunggu uji pemilik) |
 | S18 | **Kalkulator di kolom nominal** | Kolom jumlah/uang dibayar | Ketik `15000+8000` menampilkan 23.000 sebelum Simpan | Hasil hitung ditampilkan | Hasil yang tampil jelas sebelum Simpan | Server menerima angka saja; ekspresi tidak dikirim | P2 | [x] #167 (menunggu uji pemilik) |
 | S19 | **Tempel nominal** | Kolom jumlah | Tombol "Tempel" membaca papan klip ("Rp 25.000" jadi 25000) | Isi kolom jumlah | Ketuk tempel (izin papan klip hanya atas gestur), Simpan | Validasi nominal di server | P3 | [x] #167 (tempel langsung ke kolom, tanpa tombol; menunggu uji pemilik) |
-| S20 | **Kartu Beranda bisa diketuk** | Kartu saldo, jatah, tagihan di Beranda | Membuka halaman terkait | Navigasi saja | Ketukan | Baca saja | P2 | [ ] |
-| S21 | **Pencarian cepat** | Ikon cari di Riwayat (kemudian global) | Satu kolom cari untuk transaksi, kebutuhan, tagihan | Daftar tersaring | Memilih hasil | Baca saja; menghormati kunci bulan tertutup | P2 | [ ] |
-| S22 | **Lompat ke bulan ini** | Riwayat dan Laporan saat melihat bulan lama | Tombol kembali ke bulan berjalan | Navigasi saja | Ketukan | Baca saja | P3 | [ ] |
+| S20 | **Kartu Beranda bisa diketuk** | Kartu saldo, jatah, tagihan di Beranda | Membuka halaman terkait | Navigasi saja | Ketukan | Baca saja | P2 | [x] #168 (menunggu uji pemilik) |
+| S21 | **Pencarian cepat** | Ikon cari di Riwayat (kemudian global) | Satu kolom cari untuk transaksi, kebutuhan, tagihan | Daftar tersaring | Memilih hasil | Baca saja; menghormati kunci bulan tertutup | P2 | [x] #168 (menunggu uji pemilik) |
+| S22 | **Lompat ke bulan ini** | Riwayat dan Laporan saat melihat bulan lama | Tombol kembali ke bulan berjalan | Navigasi saja | Ketukan | Baca saja | P3 | [x] #168 (menunggu uji pemilik) |
 | S23 | **Lencana sisa token** | Baris kebutuhan di Beranda dan Kebutuhan | Sisa token tampil di baris tanpa membuka halaman | Tampilan saja | - | Angka dari server | P2 | [x] #162 (dicoba di Kebutuhan; menunggu uji pemilik) |
 
 #### Ditahan: butuh keputusan pemilik atau belum dibahas PRD (tidak dibangun dulu)

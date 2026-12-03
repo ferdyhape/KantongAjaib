@@ -499,6 +499,8 @@ export function MonthStepper({ label, value, onChange, min, max, allLabel }: { l
   const base = value || max || todayLocal().slice(0, 7)
   const prev = shiftMonth(base, -1)
   const next = shiftMonth(base, 1)
+  const now = todayLocal().slice(0, 7)
+  const showNow = !!value && value !== now && (!min || now >= min) && (!max || now <= max)
   return (
     <div className="fld-wrap">
       <div className="monthstep" role="group" aria-label={label}>
@@ -509,9 +511,10 @@ export function MonthStepper({ label, value, onChange, min, max, allLabel }: { l
           <button type="button" className="stepper-btn" aria-label="Bulan berikutnya" disabled={!!max && next > max} onClick={() => onChange(next)}><Icon name="chev" /></button>
         </div>
       </div>
-      {allLabel && value && (
+      {((allLabel && value) || showNow) && (
         <div className="quick-amt">
-          <button type="button" className="chip-btn" aria-pressed={false} onClick={() => onChange('')}>{allLabel}</button>
+          {showNow && <button type="button" className="chip-btn" onClick={() => onChange(now)}>Bulan ini</button>}
+          {allLabel && value && <button type="button" className="chip-btn" aria-pressed={false} onClick={() => onChange('')}>{allLabel}</button>}
         </div>
       )}
     </div>
@@ -576,9 +579,10 @@ export function TimezonePicker({ label, value, onChange, hint, error }: { label:
   )
 }
 
-/** Saran catatan dari riwayat: tiga teratas, satu ketukan mengisi. */
+/** Saran catatan dari riwayat: tiga teratas; saat mengetik, yang memuat teks itu (S17). Satu ketukan mengisi. */
 export function NoteChips({ notes, current, onPick }: { notes: string[]; current: string; onPick: (v: string) => void }) {
-  const list = notes.filter((n) => n !== current).slice(0, 3)
+  const typed = current.trim().toLowerCase()
+  const list = notes.filter((n) => n !== current && (!typed || n.toLowerCase().includes(typed))).slice(0, 3)
   if (list.length === 0) return null
   return (
     <div className="quick-amt" role="group" aria-label="Catatan sebelumnya">

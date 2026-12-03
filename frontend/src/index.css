@@ -2114,3 +2114,6 @@ table a::after { left: calc(var(--sp-2) * -1); right: calc(var(--sp-2) * -1); }
 .round.small.quick-token { flex: none; font: inherit; font-size: var(--fs-s); font-weight: var(--fw-semibold); background: var(--tint, var(--surface-2)); color: var(--tone, var(--accent-text)); }
 .quick-token:disabled { opacity: .5; cursor: progress; }
 .row-main small { font-size: var(--shortcut-note); }
+
+/* #168 S20: saldo Beranda bisa diketuk, menggulir ke daftar kantong */
+.balance .jump { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }

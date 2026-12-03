@@ -25,6 +25,10 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        shortcuts: [
+          { name: 'Catat token', short_name: 'Catat token', description: 'Catat pemakaian token', url: '/?catat=token', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Tagihan', short_name: 'Tagihan', url: '/tagihan', icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
       },
       workbox: {
         // Online-first: hanya kerangka SPA yang di-cache; /api dan /sanctum selalu ke jaringan.

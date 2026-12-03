@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-type ToastInput = { text: string; action?: { label: string; run: () => void } }
+type ToastAction = { label: string; run: () => void }
+type ToastInput = { text: string; action?: ToastAction; extra?: ToastAction }
 
 const ToastContext = createContext<(t: ToastInput) => void>(() => {})
 
@@ -38,18 +39,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {toast && (
         <div className="toast" role="status" key={toast.id}>
           <span>{toast.text}</span>
-          {toast.action && (
+          {[toast.extra, toast.action].map((a) => a && (
             <button
+              key={a.label}
               type="button"
               className="toast-act"
               onClick={() => {
-                toast.action?.run()
+                a.run()
                 setToast(null)
               }}
             >
-              {toast.action.label}
+              {a.label}
             </button>
-          )}
+          ))}
         </div>
       )}
     </ToastContext.Provider>

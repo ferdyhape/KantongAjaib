@@ -18,7 +18,7 @@ function backTarget(pathname: string): { to: string; label: string } | null {
   if (pathname === '/tutup-bulan/saldo') return { to: '/tutup-bulan', label: 'Tutup Bulan' }
   if (/^\/riwayat-periode\/[^/]+/.test(pathname)) return { to: '/riwayat-periode', label: 'Riwayat periode' }
   if (pathname.startsWith('/pengaturan/')) return { to: '/pengaturan', label: 'Pengaturan' }
-  if (/^\/(kantong|tabungan|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
+  if (/^\/(cari|kantong|tabungan|tagihan|tutup-bulan|laporan|riwayat|riwayat-periode|notifikasi|log)(\/|$)/.test(pathname)) return { to: '/', label: 'Beranda' }
   return null
 }
 
@@ -27,7 +27,7 @@ function originLabel(path: string): string | null {
   const fixed: Record<string, string> = {
     '/': 'Beranda', '/jatah': 'Jatah', '/tabungan': 'Tabungan', '/pengaturan': 'Pengaturan',
     '/tagihan': 'Tagihan', '/tutup-bulan': 'Tutup Bulan', '/laporan': 'Laporan', '/riwayat': 'Semua riwayat',
-    '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi', '/log': 'Log perpindahan',
+    '/riwayat-periode': 'Riwayat periode', '/notifikasi': 'Notifikasi', '/log': 'Log perpindahan', '/cari': 'Cari',
     '/kebutuhan': 'Kebutuhan', '/pengaturan/notifikasi': 'Pengaturan notifikasi',
   }
   if (fixed[path]) return fixed[path]
@@ -56,8 +56,9 @@ export default function Shell() {
   const navigate = useNavigate()
   // Tautan dari notifikasi (/?catat=1) membuka sheet Catat lalu membersihkan alamat.
   useEffect(() => {
-    if (new URLSearchParams(search).get('catat')) {
-      setCatat({})
+    const c = new URLSearchParams(search).get('catat')
+    if (c) {
+      setCatat(c === 'token' ? { kind: 'token' } : {})
       navigate(pathname, { replace: true })
     }
   }, [search, pathname, navigate])
@@ -75,6 +76,9 @@ export default function Shell() {
           <span className="brand-name">Kantong Ajaib</span>
         </div>
         <div className="topbar-actions">
+          <Link to="/cari" className="round" aria-label="Cari" title="Cari">
+            <Icon name="search" />
+          </Link>
           <Link to="/notifikasi" className="round bell" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} title="Notifikasi">
             <Icon name="bell" />
             {unread > 0 && <span className="bell-count" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}

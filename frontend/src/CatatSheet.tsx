@@ -20,7 +20,7 @@ import {
 import { useReminderGate } from './ReminderGate'
 import { TransferForm } from './TabunganPage'
 import { freqStatus } from './FreqInfo'
-import { DateField, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
+import { DateField, NoteChips, Segmented, SelectField, Sheet, Stepper, TextField } from './ui'
 import { rp } from './money'
 import { useToast } from './Toast'
 import { recentNeed, TXN_KEYS } from './QuickToken'
@@ -329,13 +329,7 @@ export default function CatatSheet({ onClose, bill, preset }: { onClose: () => v
               maxLength={200}
               error={errors.note?.[0]}
             />
-            {(notes.data ?? []).filter((n) => n !== note).slice(0, 3).length > 0 && (
-              <div className="quick-amt" role="group" aria-label="Catatan sebelumnya">
-                {(notes.data ?? []).filter((n) => n !== note).slice(0, 3).map((n) => (
-                  <button key={n} type="button" className="chip-btn" onClick={() => setNote(n)}>{n}</button>
-                ))}
-              </div>
-            )}
+            <NoteChips notes={notes.data ?? []} current={note} onPick={setNote} />
           </>
         )}
 

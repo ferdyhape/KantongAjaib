@@ -644,3 +644,14 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - S19: menempel ke kolom Rp membaca `Rp 1.250.000,00` dst. menjadi 1250000 (sebelumnya desimal ikut terbaca menjadi 125000000). Tombol Tempel terpisah tidak dibuat: tempel bawaan perangkat sudah memenuhi tanpa izin papan klip.
 - Keterbatasan: keyboard angka HP mungkin tidak punya tombol `+`; ekspresi paling nyaman di desktop atau lewat tempel.
 - Verifikasi: tsc bersih, vitest 27 lulus, browser: `25000+15000` menampilkan `= Rp 40.000`.
+
+
+## #168 - Tahap 4 sisanya: S09, S11, S17, S20, S21, S22
+
+- S20: kartu Jatah dan Tagihan di Beranda sudah tautan; kartu saldo kini bisa diketuk dan menggulir ke daftar Kantong.
+- S21: halaman `/cari` (ikon cari di topbar) satu kolom untuk kebutuhan, tagihan bulan ini, dan transaksi (maks. hasil pertama, ada Lihat semua ke Riwayat). Hanya baca.
+- S22: `MonthStepper` menampilkan chip Bulan ini saat bulan yang dipilih bukan bulan berjalan (Riwayat dan semua tempat yang memakainya).
+- S09: toast setelah +1 token punya tombol +1 lagi di samping Batalkan (menjalankan alur S08 yang sama, termasuk pemeriksaan kekurangan).
+- S11: manifest PWA punya pintasan Catat token (`/?catat=token`) dan Tagihan. Perlu pasang ulang PWA agar pintasan muncul.
+- S17: saran catatan di Catat memakai `NoteChips`; saat mengetik, saran difilter yang memuat teks itu.
+- Verifikasi: tsc bersih, vitest 27 lulus; browser: /cari, chip Bulan ini. S09 dan S11 belum dicoba di browser/HP (S09 membuat transaksi pada data pemilik).
