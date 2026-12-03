@@ -172,7 +172,6 @@
       "error": "Terjadi masalah di sisi kami. Coba lagi nanti."
     },
     "backup": {
-      "forbidden": "Akun ini tidak diizinkan mengunduh cadangan.",
       "mysql_only": "Cadangan SQL hanya untuk MySQL.",
       "dump_failed": "Cadangan SQL gagal dibuat."
     },

@@ -113,5 +113,7 @@ Migrasi `perbarui_tautan_notifikasi_lama` tidak diganti namanya (nama berkas ter
 | Bahasa akun | `user_settings.locale` (`id`/`en`; akun lama `id`); daftar di `config/locales.php` |
 | Kunci catatan tagihan token belum dibayar | `unpaid_token_bills[].note_key` = `unpaid_when_closed` (`note` lama tetap ada pada snapshot lama) |
 | Teks surel | `backend/lang/{id,en}/mail.php` + Blade `resources/views/mail/*` |
+| Peran | `users.role` (`user`/`admin`); daftar di `config/permissions.php`; hanya diubah operator lewat `php artisan access:grant` |
+| Izin | Nama seperti `backup.export`; berasal dari peran (`config/permissions.php`) atau `user_permissions` per akun; dicek middleware `permission:` atau Gate |
 
 Baris `pocket_logs` lama tidak diubah (append-only); `reason_key` NULL berarti tampilkan `reason` apa adanya.

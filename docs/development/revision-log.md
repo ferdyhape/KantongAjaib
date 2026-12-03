@@ -856,3 +856,11 @@ Belum/ditunda: 403 API hanya toast; penyeragaman "data tidak ditemukan" per hala
 ## #202 · R11 mulai: isolasi data + RBAC
 
 Keputusan (otonom, sesuai persetujuan pemilik): users.role (user|admin) + permission bernama (backup.export dst); can_backup dimigrasi jadi permission; Policy per model milik user; rule exists dibatasi per user untuk ID di body; data milik user lain -> 404; tes sapu terparameter atas SEMUA route ber-ID di routes/api.php yang gagal bila ada route ber-ID baru belum terdaftar; tes 403 per role dan permission backup.
+
+## #203 · R11 selesai: RBAC + isolasi data
+
+Lubang isolasi ditemukan dan ditutup (audit semua route/controller): (1) `POST /allotments/{id}/items` dengan `need_id`/`pocket_id` asing atau tak ada kini 404 (sebelumnya 200 diabaikan diam-diam, atau 500 pada alokasi disetujui); (2) `GET /log?pocket_id=<asing>` kini 404 (sebelumnya 200 kosong); (3) `GET /transactions?need_id=<asing>` kini 404. Rute lain sudah ter-scope.
+
+Perubahan: migrasi `users.role` + tabel `user_permissions` (akun `BACKUP_EMAILS` otomatis diberi `backup.export`); `config/permissions.php`; middleware `permission:` (403 `auth.forbidden`) menggantikan `EnsureCanBackup`, Gate per izin; `/api/me` menambah `role` dan `permissions` (`can_backup` tetap, diturunkan); role/izin tidak mass-assignable dan tidak diterima request; perintah `access:grant`/`access:revoke`; kode `backup.forbidden` dihapus (tak terpakai). Tes: `IsolationSweepTest` (gagal bila ada route ber-ID baru belum terdaftar; ID asing di path/body; tamu 401), `AccessControlTest`; golden `/api/me` diperbarui sengaja. Frontend: tipe `role`/`permissions`, menu backup memakai izin.
+
+Ditunda: Policy (tak perlu, lookup relasi sudah 404); UI admin. Risiko: produksi harus menjalankan migrasi dengan `BACKUP_EMAILS` terisi; mencabut izin tidak mencabut akses dari peran admin.

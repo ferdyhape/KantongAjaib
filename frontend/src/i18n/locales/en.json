@@ -173,7 +173,6 @@
       "error": "Something went wrong on our side. Please try again later."
     },
     "backup": {
-      "forbidden": "This account isn't allowed to download backups.",
       "mysql_only": "SQL backup is only available for MySQL.",
       "dump_failed": "Couldn't create the SQL backup."
     },

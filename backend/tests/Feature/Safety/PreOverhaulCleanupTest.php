@@ -45,8 +45,8 @@ it('email notifikasi menaut ke frontend_url, bukan app.url', function () {
 });
 
 it('cadangan CSV tidak memuat tabel kode verifikasi', function () {
-    config(['auth.backup_emails' => ['a@b.test']]);
     $user = User::factory()->create(['email' => 'a@b.test']);
+    $user->grantPermission('backup.export');
     $file = $this->actingAs($user)->get('/api/backup/csv')->assertOk()->streamedContent();
     $tmp = tempnam(sys_get_temp_dir(), 't');
     file_put_contents($tmp, $file);

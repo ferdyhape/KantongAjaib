@@ -81,7 +81,7 @@ Route::middleware(['auth:sanctum', 'throttle:app-api'])->group(function () {
     Route::get('/period/closings/{id}/csv', [PeriodClosingController::class, 'csv']);
     Route::get('/log', [LogController::class, 'index']);
     Route::get('/log/{id}', [LogController::class, 'show'])->whereNumber('id');
-    Route::middleware('can.backup')->group(function () {
+    Route::middleware('permission:backup.export')->group(function () {
         Route::get('/backup/sql', [BackupController::class, 'sql']);
         Route::get('/backup/csv', [BackupController::class, 'csv']);
     });

@@ -158,10 +158,10 @@ it('menjaga data tiap akun tertutup dari akun lain', function () {
         ->and($this->getJson('/api/log')->json('data'))->toBeEmpty();
 });
 
-it('hanya email yang diizinkan di env yang boleh mengunduh cadangan', function () {
-    config(['auth.backup_emails' => ['admin@example.test']]);
+it('hanya akun berizin backup.export yang boleh mengunduh cadangan', function () {
     $regular = User::factory()->create(['email' => 'biasa@example.test']);
     $admin = User::factory()->create(['email' => 'Admin@Example.test']);
+    $admin->grantPermission('backup.export');
 
     $this->getJson('/api/backup/csv')->assertUnauthorized();
     $this->actingAs($regular)->getJson('/api/me')->assertJsonPath('can_backup', false);

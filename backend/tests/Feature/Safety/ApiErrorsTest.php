@@ -51,9 +51,9 @@ it('403: ditolak, teks internal tidak dikirim', function () {
     expectNoLeak($r);
 });
 
-it('403: kode khusus ApiException tetap dipertahankan', function () {
+it('403: izin tidak dimiliki memakai kode auth.forbidden', function () {
     $this->actingAs(User::factory()->create());
-    expectUniform($this->getJson('/api/backup/csv'), 403, 'backup.forbidden');
+    expectUniform($this->getJson('/api/backup/csv'), 403, 'auth.forbidden');
 });
 
 it('404: rute tidak ada', function () {

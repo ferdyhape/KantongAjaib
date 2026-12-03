@@ -30,6 +30,7 @@ class LogController extends Controller
         $query = $request->user()->pocketLogs()->orderByDesc('occurred_at')->orderByDesc('id');
         $pocketId = $filters['pocket_id'] ?? null;
         if ($pocketId !== null) {
+            $request->user()->pockets()->findOrFail($pocketId);
             $query->where(fn ($q) => $q->where('from_pocket_id', $pocketId)->orWhere('to_pocket_id', $pocketId));
         }
         if (isset($filters['kind'])) {
