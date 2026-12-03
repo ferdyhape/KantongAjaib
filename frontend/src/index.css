@@ -597,8 +597,8 @@ a {
 
 .page-title-text::before {
   content: '';
-  width: 28px;
-  height: 3px;
+  width: var(--title-bar-w);
+  height: var(--title-bar-h);
   margin-bottom: var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--accent);
@@ -607,10 +607,10 @@ a {
 .page-title h1 {
   margin: 0;
   color: var(--ink);
-  font-size: calc((var(--fs-l) + var(--fs-xl)) / 2);
+  font-size: var(--fs-title);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-snug);
 }
 
 .page-title p {
@@ -2028,7 +2028,8 @@ button.btn.soft:disabled { opacity: .5; box-shadow: none; }
 /* Notifikasi: lonceng di topbar, daftar, dan pemilih mode grup. */
 .topbar .round.bell { position: relative; }
 .bell-count { position: absolute; top: 0; right: 0; min-width: var(--size-xs); height: var(--size-xs); padding: 0 var(--sp-1); border-radius: var(--size-xs); background: var(--bad); color: var(--on-accent); font-size: var(--fs-xs); font-weight: var(--fw-bold); line-height: var(--size-xs); text-align: center; }
-.notif-page { display: grid; gap: var(--sp-2); align-content: start; margin-top: calc(var(--sp-3) * -1); }
+.notif-page { display: grid; gap: var(--sp-2); align-content: start; }
+.notif-page > .page-title { margin-bottom: calc(var(--sp-4) - var(--sp-2)); }
 .notif-day + .notif-day { margin-top: var(--sp-3); }
 .notif-page .sec-head { min-height: 0; }
 .notif-day { display: grid; gap: var(--sp-2); }

@@ -94,6 +94,9 @@
   --bw-hair: 1px; /* garis tipis pemisah */
   --bw-thick: 2px; /* spinner, tepi tebal */
   --bw-fab: 4px; /* cincin FAB */
+  --title-bar-w: var(--sp-6); /* garis aksen di atas judul halaman */
+  --title-bar-h: 3px;
+  --fs-title: calc((var(--fs-l) + var(--fs-xl)) / 2); /* judul halaman */
   --ring-w: 3px; /* cincin fokus */
   --nudge: 1px; /* koreksi optis ikon */
   --inset-knob: 3px; /* jarak kenop saklar */
