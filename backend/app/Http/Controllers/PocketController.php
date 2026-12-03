@@ -6,11 +6,11 @@ use App\Models\Pocket;
 use App\Services\Accounts\AccountDefaults;
 use App\Services\Ledger\LogPresenter;
 use App\Services\Ledger\PocketBalance;
+use App\Support\Errors\ValidationError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class PocketController extends Controller
 {
@@ -96,7 +96,7 @@ class PocketController extends Controller
         $user = $request->user();
         $pocket = $user->pockets()->where('kind', 'savings')->findOrFail($id);
         if (abs(PocketBalance::of($user->id, $pocket->id)) > 0.004) {
-            throw ValidationException::withMessages(['archive' => 'Pecahan hanya bisa diarsipkan bila saldonya nol.']);
+            throw ValidationError::make('archive', 'bucket.archive_requires_zero_balance');
         }
         $pocket->update(['archived_at' => now(), 'is_default_loan' => false]);
 

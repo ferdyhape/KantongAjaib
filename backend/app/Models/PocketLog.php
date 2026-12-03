@@ -31,6 +31,7 @@ class PocketLog extends Model
         return [
             'amount' => 'decimal:2',
             'flags' => 'array',
+            'reason_params' => 'array',
             'occurred_at' => 'datetime',
         ];
     }

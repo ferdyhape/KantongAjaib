@@ -8,15 +8,16 @@ use App\Models\User;
 use App\Services\Bills\BillFund;
 use App\Services\Bills\ShortfallPlanner;
 use App\Services\Ledger\Ledger;
+use App\Services\Ledger\LogReason;
 use App\Services\Ledger\PocketBalance;
 use App\Services\Periods\PeriodClosing;
 use App\Services\Periods\PeriodService;
+use App\Support\Errors\ValidationError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 /** Pencatatan transaksi (modul 04) dan penutup kekurangan (modul 05). */
 class TransactionController extends Controller
@@ -114,10 +115,10 @@ class TransactionController extends Controller
         $tx = DB::transaction(function () use ($user, $id) {
             $tx = $user->transactions()->lockForUpdate()->findOrFail($id);
             if ($tx->reversed_at !== null) {
-                throw ValidationException::withMessages(['transaction' => 'Transaksi ini sudah dibatalkan.']);
+                throw ValidationError::make('transaction', 'transaction.already_reversed');
             }
             if (PeriodClosing::isClosed($user, $tx->period)) {
-                throw ValidationException::withMessages(['transaction' => 'Periode '.$tx->period.' sudah ditutup; koreksi lewat entri susulan.']);
+                throw ValidationError::make('transaction', 'transaction.period_closed', ['period' => $tx->period]);
             }
 
             $logs = $user->pocketLogs()->where('transaction_id', $tx->id)->whereNull('reverses_id')->orderBy('id')->get();
@@ -133,7 +134,7 @@ class TransactionController extends Controller
             foreach ($delta as $pocketId => $change) {
                 $pocket = $user->pockets()->find($pocketId);
                 if ($change < 0 && $pocket && PocketBalance::of($user->id, $pocketId) + $change < -0.005) {
-                    throw ValidationException::withMessages(['transaction' => 'Saldo '.$pocket->name.' tidak cukup untuk membatalkan transaksi ini.']);
+                    throw ValidationError::make('transaction', 'transaction.reverse_insufficient_balance', ['pocket' => $pocket->name]);
                 }
             }
 
@@ -143,8 +144,11 @@ class TransactionController extends Controller
                     'from_pocket_id' => $log->to_pocket_id,
                     'to_pocket_id' => $log->from_pocket_id,
                     'amount' => $log->amount,
-                    'reason' => 'Batal: '.$log->reason,
-                    'reason_detail' => $log->reason_detail,
+                    ...LogReason::make('reversal', [
+                        'original_reason' => $log->reason,
+                        'original_key' => $log->reason_key,
+                        'original_params' => $log->reason_params,
+                    ], $log->reason_detail),
                     'reference' => $log->reference,
                     'need_id' => $log->need_id,
                     'reverses_id' => $log->id,
@@ -194,12 +198,12 @@ class TransactionController extends Controller
 
         if ($type === 'token') {
             $need = $user->needs()->whereNull('archived_at')->find($data['need_id'])
-                ?? throw ValidationException::withMessages(['need_id' => 'Kebutuhan tidak ditemukan.']);
+                ?? throw ValidationError::make('need_id', 'transaction.need_not_found');
             if ($need->is_shortfall) {
-                throw ValidationException::withMessages(['need_id' => 'Kantong Tekor tidak dipakai langsung.']);
+                throw ValidationError::make('need_id', 'transaction.shortfall_pocket_not_direct');
             }
             $pocket = $user->pockets()->where('need_id', $need->id)->first()
-                ?? throw ValidationException::withMessages(['need_id' => 'Kantong kebutuhan belum ada.']);
+                ?? throw ValidationError::make('need_id', 'transaction.need_pocket_missing');
 
             $value = (float) $need->token_value;
             $remaining = (int) floor(max(0.0, PocketBalance::of($user->id, $pocket->id)) / $value + 1e-9);
@@ -230,7 +234,7 @@ class TransactionController extends Controller
         if ($type === 'expense') {
             if (! empty($data['need_id'])) {
                 $need = $user->needs()->where('type', 'fixed')->where('pay_method', 'direct')->whereNull('archived_at')->find($data['need_id'])
-                    ?? throw ValidationException::withMessages(['need_id' => 'Biaya tetap tidak ditemukan.']);
+                    ?? throw ValidationError::make('need_id', 'transaction.fixed_bill_not_found');
                 $calc['need'] = $need;
                 $calc['category'] = $user->categories()->find($need->category_id);
             }
@@ -242,11 +246,11 @@ class TransactionController extends Controller
             $calc['pocket'] = $user->pockets()->where('kind', 'main')->firstOrFail();
         } else {
             $from = $user->pockets()->whereNull('archived_at')->find($data['from_pocket_id'])
-                ?? throw ValidationException::withMessages(['from_pocket_id' => 'Kantong asal tidak ditemukan.']);
+                ?? throw ValidationError::make('from_pocket_id', 'transaction.source_pocket_not_found');
             $to = $user->pockets()->whereNull('archived_at')->find($data['to_pocket_id'])
-                ?? throw ValidationException::withMessages(['to_pocket_id' => 'Kantong tujuan tidak ditemukan.']);
+                ?? throw ValidationError::make('to_pocket_id', 'transaction.destination_pocket_not_found');
             if (PocketBalance::of($user->id, $from->id) + 0.005 < $amount) {
-                throw ValidationException::withMessages(['amount' => 'Saldo '.$from->name.' tidak cukup.']);
+                throw ValidationError::make('amount', 'pocket.insufficient_balance', ['pocket' => $from->name]);
             }
             $calc['from'] = $from;
             $calc['to'] = $to;
@@ -261,14 +265,14 @@ class TransactionController extends Controller
             ? $user->categories()->where('system_key', 'other')->firstOrFail()
             : $user->categories()->whereNull('archived_at')->find($id);
         if (! $category) {
-            throw ValidationException::withMessages(['category_id' => 'Kategori tidak ditemukan.']);
+            throw ValidationError::make('category_id', 'transaction.category_not_found');
         }
         if ($category->system_key === 'other') {
             if ($note === null) {
-                throw ValidationException::withMessages(['note' => 'Teks Other wajib diisi.']);
+                throw ValidationError::make('note', 'transaction.other_note_required');
             }
         } elseif ($category->kind !== $type) {
-            throw ValidationException::withMessages(['category_id' => 'Kategori tidak cocok dengan jenis transaksi.']);
+            throw ValidationError::make('category_id', 'transaction.category_kind_mismatch');
         }
 
         return $category;
@@ -318,7 +322,7 @@ class TransactionController extends Controller
             return [];
         }
         if ($given === []) {
-            throw ValidationException::withMessages(['sources' => 'Kekurangan Rp '.number_format($shortfall, 0, ',', '.').' perlu ditutup dari kantong lain.']);
+            throw ValidationError::make('sources', 'transaction.cover_required', ['shortfall' => $shortfall]);
         }
 
         $allowed = $c['include_utama'] ? ['shortfall', 'leftover', 'main', 'savings'] : ['shortfall', 'leftover', 'savings'];
@@ -327,18 +331,18 @@ class TransactionController extends Controller
         foreach ($given as $s) {
             $pocket = $user->pockets()->whereNull('archived_at')->find($s['pocket_id']);
             if (! $pocket || ! in_array($pocket->kind, $allowed, true)) {
-                throw ValidationException::withMessages(['sources' => 'Sumber penutup tidak diperbolehkan.']);
+                throw ValidationError::make('sources', 'transaction.cover_source_not_allowed');
             }
             $amount = round((float) $s['amount'], 2);
             $balance = PocketBalance::of($user->id, $pocket->id);
             if ($pocket->kind !== 'savings' && $amount > $balance + 0.005) {
-                throw ValidationException::withMessages(['sources' => 'Saldo '.$pocket->name.' tidak cukup.']);
+                throw ValidationError::make('sources', 'pocket.insufficient_balance', ['pocket' => $pocket->name]);
             }
             $rows[] = ['pocket' => $pocket, 'amount' => $amount, 'balance' => $balance];
             $sum += $amount;
         }
         if (abs($sum - $shortfall) > 0.005) {
-            throw ValidationException::withMessages(['sources' => 'Total sumber harus pas Rp '.number_format($shortfall, 0, ',', '.').'.']);
+            throw ValidationError::make('sources', 'transaction.cover_total_mismatch', ['shortfall' => $shortfall]);
         }
 
         $suggested = collect(ShortfallPlanner::plan($user, $shortfall, $c['include_utama'])['plan'])
@@ -387,12 +391,12 @@ class TransactionController extends Controller
                 $paidFromAllotment = min($c['from_jatah'], $c['paid']);
                 if ($paidFromAllotment > 0) {
                     $log(['event' => 'use_token', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => null, 'amount' => $paidFromAllotment,
-                        'reason' => 'Pakai token', 'reason_detail' => $tx->title, 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
+                        ...LogReason::make('use_token', [], $tx->title), 'reference' => $c['need']->name], ['tokens' => $c['used_tokens']]);
                 }
                 if ($c['change'] > 0) {
                     $leftover = $user->pockets()->where('kind', 'leftover')->firstOrFail();
                     $log(['event' => 'change', 'from_pocket_id' => $c['pocket']->id, 'to_pocket_id' => $leftover->id, 'amount' => $c['change'],
-                        'reason' => 'Kembalian', 'reason_detail' => $tx->title, 'reference' => $c['need']->name]);
+                        ...LogReason::make('change', [], $tx->title), 'reference' => $c['need']->name]);
                 }
                 break;
             case 'income':
@@ -423,7 +427,7 @@ class TransactionController extends Controller
                 $extra += ['covered' => true];
             }
             $log(['event' => 'shortfall_close', 'from_pocket_id' => $pocket->id, 'to_pocket_id' => null, 'amount' => $s['amount'],
-                'reason' => 'Tutup kekurangan', 'reason_detail' => $tx->title.' dari '.$pocket->name, 'reference' => $c['need']?->name ?? $c['category']?->name], $extra);
+                ...LogReason::make('shortfall_close', ['title' => $tx->title, 'pocket' => $pocket->name]), 'reference' => $c['need']?->name ?? $c['category']?->name], $extra);
         }
 
         return $tx;
@@ -446,10 +450,10 @@ class TransactionController extends Controller
     {
         $note = $c['note'] ?: null;
         if ($c['type'] === 'expense' && $c['need']) {
-            return ['reason' => 'Tagihan '.$c['need']->name, 'reason_detail' => $note];
+            return LogReason::make('bill', ['need' => $c['need']->name], $note);
         }
         $label = $c['category']->system_key === 'other' ? 'Other' : $c['category']->name;
 
-        return ['reason' => $label, 'reason_detail' => $note];
+        return LogReason::make('category', ['name' => $label], $note);
     }
 }

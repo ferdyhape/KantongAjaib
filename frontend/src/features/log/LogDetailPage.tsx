@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError, fetchLogEntry } from '@/api/api'
+import { reasonDetailText, reasonText } from '@/api/reasonMessages'
 import Icon from '@/components/Icon'
 import { eventLabel, normalizeEvent } from './LogList'
 import { rp } from '@/lib/money'
@@ -54,8 +55,8 @@ export default function LogDetailPage() {
           <dt>Periode</dt><dd>{l.period}</dd>
           {l.from_name && (<><dt>Dari</dt><dd><Link to={`/log?pocket_id=${l.from_pocket_id}`}>{l.from_name}</Link></dd></>)}
           {l.to_name && (<><dt>Ke</dt><dd><Link to={`/log?pocket_id=${l.to_pocket_id}`}>{l.to_name}</Link></dd></>)}
-          {l.reason && (<><dt>Alasan</dt><dd>{l.reason}</dd></>)}
-          {l.reason_detail && (<><dt>Keterangan</dt><dd>{l.reason_detail}</dd></>)}
+          {l.reason && (<><dt>Alasan</dt><dd>{reasonText(l)}</dd></>)}
+          {reasonDetailText(l) && (<><dt>Keterangan</dt><dd>{reasonDetailText(l)}</dd></>)}
           {l.reference && (<><dt>Referensi</dt><dd>{l.reference}</dd></>)}
           {flagList.length > 0 && (<><dt>Tanda</dt><dd>{flagList.join(', ')}</dd></>)}
           {l.reverses_id && (<><dt>Membatalkan</dt><dd><Link to={`/log/${l.reverses_id}`}>Lihat entri asli</Link></dd></>)}

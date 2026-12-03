@@ -8,7 +8,7 @@ use App\Models\User;
 /** Bentuk baris log untuk layar: nama kantong asal/tujuan dan arah relatif terhadap kantong yang dilihat. */
 class LogPresenter
 {
-    public const COLUMNS = ['id', 'event', 'from_pocket_id', 'to_pocket_id', 'amount', 'reason', 'reason_detail', 'reference', 'flags', 'occurred_at', 'period', 'transaction_id', 'reverses_id', 'need_id'];
+    public const COLUMNS = ['id', 'event', 'from_pocket_id', 'to_pocket_id', 'amount', 'reason', 'reason_detail', 'reason_key', 'reason_params', 'reference', 'flags', 'occurred_at', 'period', 'transaction_id', 'reverses_id', 'need_id'];
 
     /** @return array<int, string> */
     public static function names(User $user): array
@@ -49,6 +49,8 @@ class LogPresenter
             'amount' => $log->amount,
             'reason' => $log->reason,
             'reason_detail' => self::detail($log, $names),
+            'reason_key' => $log->reason_key,
+            'reason_params' => $log->reason_params,
             'reference' => $log->reference,
             'flags' => PocketLogVocab::flags($log->flags),
             'need_id' => $log->need_id,

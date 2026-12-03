@@ -98,3 +98,16 @@ Tambahan R5 (rute/berkas lain, semua rute lama tetap dialihkan lewat `LegacyRedi
 | Uji `Fase8LaporanTest`, `Fase9NotifikasiTest` | `ReportsTest`, `NotificationsTest` |
 
 Migrasi `perbarui_tautan_notifikasi_lama` tidak diganti namanya (nama berkas tercatat di tabel `migrations`).
+
+## Kunci dan kode teks (R4)
+
+| Hal | Lokasi / bentuk |
+| --- | --- |
+| Kode galat API (`auth.invalid_credentials`, `pocket.insufficient_balance`, dst.) | `backend/lang/en/errors.php`; respons `{message (Inggris), code, params?, errors?}`; teks Indonesia sementara di `frontend/src/api/errorMessages.ts` (diganti R6) |
+| Kunci alasan log (`opening_balance`, `allotment_added`, `allotment_approved`, `allotment_reduced`, `savings_allotment_added`, `savings_allotment_approved`, `use_token`, `change`, `shortfall_close`, `bill`, `category`, `savings_deposit`, `move`, `loan_repayment`, `period_close`, `reversal`) | `pocket_logs.reason_key` + `reason_params` (JSON); `reason` baris baru berisi teks Inggris bawaan; `backend/lang/en/log.php`; frontend `reasonMessages.ts` |
+| Notifikasi | `notifications.params` (JSON); teks dirender dari `backend/lang/{id,en}/notifications.php` (`NotificationText`); `title`/`body` DB menjadi cadangan |
+| Nama bawaan kategori dan kantong | `backend/lang/{id,en}/defaults.php` |
+| Label CSV tutup bulan | `backend/lang/{id,en}/csv.php` |
+| Format rupiah sisi server | `App\Support\Money::rp($v, $locale = 'id')` |
+
+Baris `pocket_logs` lama tidak diubah (append-only); `reason_key` NULL berarti tampilkan `reason` apa adanya.

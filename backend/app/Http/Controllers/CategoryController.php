@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Services\Accounts\AccountDefaults;
+use App\Support\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -38,7 +39,9 @@ class CategoryController extends Controller
     public function archive(Request $request, int $id): JsonResponse
     {
         $category = $request->user()->categories()->findOrFail($id);
-        abort_if($category->locked, 422, 'Kategori aturan tidak boleh diarsipkan.');
+        if ($category->locked) {
+            throw new ApiException(422, 'category.locked_cannot_archive');
+        }
         $category->update(['archived_at' => now()]);
 
         return response()->json($category->refresh());

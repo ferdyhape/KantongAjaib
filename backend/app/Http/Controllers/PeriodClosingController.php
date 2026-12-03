@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Periods\PeriodClosing;
 use App\Services\Periods\SnapshotVocab;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -60,25 +61,26 @@ class PeriodClosingController extends Controller
         $r = DB::table('period_closings')->where('user_id', $request->user()->id)->where('id', $id)->first();
         abort_if(! $r, 404);
         $s = $this->modernize(json_decode($r->summary, true));
+        $locale = Money::DEFAULT_LOCALE;
+        $t = fn (string $key, array $replace = []) => trans('csv.period_close.'.$key, $replace, $locale);
 
-        return response()->streamDownload(function () use ($s) {
+        return response()->streamDownload(function () use ($s, $t) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Bagian', 'Nama', 'Nilai', 'Nilai 2']);
-            fputcsv($out, ['Ringkasan', 'Periode', $s['period'], '']);
-            foreach (['income' => 'Pemasukan', 'spending_total' => 'Pengeluaran', 'change' => 'Kembalian', 'shortfall_used' => 'Tekor terpakai',
-                'loans_taken' => 'Pinjaman diambil', 'loans_repaid' => 'Pinjaman dikembalikan', 'loans_outstanding' => 'Pinjaman belum lunas'] as $k => $label) {
-                fputcsv($out, ['Ringkasan', $label, $s[$k] ?? '', '']);
+            fputcsv($out, $t('header'));
+            fputcsv($out, [$t('section.summary'), $t('period'), $s['period'], '']);
+            foreach (array_keys(trans('csv.period_close.summary', [], Money::DEFAULT_LOCALE)) as $k) {
+                fputcsv($out, [$t('section.summary'), $t('summary.'.$k), $s[$k] ?? '', '']);
             }
             foreach ($s['spending_by_category'] ?? [] as $c) {
-                fputcsv($out, ['Kategori', $c['category'], $c['total'], '']);
+                fputcsv($out, [$t('section.category'), $c['category'], $c['total'], '']);
             }
             foreach ($s['pockets'] ?? [] as $p) {
-                fputcsv($out, ['Kantong', $p['pocket'], $p['opening'], $p['closing']]);
+                fputcsv($out, [$t('section.pocket'), $p['pocket'], $p['opening'], $p['closing']]);
             }
             foreach ($s['bills'] ?? [] as $b) {
-                fputcsv($out, ['Tagihan', $b['name'], $b['paid'] ? 'dibayar' : 'belum', $b['paid_amount'] ?? '']);
+                fputcsv($out, [$t('section.bill'), $b['name'], $b['paid'] ? $t('bill_paid') : $t('bill_unpaid'), $b['paid_amount'] ?? '']);
             }
             fclose($out);
-        }, 'tutup-bulan-'.$s['period'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $t('filename', ['period' => $s['period']]), ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

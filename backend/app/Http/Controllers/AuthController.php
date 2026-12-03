@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\Accounts\AccountDefaults;
 use App\Services\Accounts\EmailVerification;
+use App\Support\Errors\ApiException;
+use App\Support\Errors\ValidationError;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -23,14 +24,14 @@ class AuthController extends Controller
         ]);
 
         if (! Auth::guard('web')->validate($credentials)) {
-            throw ValidationException::withMessages(['email' => 'Email atau kata sandi salah.']);
+            throw ValidationError::make('email', 'auth.invalid_credentials');
         }
 
         $user = User::where('email', $credentials['email'])->firstOrFail();
         if (! $user->email_verified_at) {
             EmailVerification::send($user);
 
-            return response()->json(['message' => 'Email belum diverifikasi. Kode baru sudah dikirim.', 'email' => $user->email], 409);
+            throw new ApiException(409, 'auth.email_unverified', extra: ['email' => $user->email]);
         }
 
         Auth::guard('web')->login($user);
@@ -42,7 +43,9 @@ class AuthController extends Controller
 
     public function register(Request $request): JsonResponse
     {
-        abort_unless(config('auth.registration_enabled'), 403, 'Pendaftaran sedang ditutup.');
+        if (! config('auth.registration_enabled')) {
+            throw new ApiException(403, 'auth.registration_closed');
+        }
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
@@ -52,7 +55,7 @@ class AuthController extends Controller
 
         $existing = User::where('email', $data['email'])->first();
         if ($existing?->email_verified_at) {
-            throw ValidationException::withMessages(['email' => 'Email sudah terdaftar.']);
+            throw ValidationError::make('email', 'auth.email_taken');
         }
 
         // Akun yang belum diverifikasi belum punya data; ditimpa agar pemilik email asli tidak terkunci.
@@ -76,7 +79,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
         if (! $user || $user->email_verified_at || ! EmailVerification::check($user, $data['code'])) {
-            throw ValidationException::withMessages(['code' => 'Kode salah atau sudah kedaluwarsa.']);
+            throw ValidationError::make('code', 'auth.code_invalid');
         }
 
         Auth::guard('web')->login($user);
@@ -91,7 +94,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
         if ($user && ! $user->email_verified_at && ! EmailVerification::send($user)) {
-            throw ValidationException::withMessages(['code' => 'Tunggu sebentar sebelum meminta kode lagi.']);
+            throw ValidationError::make('code', 'auth.code_throttled');
         }
 
         // Jawaban sama untuk email apa pun agar daftar email tidak bisa ditebak.
@@ -125,7 +128,7 @@ class AuthController extends Controller
         });
 
         if ($status !== Password::PASSWORD_RESET) {
-            throw ValidationException::withMessages(['email' => 'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.']);
+            throw ValidationError::make('email', 'auth.reset_link_invalid');
         }
 
         return response()->json(['status' => 'ok']);

@@ -6,8 +6,8 @@ use App\Models\Need;
 use App\Models\User;
 use App\Services\Ledger\PocketBalance;
 use App\Services\Periods\PeriodService;
+use App\Support\Errors\ApiException;
 use Carbon\Carbon;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -95,15 +95,14 @@ class BillFund
         $fresh = array_values(array_diff($ids, $reminded));
 
         if ($fresh !== [] && ! $request->boolean('confirm_bill_reminder')) {
-            throw new HttpResponseException(response()->json([
-                'message' => 'Saldo Dompet Utama akan turun di bawah dana tagihan.',
+            throw new ApiException(409, 'bill.main_balance_below_fund', extra: [
                 'reminder' => [
                     'fund' => number_format($fund['total'], 2, '.', ''),
                     'balance' => number_format($balance, 2, '.', ''),
                     'after' => number_format($after, 2, '.', ''),
                     'bills' => $fund['bills'],
                 ],
-            ], 409));
+            ]);
         }
 
         foreach ($fresh as $needId) {

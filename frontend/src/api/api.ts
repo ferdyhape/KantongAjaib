@@ -1,3 +1,5 @@
+import { errorText } from './errorMessages'
+
 export type Health = { status: string }
 export type User = { id: number; name: string; email: string; can_backup: boolean }
 export type Settings = {
@@ -62,12 +64,14 @@ export class ApiError extends Error {
   status: number
   errors: Record<string, string[]>
   reminder?: Reminder
+  code?: string
 
-  constructor(status: number, message: string, errors: Record<string, string[]> = {}, reminder?: Reminder) {
+  constructor(status: number, message: string, errors: Record<string, string[]> = {}, reminder?: Reminder, code?: string) {
     super(message)
     this.status = status
     this.errors = errors
     this.reminder = reminder
+    this.code = code
   }
 }
 
@@ -104,7 +108,11 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   })
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    throw new ApiError(res.status, data.message ?? `Server menjawab ${res.status}`, data.errors, data.reminder)
+    const text = errorText(data.code, data.params)
+    // Teks Indonesia sementara dari kode (sampai R6); 422 menimpa tiap pesan kolom agar tampilan tidak berubah.
+    const errors: Record<string, string[]> | undefined =
+      text && data.errors ? Object.fromEntries(Object.keys(data.errors).map((f) => [f, [text]])) : data.errors
+    throw new ApiError(res.status, text ?? data.message ?? `Server menjawab ${res.status}`, errors, data.reminder, data.code)
   }
   return res.json()
 }
@@ -267,6 +275,7 @@ export const fetchTransactionsPage = (page: number, f: TxnFilter = {}) => {
 export const fetchTransaction = (id: number) => request<Txn>('GET', `/api/transactions/${id}`)
 export type PocketLogRow = {
   id: number; event: string; amount: string; reason: string; reason_detail: string | null; occurred_at: string; period: string
+  reason_key: string | null; reason_params: Record<string, unknown> | null
   reference: string | null; flags: Record<string, unknown> | null; need_id: number | null
   direction: 'in' | 'out' | null; transaction_id: number | null; reverses_id: number | null
   from_pocket_id: number | null; to_pocket_id: number | null; from_name: string | null; to_name: string | null

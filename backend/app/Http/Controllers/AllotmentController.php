@@ -10,13 +10,14 @@ use App\Models\User;
 use App\Services\Accounts\AccountDefaults;
 use App\Services\Bills\BillFund;
 use App\Services\Ledger\Ledger;
+use App\Services\Ledger\LogReason;
 use App\Services\Ledger\PocketBalance;
 use App\Services\Periods\PeriodService;
+use App\Support\Errors\ValidationError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 /** Jatah token bulanan (modul 03): draf, persetujuan, template, dan perubahan di tengah periode. */
 class AllotmentController extends Controller
@@ -42,7 +43,7 @@ class AllotmentController extends Controller
         $period = PeriodService::keyFor($user);
 
         if ($user->allotments()->where('period', $period)->exists()) {
-            throw ValidationException::withMessages(['source' => 'Periode ini sudah punya jatah.']);
+            throw ValidationError::make('source', 'allotment.period_already_has');
         }
 
         $rows = match ($data['source']) {
@@ -51,7 +52,7 @@ class AllotmentController extends Controller
             default => [],
         };
         if ($data['source'] !== 'blank' && $rows === null) {
-            throw ValidationException::withMessages(['source' => 'Sumber draf ini belum tersedia.']);
+            throw ValidationError::make('source', 'allotment.source_unavailable');
         }
 
         $allotment = DB::transaction(function () use ($user, $period, $data, $rows) {
@@ -73,7 +74,7 @@ class AllotmentController extends Controller
         $user = $request->user();
         $allotment = $this->mine($user, $id);
         if ($allotment->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Jatah yang sudah disetujui tidak bisa dibuang.']);
+            throw ValidationError::make('status', 'allotment.approved_cannot_discard');
         }
         $allotment->delete();
 
@@ -100,7 +101,7 @@ class AllotmentController extends Controller
             if ($allotment->status === 'approved') {
                 $this->assertEnoughMain($user, (float) $item->amount);
                 $this->billFlags = BillFund::guard($user, $request, (float) $item->amount);
-                $this->moveIn($user, $allotment, $item, (float) $item->amount, 'ditambah');
+                $this->moveIn($user, $allotment, $item, (float) $item->amount, 'added');
             }
         });
 
@@ -127,7 +128,7 @@ class AllotmentController extends Controller
                     $this->assertActive($item);
                     $this->assertEnoughMain($user, $delta * $value);
                     $this->billFlags = BillFund::guard($user, $request, $delta * $value);
-                    $this->moveIn($user, $allotment, $item, $delta * $value, 'ditambah', $delta);
+                    $this->moveIn($user, $allotment, $item, $delta * $value, 'added', $delta);
                 } elseif ($allotment->status === 'approved' && $delta < 0) {
                     $this->moveOut($user, $allotment, $item, -$delta);
                 }
@@ -140,12 +141,12 @@ class AllotmentController extends Controller
             $diff = $new - (float) $item->amount;
             if ($allotment->status === 'approved') {
                 if ($diff < 0) {
-                    throw ValidationException::withMessages(['amount' => 'Baris tabungan tidak bisa dikurangi; gunakan Pindah di halaman Tabungan.']);
+                    throw ValidationError::make('amount', 'allotment.savings_row_not_reducible');
                 }
                 if ($diff > 0) {
                     $this->assertEnoughMain($user, $diff);
                     $this->billFlags = BillFund::guard($user, $request, $diff);
-                    $this->moveIn($user, $allotment, $item, $diff, 'ditambah');
+                    $this->moveIn($user, $allotment, $item, $diff, 'added');
                 }
             }
             $item->update(['amount' => $new]);
@@ -163,7 +164,7 @@ class AllotmentController extends Controller
         DB::transaction(function () use ($user, $allotment, $item) {
             if ($allotment->status === 'approved') {
                 if ($item->kind !== 'token') {
-                    throw ValidationException::withMessages(['item' => 'Baris tabungan yang sudah disetujui tidak bisa dihapus.']);
+                    throw ValidationError::make('item', 'allotment.savings_row_approved_not_removable');
                 }
                 $this->moveOut($user, $allotment, $item, (int) $item->tokens);
             }
@@ -178,7 +179,7 @@ class AllotmentController extends Controller
         $user = $request->user();
         $allotment = $this->mine($user, $id);
         if ($allotment->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Jatah ini sudah disetujui.']);
+            throw ValidationError::make('status', 'allotment.already_approved');
         }
 
         DB::transaction(function () use ($user, $request, $allotment) {
@@ -186,29 +187,29 @@ class AllotmentController extends Controller
                 ->where('status', 'approved')->whereNull('closed_at')->where('period', '<', $allotment->period)
                 ->orderBy('period')->first();
             if ($open) {
-                throw ValidationException::withMessages(['status' => 'Tutup bulan periode '.$open->period.' dulu sebelum menyetujui jatah baru.']);
+                throw ValidationError::make('status', 'allotment.close_previous_period', ['period' => $open->period]);
             }
 
             $this->refreshDraft($user, $allotment);
             $items = $allotment->items()->get();
             if ($items->isEmpty()) {
-                throw ValidationException::withMessages(['items' => 'Jatah masih kosong.']);
+                throw ValidationError::make('items', 'allotment.empty');
             }
             foreach ($items as $item) {
                 if ($this->inactive($item)) {
-                    throw ValidationException::withMessages(['items' => '"'.$item->name.'" sudah nonaktif; buang dari jatah dulu.']);
+                    throw ValidationError::make('items', 'allotment.need_inactive', ['name' => $item->name]);
                 }
             }
 
             $total = (float) $items->sum('amount');
             $balance = PocketBalance::of($user->id, $user->pockets()->where('kind', 'main')->value('id'));
             if ($total > $balance + 0.00001) {
-                throw ValidationException::withMessages(['items' => 'Total jatah '.$this->rp($total).' melebihi saldo Dompet Utama '.$this->rp($balance).', kelebihan '.$this->rp($total - $balance).'.']);
+                throw ValidationError::make('items', 'allotment.exceeds_main_balance', ['total' => $total, 'balance' => $balance, 'excess' => $total - $balance]);
             }
 
             $this->billFlags = BillFund::guard($user, $request, $total);
             foreach ($items as $item) {
-                $this->moveIn($user, $allotment, $item, (float) $item->amount, 'disetujui', $item->tokens);
+                $this->moveIn($user, $allotment, $item, (float) $item->amount, 'approved', $item->tokens);
             }
             $allotment->update(['status' => 'approved', 'approved_at' => now()]);
         });
@@ -226,7 +227,7 @@ class AllotmentController extends Controller
             'freq_times' => $i->freq_times, 'freq_every' => $i->freq_every, 'freq_unit' => $i->freq_unit,
         ])->all();
         if ($rows === []) {
-            throw ValidationException::withMessages(['items' => 'Jatah masih kosong.']);
+            throw ValidationError::make('items', 'allotment.empty');
         }
         DB::table('allotment_templates')->updateOrInsert(
             ['user_id' => $user->id],
@@ -296,10 +297,10 @@ class AllotmentController extends Controller
                 return null;
             }
             if ($strict && $need->archived_at) {
-                throw ValidationException::withMessages(['need_id' => 'Kebutuhan ini nonaktif.']);
+                throw ValidationError::make('need_id', 'allotment.need_archived');
             }
             if ($allotment->items()->where('need_id', $need->id)->exists()) {
-                throw ValidationException::withMessages(['need_id' => 'Kebutuhan ini sudah ada di jatah.']);
+                throw ValidationError::make('need_id', 'allotment.need_already_added');
             }
             $this->fillFromNeed($item, $need, (int) $row['tokens']);
             $item->fill($this->freqRow($row));
@@ -309,10 +310,10 @@ class AllotmentController extends Controller
                 return null;
             }
             if ($strict && $pocket->archived_at) {
-                throw ValidationException::withMessages(['pocket_id' => 'Pecahan ini diarsipkan.']);
+                throw ValidationError::make('pocket_id', 'allotment.bucket_archived');
             }
             if ($allotment->items()->where('pocket_id', $pocket->id)->exists()) {
-                throw ValidationException::withMessages(['pocket_id' => 'Pecahan ini sudah ada di jatah.']);
+                throw ValidationError::make('pocket_id', 'allotment.bucket_already_added');
             }
             $item->pocket_id = $pocket->id;
             $item->name = $pocket->name;
@@ -361,7 +362,7 @@ class AllotmentController extends Controller
     private function assertActive(AllotmentItem $item): void
     {
         if ($this->inactive($item)) {
-            throw ValidationException::withMessages(['item' => '"'.$item->name.'" nonaktif, jatahnya tidak bisa ditambah.']);
+            throw ValidationError::make('item', 'allotment.item_inactive_no_increase', ['name' => $item->name]);
         }
     }
 
@@ -381,7 +382,7 @@ class AllotmentController extends Controller
     {
         $balance = PocketBalance::of($user->id, $this->mainId($user));
         if ($amount > $balance + 0.00001) {
-            throw ValidationException::withMessages(['amount' => 'Saldo Dompet Utama '.$this->rp($balance).' tidak cukup untuk '.$this->rp($amount).'.']);
+            throw ValidationError::make('amount', 'allotment.main_balance_insufficient', ['balance' => $balance, 'amount' => $amount]);
         }
     }
 
@@ -390,14 +391,16 @@ class AllotmentController extends Controller
     private function moveIn(User $user, Allotment $allotment, AllotmentItem $item, float $amount, string $verb, ?int $tokens = null): void
     {
         $isToken = $item->kind === 'token';
-        $detail = $isToken && $tokens ? $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value) : $item->name;
+        $params = $isToken && $tokens
+            ? ['name' => $item->name, 'tokens' => $tokens, 'token_value' => (float) $item->token_value]
+            : ['name' => $item->name];
+        $key = ($isToken ? 'allotment_' : 'savings_allotment_').($verb === 'approved' ? 'approved' : 'added');
         Ledger::record($user->id, [
             'event' => $isToken ? 'allotment' : 'transfer',
             'from_pocket_id' => $this->mainId($user),
             'to_pocket_id' => $this->targetPocketId($item),
             'amount' => round($amount, 2),
-            'reason' => $isToken ? 'Jatah '.$verb : 'Nabung '.$verb.' (jatah)',
-            'reason_detail' => $detail,
+            ...LogReason::make($key, $params),
             'reference' => 'jatah:'.$allotment->id,
             'need_id' => $isToken ? $item->need_id : null,
             'flags' => $this->billFlags ?: null,
@@ -409,15 +412,14 @@ class AllotmentController extends Controller
     {
         $max = $this->reducible($user, $item);
         if ($tokens > $max) {
-            throw ValidationException::withMessages(['tokens' => 'Paling banyak bisa dikurangi '.$max.' token; sisanya sudah terpakai.']);
+            throw ValidationError::make('tokens', 'allotment.reduce_exceeds_max', ['max' => $max]);
         }
         Ledger::record($user->id, [
             'event' => 'allotment',
             'from_pocket_id' => $this->targetPocketId($item),
             'to_pocket_id' => $this->mainId($user),
             'amount' => round($tokens * (float) $item->token_value, 2),
-            'reason' => 'Jatah dikurangi',
-            'reason_detail' => $item->name." · {$tokens} token × ".$this->rp((float) $item->token_value),
+            ...LogReason::make('allotment_reduced', ['name' => $item->name, 'tokens' => $tokens, 'token_value' => (float) $item->token_value]),
             'reference' => 'jatah:'.$allotment->id,
             'need_id' => $item->need_id,
         ]);
@@ -465,10 +467,5 @@ class AllotmentController extends Controller
             'blocked_by' => $open?->period,
             'main_balance' => number_format(PocketBalance::of($user->id, $this->mainId($user)), 2, '.', ''),
         ];
-    }
-
-    private function rp(float $n): string
-    {
-        return 'Rp '.number_format($n, 0, ',', '.');
     }
 }

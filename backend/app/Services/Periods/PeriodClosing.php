@@ -6,11 +6,12 @@ use App\Models\Allotment;
 use App\Models\User;
 use App\Services\Bills\BillFund;
 use App\Services\Ledger\Ledger;
+use App\Services\Ledger\LogReason;
 use App\Services\Ledger\PocketBalance;
 use App\Services\Ledger\PocketLogVocab;
+use App\Support\Errors\ValidationError;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /** Tutup Bulan manual (modul 08, #109): pratinjau, penutupan atomik, dan potret ringkasan tidak berubah. */
 class PeriodClosing
@@ -82,16 +83,16 @@ class PeriodClosing
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
             $a = self::target($user);
             if (! $a) {
-                throw ValidationException::withMessages(['period' => 'Tidak ada periode yang perlu ditutup.']);
+                throw ValidationError::make('period', 'period.nothing_to_close');
             }
             $next = self::startOf($user, $a->period)->addMonthNoOverflow();
             if (Carbon::today()->lt($next)) {
-                throw ValidationException::withMessages(['period' => 'Periode '.$a->period.' baru berakhir '.$next->copy()->subDay()->format('d-m-Y').'.']);
+                throw ValidationError::make('period', 'period.not_ended', ['period' => $a->period, 'date' => $next->copy()->subDay()->toDateString()]);
             }
 
             $unpaid = self::unpaidTokenBills($user, $a->period);
             if ($unpaid !== [] && ! ($data['accept_unpaid'] ?? false)) {
-                throw ValidationException::withMessages(['accept_unpaid' => 'Ada tagihan token yang belum dibayar. Bayar dulu atau setujui lanjutkan konversi.']);
+                throw ValidationError::make('accept_unpaid', 'period.unpaid_token_bills');
             }
 
             $summary = self::summary($user, $a->period);
@@ -99,7 +100,6 @@ class PeriodClosing
 
             $leftoverPocket = $user->pockets()->where('kind', 'leftover')->firstOrFail();
             $main = $user->pockets()->where('kind', 'main')->firstOrFail();
-            $label = 'Tutup Bulan '.$a->period;
             $moved = [];
 
             foreach ($user->pockets()->whereIn('kind', ['token', 'shortfall'])->get() as $p) {
@@ -107,7 +107,7 @@ class PeriodClosing
                 if ($bal > 0.005) {
                     Ledger::record($user->id, [
                         'event' => 'transfer', 'from_pocket_id' => $p->id, 'to_pocket_id' => $leftoverPocket->id, 'amount' => $bal,
-                        'reason' => $label, 'reason_detail' => 'sisa '.$p->name, 'reference' => 'tutup_bulan:'.$a->period,
+                        ...LogReason::make('period_close', ['period' => $a->period, 'pocket' => $p->name]), 'reference' => 'tutup_bulan:'.$a->period,
                         'need_id' => $p->need_id, 'flags' => ['period_close' => true],
                     ]);
                     $moved[] = ['pocket' => $p->name, 'amount' => self::m($bal)];
@@ -124,15 +124,15 @@ class PeriodClosing
                 }
                 $target = $user->pockets()->whereIn('kind', ['leftover', 'savings'])->whereNull('archived_at')->find($s['pocket_id']);
                 if (! $target) {
-                    throw ValidationException::withMessages(['main_split' => 'Kantong tujuan tidak valid.']);
+                    throw ValidationError::make('main_split', 'period.invalid_target_pocket');
                 }
                 $splitTotal += $amount;
                 if ($splitTotal > $splittable + 0.005) {
-                    throw ValidationException::withMessages(['main_split' => 'Pecahan melebihi sisa Dompet Utama Rp '.number_format($splittable, 0, ',', '.').'.']);
+                    throw ValidationError::make('main_split', 'period.split_exceeds_main', ['splittable' => $splittable]);
                 }
                 Ledger::record($user->id, [
                     'event' => 'transfer', 'from_pocket_id' => $main->id, 'to_pocket_id' => $target->id, 'amount' => $amount,
-                    'reason' => $label, 'reason_detail' => 'sisa Dompet Utama ke '.$target->name, 'reference' => 'tutup_bulan:'.$a->period,
+                    ...LogReason::make('period_close', ['period' => $a->period, 'pocket' => $target->name, 'from_main' => true]), 'reference' => 'tutup_bulan:'.$a->period,
                     'flags' => ['period_close' => true],
                 ]);
                 $splitOut[] = ['pocket' => $target->name, 'amount' => self::m($amount)];

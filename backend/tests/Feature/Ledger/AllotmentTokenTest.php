@@ -45,7 +45,8 @@ it('menolak persetujuan bila total melebihi saldo Dompet Utama dan menyebut kele
     $this->postJson("/api/allotments/{$a['id']}/items", ['need_id' => $meals, 'tokens' => 8])->assertOk();
 
     $this->postJson("/api/allotments/{$a['id']}/approve")->assertUnprocessable()
-        ->assertJsonPath('errors.items.0', fn ($m) => str_contains($m, 'kelebihan Rp 60.000'));
+        ->assertJsonPath('code', 'allotment.exceeds_main_balance')
+        ->assertJsonPath('params.excess', 60000);
     expect(DB::table('pocket_logs')->where('event', 'jatah')->count())->toBe(0);
 });
 
@@ -72,7 +73,7 @@ it('mengubah jatah di tengah periode: tambah dari Dompet Utama, kurangi hanya to
 
     $this->putJson("/api/allotments/{$a['id']}/items/{$itemId}", ['tokens' => 15])->assertOk();
     expect(balanceOf($pocket))->toBe('60000.00')->and(balanceOf($main))->toBe('700000.00');
-    expect(DB::table('pocket_logs')->where('reason', 'like', 'Jatah dikurangi%')->count())->toBe(1);
+    expect(DB::table('pocket_logs')->where('reason_key', 'allotment_reduced')->count())->toBe(1);
 });
 
 it('menyalin periode lalu dan memakai template, menandai kebutuhan nonaktif, dan mengunci periode', function () {

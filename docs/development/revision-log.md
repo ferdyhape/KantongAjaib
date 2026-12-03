@@ -813,3 +813,11 @@ Dijalankan setelah R5 dan sebelum R6 sesuai berkas 10. Frontend: `src` berbasis 
 ## #192 · R12 selesai: struktur direktori
 
 Frontend src dipindah ke app/, api/, features/<fitur>/, components/, lib/, styles/, test/ dengan alias `@/` (git mv, isi tidak berubah selain import). Backend: Services dikelompokkan per domain (Ledger, Notifications, Periods, Accounts, Bills) beserta namespace; tests/Feature per domain. EnumContractTest disesuaikan ke path baru. File Vite/npm backend dan README boilerplate dibiarkan (masih dipakai welcome view). Gate: pint, 110 pest, 120 vitest, tsc, build hijau.
+
+## #193 · R4 mulai: teks tersimpan jadi kunci + kode error API
+
+Keputusan: reason/teks notifikasi/nama default disimpan sebagai kunci + params (bukan kalimat Indonesia); error API memakai kode stabil; data lama dimigrasi/dibaca lewat lapisan pemetaan (log append-only tidak diubah). Detail mengikuti 03-roadmap dan 05-migrasi-data-dan-risiko.
+
+## #194 · R4 selesai: teks tersimpan jadi kunci
+
+Backend: semua pesan galat memakai `ApiException`/`ValidationError` dengan kode stabil (`lang/en/errors.php`), respons `{message, code, params?, errors?}`. Frontend `errorMessages.ts` memetakan kode ke teks Indonesia yang sama persis (sementara sampai R6). Migrasi `2026_12_05_100000` menambah `pocket_logs.reason_key/reason_params` dan `notifications.params` (trigger append-only dijaga, idempoten; notifikasi lama diturunkan params-nya bila render ulang identik). Log baru menyimpan kunci + params; API menyertakan keduanya dan UI merender lewat `reasonMessages.ts`, baris lama tetap teks lama. Nama bawaan, teks notifikasi, label/nama berkas CSV dipindah ke `backend/lang/{id,en}`; `Money::rp` memusatkan format rupiah. Golden diregenerasi: hanya teks/kunci alasan dan params yang berubah, tidak ada angka. Tes baru `StoredTextKeysTest` (kontrak kode, kunci alasan, trigger, migrasi idempoten, notifikasi). Ditunda: teks surel, kolom label notifikasi di DB, `unpaid_token_bills[].note` di snapshot (ke R7); rehearsal salinan DB produksi belum bisa. Gate: pint, 119 pest, 125 vitest, tsc, build hijau.

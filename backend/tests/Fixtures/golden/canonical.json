@@ -419,8 +419,13 @@
                     "id": 7,
                     "event": "shortfall_close",
                     "amount": "2000.00",
-                    "reason": "Tutup kekurangan",
-                    "reason_detail": "1 token Makan harian dari Dompet Utama",
+                    "reason": "Shortfall cover",
+                    "reason_detail": null,
+                    "reason_key": "shortfall_close",
+                    "reason_params": {
+                        "title": "1 token Makan harian",
+                        "pocket": "Dompet Utama"
+                    },
                     "reference": "Makan harian",
                     "flags": {
                         "suggestion": "self_selected"
@@ -440,8 +445,10 @@
                     "id": 6,
                     "event": "use_token",
                     "amount": "20000.00",
-                    "reason": "Pakai token",
+                    "reason": "Use token",
                     "reason_detail": "1 token Makan harian",
+                    "reason_key": "use_token",
+                    "reason_params": null,
                     "reference": "Makan harian",
                     "flags": {
                         "tokens": 1
@@ -461,8 +468,10 @@
                     "id": 5,
                     "event": "use_token",
                     "amount": "20000.00",
-                    "reason": "Pakai token",
+                    "reason": "Use token",
                     "reason_detail": "1 token Makan harian",
+                    "reason_key": "use_token",
+                    "reason_params": null,
                     "reference": "Makan harian",
                     "flags": {
                         "tokens": 1
@@ -482,8 +491,10 @@
                     "id": 4,
                     "event": "change",
                     "amount": "3000.00",
-                    "reason": "Kembalian",
+                    "reason": "Change",
                     "reason_detail": "1 token Makan harian",
+                    "reason_key": "change",
+                    "reason_params": null,
                     "reference": "Makan harian",
                     "flags": null,
                     "need_id": 1,
@@ -501,8 +512,10 @@
                     "id": 3,
                     "event": "use_token",
                     "amount": "17000.00",
-                    "reason": "Pakai token",
+                    "reason": "Use token",
                     "reason_detail": "1 token Makan harian",
+                    "reason_key": "use_token",
+                    "reason_params": null,
                     "reference": "Makan harian",
                     "flags": {
                         "tokens": 1
@@ -522,8 +535,14 @@
                     "id": 2,
                     "event": "allotment",
                     "amount": "100000.00",
-                    "reason": "Jatah disetujui",
-                    "reason_detail": "5 token × Rp 20.000",
+                    "reason": "Allotment approved",
+                    "reason_detail": null,
+                    "reason_key": "allotment_approved",
+                    "reason_params": {
+                        "name": "Makan harian",
+                        "tokens": 5,
+                        "token_value": 20000
+                    },
                     "reference": "jatah:1",
                     "flags": null,
                     "need_id": 1,
@@ -543,6 +562,8 @@
                     "amount": "1000000.00",
                     "reason": "uji",
                     "reason_detail": null,
+                    "reason_key": null,
+                    "reason_params": null,
                     "reference": null,
                     "flags": null,
                     "need_id": null,
