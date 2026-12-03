@@ -70,14 +70,19 @@
     }
   },
   "app": {
-    "name": "Kantong Ajaib",
-    "serverUnreachable": "Server tidak terjangkau: {{message}}"
+    "name": "Kantong Ajaib"
   },
   "manifest": {
     "description": "Gaji dibagi jadi token per kebutuhan.",
     "shortcuts": {
-      "0": { "name": "Catat token", "description": "Catat pemakaian token" },
-      "1": { "name": "Tagihan", "description": "Lihat tagihan bulan ini" }
+      "0": {
+        "name": "Catat token",
+        "description": "Catat pemakaian token"
+      },
+      "1": {
+        "name": "Tagihan",
+        "description": "Lihat tagihan bulan ini"
+      }
     }
   },
   "nav": {
@@ -105,9 +110,37 @@
     "mainNav": "Navigasi utama",
     "record": "Catat transaksi"
   },
+  "system": {
+    "home": "Ke beranda",
+    "reload": "Muat ulang",
+    "retry": "Coba lagi",
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "text": "Alamat yang kamu buka tidak ada atau sudah dipindah. Periksa alamatnya, atau kembali ke beranda."
+    },
+    "forbidden": {
+      "title": "Tidak punya akses",
+      "text": "Akunmu tidak diizinkan membuka halaman ini."
+    },
+    "serverError": {
+      "title": "Terjadi masalah",
+      "text": "Ada yang tidak beres di sisi kami. Datamu aman; muat ulang halaman atau coba lagi nanti."
+    },
+    "offline": {
+      "title": "Tidak ada koneksi",
+      "text": "Kantong Ajaib butuh internet untuk memuat dan menyimpan data. Periksa koneksimu lalu coba lagi.",
+      "banner": "Kamu sedang offline. Perubahan baru bisa gagal tersimpan."
+    },
+    "sessionExpired": "Sesi berakhir. Masuk lagi untuk melanjutkan."
+  },
   "errors": {
     "httpStatus": "Server menjawab {{status}}",
+    "network": {
+      "offline": "Tidak dapat menjangkau server. Periksa koneksi internetmu."
+    },
     "auth": {
+      "unauthenticated": "Kamu belum masuk atau sesi sudah berakhir.",
+      "forbidden": "Kamu tidak punya akses ke sini.",
       "invalid_credentials": "Email atau kata sandi salah.",
       "email_unverified": "Email belum diverifikasi. Kode baru sudah dikirim.",
       "email_taken": "Email sudah terdaftar.",
@@ -115,6 +148,28 @@
       "code_throttled": "Tunggu sebentar sebelum meminta kode lagi.",
       "reset_link_invalid": "Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.",
       "registration_closed": "Pendaftaran sedang ditutup."
+    },
+    "resource": {
+      "not_found": "Data yang diminta tidak ditemukan."
+    },
+    "route": {
+      "not_found": "Halaman atau alamat yang diminta tidak ditemukan.",
+      "method_not_allowed": "Metode ini tidak diizinkan untuk alamat ini."
+    },
+    "csrf": {
+      "token_mismatch": "Sesi berakhir. Muat ulang halaman lalu coba lagi."
+    },
+    "validation": {
+      "failed": "Data yang kamu isi tidak valid."
+    },
+    "rate": {
+      "too_many_requests": "Terlalu banyak permintaan. Coba lagi dalam {{seconds}} detik."
+    },
+    "http": {
+      "client_error": "Permintaan tidak dapat diproses."
+    },
+    "server": {
+      "error": "Terjadi masalah di sisi kami. Coba lagi nanti."
     },
     "backup": {
       "forbidden": "Akun ini tidak diizinkan mengunduh cadangan.",

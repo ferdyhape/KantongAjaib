@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError, fetchMe } from '@/api/api'
 import { currentLocale, isSupported, setLocale } from '@/i18n'
@@ -32,13 +32,27 @@ import TransactionDetailPage from '@/features/transactions/TransactionDetailPage
 import { appLegacyRoutes, authLegacyRoutes } from './LegacyRedirects'
 import Icon from '@/components/Icon'
 import { AuthSkeleton } from '@/components/Skeletons'
+import ForbiddenPage from '@/features/system/ForbiddenPage'
+import NotFoundPage from '@/features/system/NotFoundPage'
+import OfflinePage from '@/features/system/OfflinePage'
+import ServerErrorPage from '@/features/system/ServerErrorPage'
+import SystemListener from '@/features/system/SystemListener'
 
 /** Petunjuk sesi sebelumnya: menentukan kerangka mana (konten atau masuk) yang ditampilkan saat status login belum diketahui. */
 const AUTH_HINT = 'kantong-authed'
 
 export default function App() {
+  return (
+    <>
+      <SystemListener />
+      <AppRoutes />
+    </>
+  )
+}
+
+function AppRoutes() {
   const { t } = useTranslation()
-  const { data: user, isPending, error } = useQuery({
+  const { data: user, isPending, error, refetch } = useQuery({
     queryKey: ['me'],
     queryFn: () =>
       fetchMe().catch((e) => {
@@ -80,12 +94,14 @@ export default function App() {
         </main>
       </div>
     )
-  if (error)
+  if (error) {
+    const retry = () => void refetch()
     return (
       <div className="auth">
-        <p className="error" role="alert">{t('app.serverUnreachable', { message: error.message })}</p>
+        {error instanceof ApiError && error.status === 0 ? <OfflinePage onRetry={retry} /> : <ServerErrorPage onRetry={retry} />}
       </div>
     )
+  }
   if (!user)
     return (
       <Routes>
@@ -124,8 +140,9 @@ export default function App() {
         <Route path="/settings/notifications" element={<NotificationPrefsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/forbidden" element={<ForbiddenPage />} />
         {appLegacyRoutes()}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )

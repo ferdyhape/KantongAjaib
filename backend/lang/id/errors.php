@@ -13,6 +13,8 @@ return [
         'code_throttled' => 'Tunggu sebentar sebelum meminta kode lagi.',
         'reset_link_invalid' => 'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.',
         'registration_closed' => 'Pendaftaran sedang ditutup.',
+        'unauthenticated' => 'Kamu belum masuk atau sesi sudah berakhir.',
+        'forbidden' => 'Kamu tidak punya akses ke sini.',
     ],
     'backup' => [
         'forbidden' => 'Akun ini tidak diizinkan mengunduh cadangan.',
@@ -88,5 +90,27 @@ return [
         'route_not_allowed' => 'Perpindahan ini tidak diperbolehkan.',
         'category_must_be_expense_or_other' => 'Pilih kategori Keluar atau Other.',
         'other_purpose_required' => 'Tujuan penarikan wajib diisi untuk Other.',
+    ],
+    'resource' => [
+        'not_found' => 'Data yang diminta tidak ditemukan.',
+    ],
+    'route' => [
+        'not_found' => 'Halaman atau alamat yang diminta tidak ditemukan.',
+        'method_not_allowed' => 'Metode ini tidak diizinkan untuk alamat ini.',
+    ],
+    'csrf' => [
+        'token_mismatch' => 'Sesi berakhir. Muat ulang halaman lalu coba lagi.',
+    ],
+    'validation' => [
+        'failed' => 'Data yang kamu isi tidak valid.',
+    ],
+    'rate' => [
+        'too_many_requests' => 'Terlalu banyak permintaan. Coba lagi dalam :seconds detik.',
+    ],
+    'http' => [
+        'client_error' => 'Permintaan tidak dapat diproses.',
+    ],
+    'server' => [
+        'error' => 'Terjadi masalah di sisi kami. Coba lagi nanti.',
     ],
 ];

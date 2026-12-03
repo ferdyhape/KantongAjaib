@@ -1,5 +1,6 @@
 import i18n, { currentLocale } from '@/i18n'
 import { errorText } from '@/i18n/apiText'
+import { emitSystemEvent } from '@/features/system/events'
 
 export type Health = { status: string }
 export type Locale = 'id' | 'en'
@@ -95,7 +96,19 @@ function loadingHold(): number {
   return Number.isFinite(ms) && ms > 0 ? ms : 0
 }
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+/** Alamat yang menjawab 401 sebagai bagian dari alurnya sendiri (salah sandi, sesi belum ada); bukan sesi berakhir. */
+const AUTH_FLOW = /^\/api\/(me|login|register|verify-email|forgot-password|reset-password)/
+
+let networkDown = false
+
+/** Interseptor: sesi berakhir (401), akses ditolak (403 umum), dan galat server (5xx) diumumkan ke tampilan. */
+function notifyFailure(error: ApiError, url: string) {
+  if (error.status === 401 && !AUTH_FLOW.test(url)) emitSystemEvent({ type: 'unauthenticated' })
+  else if (error.status === 403 && (!error.code || error.code === 'auth.forbidden')) emitSystemEvent({ type: 'notice', message: error.message })
+  else if (error.status === 419 || error.status >= 500) emitSystemEvent({ type: 'notice', message: error.message })
+}
+
+async function request<T>(method: string, url: string, body?: unknown, retriedCsrf = false): Promise<T> {
   const hold = method === 'GET' && !url.startsWith('/api/me') ? loadingHold() : 0
   if (hold === Infinity) await new Promise<never>(() => {})
   else if (hold > 0) await new Promise((r) => setTimeout(r, hold))
@@ -103,19 +116,41 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') headers['X-XSRF-TOKEN'] = xsrfToken()
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    credentials: 'same-origin',
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  let res: Response
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch (e) {
+    if (!(e instanceof TypeError)) throw e
+    networkDown = true
+    emitSystemEvent({ type: 'offline' })
+    throw new ApiError(0, i18n.t('errors.network.offline'), {}, undefined, 'network.offline')
+  }
+  if (networkDown) {
+    networkDown = false
+    emitSystemEvent({ type: 'online' })
+  }
   if (!res.ok) {
+    // 419: token CSRF kedaluwarsa. Ambil yang baru dan ulangi sekali; permintaan ini ditolak sebelum diproses.
+    if (res.status === 419 && !retriedCsrf) {
+      await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+      return request<T>(method, url, body, true)
+    }
     const data = await res.json().catch(() => ({}))
-    const text = errorText(data.code, data.params)
+    // Pesan validasi generik tidak boleh menimpa pesan per kolom.
+    const text = data.code === 'validation.failed' ? undefined : errorText(data.code, data.params)
     // Teks dari katalog i18n berdasarkan kode; 422 menimpa tiap pesan kolom agar tampilan tidak berubah.
     const errors: Record<string, string[]> | undefined =
       text && data.errors ? Object.fromEntries(Object.keys(data.errors).map((f) => [f, [text]])) : data.errors
-    throw new ApiError(res.status, text ?? data.message ?? i18n.t('errors.httpStatus', { status: res.status }), errors, data.reminder, data.code)
+    // 5xx: tidak pernah menampilkan teks dari server selain teks katalog.
+    const message = res.status >= 500 ? i18n.t('errors.server.error') : (text ?? data.message ?? i18n.t('errors.httpStatus', { status: res.status }))
+    const error = new ApiError(res.status, message, errors, data.reminder, data.code ?? (res.status >= 500 ? 'server.error' : undefined))
+    notifyFailure(error, url)
+    throw error
   }
   return res.json()
 }

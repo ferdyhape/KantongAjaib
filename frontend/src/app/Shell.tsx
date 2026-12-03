@@ -8,6 +8,7 @@ import { fetchNotifications, logout } from '@/api/api'
 import RecordSheet, { type RecordPreset } from '@/features/transactions/RecordSheet'
 import Icon from '@/components/Icon'
 import { ToastProvider } from '@/components/Toast'
+import ErrorBoundary from '@/features/system/ErrorBoundary'
 
 // Halaman detail (di luar tab navigasi) selalu punya satu tombol kembali yang seragam.
 /** Tombol kembali sementara disembunyikan (percobaan tanpa tombol back); ubah ke true untuk memunculkannya lagi. */
@@ -123,7 +124,9 @@ export default function Shell() {
         {SHOW_BACK_LINK && back && <Link to={back.to} className="back-link"><Icon name="chev" />{back.label}</Link>}
         <div key={pathname} className="page-in">
         <PullToRefresh onRefresh={refresh} />
-        <Outlet context={{ openRecord: (preset) => setRecord(preset ?? {}) } satisfies ShellContext} />
+        <ErrorBoundary key={pathname}>
+          <Outlet context={{ openRecord: (preset) => setRecord(preset ?? {}) } satisfies ShellContext} />
+        </ErrorBoundary>
         </div>
       </main>
       {record && <RecordSheet preset={record} onClose={() => setRecord(false)} />}

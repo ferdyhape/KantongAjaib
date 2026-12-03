@@ -70,14 +70,19 @@
     }
   },
   "app": {
-    "name": "Kantong Ajaib",
-    "serverUnreachable": "Server unreachable: {{message}}"
+    "name": "Kantong Ajaib"
   },
   "manifest": {
     "description": "Split your salary into tokens per need.",
     "shortcuts": {
-      "0": { "name": "Log token", "description": "Log token usage" },
-      "1": { "name": "Bills", "description": "See this month's bills" }
+      "0": {
+        "name": "Log token",
+        "description": "Log token usage"
+      },
+      "1": {
+        "name": "Bills",
+        "description": "See this month's bills"
+      }
     }
   },
   "nav": {
@@ -106,16 +111,66 @@
     "mainNav": "Main navigation",
     "record": "Record transaction"
   },
+  "system": {
+    "home": "Go to home",
+    "reload": "Reload",
+    "retry": "Try again",
+    "notFound": {
+      "title": "Page not found",
+      "text": "The address you opened does not exist or has moved. Check the address, or go back home."
+    },
+    "forbidden": {
+      "title": "No access",
+      "text": "Your account is not allowed to open this page."
+    },
+    "serverError": {
+      "title": "Something went wrong",
+      "text": "Something went wrong on our side. Your data is safe; reload the page or try again later."
+    },
+    "offline": {
+      "title": "No connection",
+      "text": "Kantong Ajaib needs the internet to load and save data. Check your connection and try again.",
+      "banner": "You are offline. New changes may fail to save."
+    },
+    "sessionExpired": "Your session has ended. Sign in again to continue."
+  },
   "errors": {
     "httpStatus": "Server responded {{status}}",
+    "network": {
+      "offline": "Cannot reach the server. Check your internet connection."
+    },
     "auth": {
+      "unauthenticated": "You are not signed in or your session has expired.",
+      "forbidden": "You do not have access to this.",
       "invalid_credentials": "Incorrect email or password.",
       "email_unverified": "Email not verified. A new code has been sent.",
-      "email_taken": "This email is already registered.",
-      "code_invalid": "The code is wrong or has expired.",
+      "email_taken": "Email is already registered.",
+      "code_invalid": "Code is wrong or has expired.",
       "code_throttled": "Please wait a moment before requesting another code.",
-      "reset_link_invalid": "This link is invalid or has expired. Request a new one.",
+      "reset_link_invalid": "Link is invalid or has expired. Request a new one.",
       "registration_closed": "Registration is currently closed."
+    },
+    "resource": {
+      "not_found": "The requested data was not found."
+    },
+    "route": {
+      "not_found": "The requested page or endpoint was not found.",
+      "method_not_allowed": "This method is not allowed for this endpoint."
+    },
+    "csrf": {
+      "token_mismatch": "Your session expired. Reload the page and try again."
+    },
+    "validation": {
+      "failed": "The data you entered is not valid."
+    },
+    "rate": {
+      "too_many_requests": "Too many requests. Try again in {{seconds}} seconds."
+    },
+    "http": {
+      "client_error": "The request could not be processed."
+    },
+    "server": {
+      "error": "Something went wrong on our side. Please try again later."
     },
     "backup": {
       "forbidden": "This account isn't allowed to download backups.",

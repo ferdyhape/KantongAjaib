@@ -14,6 +14,8 @@ return [
         'code_throttled' => 'Please wait a moment before requesting another code.',
         'reset_link_invalid' => 'Link is invalid or has expired. Request a new one.',
         'registration_closed' => 'Registration is currently closed.',
+        'unauthenticated' => 'You are not signed in or your session has expired.',
+        'forbidden' => 'You do not have access to this.',
     ],
     'backup' => [
         'forbidden' => 'This account is not allowed to download backups.',
@@ -89,5 +91,27 @@ return [
         'route_not_allowed' => 'This move is not allowed.',
         'category_must_be_expense_or_other' => 'Choose an Expense or Other category.',
         'other_purpose_required' => 'A withdrawal purpose is required for Other.',
+    ],
+    'resource' => [
+        'not_found' => 'The requested data was not found.',
+    ],
+    'route' => [
+        'not_found' => 'The requested page or endpoint was not found.',
+        'method_not_allowed' => 'This method is not allowed for this endpoint.',
+    ],
+    'csrf' => [
+        'token_mismatch' => 'Your session expired. Reload the page and try again.',
+    ],
+    'validation' => [
+        'failed' => 'The data you entered is not valid.',
+    ],
+    'rate' => [
+        'too_many_requests' => 'Too many requests. Try again in :seconds seconds.',
+    ],
+    'http' => [
+        'client_error' => 'The request could not be processed.',
+    ],
+    'server' => [
+        'error' => 'Something went wrong on our side. Please try again later.',
     ],
 ];

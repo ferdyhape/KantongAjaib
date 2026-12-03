@@ -87,9 +87,15 @@ it('mengalihkan /pengaturan/kebutuhan ke /needs', async () => {
   renderAt('/pengaturan/kebutuhan')
   await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/needs'))
 })
-it('alamat tak dikenal kembali ke beranda', async () => {
+it('alamat tak dikenal menampilkan halaman 404 tanpa dialihkan', async () => {
   renderAt('/halaman-tidak-ada')
-  await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('/'))
+  expect(await screen.findByRole('heading', { name: 'Halaman tidak ditemukan' })).toBeInTheDocument()
+  expect(screen.getByTestId('loc').textContent).toBe('/halaman-tidak-ada')
+})
+
+it('tamu di alamat tak dikenal tetap melihat halaman masuk', async () => {
+  renderAt('/halaman-tidak-ada', true)
+  expect(await screen.findByRole('heading', { name: 'Masuk' })).toBeInTheDocument()
 })
 
 it('memetakan jenis kantong lama di URL ke nilai baru', () => {
