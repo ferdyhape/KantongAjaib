@@ -27,7 +27,7 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 
 ## R1 Jaring pengaman uji
 - [x] T9 (sebagian) helper global → `tests/Helpers.php`; factory dan pembekuan waktu menyusul
-- [ ] T1 golden snapshot API
+- [x] T1 golden snapshot API (17 endpoint GET, skenario kanonik)
 - [x] T2 (sebagian) invarian ledger di `Safety/LedgerInvariantTest`; salinan DB produksi menyusul
 - [ ] T3 uji migrasi naik-turun (kerangka)
 - [x] T4 (sebagian) trigger SQLite diuji; MySQL menyusul

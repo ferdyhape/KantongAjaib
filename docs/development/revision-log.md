@@ -730,3 +730,4 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Helper uji global dipindah dari berkas Fase*/Akun* ke backend/tests/Helpers.php (dimuat dari Pest.php), supaya uji tidak bergantung urutan muat berkas.
 - Ditambah backend/tests/Feature/Safety/LedgerInvariantTest.php: invarian ledger (total saldo = masuk luar - keluar luar, saldo API = hitungan log, tidak ada log tanpa asal/tujuan atau jumlah <= 0) dan keberadaan trigger append-only. Baseline backend: 67 lulus.
 - Sisa R1: golden snapshot API, uji migrasi, trigger MySQL, potret periode, kontrak enum, celah cakupan, tests/Unit, frontend.
+- T1 golden snapshot: backend/tests/Feature/Safety/GoldenApiTest.php membekukan waktu, menjalankan skenario kanonik, lalu membandingkan respons 17 endpoint GET dengan backend/tests/Fixtures/golden/canonical.json (perbarui sengaja dengan UPDATE_GOLDEN=1). Backend: 68 lulus.
