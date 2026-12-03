@@ -14,6 +14,9 @@ Urutan: keputusan → **jaring pengaman uji** → data/backend → frontend → 
 | R7 | Bahasa Inggris + pemilih | `en.json`, `user_settings.locale`, pemilih di Pengaturan, email 2 bahasa, manifest PWA, audit layout teks Inggris | R6 |
 | R8 | Dokumen | Terjemahkan docs, rename berkas, perbaiki tautan, ganti aturan G27/O5, perbarui AGENTS.md/CLAUDE.md | R7 (mulai bisa setelah R5) |
 | R9 | Portfolio & rilis | Berkas 07, README publik, LICENSE, email commit, cadangan, deploy | R8 |
+| R10 | Halaman sistem dan galat | 404/403/500, `ErrorBoundary`, respons galat API seragam, teks via i18n (lihat berkas 10) | R7 |
+| R11 | Otorisasi (RBAC) dan isolasi data | Peran/izin, Policy, tes isolasi lintas user untuk semua route ber-ID (berkas 10); keputusan peran dari pemilik | R7 (boleh lebih awal) |
+| R12 | Struktur berkas dan direktori | Frontend berbasis fitur, alias `@/`, backend Resources/Enums/Actions, bersih-bersih artefak (berkas 10); **disarankan tepat setelah R5, sebelum R6** | R5 |
 
 ## Gerbang tiap fase
 1. `php artisan test`, `npx vitest run`, `npx tsc -b` hijau; uji tidak dilemahkan tanpa catatan.

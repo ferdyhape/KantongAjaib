@@ -21,6 +21,7 @@
 | [07-kesiapan-portfolio.md](07-kesiapan-portfolio.md) | Yang harus dibersihkan sebelum repo dibuka |
 | [08-keputusan-terbuka.md](08-keputusan-terbuka.md) | Pertanyaan untuk pemilik, dengan opsi dan rekomendasi |
 | [09-strategi-pengujian.md](09-strategi-pengujian.md) | Baseline uji, celah cakupan, jaring pengaman T1–T16 |
+| [10-halaman-sistem-rbac-struktur.md](10-halaman-sistem-rbac-struktur.md) | R10 halaman error, R11 RBAC dan tes isolasi, R12 struktur direktori |
 | [audit/](audit/) | 11 laporan audit per berkas (A–K) dengan nomor baris |
 
 ## Prinsip kerja

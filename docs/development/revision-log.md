@@ -801,3 +801,7 @@ Sesuai glosarium: route frontend ke Inggris (/daftar->/register dst.) dengan red
 
 
 **Selesai R5 (frontend, #189):** komponen/berkas/identifier/kelas CSS dan rute diganti nama Inggris (lihat tambahan di 02-glosarium); semua rute lama dialihkan lewat LegacyRedirects.tsx (param, query, hash terjaga); param pay/record/repay/transfer/withdraw baru, param lama tetap dibaca; shortcut PWA ke /?record=token dan /bills; pemancar tautan backend (NotificationEngine, AppServiceProvider) memakai rute baru, migrasi tautan lama tidak diubah. Belum: pemusatan locale/dayLabel, pencocokan kantong-kebutuhan lewat id, pemecahan App.test. Verifikasi: 	sc -b, vitest 120 lulus, build, php artisan test 110 lulus.
+
+## #190 · Rencana R10 (halaman galat), R11 (RBAC + isolasi data), R12 (struktur direktori)
+
+Atas permintaan pemilik, tiga fase ditambahkan ke roadmap dan checklist, dirinci di `docs\development\rombak-inggris\10-halaman-sistem-rbac-struktur.md`. Temuan kode: hanya ada satu middleware izin (`EnsureCanBackup`), isolasi data bergantung pada relasi milik user di tiap controller dengan tes sampel saja, `withExceptions` kosong, frontend tidak punya 404/403/500 maupun `ErrorBoundary`, `frontend/src` datar. Urutan disarankan: R12 setelah R5 dan sebelum R6; R10 dan R11 setelah R7 dan sebelum R9. Keputusan peran/izin menunggu pemilik. Tidak ada kode diubah.

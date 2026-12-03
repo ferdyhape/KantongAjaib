@@ -7,15 +7,18 @@ Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 | Fase | Status |
 | --- | --- |
 | R0 Keputusan | ⬜ |
-| R1 Jaring pengaman uji | ⬜ |
+| R1 Jaring pengaman uji | ✅ |
 | R2 Pembersihan pra-rombak | ✅ (kecuali CSS yatim, opsional) |
-| R3 Backend nama & nilai | ⬜ |
+| R3 Backend nama & nilai | ✅ (R3a–R3d, lokal) |
 | R4 Teks tersimpan → kunci | ⬜ |
-| R5 Frontend nama & route | ⬜ |
+| R5 Frontend nama & route | ✅ (lokal) |
 | R6 i18n infrastruktur (ID) | ⬜ |
 | R7 Inggris + pemilih | ⬜ |
 | R8 Dokumen | ⬜ |
 | R9 Portfolio & rilis | ⬜ |
+| R10 Halaman sistem dan galat | ⬜ |
+| R11 RBAC dan isolasi data | ⬜ |
+| R12 Struktur berkas dan direktori | ⬜ (disarankan sebelum R6) |
 
 Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 
@@ -109,3 +112,27 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [ ] Cadangan produksi + latihan restore
 - [ ] Deploy `mode=full`, verifikasi alur utama
 - [ ] Merge `develop` → `main`
+
+## R10 Halaman sistem dan galat (berkas 10)
+- [ ] Respons galat API seragam (401/403/404/419/422/429/500) + kode stabil; 500 tanpa jejak
+- [ ] `APP_DEBUG=false` di produksi diverifikasi
+- [ ] Halaman 404, 403, 500, offline; route tak dikenal tidak lagi diam-diam ke `/`
+- [ ] `ErrorBoundary` tingkat atas dan per rute
+- [ ] Interseptor `api.ts` (401 ke login, 419 muat ulang token)
+- [ ] Teks lewat i18n; tes tiap kode galat
+
+## R11 RBAC dan isolasi data (berkas 10)
+- [ ] Keputusan peran/izin dari pemilik dicatat (08 + revision-log)
+- [ ] `users.role` + migrasi dari `can_backup`; middleware peran/izin menggantikan `EnsureCanBackup`
+- [ ] Policy per model milik user; `exists` ber-scope user untuk ID di body
+- [ ] Tes sapuan: semua route ber-ID memberi 404 untuk data user lain; gagal bila ada route baru tak terdaftar
+- [ ] Tes ID asing di body, tes peran (403), tes akses backup
+- [ ] PRD/spesifikasi/arsitektur sinkron
+
+## R12 Struktur berkas dan direktori (berkas 10)
+- [ ] Frontend: `src` berbasis fitur + alias `@/`; tes berdampingan; `git mv` tanpa ubah isi
+- [ ] Pecah berkas besar (`ui.tsx`, `api.ts`, `App.test.tsx`) tanpa ubah perilaku
+- [ ] Backend: `Http/Resources`, `Enums`, `Policies`, `Actions`/Services per domain; controller besar dipangkas
+- [ ] Bersihkan artefak (`vite.log`, `dist`, `.env` di-ignore; `backend/vite.config.js`/`package.json` dicek)
+- [ ] Codebase-map, arsitektur, AGENTS.md diperbarui
+- [ ] Gerbang: tes + build + PWA hijau
