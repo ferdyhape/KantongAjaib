@@ -1,4 +1,4 @@
-﻿# 04 — Checklist Rombak Inggris + i18n
+# 04 — Checklist Rombak Inggris + i18n
 
 Legenda: ⬜ belum · 🟡 sedang/menunggu uji pemilik · ✅ selesai.
 
@@ -29,9 +29,9 @@ Pemindaian: ✅ 11 audit per berkas selesai (folder `audit/`).
 - [x] T9 (sebagian) helper global → `tests/Helpers.php`; factory dan pembekuan waktu menyusul
 - [x] T1 golden snapshot API (17 endpoint GET, skenario kanonik)
 - [x] T2 (sebagian) invarian ledger di `Safety/LedgerInvariantTest`; salinan DB produksi menyusul
-- [ ] T3 uji migrasi naik-turun (kerangka)
+- [x] T3 uji migrasi naik-turun (kerangka; MySQL menunggu job CI)
 - [x] T4 (sebagian) trigger SQLite diuji; MySQL menyusul
-- [ ] T5 potret periode lama beku
+- [x] T5 potret periode lama beku
 - [ ] T8 kontrak enum lintas lapisan
 - [ ] T10 celah cakupan: AuthPages, CatatSheet, JatahPage, TabunganPage, TagihanPage, SettingsPage, ResetPassword, tipe notifikasi, `period_start_day`≠1
 - [ ] `tests/Unit` untuk PocketBalance, Ledger, ShortfallPlanner, PeriodService, Report
