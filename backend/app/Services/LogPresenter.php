@@ -16,6 +16,23 @@ class LogPresenter
         return $user->pockets()->pluck('name', 'id')->all();
     }
 
+    /** Log jatah lama menyimpan "Nama · N token × Rp"; nama kantong sudah tampil di Dari/Ke, jadi disingkat saat ditampilkan. */
+    private static function detail(PocketLog $log, array $names): ?string
+    {
+        $detail = $log->reason_detail;
+        if ($detail === null || $log->event !== 'jatah') {
+            return $detail;
+        }
+        foreach ([$log->to_pocket_id, $log->from_pocket_id] as $id) {
+            $prefix = ($id ? ($names[$id] ?? '') : '').' · ';
+            if ($prefix !== ' · ' && str_starts_with($detail, $prefix)) {
+                return substr($detail, strlen($prefix));
+            }
+        }
+
+        return $detail;
+    }
+
     public static function row(PocketLog $log, array $names, ?int $pocketId = null): array
     {
         $direction = null;
@@ -28,7 +45,7 @@ class LogPresenter
             'event' => $log->event,
             'amount' => $log->amount,
             'reason' => $log->reason,
-            'reason_detail' => $log->reason_detail,
+            'reason_detail' => self::detail($log, $names),
             'reference' => $log->reference,
             'flags' => $log->flags,
             'need_id' => $log->need_id,

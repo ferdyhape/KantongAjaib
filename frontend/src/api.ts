@@ -262,10 +262,11 @@ export type PocketLogRow = {
 export const fetchLogEntry = (id: number) => request<PocketLogRow>('GET', `/api/log/${id}`)
 export const fetchPocketLogs = (id: number) => request<PocketLogRow[]>('GET', `/api/pockets/${id}/logs`)
 export type LogPage = { data: PocketLogRow[]; current_page: number; last_page: number }
-export type LogFilter = { pocket_id?: number; event?: string; period?: string }
+export type LogFilter = { pocket_id?: number; kind?: string; event?: string; period?: string }
 export const fetchLogPage = (page: number, f: LogFilter = {}) => {
   const p = new URLSearchParams({ page: String(page) })
   if (f.pocket_id) p.set('pocket_id', String(f.pocket_id))
+  if (f.kind) p.set('kind', f.kind)
   if (f.event) p.set('event', f.event)
   if (f.period) p.set('period', f.period)
   return request<LogPage>('GET', `/api/log?${p}`)

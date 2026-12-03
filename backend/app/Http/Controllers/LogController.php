@@ -21,6 +21,7 @@ class LogController extends Controller
     {
         $filters = $request->validate([
             'pocket_id' => ['sometimes', 'integer'],
+            'kind' => ['sometimes', 'in:utama,sisa,token,tekor,tabungan'],
             'event' => ['sometimes', 'string', 'max:30'],
             'period' => ['sometimes', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
         ]);
@@ -29,6 +30,10 @@ class LogController extends Controller
         $pocketId = $filters['pocket_id'] ?? null;
         if ($pocketId !== null) {
             $query->where(fn ($q) => $q->where('from_pocket_id', $pocketId)->orWhere('to_pocket_id', $pocketId));
+        }
+        if (isset($filters['kind'])) {
+            $ids = $request->user()->pockets()->where('kind', $filters['kind'])->pluck('id');
+            $query->where(fn ($q) => $q->whereIn('from_pocket_id', $ids)->orWhereIn('to_pocket_id', $ids));
         }
         if (isset($filters['event'])) {
             $query->where('event', $filters['event']);

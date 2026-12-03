@@ -604,6 +604,8 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Backend: `GET /api/transactions/hints` (nominal tersering dan kategori terakhir per jenis keluar/masuk, dari riwayat sendiri, tanpa transaksi dibatalkan dan tanpa token). Diuji.
 - Frontend: FAB membuka Catat dengan jenis sesuai halaman (S03); chip nominal di bawah Jumlah (S15); kategori bawaan = terakhir dipakai, bisa diganti (S16).
 - S01 belum dikerjakan. Belum dicek di browser.
+- Kantong Tekor: bagian "Mutasi terakhir" (3 terbaru) lewat filter baru `GET /api/log?kind=`; diuji dan dicek di browser.
+- Keterangan log jatah disingkat saat ditampilkan ("2 token × Rp 100.000", tanpa mengulang nama kantong) di `LogPresenter`; data log tidak diubah.
 
 ## #162 — Tahap 1 pintasan: S02, S08, S10, S23
 

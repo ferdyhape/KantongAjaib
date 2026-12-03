@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchPocketLogs, type PocketLogRow } from './api'
+import { fetchLogPage, fetchPocketLogs, type PocketLogRow } from './api'
 import Icon, { type IconName } from './Icon'
 import { rp } from './money'
 import { KantongListSkeleton } from './Skeletons'
@@ -24,16 +24,21 @@ export const eventLabel: Record<string, string> = {
 const eventIcon: Record<string, IconName> = { pindah: 'swap', masuk: 'coin', keluar: 'up', pembalik: 'swap' }
 
 /** Bagian "Mutasi terakhir" satu kantong, dengan tautan ke Log lengkap yang sudah tersaring. */
-export function PocketLogSection({ pocketId, limit = 3, title = 'Mutasi terakhir' }: { pocketId: number | undefined; limit?: number; title?: string }) {
-  const logs = useQuery({ queryKey: ['pockets', 'log', pocketId], queryFn: () => fetchPocketLogs(pocketId!), enabled: pocketId !== undefined })
+export function PocketLogSection({ pocketId, kind, limit = 3, title = 'Mutasi terakhir' }: { pocketId?: number; kind?: string; limit?: number; title?: string }) {
+  const byKind = kind !== undefined
+  const logs = useQuery({
+    queryKey: byKind ? ['pockets', 'log-kind', kind] : ['pockets', 'log', pocketId],
+    queryFn: () => (byKind ? fetchLogPage(1, { kind }).then((r) => r.data) : fetchPocketLogs(pocketId!)),
+    enabled: byKind || pocketId !== undefined,
+  })
   const items = (logs.data ?? []).slice(0, limit)
   return (
-    <section aria-labelledby={`h-log-${pocketId}`} className="hari">
+    <section aria-labelledby={`h-log-${kind ?? pocketId}`} className="hari">
       <div className="sec-head">
-        <h2 id={`h-log-${pocketId}`}>{title}</h2>
+        <h2 id={`h-log-${kind ?? pocketId}`}>{title}</h2>
         {pocketId !== undefined && <Link to={`/log?pocket_id=${pocketId}`}>Lihat semua</Link>}
       </div>
-      {pocketId === undefined || logs.isPending ? (
+      {(!byKind && pocketId === undefined) || logs.isPending ? (
         <KantongListSkeleton />
       ) : logs.isError ? (
         <ErrorState onRetry={() => logs.refetch()} retrying={logs.isFetching} title="Mutasi gagal dimuat" />

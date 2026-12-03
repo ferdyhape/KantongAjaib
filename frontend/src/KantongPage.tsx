@@ -66,6 +66,8 @@ export default function KantongPage() {
         <PocketLogSection pocketId={(pockets.data ?? []).find((p) => p.kind === kind)?.id} title="Mutasi terakhir" />
       )}
 
+      {kind === 'tekor' && !pockets.isError && <PocketLogSection kind="tekor" />}
+
       {kind === 'token' && list.length > 6 && (
         <TextField label="Cari kebutuhan" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE) }} />
       )}

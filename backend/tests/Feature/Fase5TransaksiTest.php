@@ -173,6 +173,28 @@ it('menyertakan bahan pintasan Catat: nominal tersering dan kategori terakhir pe
         ->and($hints['masuk']['amounts'])->toBe([]);
 });
 
+it('menyingkat keterangan log jatah tanpa mengulang nama kantong', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    jatahSiap($user);
+
+    $detail = collect($this->getJson('/api/log?event=jatah')->json('data'))->pluck('reason_detail')->filter()->first();
+    expect($detail)->toMatch('/^\d+ token × Rp/');
+});
+
+it('menyaring log per jenis kantong', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    [$utama] = fundUtama($user, '100000.00');
+    $saving = $this->postJson('/api/pockets', ['name' => 'Liburan'])->json('id');
+    $this->postJson('/api/transactions', ['type' => 'pindah', 'amount' => '20000', 'note' => 'atur', 'from_pocket_id' => $utama, 'to_pocket_id' => $saving])->assertCreated();
+
+    expect($this->getJson('/api/log?kind=tekor')->assertOk()->json('data'))->toBe([]);
+    $events = collect($this->getJson('/api/log?kind=utama')->json('data'))->pluck('event');
+    expect($events)->toContain('pindah');
+    $this->getJson('/api/log?kind=ngawur')->assertUnprocessable();
+});
+
 it('menyertakan bahan pintasan kebutuhan: urutan pemakaian, terakhir dipakai, sisa token', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
