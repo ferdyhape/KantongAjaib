@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Errors\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -10,17 +11,19 @@ use ZipArchive;
 
 class BackupController extends Controller
 {
-    /** Tabel bawaan framework yang bukan data pemilik. */
+    /** Framework tables that are not the owner's data. */
     private const SKIP = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
-        'password_reset_tokens', 'personal_access_tokens', 'migrations'];
+        'password_reset_tokens', 'personal_access_tokens', 'migrations', 'email_verifications'];
 
-    /** Kolom rahasia tidak ikut diekspor. */
+    /** Secret columns are not included in the export. */
     private const SECRET_COLUMNS = ['password', 'remember_token'];
 
     public function sql(): StreamedResponse
     {
         $c = config('database.connections.'.config('database.default'));
-        abort_unless(($c['driver'] ?? null) === 'mysql', 501, 'Cadangan SQL hanya untuk MySQL.');
+        if (($c['driver'] ?? null) !== 'mysql') {
+            throw new ApiException(501, 'backup.mysql_only');
+        }
 
         $process = new Process([
             env('MYSQLDUMP_PATH', 'mysqldump'),
@@ -30,7 +33,9 @@ class BackupController extends Controller
         ], null, ['MYSQL_PWD' => (string) $c['password']] + getenv());
         $process->setTimeout(300);
         $process->run();
-        abort_unless($process->isSuccessful(), 500, 'Cadangan SQL gagal dibuat.');
+        if (! $process->isSuccessful()) {
+            throw new ApiException(500, 'backup.dump_failed');
+        }
 
         $sql = $process->getOutput();
 
@@ -47,7 +52,7 @@ class BackupController extends Controller
         $zip = new ZipArchive;
         $zip->open($path, ZipArchive::OVERWRITE);
 
-        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+        foreach (Schema::getTableListing(DB::getDriverName() === 'mysql' ? DB::getDatabaseName() : null, schemaQualified: false) as $table) {
             if (in_array($table, self::SKIP, true)) {
                 continue;
             }

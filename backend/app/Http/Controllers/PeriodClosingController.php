@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PeriodClosing;
+use App\Services\Periods\PeriodClosing;
+use App\Services\Periods\SnapshotVocab;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,9 +20,9 @@ class PeriodClosingController extends Controller
     {
         $data = $request->validate([
             'accept_unpaid' => ['nullable', 'boolean'],
-            'utama_split' => ['nullable', 'array', 'max:20'],
-            'utama_split.*.pocket_id' => ['required', 'integer'],
-            'utama_split.*.amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
+            'main_split' => ['nullable', 'array', 'max:20'],
+            'main_split.*.pocket_id' => ['required', 'integer'],
+            'main_split.*.amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
         ]);
 
         return response()->json(PeriodClosing::close($request->user(), $data), 201);
@@ -40,38 +41,45 @@ class PeriodClosingController extends Controller
         return response()->json($rows);
     }
 
+    /** Old snapshots store Indonesian keys/values; normalized on read without changing the stored numbers. */
+    private function modernize(?array $s): ?array
+    {
+        return SnapshotVocab::modernize($s);
+    }
+
     public function show(Request $request, int $id): JsonResponse
     {
         $r = DB::table('period_closings')->where('user_id', $request->user()->id)->where('id', $id)->first();
         abort_if(! $r, 404);
 
-        return response()->json(['id' => $r->id, 'period' => $r->period, 'closed_at' => $r->closed_at, 'summary' => json_decode($r->summary, true)]);
+        return response()->json(['id' => $r->id, 'period' => $r->period, 'closed_at' => $r->closed_at, 'summary' => $this->modernize(json_decode($r->summary, true))]);
     }
 
     public function csv(Request $request, int $id): StreamedResponse
     {
         $r = DB::table('period_closings')->where('user_id', $request->user()->id)->where('id', $id)->first();
         abort_if(! $r, 404);
-        $s = json_decode($r->summary, true);
+        $s = $this->modernize(json_decode($r->summary, true));
+        $locale = app()->getLocale();
+        $t = fn (string $key, array $replace = []) => trans('csv.period_close.'.$key, $replace, $locale);
 
-        return response()->streamDownload(function () use ($s) {
+        return response()->streamDownload(function () use ($s, $t, $locale) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Bagian', 'Nama', 'Nilai', 'Nilai 2']);
-            fputcsv($out, ['Ringkasan', 'Periode', $s['period'], '']);
-            foreach (['income' => 'Pemasukan', 'spending_total' => 'Pengeluaran', 'kembalian' => 'Kembalian', 'tekor_used' => 'Tekor terpakai',
-                'loans_taken' => 'Pinjaman diambil', 'loans_repaid' => 'Pinjaman dikembalikan', 'loans_outstanding' => 'Pinjaman belum lunas'] as $k => $label) {
-                fputcsv($out, ['Ringkasan', $label, $s[$k] ?? '', '']);
+            fputcsv($out, $t('header'));
+            fputcsv($out, [$t('section.summary'), $t('period'), $s['period'], '']);
+            foreach (array_keys(trans('csv.period_close.summary', [], $locale)) as $k) {
+                fputcsv($out, [$t('section.summary'), $t('summary.'.$k), $s[$k] ?? '', '']);
             }
             foreach ($s['spending_by_category'] ?? [] as $c) {
-                fputcsv($out, ['Kategori', $c['category'], $c['total'], '']);
+                fputcsv($out, [$t('section.category'), $c['category'], $c['total'], '']);
             }
             foreach ($s['pockets'] ?? [] as $p) {
-                fputcsv($out, ['Kantong', $p['pocket'], $p['opening'], $p['closing']]);
+                fputcsv($out, [$t('section.pocket'), $p['pocket'], $p['opening'], $p['closing']]);
             }
             foreach ($s['bills'] ?? [] as $b) {
-                fputcsv($out, ['Tagihan', $b['name'], $b['paid'] ? 'dibayar' : 'belum', $b['paid_amount'] ?? '']);
+                fputcsv($out, [$t('section.bill'), $b['name'], $b['paid'] ? $t('bill_paid') : $t('bill_unpaid'), $b['paid_amount'] ?? '']);
             }
             fclose($out);
-        }, 'tutup-bulan-'.$s['period'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $t('filename', ['period' => $s['period']]), ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

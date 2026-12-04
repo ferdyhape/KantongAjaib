@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\BillFund;
-use App\Services\PeriodService;
+use App\Services\Bills\BillFund;
+use App\Services\Periods\PeriodService;
+use App\Support\Errors\ValidationError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class BillController extends Controller
 {
@@ -23,11 +23,11 @@ class BillController extends Controller
         ]);
     }
 
-    /** Ubah jatuh tempo untuk periode berjalan saja; kosongkan untuk kembali ke tanggal tetap (#79). */
+    /** Change the due date for the current period only; clear it to go back to the fixed date (#79). */
     public function due(Request $request, int $needId): JsonResponse
     {
         $user = $request->user();
-        $need = $user->needs()->where('type', 'tetap')->whereNull('archived_at')->findOrFail($needId);
+        $need = $user->needs()->where('type', 'fixed')->whereNull('archived_at')->findOrFail($needId);
         $data = $request->validate(['due_on' => ['nullable', 'date_format:Y-m-d']]);
         $period = PeriodService::keyFor($user);
 
@@ -37,7 +37,7 @@ class BillController extends Controller
             $default = BillFund::dueDate($user, $period, (int) $need->due_day);
             $start = $default->copy()->subMonthNoOverflow();
             if ($data['due_on'] < $start->toDateString() || $data['due_on'] > $default->copy()->addMonthNoOverflow()->toDateString()) {
-                throw ValidationException::withMessages(['due_on' => 'Tanggal terlalu jauh dari periode berjalan.']);
+                throw ValidationError::make('due_on', 'bill.due_out_of_range');
             }
             DB::table('bill_due_overrides')->updateOrInsert(
                 ['need_id' => $need->id, 'period' => $period],

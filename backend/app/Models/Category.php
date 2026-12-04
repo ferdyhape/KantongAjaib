@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Accounts\AccountDefaults;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -23,10 +24,10 @@ class Category extends Model
         return $this->archived_at !== null;
     }
 
-    /** Kategori aturan (Gaji, Saldo Awal, Nabung, Other) tidak boleh diarsipkan. */
+    /** Rule categories (Salary, Opening Balance, Savings, Other) cannot be archived. */
     public function getLockedAttribute(): bool
     {
-        return $this->system_key !== null;
+        return $this->system_key !== null && ! in_array($this->system_key, AccountDefaults::DEFAULT_KEYS, true);
     }
 
     public function user(): BelongsTo

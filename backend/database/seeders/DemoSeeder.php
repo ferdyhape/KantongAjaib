@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Services\AkunDefaults;
+use App\Services\Accounts\AccountDefaults;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\Request;
@@ -11,21 +11,22 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Data uji untuk pengembangan: akun, saldo, kebutuhan, tabungan, jatah bulan ini, dan beberapa transaksi.
- * Semua lewat endpoint API supaya aturan bisnis yang sama berlaku. Jalankan: php artisan db:seed --class=DemoSeeder
+ * Development test data: account, balances, needs, savings, this month's allotment, and a few transactions.
+ * Everything goes through the API endpoints so the same business rules apply. Run: php artisan db:seed --class=DemoSeeder
+ * Login: demo@kantongajaib.test / password (fictional demo data).
  * Login: demo@kantongajaib.test / password
  */
 class DemoSeeder extends Seeder
 {
     protected string $email = 'demo@kantongajaib.test';
 
-    protected string $nama = 'Pemilik Demo';
+    protected string $accountName = 'Pemilik Demo';
 
-    protected bool $bolehDiProduksi = false;
+    protected bool $allowInProduction = false;
 
     private ?string $token = null;
 
-    /** DEMO_TUTUP_BULAN=1 menyiapkan data di bulan lalu sehingga periodenya sudah bisa ditutup. */
+    /** DEMO_TUTUP_BULAN=1 prepares data in the previous month so its period can already be closed. */
     public function run(): void
     {
         if (filter_var(env('DEMO_TUTUP_BULAN', false), FILTER_VALIDATE_BOOLEAN)) {
@@ -41,7 +42,7 @@ class DemoSeeder extends Seeder
 
     private function seed(Carbon $end): void
     {
-        if (app()->isProduction() && ! $this->bolehDiProduksi) {
+        if (app()->isProduction() && ! $this->allowInProduction) {
             $this->command?->error('Seeder ini tidak boleh dijalankan di produksi.');
 
             return;
@@ -55,12 +56,12 @@ class DemoSeeder extends Seeder
         }
 
         Carbon::setTestNow($end->copy()->startOfMonth()->subMonthsNoOverflow(4)->setTime(8, 0));
-        // Akun setengah jadi dari percobaan gagal (tanpa data) dipakai ulang, bukan dibuat ganda.
-        $user ??= User::create(['name' => $this->nama, 'email' => $this->email, 'password' => 'password']);
+        // A half-finished account from a failed attempt (no data) is reused, not duplicated.
+        $user ??= User::create(['name' => $this->accountName, 'email' => $this->email, 'password' => 'password']);
         $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
         $user->settings()->firstOrCreate([]);
-        AkunDefaults::ensure($user);
-        // Token asli, bukan Sanctum::actingAs (butuh Mockery, dev dependency yang tidak ada di produksi).
+        AccountDefaults::ensure($user);
+        // A real token, not Sanctum::actingAs (needs Mockery, a dev dependency absent in production).
         $this->token = $user->createToken('seeder')->plainTextToken;
         try {
             $this->isi($user, $end);
@@ -74,11 +75,11 @@ class DemoSeeder extends Seeder
     {
 
         $pockets = collect($this->api('GET', '/api/pockets'));
-        $utama = $pockets->firstWhere('kind', 'utama')['id'];
+        $main = $pockets->firstWhere('kind', 'main')['id'];
         $categories = collect($this->api('GET', '/api/categories'))->pluck('id', 'name');
 
         DB::table('pocket_logs')->insert([
-            'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $utama, 'reason' => 'Saldo awal', 'reason_detail' => 'Data demo',
+            'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $main, 'reason' => 'Opening balance', 'reason_key' => 'opening_balance', 'reason_detail' => 'Data demo',
             'amount' => '5000000.00', 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
         ]);
 
@@ -89,41 +90,41 @@ class DemoSeeder extends Seeder
             ['Kopi', 'Hiburan', '25000'],
         ] as [$name, $cat, $value]) {
             $needs[$name] = $this->api('POST', '/api/needs', [
-                'name' => $name, 'category_id' => $categories[$cat], 'token_value' => $value, 'type' => 'fleksibel',
+                'name' => $name, 'category_id' => $categories[$cat], 'token_value' => $value, 'type' => 'flexible',
             ])['id'];
         }
 
-        // Biaya tetap: sewa dibayar langsung dengan perkiraan, internet lewat token.
+        // Fixed costs: rent is paid directly with an estimate, internet through tokens.
         $this->api('POST', '/api/needs', [
-            'name' => 'Sewa kos', 'category_id' => $categories['Sewa'], 'token_value' => '1', 'type' => 'tetap',
-            'pay_method' => 'langsung', 'due_day' => 5, 'estimate' => '1500000',
+            'name' => 'Sewa kos', 'category_id' => $categories['Sewa'], 'token_value' => '1', 'type' => 'fixed',
+            'pay_method' => 'direct', 'due_day' => 5, 'estimate' => '1500000',
         ]);
         $needs['Internet'] = $this->api('POST', '/api/needs', [
-            'name' => 'Internet', 'category_id' => $categories['Tagihan'], 'token_value' => '300000', 'type' => 'tetap',
+            'name' => 'Internet', 'category_id' => $categories['Tagihan'], 'token_value' => '300000', 'type' => 'fixed',
             'pay_method' => 'token', 'due_day' => 20,
         ])['id'];
         $needs['Kantong Tekor'] = $this->api('POST', '/api/needs', [
-            'name' => 'Kantong Tekor', 'category_id' => $categories['Tagihan'], 'token_value' => '100000', 'type' => 'fleksibel', 'is_tekor' => true,
+            'name' => 'Kantong Tekor', 'category_id' => $categories['Tagihan'], 'token_value' => '100000', 'type' => 'flexible', 'is_shortfall' => true,
         ])['id'];
-        $darurat = $this->api('POST', '/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])['id'];
-        $liburan = $this->api('POST', '/api/pockets', ['name' => 'Liburan', 'target' => '3000000'])['id'];
-        foreach ([[$darurat, '1500000'], [$liburan, '400000']] as [$id, $amount]) {
+        $emergency = $this->api('POST', '/api/pockets', ['name' => 'Dana Darurat', 'target' => '10000000', 'is_default_loan' => true])['id'];
+        $vacation = $this->api('POST', '/api/pockets', ['name' => 'Liburan', 'target' => '3000000'])['id'];
+        foreach ([[$emergency, '1500000'], [$vacation, '400000']] as [$id, $amount]) {
             DB::table('pocket_logs')->insert([
-                'user_id' => $user->id, 'event' => 'saldo_awal', 'to_pocket_id' => $id, 'reason' => 'Saldo awal', 'reason_detail' => 'Data demo',
+                'user_id' => $user->id, 'event' => 'opening_balance', 'to_pocket_id' => $id, 'reason' => 'Opening balance', 'reason_key' => 'opening_balance', 'reason_detail' => 'Data demo',
                 'amount' => $amount, 'period' => now()->format('Y-m'), 'occurred_at' => now(), 'created_at' => now(),
             ]);
         }
 
-        $this->history($end, $needs, $utama, $darurat, $liburan);
+        $this->history($end, $needs, $main, $emergency, $vacation);
 
         $this->command?->info("Akun siap: {$this->email}");
     }
 
     /**
-     * Lima bulan berjalan: tiap bulan gaji masuk, jatah disetujui, belasan sampai puluhan transaksi,
-     * tagihan dibayar, tabungan diisi; bulan sebelum bulan ini ditutup. Acak tetap (seed 42) agar bisa diulang.
+     * Five running months: each month salary comes in, the allotment is approved, a dozen to dozens of transactions,
+     * bills are paid, savings are filled; months before this one are closed. Fixed randomness (seed 42) so it is repeatable.
      */
-    private function history(Carbon $end, array $needs, int $utama, int $darurat, int $liburan): void
+    private function history(Carbon $end, array $needs, int $main, int $emergency, int $vacation): void
     {
         mt_srand(42);
         $first = $end->copy()->startOfMonth()->subMonthsNoOverflow(4);
@@ -140,9 +141,9 @@ class DemoSeeder extends Seeder
             if ($m > 0) {
                 $this->api('POST', '/api/period/close', ['accept_unpaid' => true]);
             }
-            $this->api('POST', '/api/transactions', ['type' => 'masuk', 'title' => 'Gaji', 'note' => 'Gaji bulanan', 'amount' => '5500000']);
+            $this->api('POST', '/api/transactions', ['type' => 'income', 'title' => 'Gaji', 'note' => 'Gaji bulanan', 'amount' => '5500000']);
 
-            $allotment = $this->api('POST', '/api/allotments', ['source' => $m === 0 ? 'nol' : 'salin'])['allotment']['id'];
+            $allotment = $this->api('POST', '/api/allotments', ['source' => $m === 0 ? 'blank' : 'copy'])['allotment']['id'];
             if ($m === 0) {
                 foreach ([['Makan harian', 40], ['Transport', 20], ['Kopi', 10], ['Internet', 1], ['Kantong Tekor', 2]] as [$name, $tokens]) {
                     $this->api('POST', "/api/allotments/{$allotment}/items", ['need_id' => $needs[$name], 'tokens' => $tokens]);
@@ -155,14 +156,14 @@ class DemoSeeder extends Seeder
                 $day = (int) $d->day;
 
                 if ($day === 5) {
-                    $this->attempt('POST', '/api/transactions', ['type' => 'keluar', 'title' => 'Sewa kos', 'note' => 'Sewa kos', 'amount' => '1500000']);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'expense', 'title' => 'Sewa kos', 'note' => 'Sewa kos', 'amount' => '1500000']);
                 }
                 if ($day === 20) {
                     $this->attempt('POST', '/api/transactions', ['type' => 'token', 'need_id' => $needs['Internet'], 'tokens' => 1, 'paid' => '300000']);
                 }
                 if ($day === 26) {
-                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $darurat, 'amount' => (string) (250000 + $m * 50000), 'note' => 'Sisihkan bulanan']);
-                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $utama, 'to_pocket_id' => $liburan, 'amount' => '150000', 'note' => 'Tabungan liburan']);
+                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $emergency, 'amount' => (string) (250000 + $m * 50000), 'note' => 'Sisihkan bulanan']);
+                    $this->attempt('POST', '/api/transfers', ['from_pocket_id' => $main, 'to_pocket_id' => $vacation, 'amount' => '150000', 'note' => 'Tabungan liburan']);
                 }
 
                 foreach ([['Makan harian', 20000, 55], ['Makan harian', 20000, 40], ['Transport', 15000, 60], ['Kopi', 25000, 35]] as [$name, $value, $chance]) {
@@ -174,18 +175,18 @@ class DemoSeeder extends Seeder
                 }
                 if (mt_rand(1, 100) <= 22) {
                     [$title, $lo, $hi] = $outs[mt_rand(0, count($outs) - 1)];
-                    $this->attempt('POST', '/api/transactions', ['type' => 'keluar', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'expense', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
                 }
                 if (mt_rand(1, 100) <= 7) {
                     [$title, $lo, $hi] = $ins[mt_rand(0, count($ins) - 1)];
-                    $this->attempt('POST', '/api/transactions', ['type' => 'masuk', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
+                    $this->attempt('POST', '/api/transactions', ['type' => 'income', 'title' => $title, 'note' => $title, 'amount' => (string) (round(mt_rand($lo, $hi) / 1000) * 1000)]);
                 }
             }
         }
         Carbon::setTestNow($end);
     }
 
-    /** Seperti api(), tapi penolakan aturan bisnis (mis. token habis) dilewati agar data tetap wajar. */
+    /** Like api(), but business-rule rejections (e.g. out of tokens) are skipped so the data stays plausible. */
     protected function attempt(string $method, string $uri, array $data = []): ?array
     {
         try {
@@ -195,7 +196,7 @@ class DemoSeeder extends Seeder
         }
     }
 
-    /** Memanggil endpoint API di dalam proses sebagai akun yang sedang login. */
+    /** Calls an API endpoint in-process as the logged-in account. */
     protected function api(string $method, string $uri, array $data = []): array
     {
         $request = Request::create($uri, $method, [], [], [], array_filter([

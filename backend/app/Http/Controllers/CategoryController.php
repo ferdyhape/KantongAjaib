@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Services\AkunDefaults;
+use App\Services\Accounts\AccountDefaults;
+use App\Support\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,7 +13,7 @@ class CategoryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        AkunDefaults::ensure($request->user());
+        AccountDefaults::ensure($request->user());
 
         return response()->json($request->user()->categories()->orderBy('id')->get());
     }
@@ -29,7 +30,7 @@ class CategoryController extends Controller
     {
         $category = $request->user()->categories()->findOrFail($id);
         $data = $this->validated($request, $category);
-        // Jenis Transaksi kategori aturan tidak boleh diubah.
+        // The transaction type of a rule category must not change.
         $category->update($category->locked ? ['name' => $data['name']] : $data);
 
         return response()->json($category->refresh());
@@ -38,7 +39,9 @@ class CategoryController extends Controller
     public function archive(Request $request, int $id): JsonResponse
     {
         $category = $request->user()->categories()->findOrFail($id);
-        abort_if($category->locked, 422, 'Kategori aturan tidak boleh diarsipkan.');
+        if ($category->locked) {
+            throw new ApiException(422, 'category.locked_cannot_archive');
+        }
         $category->update(['archived_at' => now()]);
 
         return response()->json($category->refresh());
@@ -59,7 +62,7 @@ class CategoryController extends Controller
                 'required', 'string', 'max:80',
                 Rule::unique('categories', 'name')->where('user_id', $request->user()->id)->ignore($current?->id),
             ],
-            'kind' => [$current?->locked ? 'nullable' : 'required', Rule::in(['masuk', 'keluar', 'pindah'])],
+            'kind' => [$current?->locked ? 'nullable' : 'required', Rule::in(['income', 'expense', 'transfer'])],
         ]);
     }
 }

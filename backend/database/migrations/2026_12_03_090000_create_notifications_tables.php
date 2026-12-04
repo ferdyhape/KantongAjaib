@@ -51,7 +51,7 @@ return new class extends Migration
             $table->string('body', 255);
             $table->string('link', 120)->nullable();
             $table->decimal('amount', 15, 2)->nullable();
-            $table->string('mode', 10)->default('app'); // mode saat dibuat: app, email
+            $table->string('mode', 10)->default('app'); // mode when created: app, email
             $table->boolean('important')->default(false);
             $table->timestamp('read_at')->nullable();
             $table->timestamp('emailed_at')->nullable();

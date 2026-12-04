@@ -1,0 +1,421 @@
+{
+    "/api/period/closings": {
+        "status": 200,
+        "body": [
+            {
+                "id": 1,
+                "period": "2027-01",
+                "closed_at": "2027-02-02 02:00:00",
+                "income": "0.00",
+                "spending_total": "0.00"
+            }
+        ]
+    },
+    "/api/period/closings/1": {
+        "status": 200,
+        "body": {
+            "id": 1,
+            "period": "2027-01",
+            "closed_at": "2027-02-02 02:00:00",
+            "summary": {
+                "period": "2027-01",
+                "income": "0.00",
+                "spending_total": "0.00",
+                "spending_by_category": [],
+                "change": "5000.00",
+                "shortfall_used": "0.00",
+                "extra_tokens": 0,
+                "loans_taken": "0.00",
+                "loans_repaid": "0.00",
+                "loans_outstanding": "0.00",
+                "bills": [],
+                "pockets": [
+                    {
+                        "pocket": "Dompet Utama",
+                        "kind": "main",
+                        "opening": "1000000.00",
+                        "closing": "900000.00"
+                    },
+                    {
+                        "pocket": "Kantong Sisa",
+                        "kind": "leftover",
+                        "opening": "0.00",
+                        "closing": "5000.00"
+                    },
+                    {
+                        "pocket": "Makan harian",
+                        "kind": "token",
+                        "opening": "0.00",
+                        "closing": "80000.00"
+                    }
+                ],
+                "comparison": null,
+                "unpaid_token_bills": [],
+                "closing": {
+                    "leftover_moved": [
+                        {
+                            "pocket": "Makan harian",
+                            "amount": "80000.00"
+                        }
+                    ],
+                    "main_buckets": [
+                        {
+                            "pocket": "Kantong Sisa",
+                            "amount": "100000.00"
+                        }
+                    ],
+                    "main_carried": "800000.00"
+                }
+            }
+        }
+    },
+    "/api/period/closings/1/csv": {
+        "status": 200,
+        "body": "Bagian,Nama,Nilai,\"Nilai 2\"\nRingkasan,Periode,2027-01,\nRingkasan,Pemasukan,0.00,\nRingkasan,Pengeluaran,0.00,\nRingkasan,Kembalian,5000.00,\nRingkasan,\"Tekor terpakai\",0.00,\nRingkasan,\"Pinjaman diambil\",0.00,\nRingkasan,\"Pinjaman dikembalikan\",0.00,\nRingkasan,\"Pinjaman belum lunas\",0.00,\nKantong,\"Dompet Utama\",1000000.00,900000.00\nKantong,\"Kantong Sisa\",0.00,5000.00\nKantong,\"Makan harian\",0.00,80000.00\n"
+    },
+    "/api/pockets": {
+        "status": 200,
+        "body": [
+            {
+                "id": 1,
+                "kind": "main",
+                "name": "Dompet Utama",
+                "need_id": null,
+                "created_at": "2027-01-10T02:00:00.000000Z",
+                "updated_at": "2027-01-10T02:00:00.000000Z",
+                "target": null,
+                "is_default_loan": false,
+                "balance": "800000.00",
+                "archived": false
+            },
+            {
+                "id": 2,
+                "kind": "leftover",
+                "name": "Kantong Sisa",
+                "need_id": null,
+                "created_at": "2027-01-10T02:00:00.000000Z",
+                "updated_at": "2027-01-10T02:00:00.000000Z",
+                "target": null,
+                "is_default_loan": false,
+                "balance": "185000.00",
+                "archived": false
+            },
+            {
+                "id": 3,
+                "kind": "token",
+                "name": "Makan harian",
+                "need_id": 1,
+                "created_at": "2027-01-10T02:00:00.000000Z",
+                "updated_at": "2027-01-10T02:00:00.000000Z",
+                "target": null,
+                "is_default_loan": false,
+                "balance": "0.00",
+                "archived": false
+            }
+        ]
+    },
+    "/api/log": {
+        "status": 200,
+        "body": {
+            "current_page": 1,
+            "data": [
+                {
+                    "id": 6,
+                    "event": "transfer",
+                    "amount": "100000.00",
+                    "reason": "Period close 2027-01",
+                    "reason_detail": null,
+                    "reason_key": "period_close",
+                    "reason_params": {
+                        "period": "2027-01",
+                        "pocket": "Kantong Sisa",
+                        "from_main": true
+                    },
+                    "reference": "tutup_bulan:2027-01",
+                    "flags": {
+                        "period_close": true
+                    },
+                    "need_id": null,
+                    "occurred_at": "2027-02-02T02:00:00.000000Z",
+                    "period": "2027-02",
+                    "transaction_id": null,
+                    "reverses_id": null,
+                    "from_pocket_id": 1,
+                    "to_pocket_id": 2,
+                    "from_name": "Dompet Utama",
+                    "to_name": "Kantong Sisa",
+                    "direction": null
+                },
+                {
+                    "id": 5,
+                    "event": "transfer",
+                    "amount": "80000.00",
+                    "reason": "Period close 2027-01",
+                    "reason_detail": null,
+                    "reason_key": "period_close",
+                    "reason_params": {
+                        "period": "2027-01",
+                        "pocket": "Makan harian"
+                    },
+                    "reference": "tutup_bulan:2027-01",
+                    "flags": {
+                        "period_close": true
+                    },
+                    "need_id": 1,
+                    "occurred_at": "2027-02-02T02:00:00.000000Z",
+                    "period": "2027-02",
+                    "transaction_id": null,
+                    "reverses_id": null,
+                    "from_pocket_id": 3,
+                    "to_pocket_id": 2,
+                    "from_name": "Makan harian",
+                    "to_name": "Kantong Sisa",
+                    "direction": null
+                },
+                {
+                    "id": 4,
+                    "event": "change",
+                    "amount": "5000.00",
+                    "reason": "Change",
+                    "reason_detail": "1 token Makan harian",
+                    "reason_key": "change",
+                    "reason_params": null,
+                    "reference": "Makan harian",
+                    "flags": null,
+                    "need_id": 1,
+                    "occurred_at": "2027-01-10T02:00:00.000000Z",
+                    "period": "2027-01",
+                    "transaction_id": 1,
+                    "reverses_id": null,
+                    "from_pocket_id": 3,
+                    "to_pocket_id": 2,
+                    "from_name": "Makan harian",
+                    "to_name": "Kantong Sisa",
+                    "direction": null
+                },
+                {
+                    "id": 3,
+                    "event": "use_token",
+                    "amount": "15000.00",
+                    "reason": "Use token",
+                    "reason_detail": "1 token Makan harian",
+                    "reason_key": "use_token",
+                    "reason_params": null,
+                    "reference": "Makan harian",
+                    "flags": {
+                        "tokens": 1
+                    },
+                    "need_id": 1,
+                    "occurred_at": "2027-01-10T02:00:00.000000Z",
+                    "period": "2027-01",
+                    "transaction_id": 1,
+                    "reverses_id": null,
+                    "from_pocket_id": 3,
+                    "to_pocket_id": null,
+                    "from_name": "Makan harian",
+                    "to_name": null,
+                    "direction": null
+                },
+                {
+                    "id": 2,
+                    "event": "allotment",
+                    "amount": "100000.00",
+                    "reason": "Allotment approved",
+                    "reason_detail": null,
+                    "reason_key": "allotment_approved",
+                    "reason_params": {
+                        "name": "Makan harian",
+                        "tokens": 5,
+                        "token_value": 20000
+                    },
+                    "reference": "jatah:1",
+                    "flags": null,
+                    "need_id": 1,
+                    "occurred_at": "2027-01-10T02:00:00.000000Z",
+                    "period": "2027-01",
+                    "transaction_id": null,
+                    "reverses_id": null,
+                    "from_pocket_id": 1,
+                    "to_pocket_id": 3,
+                    "from_name": "Dompet Utama",
+                    "to_name": "Makan harian",
+                    "direction": null
+                },
+                {
+                    "id": 1,
+                    "event": "opening_balance",
+                    "amount": "1000000.00",
+                    "reason": "uji",
+                    "reason_detail": null,
+                    "reason_key": null,
+                    "reason_params": null,
+                    "reference": null,
+                    "flags": null,
+                    "need_id": null,
+                    "occurred_at": "2027-01-10T02:00:00.000000Z",
+                    "period": "2026-12",
+                    "transaction_id": null,
+                    "reverses_id": null,
+                    "from_pocket_id": null,
+                    "to_pocket_id": 1,
+                    "from_name": null,
+                    "to_name": "Dompet Utama",
+                    "direction": null
+                }
+            ],
+            "first_page_url": "http://localhost/api/log?page=1",
+            "from": 1,
+            "last_page": 1,
+            "last_page_url": "http://localhost/api/log?page=1",
+            "links": [
+                {
+                    "url": null,
+                    "label": "&laquo; Previous",
+                    "page": null,
+                    "active": false
+                },
+                {
+                    "url": "http://localhost/api/log?page=1",
+                    "label": "1",
+                    "page": 1,
+                    "active": true
+                },
+                {
+                    "url": null,
+                    "label": "Next &raquo;",
+                    "page": null,
+                    "active": false
+                }
+            ],
+            "next_page_url": null,
+            "path": "http://localhost/api/log",
+            "per_page": 30,
+            "prev_page_url": null,
+            "to": 6,
+            "total": 6
+        }
+    },
+    "/api/reports": {
+        "status": 200,
+        "body": {
+            "basis": "record",
+            "available_periods": [
+                {
+                    "period": "2027-01",
+                    "status": "closed"
+                },
+                {
+                    "period": "2027-02",
+                    "status": "open"
+                }
+            ],
+            "range": {
+                "from": "2027-01",
+                "to": "2027-02"
+            },
+            "periods": [
+                {
+                    "period": "2027-01",
+                    "status": "closed"
+                },
+                {
+                    "period": "2027-02",
+                    "status": "open"
+                }
+            ],
+            "needs": [
+                {
+                    "need_id": 1,
+                    "name": "Makan harian",
+                    "color": null,
+                    "cells": [
+                        {
+                            "period": "2027-01",
+                            "allotment_tokens": 5,
+                            "allotment_amount": "100000.00",
+                            "used_tokens": 1,
+                            "extra_tokens": 0,
+                            "change": "5000.00",
+                            "shortfall": "0.00",
+                            "net": "5000.00",
+                            "verdict": "under_budget",
+                            "backdated_count": 0,
+                            "backdated_amount": "0.00"
+                        },
+                        {
+                            "period": "2027-02",
+                            "allotment_tokens": 0,
+                            "allotment_amount": "0.00",
+                            "used_tokens": 0,
+                            "extra_tokens": 0,
+                            "change": "0.00",
+                            "shortfall": "0.00",
+                            "net": "0.00",
+                            "verdict": "on_budget",
+                            "backdated_count": 0,
+                            "backdated_amount": "0.00"
+                        }
+                    ]
+                }
+            ],
+            "totals": [
+                {
+                    "period": "2027-01",
+                    "change": "5000.00",
+                    "shortfall": "0.00",
+                    "net": "5000.00",
+                    "verdict": "under_budget",
+                    "backdated_count": 0,
+                    "backdated_amount": "0.00"
+                },
+                {
+                    "period": "2027-02",
+                    "change": "0.00",
+                    "shortfall": "0.00",
+                    "net": "0.00",
+                    "verdict": "on_budget",
+                    "backdated_count": 0,
+                    "backdated_amount": "0.00"
+                }
+            ],
+            "balances": [
+                {
+                    "period": "2027-01",
+                    "leftover": "5000.00",
+                    "savings": [],
+                    "loans_outstanding": "0.00"
+                },
+                {
+                    "period": "2027-02",
+                    "leftover": "185000.00",
+                    "savings": [],
+                    "loans_outstanding": "0.00"
+                }
+            ]
+        }
+    },
+    "/api/notifications": {
+        "status": 200,
+        "body": {
+            "unread": 1,
+            "items": [
+                {
+                    "id": 1,
+                    "type_key": "allotment_missing",
+                    "period": "2027-02",
+                    "title": "Jatah periode baru belum dibuat",
+                    "body": "Buat jatah periode 2027-02 supaya token terisi.",
+                    "link": "/allotment",
+                    "amount": null,
+                    "mode": "email",
+                    "important": false,
+                    "read_at": null,
+                    "created_at": "2027-02-02T02:00:00.000000Z",
+                    "params": {
+                        "period": "2027-02"
+                    }
+                }
+            ]
+        }
+    }
+}

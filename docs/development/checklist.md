@@ -1,37 +1,37 @@
-# Checklist Development — Kantong Ajaib
+# Development Checklist — Kantong Ajaib
 
-**Status:** Draft · **Terkait:** [roadmap.md](roadmap.md), [git-workflow.md](git-workflow.md)
+**Status:** Draft · **Related:** [roadmap.md](roadmap.md), [git-workflow.md](git-workflow.md)
 
-Dua bagian: (1) templat Definisi Selesai yang dipakai ulang untuk tiap modul, (2) tracker status.
+Two parts: (1) a Definition of Done template reused for each module, (2) a status tracker.
 
-> **Aturan bagian:** tiap butir di bagian 1 adalah KANDIDAT. Pertahankan hanya bila pemilik mengonfirmasi berlaku; tulis `Tidak berlaku — diputuskan …` untuk sisanya. Tambahkan butir yang diminta pemilik.
+> **Section rule:** every item in part 1 is a CANDIDATE. Keep it only if the owner confirms it applies; write `Not applicable — decided …` for the rest. Add items the owner asks for.
 
-## 1. Definisi Selesai per Modul
+## 1. Definition of Done per Module
 
-- [ ] Aturan bisnis modul diterapkan di server, bukan di SPA (ADR-001).
-- [ ] Setiap perpindahan dana antar kantong dalam transaksi atomik dan tercatat di log append-only; tidak ada edit atau hapus log (Keputusan #8, #52).
-- [ ] Data master tidak dihapus permanen, dan jatah serta ringkasan menyimpan salinan nilai (Keputusan #52).
-- [ ] Tampilan memberi tanda jelas untuk saldo minus, token tambahan, catatan susulan, dan penalangan (Keputusan #3, #33, #42, #54), bila modul menyentuhnya.
-- [ ] Uji: `php artisan test` (Pest) dan `npm test` (Vitest) lulus; cakup aturan bisnis server dan komponen layar modul (#94).
-- [ ] Setiap kebutuhan dan kriteria penerimaan di PRD modul dicek satu per satu.
-- [ ] Setiap penyimpangan dari dokumen dicatat di [revision-log.md](revision-log.md) SEBELUM perubahan diserahkan.
-- [ ] [work-log.md](work-log.md) diperbarui.
+- [ ] The module's business rules are applied on the server, not in the SPA (ADR-001).
+- [ ] Every fund movement between pockets is in an atomic transaction and recorded in the append-only log; no log edits or deletes (Decisions #8, #52).
+- [ ] Master data is not permanently deleted, and allotments and summaries store a copy of the values (Decision #52).
+- [ ] The UI gives a clear marker for negative balances, extra tokens, backdated notes, and cover between pockets (Decisions #3, #33, #42, #54), when the module touches them.
+- [ ] Tests: `php artisan test` (Pest) and `npm test` (Vitest) pass; cover the server business rules and the module's screen components (#94).
+- [ ] Every requirement and acceptance criterion in the module's PRD is checked one by one.
+- [ ] Every deviation from the documents is recorded in [revision-log.md](revision-log.md) BEFORE the change is handed off.
+- [ ] [work-log.md](../archive/work-log.md) is updated.
 
-## 2. Tracker Status
+## 2. Status Tracker
 
-| Fase | Modul | Status | Catatan |
+| Phase | Module | Status | Notes |
 | --- | --- | --- | --- |
-| 0 Setup | — | 🟡 Sedang dikerjakan | Dikonfirmasi #94; scaffold backend dan frontend selesai; tersisa cadangan otomatis dan uji pemulihan, serta remote/branch |
-| 1 (Rilis 1) | 10 Akun dan pengaturan | 🟡 Sedang dikerjakan | Dimulai atas permintaan pemilik 2026-12-01; urutan fase belum dikonfirmasi |
-| 2 (Rilis 1) | 01 Data master, 02 Kantong dan log | ⬜ Belum dimulai | |
-| 3 (Rilis 1) | 06 Kantong Sisa dan Tabungan | ⬜ Belum dimulai | |
-| 4 (Rilis 1) | 03 Jatah token bulanan | ⬜ Belum dimulai | |
-| 5 (Rilis 1) | 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman | ⬜ Belum dimulai | |
-| 6 (Rilis 2) | 07 Biaya tetap | ⬜ Belum dimulai | |
-| 7 (Rilis 2) | 08 Tutup Bulan dan riwayat | 🟡 Sedang dikerjakan | Kode selesai, menunggu uji manual pemilik (#109) |
-| 8 (Rilis 3) | 11 Laporan | 🟡 Kode selesai, menunggu uji manual pemilik (#110) | Isi versi pertama diputuskan (#86); pustaka grafik Chart.js + react-chartjs-2 (#91) |
-| 9 (Rilis 4) | 09 Notifikasi | 🟡 Kode selesai, menunggu uji manual pemilik (#130) | In-app + email SMTP; butuh cron schedule:run dan MAIL_* di produksi |
+| 0 Setup | — | 🟡 In progress | Confirmed #94; backend and frontend scaffold done; remaining: automatic backup and restore test, plus remote/branch |
+| 1 (Release 1) | 10 Accounts and settings | 🟡 Code done, awaiting the owner's manual test | Includes registration + email OTP (#174); needs MAIL_* on the server |
+| 2 (Release 1) | 01 Master data, 02 Pockets and log | 🟡 Code done, awaiting the owner's manual test | |
+| 3 (Release 1) | 06 Leftover Pocket and Savings | 🟡 Code done, awaiting the owner's manual test | |
+| 4 (Release 1) | 03 Monthly allotment tokens | 🟡 Code done, awaiting the owner's manual test | |
+| 5 (Release 1) | 04 Recording transactions, 05 Shortfall and loans | 🟡 Code done, awaiting the owner's manual test | |
+| 6 (Release 2) | 07 Fixed bills | 🟡 Code done, awaiting the owner's manual test | |
+| 7 (Release 2) | 08 Period close and history | 🟡 In progress | Code done, awaiting the owner's manual test (#109) |
+| 8 (Release 3) | 11 Reports | 🟡 Code done, awaiting the owner's manual test (#110) | First-version contents decided (#86); chart library Chart.js + react-chartjs-2 (#91) |
+| 9 (Release 4) | 09 Notifications | 🟡 Code done, awaiting the owner's manual test (#130) | In-app + SMTP email; needs cron schedule:run and MAIL_* in production |
 
-**Legenda:** ⬜ Belum dimulai · 🟡 Sedang dikerjakan · 🟢 Selesai (lolos bagian 1) · 🔴 Terblokir (alasan di Catatan + revision log)
+**Legend:** ⬜ Not started · 🟡 In progress · 🟢 Done (passes part 1) · 🔴 Blocked (reason in Notes + revision log)
 
-Perbarui di awal (🟡, sebelum menulis kode) dan di akhir (🟢) setiap fase.
+Update at the start (🟡, before writing code) and at the end (🟢) of each phase.

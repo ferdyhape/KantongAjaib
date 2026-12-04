@@ -1,307 +1,311 @@
 # Design System — Kantong Ajaib
 
-**Status:** Sebagian diputuskan (Keputusan #95, 2026-12-01); nilai detail bertanda `(assumed, confirm)`
+**Status:** Partially decided (Decision #95, 2026-12-01); detailed values marked `(assumed, confirm)`
 
-Sumber: enam referensi pemilik di [../frontend-reference/](../frontend-reference/). Yang diambil dari referensi adalah **struktur dan hierarki**, bukan gayanya: referensi memakai gradasi, kaca buram, dan kartu seragam yang justru menjadi ciri tampilan generik. Pemilik tidak menginginkan tampilan "AI slop".
+Source: six third-party UI references the owner collected (not redistributed in this repository). What is taken from the references is the **structure and hierarchy**, not the style: the references use gradients, frosted glass, and uniform cards, which are exactly what make a look generic. The owner does not want an "AI slop" look.
 
-## 1. Prinsip
+## 1. Principles
 
-- **Riwayat adalah fungsi pokok**: log dan ringkasan mudah dibuka dan dibaca (#52, #43).
-- **Tanda jelas untuk keadaan khusus**: pinjaman Kantong Tabungan (tiga angka sejajar, #73), token tambahan "bukan dari jatah", catatan "susulan" dengan tanggal asli, penalangan antar kantong (#3, #33, #42, #54).
-- **SPA yang mulus**, terasa seperti app.
-- **Warna ada pada data, bukan pada kerangka.** Satu aksen untuk aksi utama dan data utama; hijau dan merah hanya untuk arti (masuk/keluar, baik/buruk).
-- **Gaya mengikuti referensi (#96)**: gradasi halus hanya pada aksen (tombol, merek, panel sorotan), kartu sorotan berwarna, radius besar (20), bayangan lembut pada kartu. Tanpa kaca buram dan glow. Permukaan dipisahkan selisih nada.
-- **Angka adalah tipografi**: angka besar tanpa ikon dalam lingkaran berwarna; font angka tabular; nominal rata kanan.
-- **Kosakata produk** (kantong, token, tekor, tutup bulan), bukan istilah generik ("Items", "Records").
-- **Keadaan jujur**: nol tampil sebagai nol, data kosong tampil sebagai tanda strip, bagian kosong tetap punya bingkai.
-- Aksi harian cepat (memilih kebutuhan, mengisi nominal, simpan) `(assumed, confirm)`.
+- **History is the core function**: the log and summaries are easy to open and read (#52, #43).
+- **Clear markers for special states**: Savings Pocket loan (three aligned figures, #73), the "not from allotment" extra token, the "backdated" note with its original date, cover between pockets (#3, #33, #42, #54).
+- **A smooth SPA** that feels like an app.
+- **Color belongs on the data, not on the frame.** One accent for the main action and main data; green and red only for meaning (income/expense, good/bad).
+- **Style follows the references (#96)**: a subtle gradient only on the accent (buttons, brand, highlight panels), colored highlight cards, large radius (20), soft shadows on cards. No frosted glass and no glow. Surfaces are separated by tone differences.
+- **Numbers are typography**: large numbers without icons in colored circles; tabular figures; amounts right-aligned.
+- **Product vocabulary** (pocket, token, shortfall, close period), not generic terms ("Items", "Records").
+- **Honest states**: zero shows as zero, empty data shows as a dash, an empty section still has a frame.
+- Fast daily actions (choosing a need, entering an amount, saving) `(assumed, confirm)`.
 
-## 2. Tata Letak
+## 2. Layout
 
-- Mobile-first; di layar lebar menjadi rel navigasi di kiri dengan konten maksimal 720px `(assumed, confirm)`.
-- Navigasi: bilah bawah di HP (tujuan hanya yang sudah ada), rel samping di desktop. Tombol aksi cepat "+" di tengah bilah bawah menyusul saat pencatatan transaksi ada.
-- Layar yang sudah disebut keputusan: layar utama (sisa token), daftar kantong, riwayat per kantong, daftar log dengan filter, jatah bulanan (draf), Tutup Bulan, notifikasi, pengaturan. Susunan layar selain masuk dan pengaturan: belum diputuskan.
+- Mobile-first; on wide screens it becomes a navigation rail on the left with content at most 720px wide `(assumed, confirm)`.
+- Navigation: a bottom bar on phones (only destinations that already exist), a side rail on desktop. The quick-action "+" button in the middle of the bottom bar follows once transaction recording exists.
+- Screens already mentioned by decisions: the main screen (leftover tokens), pocket list, per-pocket history, log list with filters, monthly allotment (draft), Close period, notifications, settings. The layout of screens other than login and settings: not yet decided.
 
-## 3. Token Visual `(assumed, confirm)`
+## 3. Visual Tokens `(assumed, confirm)`
 
-Diimplementasikan di `frontend/src/styles/tokens.css`. Tema ikut sistem dan bisa diganti manual (terang, gelap, otomatis).
+Implemented in `frontend/src/styles/tokens.css`. The theme follows the system and can be switched manually (light, dark, auto).
 
-| Peran | Terang | Gelap |
+| Role | Light | Dark |
 | --- | --- | --- |
-| Latar | `#F4F5FB` | `#0E0F1A` |
-| Permukaan (kartu) | `#FFFFFF` | `#171829` |
-| Permukaan 2 (isian, chip) | `#F1F2F9` | `#20223A` |
-| Teks | `#14152B` | `#ECEDF8` |
-| Teks sekunder | `#565A78` | `#A3A6C2` |
-| Garis halus | `#ECEEF6` | `#2A2C47` |
-| Aksen (tombol, data utama) | `#4B4FD8` | `#6C70F0` |
-| Masuk / baik | `#12805C` | `#3FBF94` |
-| Keluar / buruk | `#C23A3A` | `#F07A7A` |
-| Peringatan | `#9A5B06` | `#E0A94A` |
+| Background | `#F4F5FB` | `#0E0F1A` |
+| Surface (card) | `#FFFFFF` | `#171829` |
+| Surface 2 (fields, chips) | `#F1F2F9` | `#20223A` |
+| Text | `#14152B` | `#ECEDF8` |
+| Secondary text | `#565A78` | `#A3A6C2` |
+| Subtle line | `#ECEEF6` | `#2A2C47` |
+| Accent (buttons, main data) | `#4B4FD8` | `#6C70F0` |
+| Income / good | `#12805C` | `#3FBF94` |
+| Expense / bad | `#C23A3A` | `#F07A7A` |
+| Warning | `#9A5B06` | `#E0A94A` |
 
-- **Tipografi** (semua di tokens.css, tidak ada ukuran/bobot di luar token): Poppins (bawaan), dimuat lokal. Pengguna dapat mengganti font (10 pilihan) di Pengaturan > Tampilan (Keputusan #97).
-  - Ukuran (`--fs-*`, rem): xs 11, s 12,5, m 14 (isi dan nilai isian), l 17, xl 24, xxl 30. Peran khusus lewat `--type-*` (page, section, row, note, amount, balance, label, field, button, nav, link, brand, crumb).
-  - Bobot (`--fw-*`): regular 400, medium 500, semibold 600, bold 700, extrabold 800 (hanya angka saldo dan monogram). Tidak ada angka bobot mentah di CSS; nilai di dalam isian dan hasil hitung memakai regular/medium, bukan tebal.
-  - Tinggi baris: `--lh-body` 1,45 untuk isi, `--lh-tight` 1,15 untuk angka dan judul besar. Jarak huruf: `--ls-snug` -0,01em untuk judul, `--ls-tight` -0,02em untuk angka besar.
-  - Angka memakai `tabular-nums`; judul memakai `text-wrap: balance`.
-- **Jarak** (`--sp-1..7`, ikut `--dens`): 4, 8, 10, 14, 20, 28, 48. Ukuran struktural: `--size-*`, `--icon-tile`, `--icon-glyph`.
-- **Bentuk**: `--r-card` 16 untuk kartu, `--r-ctl` 12 untuk kontrol, `--r-md` 14, `--r-lg` 20 untuk panel sorotan, `--r-sheet` 24, `--r-pill` untuk chip. Satu keputusan, dipakai di mana-mana.
-- **Lapisan (z-index)**: `--z-fab` 5, `--z-topbar` 6, `--z-nav` 7, `--z-sheet` 50, `--z-toast` 60, `--z-picker` 70. Dilarang memakai angka z-index mentah (kecuali 1 untuk isi dalam ornamen).
-- **Gerak dan garis**: durasi pakai --dur-* dan easing --ease/--ease-out; tebal garis pakai --bw-hair/--bw-thick/--bw-fab, cincin fokus --ring-w. Dilarang detik/milidetik atau px mentah di index.css (kecuali 1px untuk teks khusus pembaca layar).
-- **Sentuhan**: target minimal 44px.
-- **Zona jempol**: kontrol yang disentuh saat mengetik atau memilih (kolom cari, tombol tutup, aksi utama sheet) ditaruh di bagian bawah, bukan di atas. Pemilih bercari: daftar di atas, kolom cari dan tombol tutup di bawah; penuh ke atas selagi kolom cari belum diketuk, lalu mengikuti isi dan menempel di atas keyboard saat keyboard terbuka.
-- **Ikon**: belum diputuskan; ikon dan warna kebutuhan menyusul bersama data master (#38).
+- **Typography** (all in tokens.css, no sizes/weights outside the tokens): Poppins (default), loaded locally. Users can change the font (10 choices) in Settings > Appearance (Decision #97).
+  - Sizes (`--fs-*`, rem): xs 11, s 12.5, m 14 (body and field values), l 17, xl 24, xxl 30. Special roles through `--type-*` (page, section, row, note, amount, balance, label, field, button, nav, link, brand, crumb).
+  - Weights (`--fw-*`): regular 400, medium 500, semibold 600, bold 700, extrabold 800 (only balance figures and the monogram). No raw weight numbers in CSS; values inside fields and computed results use regular/medium, not bold.
+  - Line height: `--lh-body` 1.45 for body text, `--lh-tight` 1.15 for numbers and large headings. Letter spacing: `--ls-snug` -0.01em for headings, `--ls-tight` -0.02em for large numbers.
+  - Numbers use `tabular-nums`; headings use `text-wrap: balance`.
+- **Spacing** (`--sp-1..7`, follows `--dens`): 4, 8, 10, 14, 20, 28, 48. Structural sizes: `--size-*`, `--icon-tile`, `--icon-glyph`.
+- **Shape**: `--r-card` 16 for cards, `--r-ctl` 12 for controls, `--r-md` 14, `--r-lg` 20 for highlight panels, `--r-sheet` 24, `--r-pill` for chips. One decision, used everywhere.
+- **Layers (z-index)**: `--z-fab` 5, `--z-topbar` 6, `--z-nav` 7, `--z-sheet` 50, `--z-toast` 60, `--z-picker` 70. Raw z-index numbers are forbidden (except 1 for content inside ornaments).
+- **Motion and lines**: durations use --dur-* and easing --ease/--ease-out; line thickness uses --bw-hair/--bw-thick/--bw-fab, the focus ring uses --ring-w. Raw seconds/milliseconds or px in index.css are forbidden (except 1px for screen-reader-only text).
+- **Touch**: minimum target 44px.
+- **Thumb zone**: controls touched while typing or choosing (search field, close button, the sheet's main action) go at the bottom, not the top. Searchable picker: list on top, search field and close button at the bottom; full height up to the top while the search field has not been tapped, then following the content and sticking above the keyboard when the keyboard is open.
+- **Icons**: the set is the shared `Icon` component; need icons and colors are chosen per need (#38).
 
-## 4. Komponen Inti
+## 4. Core Components
 
-Dibuat di `frontend/src/ui/`: kerangka aplikasi (navigasi bawah/rel), kartu, tombol (utama, sekunder), isian formulir dengan label dan pesan galat, pengganti tema. Komponen lain (kartu kantong, daftar log, dialog saran urutan) dibuat saat modulnya dikerjakan. Pustaka komponen eksternal: tidak dipakai `(assumed, confirm)`.
+Built in `frontend/src/components/` (mainly `ui.tsx`) and `frontend/src/app/Shell.tsx`: the app shell (bottom navigation/rail), card, buttons (primary, secondary), form fields with label and error message, theme switcher, `Icon`, `Toast`, `Skeletons`, `LanguageSwitch`, `PullToRefresh`. Other components (pocket card, log list, order-suggestion dialog) are built when their module is worked on. External component libraries: not used `(assumed, confirm)`.
 
-## 5. Aksesibilitas dan Bahasa
+## 5. Accessibility and Language
 
-- Bahasa antarmuka: Indonesia `(assumed, confirm)`.
-- Kontras teks minimal 4,5:1 di kedua tema; fokus terlihat; seluruh kontrol bisa dipakai dengan keyboard; `prefers-reduced-motion` dihormati.
+- Interface languages: Indonesian and English (user-selectable; see [01-architecture-overview.md](01-architecture-overview.md) section 8). All UI text comes from the catalogs in `frontend/src/i18n/locales/`, never hard-coded in components.
+- Text contrast at least 4.5:1 in both themes; focus is visible; all controls are keyboard-operable; `prefers-reduced-motion` is respected.
 
-## 6. Belum Diputuskan
+## 6. Not Yet Decided
 
-- Susunan layar selain masuk dan pengaturan; set ikon; palet warna kebutuhan.
-- Pustaka grafik sudah diputuskan (Chart.js, #91) tetapi gaya grafiknya belum.
-- Perilaku tampilan saat offline (SPA online-first, lihat ADR-001).
+- The layout of screens other than login and settings; the icon set; the color palette for needs.
+- The chart library is decided (Chart.js, #91) but the chart style is not.
+- Display behavior when offline (online-first SPA, see ADR-001).
 
-## Preferensi tampilan pengguna (#97) — dihapus sementara (#101)
+## User Appearance Preferences (#97) — temporarily removed (#101)
 
-**Status sekarang: tidak aktif.** Tidak ada tema gelap, pilihan font, ukuran, kerapatan, radius, aksen, atau gerak di kode; UI statis terang dengan Poppins. Tabel di bawah adalah rancangan yang akan dihidupkan lagi, bukan kenyataan saat ini. Pengecualian: `prefers-reduced-motion` tetap dihormati lewat CSS.
+**Current status: not active.** There is no dark theme, font choice, size, density, radius, accent, or motion option in the code; the UI is static light with Poppins. The table below is a design to be revived, not the current reality. Exception: `prefers-reduced-motion` is still respected through CSS.
 
-Rancangan: disimpan di localStorage (`kantong-appearance`; tema di `kantong-theme`), dipasang sebagai atribut `data-*` pada `<html>` yang menimpa token di tokens.css. Tanpa atribut = nilai bawaan.
+Design: stored in localStorage (`kantong-appearance`; theme in `kantong-theme`), applied as `data-*` attributes on `<html>` that override the tokens in tokens.css. No attribute = default value.
 
-| Atribut | Pilihan (bawaan tebal) | Token yang berubah |
+| Attribute | Options (default in bold) | Tokens changed |
 |---|---|---|
-| data-theme | **otomatis**, terang, gelap | palet |
+| data-theme | **auto**, light, dark | palette |
 | data-font | **poppins**, outfit, jakarta, dmsans, inter, manrope, lexend, nunito, atkinson, system | `--font` |
-| data-size | kecil, **normal**, besar, sangat-besar | font-size akar (semua ukuran memakai rem) |
-| data-density | rapat, **normal**, lega | `--dens` (skala `--sp-*`) |
-| data-radius | tajam, **normal**, bulat | `--r-card`, `--r-ctl` |
-| data-accent | **indigo**, biru, ungu, hijau, teal, merah-muda | `--hue`/`--chroma` menurunkan `--accent`, `--grad` |
-| data-motion | **normal**, kurang | mematikan transisi dan animasi |
+| data-size | small, **normal**, large, extra-large | root font-size (all sizes use rem) |
+| data-density | compact, **normal**, relaxed | `--dens` (the `--sp-*` scale) |
+| data-radius | sharp, **normal**, round | `--r-card`, `--r-ctl` |
+| data-accent | **indigo**, blue, purple, green, teal, pink | `--hue`/`--chroma` derive `--accent`, `--grad` |
+| data-motion | **normal**, reduced | disables transitions and animations |
 
-> **Catatan (#101):** pilihan tampilan (#97) dihapus sementara; UI statis (terang, Poppins) sampai kemiripan dengan referensi tercapai.
-
-
-> #102: hierarki tipografi dan ukuran ikon ada di token --type-* / --icon-* (tokens.css). Halaman selain Beranda memakai breadcrumb di topbar.
+> **Note (#101):** the appearance options (#97) were temporarily removed; the UI is static (light, Poppins) until the similarity to the references is reached.
 
 
-## 7. Aturan UI/UX yang Sudah Diputuskan (#124)
+> #102: the typography hierarchy and icon sizes are in the tokens --type-* / --icon-* (tokens.css). Pages other than Home use a breadcrumb in the topbar.
 
-Ini keputusan pemilik yang berlaku untuk SEMUA halaman. Ikuti tanpa perlu diingatkan. Bila ingin menyimpang, tanyakan dulu.
 
-### Token dan konsistensi
-- Semua warna, jarak, radius, ukuran huruf, bobot huruf, bayangan dan z-index lewat token (`tokens.css`). Hex hanya boleh ada di `tokens.css`. Nilai literal hanya untuk struktur (garis 1px, inset knob switch, lebar kolom grid, offset animasi, lebar bar dinamis).
-- Satu gaya untuk satu peran: jangan membuat varian baru bila sudah ada (`.btn`, `.btn.soft`, `.chip`, `.row`, `.trx`, `.detail`, `.hari`).
-- Teks aksi pada kartu utama berukuran sedang, tidak mencolok; tombolnya yang mewakili aksi, bukan teksnya.
+## 7. UI/UX Rules Already Decided (#124)
 
-### Tombol
-- Tombol harus tampak seperti tombol: teks sedikit, ada bentuk. Dilarang gaya "teks bergaris bawah" untuk aksi. Aksi sekunder memakai `.btn.soft` (putih, bayangan, teks aksen, ikon chevron bila menuju halaman lain).
-- Tautan berbentuk tombol (`a.btn`) tanpa garis bawah, rata tengah.
-- Tombol sekunder yang dinonaktifkan: opasitas turun, tanpa bayangan.
+These are the owner's decisions and apply to ALL pages. Follow them without needing a reminder. If you want to deviate, ask first.
 
-### Baris, kartu, dan tautan
-- Setiap kartu/baris yang punya halaman rujukan harus dapat diklik (`Link`) agar halaman saling tersambung; sediakan halaman detail bila teks dipotong.
-- Baris tunggal: teks kiri dipotong dengan elipsis, angka kanan tidak menyusut (#121). Judul boleh membungkus hanya bila di dalam `.row-main`.
-- Jangan menumpuk banyak elemen dekoratif pada satu baris (judul, nominal+persen, bar sudah cukup). Penanda kecil seperti "Pinjaman bawaan" memakai ikon (`Icon name="loan"`) di samping judul, bukan chip teks. Chip teks hanya di halaman detail.
-- Kartu utama (hero) pada halaman detail tidak memakai progress bar; persen/target cukup sebagai teks.
-- Baris Tabungan: judul, lalu nominal + persen, lalu bar (hanya bila ada target).
+### Tokens and consistency
+- All colors, spacing, radii, font sizes, font weights, shadows, and z-indexes go through tokens (`tokens.css`). Hex values may exist only in `tokens.css`. Literal values are only for structure (1px lines, switch knob inset, grid column widths, animation offsets, dynamic bar widths).
+- One style per role: do not create a new variant when one already exists (`.btn`, `.btn.soft`, `.chip`, `.row`, `.trx`, `.detail`, `.section-group`).
+- Action text on main cards is medium-sized and unobtrusive; the button represents the action, not the text.
 
-### Margin dan kerapian
-- Jarak antarbagian konsisten (`--sp-*`); breadcrumb "kembali" di topbar untuk halaman selain Beranda.
-- Uji di lebar ±360px. Tidak boleh ada teks sesak, tumpang tindih, atau terpotong tanpa elipsis.
-- Pagination: tombol Berikut/Sebelum menggulir ke atas halaman.
-- Filter Riwayat tersimpan di URL (`?q`, `?type`, `?month`, `?need_id`) agar bisa ditautkan.
+### Buttons
+- A button must look like a button: little text, with a shape. The "underlined text" style for actions is forbidden. Secondary actions use `.btn.soft` (white, shadow, accent text, a chevron icon when it leads to another page).
+- Link-styled buttons (`a.btn`) have no underline and are center-aligned.
+- A disabled secondary button: reduced opacity, no shadow.
 
-### Skeleton dan animasi
-- Skeleton harus mengikuti bentuk konten asli (jumlah kolom, ikon, tombol, ketebalan). Bila halaman sudah menampilkan judul/seksi asli, skeleton TIDAK boleh memuat judul/seksi sendiri (hindari skeleton ganda). Judul yang bergantung data (mis. "N kebutuhan") memakai teks netral saat memuat.
-- Setiap halaman baru wajib punya skeleton sendiri; setiap perubahan layout wajib menyesuaikan skeleton-nya.
-- Tunda animasi bertahap (`.stagger`) dibatasi maksimum 6 langkah agar baris bawah tidak tampak transparan. Elemen beranimasi tidak boleh menimpa navbar (`.nav` z-index 7, `.topbar` 6, FAB 5).
-- Semua animasi mati di bawah `prefers-reduced-motion`.
+### Rows, cards, and links
+- Every card/row that has a related page must be clickable (`Link`) so pages are connected to each other; provide a detail page when text is truncated.
+- Single-line rows: left text truncated with an ellipsis, the right number does not shrink (#121). A title may wrap only when it is inside `.row-main`.
+- Do not pile many decorative elements on one row (title, amount + percent, bar are enough). Small markers such as "Default loan" use an icon (`Icon name="loan"`) next to the title, not a text chip. Text chips only on the detail page.
+- The main (hero) card on a detail page has no progress bar; percent/target is just text.
+- Savings row: title, then amount + percent, then the bar (only if there is a target).
 
-### Isian (#126)
-- Label mengambang: di tengah saat kosong, naik dan mengecil ke kiri atas saat fokus atau terisi (field selalu terisi seperti tanggal, select, dan prefix Rp langsung di atas). Jangan beri label ganda di dalam lembar yang judulnya sama bila bisa dihindari.
-- Nilai ketikan memakai --fs-m reguler, bukan besar/tebal. Fokus: border aksen + cincin lembut; error: border/cincin merah + pesan merah di bawah field, tanpa ikon (#166); nonaktif: redup.
-- Select selalu dibuka sebagai lembar pilihan (SelectField/PickerSheet), gayanya sama: kartu melayang di atas scrim, tutup di zona jempol. Kolom cari hanya muncul bila opsi lebih dari 7; daftar pendek berukuran sesuai isi. Pilihan angka seperti tanggal memakai prop sheet tanpa cari.
-- Kolom cari (`type=search`) punya tombol hapus isi.
+### Margins and tidiness
+- Consistent spacing between sections (`--sp-*`); a "back" breadcrumb in the topbar for pages other than Home.
+- Test at about 360px width. No cramped text, overlap, or truncation without an ellipsis.
+- Pagination: the Next/Previous buttons scroll to the top of the page.
+- The History filter is kept in the URL (`?q`, `?type`, `?month`, `?need_id`) so it can be linked.
 
-### Cara memeriksa (wajib sebelum menyatakan selesai)
-- Buka di browser pada lebar ±360px dan lihat screenshot; skeleton diperiksa dengan menahan fetch lalu pushState ke rute tersebut.
-- `npx tsc -b` bersih dan `npx vitest run` lulus.
-- Uji juga skenario ekstrem (teks 200+ karakter, kata tanpa spasi, nominal sangat besar/kecil, 600+ data, data kosong, lebar 320-360px, ukuran huruf besar, tema gelap, jaringan gagal, id URL tak valid, klik ganda); daftar lengkap S1-S18 di docs/development/ui-compliance-checklist.md bagian 1b.
-- Laporkan hanya yang benar-benar terlihat atau teruji.
+### Skeleton and animation
+- A skeleton must follow the shape of the real content (number of columns, icons, buttons, thickness). If the page already shows the real title/section, the skeleton must NOT include its own title/section (avoid a double skeleton). A title that depends on data (e.g. "N needs") uses neutral text while loading.
+- Every new page must have its own skeleton; every layout change must adjust its skeleton.
+- Staggered animation delay (`.stagger`) is limited to 6 steps at most so lower rows do not look transparent. Animated elements must not cover the navbar (`.nav` z-index 7, `.topbar` 6, FAB 5).
+- All animation is turned off under `prefers-reduced-motion`.
 
-### Keadaan halaman (#125)
-- Kosong: `EmptyState` (ikon, satu kalimat, aksi; `compact` di dalam seksi). Gagal memuat: `ErrorState` dengan tombol *Coba lagi*. Jangan hanya teks `hint`. Hasil filter kosong memakai pesan khusus + *Reset filter*.
-- Satu halaman = satu skeleton: tahan skeleton sampai SEMUA query yang membentuk layout selesai (hindari skeleton A lalu skeleton B, atau bagian kosong yang terisi menyusul). Jangan memakai kerangka umum sebelum kerangka halaman, dan jangan lazy-load halaman yang punya skeleton sendiri.
-- Pindah halaman selalu mulai dari paling atas (`Shell`: scroll ke 0 saat `pathname` berubah); tombol pager juga menggulir ke atas.
-- Pull-to-refresh hanya satu, di `Shell` (`PullToRefresh`), berlaku di semua halaman; respek `prefers-reduced-motion`.
-- Riwayat: filter aktif tersimpan di URL dan tampil sebagai chip yang bisa dihapus + *Reset* (chip memakai `.chip-btn.removable`, ikon `--icon-glyph` abu-abu).
-- Detail transaksi: *Bagikan* (Web Share, cadangan salin) dan *Batalkan*; tidak ada *Edit* karena log append-only.
+### Fields (#126)
+- Floating label: centered when empty, moves up and shrinks to the top left on focus or when filled (always-filled fields such as date, select, and the Rp prefix sit directly on top). Avoid a duplicate label inside a sheet with the same title where possible.
+- The typed value uses --fs-m regular, not large/bold. Focus: accent border + soft ring; error: red border/ring + red message below the field, no icon (#166); disabled: dimmed.
+- A select always opens as a choice sheet (SelectField/PickerSheet) with the same style: a floating card over a scrim, close button in the thumb zone. The search field only appears when there are more than 7 options; a short list is sized to its content. Numeric choices such as a date use the sheet prop without search.
+- Search fields (`type=search`) have a clear button.
 
-### Aksesibilitas (#125)
-- Tombol bulat (`.round`) punya area sentuh minimal `--touch-min` (44px) lewat `::after`; `:focus-visible` global memakai `--accent`.
-- Tombol hanya ikon wajib `aria-label`.
+### How to check (required before declaring done)
+- Open in the browser at about 360px width and look at a screenshot; check skeletons by holding the fetch and then pushState to that route.
+- `npx tsc -b` is clean and `npx vitest run` passes.
+- Also test extreme scenarios (200+ character text, words without spaces, very large/small amounts, 600+ records, empty data, 320-360px width, large font size, dark theme, network failure, invalid URL id, double click); the full list S1-S18 is in docs/development/ui-compliance-checklist.md section 1b.
+- Report only what is actually seen or tested.
 
-### Teks panjang (#127)
-- Setiap teks dari pengguna (judul, catatan, nama) harus aman untuk 100+ karakter dan kata tanpa spasi: `overflow-wrap:anywhere`, `min-width:0` pada anak flex/grid (grid memakai `minmax(0,1fr)`), judul maksimal 2 baris dengan elipsis, nominal `white-space:nowrap`.
-- Tabel lebar berada dalam `.rpt-scroll`; kolom nama lengket di kiri dan boleh membungkus. Legenda grafik dengan banyak seri dipotong atau disembunyikan.
-- Uji dengan StressSeeder sebelum menyatakan halaman rapi.
+### Page states (#125)
+- Empty: `EmptyState` (icon, one sentence, action; `compact` inside a section). Failed to load: `ErrorState` with a *Try again* button. Do not use just `hint` text. An empty filter result uses a dedicated message + *Reset filters*.
+- One page = one skeleton: hold the skeleton until ALL queries that form the layout are done (avoid skeleton A then skeleton B, or empty sections that fill in later). Do not use a generic frame before the page's own frame, and do not lazy-load pages that have their own skeleton.
+- Navigating to a page always starts at the very top (`Shell`: scroll to 0 when `pathname` changes); the pager buttons also scroll to the top.
+- There is only one pull-to-refresh, in `Shell` (`PullToRefresh`), applying to all pages; it respects `prefers-reduced-motion`.
+- History: active filters are kept in the URL and shown as removable chips + *Reset* (chips use `.chip-btn.removable`, gray `--icon-glyph` icon).
+- Transaction detail: *Share* (Web Share, copy fallback) and *Cancel*; there is no *Edit* because the log is append-only.
+
+### Accessibility (#125)
+- Round buttons (`.round`) have a touch area of at least `--touch-min` (44px) through `::after`; the global `:focus-visible` uses `--accent`.
+- Icon-only buttons must have an `aria-label`.
+
+### Long text (#127)
+- Every user-supplied text (title, note, name) must be safe for 100+ characters and words without spaces: `overflow-wrap:anywhere`, `min-width:0` on flex/grid children (grids use `minmax(0,1fr)`), titles at most 2 lines with an ellipsis, amounts `white-space:nowrap`.
+- Wide tables live inside `.rpt-scroll`; the name column is sticky on the left and may wrap. A chart legend with many series is truncated or hidden.
+- Test with the StressSeeder before declaring a page tidy.
 
 ### Toggle / Switch (#128)
-- Satu komponen `Switch` (`ui.tsx`) untuk semua sakelar (Kebutuhan, Tabungan, Laporan, Tutup Bulan, kalkulator token). Knob dipusatkan vertikal dan bergeser penuh sampai tepi kanan; ukurannya diturunkan dari `--size-m`/`--size-xl.` Jangan membuat sakelar sendiri.
-- Teks sakelar singkat; petunjuk panjang tidak diulang bila sudah jelas dari label.
+- One `Switch` component (`ui.tsx`) for all switches (Needs, Savings, Reports, Close period, token calculator). The knob is vertically centered and slides fully to the right edge; its size is derived from `--size-m`/`--size-xl`. Do not build your own switch.
+- Switch text is short; a long hint is not repeated if the label already makes it clear.
 
-### Modal "Hitung token" dan pengingat frekuensi (#128)
-- Frekuensi (mis. harian, 3× seminggu) menempel pada **butir Jatah** saat tokenisasi, bukan pada Kebutuhan, karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" (`TokenCalc`) lewat sakelar "Jadikan pengingat"; isian Kali / Setiap / Satuan dipakai bersama dengan perhitungan token.
-- Opsional dan murni informasi: tidak memengaruhi saldo atau perhitungan. Ditampilkan sebagai chip "Sisa n / Habis" di Kantong Token, baris hanya-baca di detail Kebutuhan, dan petunjuk di Catat.
-- Hasil hitung memakai bobot medium, bukan semibold; label singkat ("Kali") agar tidak terpotong di 360px.
+### "Calculate tokens" modal and frequency reminder (#128)
+- Frequency (e.g. daily, 3× a week) attaches to the **Allotment item** at tokenization, not to the Need, because the split can differ every month. It is set in the "Calculate tokens" modal (`TokenCalc`) through the "Make it a reminder" switch; the Times / Every / Unit fields are shared with the token calculation.
+- Optional and purely informational: it does not affect balances or calculations. It is shown as a "n left / Used up" chip on the Token Pocket, a read-only row on the Need detail, and a hint in Record.
+- Calculated results use medium weight, not semibold; short labels ("Times") so they are not truncated at 360px.
 
-### Jarak atas halaman (#128)
-- Jarak konten pertama ke topbar = padding `.shell-main` (14px), tanpa celah tambahan. Elemen kosong pull-to-refresh (`.ptr`) dikeluarkan dari alur grid saat tidak aktif agar tidak memakan celah.
+### Top page spacing (#128)
+- The distance from the first content to the topbar = the `.shell-main` padding (14px), with no extra gap. The empty pull-to-refresh element (`.ptr`) is taken out of the grid flow when inactive so it does not take up a gap.
 
-### Notifikasi (#130)
-- Bel di topbar dengan badge angka (.bell-count, token warna bahaya); polling 60 dtk.
-- Daftar (/notifikasi): dikelompokkan per hari (.notif-day, label Hari ini/Kemarin/tanggal) dalam satu kartu .notif-list; baris .notif-item = ikon per jenis (.tile-ic, tint --tint-warm + --bad bila penting), judul (medium, semibold bila belum dibaca) + isi maks 2 baris, jam di kanan atas + titik .notif-dot (belum dibaca). Jarak seluruhnya token (--sp-2/3/4); jumlah uang hanya di teks.
-- Pengaturan (/pengaturan/notifikasi): Segmented Mati / Di app / App + email per grup, baris per jenis membuka sheet (Mode, Penting, Jam kirim, Ambang %).
-- Tautan notifikasi /?catat=1 membuka sheet Catat.
+### Notifications (#130)
+- A bell in the topbar with a number badge (.bell-count, danger color token); 60 s polling.
+- List (/notifications): grouped per day (.notif-day, label Today/Yesterday/date) in one .notif-list card; a .notif-item row = icon per type (.tile-ic, tint --tint-warm + --bad when important), title (medium, semibold when unread) + body up to 2 lines, time at the top right + a .notif-dot (unread). Spacing is entirely tokens (--sp-2/3/4); money amounts appear only in the text.
+- Settings (/settings/notifications): a Segmented Off / In app / App + email per group; a row per type opens a sheet (Mode, Important, Send time, Threshold %).
+- The notification link /?record=1 opens the Record sheet.
 
-### Tombol kembali (#131)
-- Keputusan pemilik: tombol kembali (.back-link) di halaman sub menunjukkan halaman asal pengguna, bukan induk tetap. Contoh: masuk ke Notifikasi dari Jatah menampilkan "‹ Jatah", dari Beranda "‹ Beranda".
-- Berlaku untuk setiap halaman sub yang punya induk; label dari originLabel() di Shell.tsx. Halaman baru yang punya induk wajib didaftarkan di ackTarget() (cadangan) dan originLabel() (label).
-- Cadangan induk dipakai bila tidak ada halaman asal (tautan langsung, refresh) atau asalnya halaman detail lain (mencegah berputar).
-- Jarak: tombol kembali, header, dan konten memakai token (--sp-2/3), setara halaman lain; tidak ada angka mentah.
+### Back button (#131)
+- Owner decision: the back button (.back-link) on sub pages shows the page the user came from, not a fixed parent. Example: going to Notifications from Allotment shows "‹ Allotment", from Home "‹ Home".
+- Applies to every sub page that has a parent; the label comes from originLabel() in Shell.tsx. A new page that has a parent must be registered in backTarget() (fallback) and originLabel() (label).
+- The fallback parent is used when there is no origin page (direct link, refresh) or the origin is another detail page (prevents going in circles).
+- Spacing: the back button, header, and content use tokens (--sp-2/3), equal to other pages; no raw numbers.
 
-### Warna: dasar netral, aksen terbatas (#132)
+### Color: neutral base, limited accents (#132)
 
-- Dasar (latar, kartu, tombol utama) netral + ungu. Warna lain hanya bila punya arti.
-- Semantik: `--good` pemasukan, `--bad` pengeluaran/terlambat, `--warn` peringatan. Jangan dipakai untuk dekorasi.
-- Ikon token/kebutuhan: satu dari `--tok-1..6` (tanpa hijau/merah), dipilih stabil `need_id % 6` lewat `tokPalet`. Latar pastel diturunkan oleh `tone()` (16% campuran).
-- Navbar bawah: sudut atas membulat `--r-card` (pilihan pemilik).
+- The base (background, cards, primary button) is neutral + purple. Other colors only when they carry meaning.
+- Semantic: `--good` income, `--bad` expense/overdue, `--warn` warning. Do not use them for decoration.
+- Token/needs icons: one of `--tok-1..6` (no green/red), chosen stably by `need_id % 6` through `tokenPalette`. The pastel background is derived by `tone()` (16% mix).
+- Bottom navbar: rounded top corners `--r-card` (owner's choice).
 
-### Jarak konten ke bilah bawah
-- Semua halaman: jarak konten terakhir ke bilah navigasi 76px (`.shell-main` padding-bottom `--sp-7` + padding `.shell` `--sp-6`), tanpa kecuali halaman ber-FAB, supaya seragam dan FAB tidak menutupi konten terakhir.
+### Content distance to the bottom bar
+- All pages: the distance from the last content to the navigation bar is 76px (`.shell-main` padding-bottom `--sp-7` + `.shell` padding `--sp-6`), with no exceptions for pages with a FAB, so it is uniform and the FAB does not cover the last content.
 
-### Prinsip halaman: ringkas di induk, lengkap di detail (#137)
+### Page principle: brief on the parent, complete on the detail (#137)
 
-- Baris kartu yang mewakili satu data: satu teks saja (nama + nominal sebaris). Baris kedua (small/chip) hanya bila terpaksa dan informasinya perlu di kartu itu; selebihnya ke judul bagian atau halaman detail (#140).
-- Tombol sekunder lebar (`btn wide soft`) di bawah kartu: chevron di belakang hanya untuk pindah halaman; aksi tanpa ikon; tidak ada ikon di depan; jarak ke atasnya `--sp-3` (#141).
-- Kurangi teks: informasi jumlah diwakili lencana bulat (`count-badge`); kondisi mendesak (mis. tagihan terlambat) jadi `alert-bar` di atas Beranda yang bisa ditutup per sesi browser (#143).
-- Keputusan pemilik: jangan pernah memaksa halaman atau kartu menjadi sesak. Alternatifnya, buat halaman detail.
-- Halaman induk hanya menampilkan sorotan penting (angka utama, 3 baris terbaru, satu grafik). Seluruh isi (tabel, alasan, referensi, tanda) ada di halaman detail.
-- Setiap induk punya tautan jelas ke detail ("Lihat semua", "Lihat tabel rincian"); setiap detail didaftarkan di backTarget() dan originLabel() (Shell.tsx).
-- Contoh: Log -> /log/:id, Laporan -> /laporan/:bagian, Riwayat -> /riwayat/:id.
-- Tautan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> /kebutuhan/:id), bukan daftar yang difilter.
-- Ukuran berulang wajib token (--fld-h, --ctl-h, --chart-h, --deco-l/--deco-s, --nav-h); angka mentah hanya bila token belum ada, lalu tambahkan tokennya.
+- A card row that represents one data item: a single text only (name + amount on one line). A second line (small/chip) only when forced and the information must be on that card; the rest goes to the section heading or the detail page (#140).
+- A wide secondary button (`btn wide soft`) below a card: a trailing chevron only for navigating to another page; actions without an icon; no leading icon; spacing above it `--sp-3` (#141).
+- Reduce text: count information is represented by a round badge (`count-badge`); urgent conditions (e.g. an overdue bill) become an `alert-bar` at the top of Home that can be dismissed per browser session (#143).
+- Owner decision: never force a page or card to become cramped. The alternative is to build a detail page.
+- A parent page only shows important highlights (the main number, the 3 latest rows, one chart). All the content (tables, reasons, references, markers) is on the detail page.
+- Every parent has a clear link to the detail ("See all", "See the detail table"); every detail is registered in backTarget() and originLabel() (Shell.tsx).
+- Examples: Log -> /log/:id, Reports -> /reports/:section, History -> /history/:id.
+- Links must be relevant: an entity goes to its entity page (need -> /needs/:id), not a filtered list.
+- Repeated sizes must be tokens (--fld-h, --ctl-h, --chart-h, --deco-l/--deco-s, --nav-h); raw numbers only when the token does not exist yet, and then add the token.
 
-### Aturan lengkap tambahan (#138)
+### Additional complete rules (#138)
 
-**Prioritas info dan pemecahan halaman**
-- Urutan prioritas: (1) angka/status utama di hero, (2) aksi utama, (3) 3-4 baris terbaru atau 1 grafik, (4) tautan "Lihat semua / Lihat rincian". Selebihnya pindah ke halaman detail.
-- Takaran induk: daftar maksimal 4 baris (3 untuk log), satu grafik, satu bagian ringkasan dengan paling banyak 6 baris. Lebih dari itu: potong dan beri tautan ke halaman detail.
-- Tabel lebar, alasan/catatan, referensi, tanda teknis, dan daftar panjang hanya di halaman detail.
-- Satu halaman satu tujuan: bila ada dua tujuan (mis. grafik dan tabel), pecah jadi dua halaman.
-- Halaman detail wajib: didaftarkan di backTarget()/originLabel(), punya skeleton, dan URL-nya memuat state (filter, periode) agar bisa ditautkan.
+**Information priority and splitting pages**
+- Priority order: (1) the main number/status in the hero, (2) the main action, (3) the 3-4 latest rows or 1 chart, (4) a "See all / See detail" link. Everything else moves to the detail page.
+- Parent measure: a list of at most 4 rows (3 for the log), one chart, one summary section with at most 6 rows. More than that: cut it and link to the detail page.
+- Wide tables, reasons/notes, references, technical markers, and long lists only on the detail page.
+- One page, one purpose: if there are two purposes (e.g. a chart and a table), split into two pages.
+- A detail page must: be registered in backTarget()/originLabel(), have a skeleton, and carry its state (filter, period) in the URL so it can be linked.
 
-**Tombol**
-- Hierarki: primer (`.btn`, satu per tampilan), sekunder (`.btn.soft`), bahaya (nada `--bad`, selalu dengan konfirmasi). Tombol ikon bulat (`.round`) hanya untuk aksi yang maknanya jelas dari ikon + label di bawahnya.
-- Tombol selalu satu baris, teks singkat berupa kata kerja ("Bayar", "Pindah"), tidak membungkus; area sentuh minimal `--touch-min`.
+**Buttons**
+- Hierarchy: primary (`.btn`, one per view), secondary (`.btn.soft`), danger (`--bad` tone, always with confirmation). A round icon button (`.round`) only for actions whose meaning is clear from the icon + the label below it.
+- A button is always a single line, with short verb text ("Pay", "Transfer"), never wrapping; touch area at least `--touch-min`.
 
-**Tautan (anchor)**
-- Tautan dalam teks/detail memakai warna aksen tanpa garis bawah panjang; bila tujuannya entitas ber-nama panjang, teks dipotong 1-2 baris dengan elipsis (tujuan tetap utuh).
-- Tujuan harus relevan: entitas menuju halaman entitasnya (kebutuhan -> `/kebutuhan/:id`, kantong -> `/kantong/...` atau `/tabungan/:id`, transaksi -> `/riwayat/:id`), bukan daftar yang difilter. Tautan yang membuka daftar terfilter diberi label "Lihat ...".
-- Tautan notifikasi dan pintasan harus mengarah ke rute yang ada; periksa saat menambah rute.
+**Links (anchors)**
+- Links inside text/detail use the accent color without a long underline; if the target is an entity with a long name, the text is truncated to 1-2 lines with an ellipsis (the target stays intact).
+- The target must be relevant: an entity goes to its entity page (need -> `/needs/:id`, pocket -> `/pockets/...` or `/savings/:id`, transaction -> `/history/:id`), not a filtered list. A link that opens a filtered list is labeled "See ...".
+- Notification links and shortcuts must point to existing routes; check when adding a route.
 
-**Teks panjang pada hero dan detail**
-- Judul hero dan nilai di `dl.detail` dibatasi 2 baris dengan elipsis; teks lengkap tersedia di bagian rincian yang memang boleh membungkus. Nama kantong/kebutuhan yang panjang tidak boleh melebarkan hero.
+**Long text in the hero and detail**
+- The hero title and the values in `dl.detail` are limited to 2 lines with an ellipsis; the full text is available in a detail section that may wrap. A long pocket/need name must not widen the hero.
 
-**Kerapian layout**
-- Item ganjil di grid 2 kolom melebar penuh (tidak menggantung sendirian).
-- Satu judul bagian tidak boleh dipakai dua kali dalam satu halaman.
-- Jarak, radius, dan ukuran berulang selalu lewat token; bila token belum ada, tambahkan dulu.
-**Ikon menggantikan teks di halaman non-detail (#138)**
-- Bila suatu teks bisa diwakili ikon yang sudah akrab bagi pengguna, pakai ikon di halaman induk/non-detail agar ringkas namun tetap informatif. Halaman detail tetap memakai teks lengkap.
-- Syarat ikon: (1) maknanya universal (lonceng = notifikasi, jam = waktu, kalender = tanggal/jatuh tempo, panah = arah/pindah, centang = lunas/selesai, tanda seru = perlu perhatian); (2) satu ikon satu makna di seluruh aplikasi; (3) diambil dari set ikon yang sama (`Icon`), ukuran/stroke dari token.
-- Ikon yang berdiri sendiri wajib punya `aria-label` (atau `title`) dan area sentuh minimal `--touch-min`; ikon yang maknanya ambigu tetap disertai teks pendek.
-- Jangan mengandalkan ikon untuk informasi kritis (nominal, status bahaya): beri teks atau warna semantik di sampingnya. Warna tidak pernah satu-satunya penanda.
-- Contoh: meta baris ("Tagihan · jatuh tempo 5 Des") menjadi ikon kalender + "5 Des"; label jenis log menjadi ikon panah/kantong; status "Lunas" menjadi ikon centang + warna.
-**Posisi scroll saat pindah halaman (#138)**
-- Halaman baru selalu dimuat dari tampilan paling atas (`Shell` memanggil `window.scrollTo(0, 0)` setiap `pathname` berubah).
-- Saat kembali (Back), boleh memulihkan posisi scroll sebelumnya atau tetap di atas; keduanya diterima. Yang tidak boleh: berhenti di tengah halaman baru.
-- Perubahan hanya pada query (filter, halaman pager) tidak mengubah `pathname`; pager memanggil scroll ke atas sendiri.
-**Tipografi: hierarki, bobot, dan proporsi (#138)**
-- Tidak semua teks ditebalkan. Tebal hanya untuk yang memang perlu disorot (angka utama, judul bagian, status penting). Teks biasa, label, dan meta memakai bobot reguler; satu tampilan memakai paling banyak 2-3 bobot.
-- Ukuran font mengikuti urutan prioritas informasi: yang terpenting terbesar/terkuat, pendukung lebih kecil dan lebih redup, meta paling kecil. Selisih antartingkat harus jelas; dua elemen berbeda prioritas tidak boleh tampil sama besar dan sama tebal.
-- Proporsi dijaga agar tampilan tidak terasa dipaksakan: walau yang tampil sudah yang terpenting, jangan memperbesar atau menebalkan semuanya supaya "kelihatan penting"; bila semua disorot, tidak ada yang menonjol.
-- Satu tampilan memiliki satu titik fokus utama (biasanya angka hero), lalu tingkat kedua, lalu pendukung.
-- Semuanya wajib berbasis design token: ukuran dari skala `--fs-*`, bobot dari `--fw-*`, tinggi baris dari `--lh-*`, warna teks dari token ink. Dilarang nilai mentah (px/rem/angka bobot) di komponen; bila skala belum cukup, tambahkan token dulu.
-### Kartu rincian, jarak baris, ikon baris (#144)
-- `.hari > .detail` adalah kartu: permukaan, `--r-card`, padding `--sp-4`, jarak baris `--sp-4`; label kiri, nilai kanan di semua baris (tanpa penumpukan). Alias token: `--pad-detail`, `--gap-detail`.
-- Baris kartu `.trx` berjarak `--sp-2` (alias `--gap-list`); baris Log menampilkan jam saja di baris kedua.
-- Ikon pengganti teks pada baris preferensi: `.row-icons` (`--icon-glyph`), selalu dengan `aria-label`.
-- Log menyimpan `reason` (judul, maks 120) dan `reason_detail` (keterangan, maks 255); rincian memisahkan Tanggal dan Jam (sampai detik).
-- Tombol lebar di dalam pembungkus (`.stack-actions`) berjarak sama dengan tombol langsung di `.page-in` (`--sp-3`, alias `--gap-btn`).
+**Layout tidiness**
+- An odd item in a 2-column grid spans the full width (it does not hang alone).
+- One section title must not be used twice on one page.
+- Repeated spacing, radii, and sizes always go through tokens; if the token does not exist, add it first.
 
-### Isian dan input (#145)
-Acuan kerja dan ceklis: docs/development/input-ux-checklist.md.
-- **Prinsip:** pilih kontrol sesuai jenis data; mengetik adalah pilihan terakhir. Urutan: pilih > ketuk > stepper > ketik.
-- 2-4 opsi pendek: `Segmented`; >7 opsi atau butuh cari: `PickerSheet`; angka kecil berbatas (tanggal 1-31, jam 0-23): grid ketuk (`DayGrid`, `HourPicker`); jumlah bulat kecil: `Stepper` dengan min/maks; persen: chip preset; tanggal: `DateField` (Hari ini/Kemarin + pemilih); bulan: `MonthStepper`; nominal: `TextField prefix="Rp"` dengan chip cepat dan tombol "Semua/Sisa" bila ada batas wajar.
-- Bawaan cerdas (hari ini, satu-satunya pilihan terisi otomatis), batas terlihat di kontrol, kasus umum cukup satu ketukan.
-- Nilai ke API tidak berubah (angka murni, `YYYY-MM-DD`, `YYYY-MM`, id); hanya cara memilih yang berubah.
-- Semua kontrol: label atau `aria-label`, area sentuh `--touch-min`, `enterKeyHint`/`autoComplete`/`inputMode` yang tepat, kontras tema gelap.
-- Jarak: tombol dan chip tidak boleh menempel pada elemen di atasnya (chip nominal `--gap-chips`; tombol lebar `--gap-btn`), di halaman maupun sheet.
-- Token komponen baru (alias skala yang ada, ditambahkan ke tokens.css saat implementasi): `--gap-list`, `--pad-detail`, `--gap-detail`, `--gap-btn`, `--gap-chips`, `--chip-h`, `--badge-size`, `--alert-pad`, `--row-icon`, `--field-gap`, `--stepper-btn`, `--grid-cell`, `--inline-gap`; nilainya di input-ux-checklist.md bagian 2.
+**Icons replace text on non-detail pages (#138)**
+- When a text can be represented by an icon already familiar to users, use the icon on parent/non-detail pages to stay brief but still informative. Detail pages keep the full text.
+- Icon requirements: (1) a universal meaning (bell = notification, clock = time, calendar = date/due date, arrow = direction/transfer, check = paid/done, exclamation = needs attention); (2) one icon, one meaning across the whole app; (3) taken from the same icon set (`Icon`), with size/stroke from tokens.
+- A standalone icon must have an `aria-label` (or `title`) and a touch area of at least `--touch-min`; an icon with an ambiguous meaning still comes with short text.
+- Do not rely on icons for critical information (amounts, danger status): put text or a semantic color beside it. Color is never the only indicator.
+- Examples: row meta ("Bill · due 5 Dec") becomes a calendar icon + "5 Dec"; the log type label becomes an arrow/pocket icon; the "Paid" status becomes a check icon + color.
 
-### Aturan yang dipindahkan dari revision-log (#117-#133)
+**Scroll position when navigating (#138)**
+- A new page is always loaded from the very top (`Shell` calls `window.scrollTo(0, 0)` every time `pathname` changes).
+- On going back (Back), restoring the previous scroll position or staying at the top are both accepted. What must not happen: stopping halfway down the new page.
+- A change only in the query (filter, pager page) does not change `pathname`; the pager scrolls to the top itself.
 
-**Nominal ringkas (#118)**
-- `rp()` selalu exact. Bentuk ringkas (Rb, Jt) hanya lewat `<Amt>` (`rpShort`), dengan nominal lengkap di `title` dan `aria-label`, dan `tap` untuk mengetuk-buka angka exact.
-- Uji "primer": angka tetap exact bila (1) jumlah yang dibayar/dipindah/dicatat, (2) jawaban utama halaman, atau (3) dibandingkan dengan angka lain di layar. Lolos ketiganya = sekunder boleh diringkas.
-- Diringkas: dana Tagihan dan total grup Kantong (Beranda), saldo Dompet Utama (Jatah), pemasukan (Riwayat periode), perkiraan tagihan, kembalian/tekor/susulan (Laporan), ambang Kantong Sisa. Tetap exact: "Awal" per kantong, hint saldo/pinjaman di form, semua saldo, transaksi, dan tabel.
-- Setiap angka ringkas harus punya angka exact di halaman tujuannya.
+**Typography: hierarchy, weight, and proportion (#138)**
+- Not all text is bold. Bold only for what truly needs emphasis (the main number, section headings, important status). Regular text, labels, and meta use regular weight; one view uses at most 2-3 weights.
+- Font size follows the information priority: the most important is largest/strongest, supporting text smaller and dimmer, meta smallest. The difference between levels must be clear; two elements of different priority must not look the same size and weight.
+- Proportion is kept so the view does not feel forced: even if what is shown is already the most important, do not enlarge or embolden everything to "look important"; if everything is highlighted, nothing stands out.
+- One view has one main focal point (usually the hero number), then the second level, then the supporting level.
+- All of it must be based on design tokens: sizes from the `--fs-*` scale, weights from `--fw-*`, line height from `--lh-*`, text color from the ink tokens. Raw values (px/rem/weight numbers) in components are forbidden; if the scale is not enough, add a token first.
 
-**Umpan balik dan aksi (#117)**
-- Setelah Catat transaksi tampil toast "Tersimpan" dengan aksi Batalkan; pindah saldo memakai toast tanpa Batalkan.
-- Tombol tambah di halaman (`.float-add`) berlabel agar berbeda dari FAB Catat.
-- Empty state selalu punya tombol aksi.
-- Daftar Tagihan mengurutkan yang terlambat/belum dibayar lebih dulu; Beranda menampilkan jumlah terlambat.
-- Riwayat diberi judul per hari.
-- Kolom Rp menyediakan tombol cepat (000, +1rb, +10rb, +100rb, Hapus) dan menerima singkatan k/rb/jt; tanggal Catat default hari ini.
-- Onboarding: kartu "Lengkapi N pengaturan" di Pengaturan.
+### Detail card, row spacing, row icons (#144)
+- `.section-group > .detail` is a card: surface, `--r-card`, padding `--sp-4`, row spacing `--sp-4`; label on the left, value on the right on every row (no stacking). Token aliases: `--pad-detail`, `--gap-detail`.
+- `.trx` card rows are spaced `--sp-2` (alias `--gap-list`); a Log row shows only the time on the second line.
+- Icons replacing text on preference rows: `.row-icons` (`--icon-glyph`), always with `aria-label`.
+- The Log stores `reason` (title, max 120) and `reason_detail` (description, max 255); the detail separates Date and Time (down to the second).
+- A wide button inside a wrapper (`.stack-actions`) is spaced the same as a button directly in `.page-in` (`--sp-3`, alias `--gap-btn`).
 
-**Baris tautan dan baris tunggal (#120, #121, #128)**
-- Baris yang seluruhnya tautan memakai `.link-row`: tanpa biru bergaris bawah, dengan chevron. Ringkasan periode memakai tile ikon. Radius pil selalu `--r-pill`.
-- Baris tunggal: subjudul dipotong elipsis, judul boleh 2 baris, angka kanan tidak menyusut, chip meta boleh membungkus, label panjang diringkas (mis. "Keluar"), dan sediakan ruang bawah untuk FAB.
-- Nilai berlapis di rincian (frekuensi, tagihan) ditumpuk rata kanan.
+### Fields and inputs (#145)
+Working reference and checklist: docs/development/input-ux-checklist.md.
+- **Principle:** choose the control to fit the data type; typing is the last resort. Order: pick > tap > stepper > type.
+- 2-4 short options: `Segmented`; >7 options or needs search: `PickerSheet`; small bounded numbers (date 1-31, hour 0-23): a tap grid (`DayGrid`, `HourPicker`); a small whole count: `Stepper` with min/max; percent: preset chips; date: `DateField` (Today/Yesterday + picker); month: `MonthStepper`; amount: `TextField prefix="Rp"` with quick chips and an "All/Remaining" button when there is a reasonable limit.
+- Smart defaults (today, the only choice filled in automatically), limits visible in the control, the common case takes a single tap.
+- Values sent to the API do not change (plain numbers, `YYYY-MM-DD`, `YYYY-MM`, id); only the way of choosing changes.
+- All controls: a label or `aria-label`, touch area `--touch-min`, the right `enterKeyHint`/`autoComplete`/`inputMode`, dark theme contrast.
+- Spacing: buttons and chips must not stick to the element above them (amount chips `--gap-chips`; wide buttons `--gap-btn`), on pages and in sheets alike.
+- New component tokens (aliases of the existing scale, added to tokens.css at implementation): `--gap-list`, `--pad-detail`, `--gap-detail`, `--gap-btn`, `--gap-chips`, `--chip-h`, `--badge-size`, `--alert-pad`, `--row-icon`, `--field-gap`, `--stepper-btn`, `--grid-cell`, `--inline-gap`; their values are in input-ux-checklist.md section 2.
 
-**Halaman masuk (#119)**
-- Latar `--grad` penuh, hero berisi merek dan slogan besar, formulir berupa bottom sheet (kartu mengambang di layar >=640px). "Simple modern", tidak ramai.
-- `AuthSkeleton` meniru struktur ini. Petunjuk `kantong-authed` di localStorage menentukan skeleton saat `/api/me` dimuat: ada = kerangka shell, tidak ada = `AuthSkeleton`.
+### Rules moved from the revision-log (#117-#133)
+
+**Compact amounts (#118)**
+- `rp()` is always exact. The compact form (K, M) only through `<Amt>` (`rpShort`), with the full amount in `title` and `aria-label`, and `tap` to tap-open the exact number.
+- The "primary" test: a number stays exact if (1) it is the amount paid/transferred/recorded, (2) it is the main answer of the page, or (3) it is compared with another number on screen. Passing all three = a secondary may be shortened.
+- Shortened: the bill fund and Pocket group totals (Home), Main Wallet balance (Allotment), income (Period history), estimated bills, change/shortfall/backdated (Reports), the Leftover Pocket threshold. Stays exact: "Opening" per pocket, balance/loan hints in forms, all balances, transactions, and tables.
+- Every compact number must have its exact number on its destination page.
+
+**Feedback and actions (#117)**
+- After a Record transaction, a "Transaction saved" toast appears with an Undo action; a balance transfer uses a toast without Undo.
+- The add button on a page (`.float-add`) is labeled so it differs from the Record FAB.
+- An empty state always has an action button.
+- The Bills list sorts overdue/unpaid first; Home shows the number overdue.
+- History is titled per day.
+- The Rp field provides quick buttons (000, +1K, +10K, +100K, Clear) and accepts the abbreviations k/m (per language); the Record date defaults to today.
+- Onboarding: a "Complete N settings" card in Settings.
+
+**Link rows and single-line rows (#120, #121, #128)**
+- A row that is entirely a link uses `.link-row`: no blue underline, with a chevron. The period summary uses an icon tile. The pill radius is always `--r-pill`.
+- Single-line rows: the subtitle is truncated with an ellipsis, the title may take 2 lines, the right number does not shrink, meta chips may wrap, long labels are shortened (e.g. "Expense"), and leave room at the bottom for the FAB.
+- Layered values in the detail (frequency, bills) are stacked right-aligned.
+
+**Login page (#119)**
+- A full `--grad` background, a hero with a large brand and tagline, and the form as a bottom sheet (a floating card on screens >=640px). "Simple modern", not busy.
+- `AuthSkeleton` mimics this structure. The `kantong-authed` hint in localStorage decides the skeleton while `/api/me` loads: present = the shell frame, absent = `AuthSkeleton`.
 
 **PWA (#133)**
-- `standalone`, `theme_color` `#4b4fd8`, `background_color` `#f4f5fb`, ikon biasa + maskable dari `frontend/icon-source.svg`. Perubahan warna merek harus ikut memperbarui nilai ini.
+- `standalone`, `theme_color` `#4b4fd8`, `background_color` `#f4f5fb`, regular + maskable icons from `frontend/icon-source.svg`. A change to the brand colors must also update these values.
 
 
-### Komponen input dan token tambahan (#147)
-- Token: --gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon, --field-gap, --stepper-btn, --grid-cell, --inline-gap (alias skala --sp-*).
-- Komponen (ui.tsx): Stepper, DayGrid, HourPicker, DateField, MonthStepper, PresetChips, FilterSheet, TimezonePicker, NoteChips; TextField: maxAmount, fill, reveal. Ketik adalah pilihan terakhir; rincian di development/input-ux-checklist.md.
+### Input components and additional tokens (#147)
+- Tokens: --gap-list, --pad-detail, --gap-detail, --gap-btn, --gap-chips, --chip-h, --badge-size, --alert-pad, --row-icon, --field-gap, --stepper-btn, --grid-cell, --inline-gap (aliases of the --sp-* scale).
+- Components (ui.tsx): Stepper, DayGrid, HourPicker, DateField, MonthStepper, PresetChips, FilterSheet, TimezonePicker, NoteChips; TextField: maxAmount, fill, reveal. Typing is the last resort; details in development/input-ux-checklist.md.
 
-### Pintasan (#161)
-- Pintasan = jalan pendek ke aksi yang hampir pasti dimaksud; hanya mengisi nilai awal dan membuka sheet yang sudah ada. Jumlah dan keputusan uang tetap dari pemilik; server tetap penjaga aturan; selalu ada konfirmasi; tanggal bawaan hari ini; satu pintasan kontekstual per kartu.
-- Tidak dijadikan pintasan: menjalankan Tutup Bulan, pengembalian pinjaman otomatis, persetujuan jatah otomatis, melewati dialog tutup kekurangan/pinjaman, hapus, bayar massal.
-- Token: --shortcut-h, --shortcut-gap, --shortcut-pad, --shortcut-icon, --shortcut-note (alias skala yang ada). Daftar pintasan, mekanisme dan skenario uji di development/shortcut-checklist.md.
+### Shortcuts (#161)
+- A shortcut = a short path to an action that is almost certainly what is meant; it only fills in an initial value and opens an existing sheet. The amount and money decisions still come from the owner; the server is still the guard of the rules; there is always a confirmation; the default date is today; one contextual shortcut per card.
+- Not made into shortcuts: running Close period, automatic loan repayment, automatic allotment approval, bypassing the shortfall/loan cover dialog, delete, bulk pay.
+- Tokens: --shortcut-h, --shortcut-gap, --shortcut-pad, --shortcut-icon, --shortcut-note (aliases of the existing scale). The list of shortcuts, the mechanism, and test scenarios are in development/shortcut-checklist.md.
 
-### Sheet, keyboard, banner (#166)
-- Semua sheet (`Sheet` dan `PickerSheet`) memakai hook `useKeyboardInset`: `--kb` dari visualViewport menaikkan sheet di atas keyboard layar, dan kolom yang difokus di-scroll ke tengah. Sheet baru wajib memakai komponen ini, jangan menaruh sheet sendiri.
-- Tinggi sheet maksimal `100dvh - --kb`. Bila isi setinggi itu (menyentuh tepi atas), sheet menjadi layar penuh: `data-full`, lebar 100%, tanpa sudut bulat. Sheet pendek tetap menempel bawah, sudut atas bulat.
-- Uji keyboard tanpa HP: `?kb=1` (keyboard tiruan, khusus dev); emulasi DevTools tidak menampilkan keyboard.
-- Banner peringatan (`.alert-bar`): link ber-padding `--sp-3`, sub-teks berjarak `--sp-1`; jangan terlalu rapat.
+### Sheets, keyboard, banner (#166)
+- All sheets (`Sheet` and `PickerSheet`) use the `useKeyboardInset` hook: `--kb` from visualViewport raises the sheet above the on-screen keyboard, and the focused field is scrolled to the center. A new sheet must use this component; do not build your own sheet.
+- The maximum sheet height is `100dvh - --kb`. When the content is that tall (touching the top edge), the sheet becomes full-screen: `data-full`, 100% width, no rounded corners. A short sheet still sticks to the bottom, with rounded top corners.
+- Testing the keyboard without a phone: `?kb=1` (mock keyboard, dev only); DevTools emulation does not show a keyboard.
+- Warning banner (`.alert-bar`): link padded `--sp-3`, sub-text spaced `--sp-1`; do not make it too tight.
 
 
-### Judul halaman (#173)
+### Page title (#173)
 
-- Setiap halaman memakai PageTitle (judul + keterangan opsional, tanpa ikon dan tombol), dengan garis aksen pendek di atasnya. Jangan memakai kotak atau ikon karena terbaca sebagai konten.
-- Tombol kembali disembunyikan lewat SHOW_BACK_LINK di Shell.tsx.
+- Every page uses PageTitle (title + optional description, no icon and no button), with a short accent line above it. Do not use a box or icon because it reads as content.
+- The back button is hidden through SHOW_BACK_LINK in Shell.tsx.

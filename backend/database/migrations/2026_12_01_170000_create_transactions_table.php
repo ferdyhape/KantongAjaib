@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('note', 200)->nullable();
             $table->unsignedInteger('tokens')->nullable();
             $table->unsignedInteger('extra_tokens')->default(0);
-            $table->decimal('amount', 15, 2); // nilai token atau nominal Other
-            $table->decimal('paid', 15, 2); // uang asli yang keluar atau masuk
+            $table->decimal('amount', 15, 2); // token value or "Other" amount
+            $table->decimal('paid', 15, 2); // the real money that left or came in
             $table->decimal('change', 15, 2)->default(0);
             $table->decimal('shortfall', 15, 2)->default(0);
             $table->date('occurred_on');
@@ -31,13 +31,14 @@ return new class extends Migration
         });
 
         Schema::table('pocket_logs', function (Blueprint $table) {
-            $table->unsignedBigInteger('transaction_id')->nullable()->index(); // tanpa FK: ALTER dengan FK membangun ulang tabel di SQLite dan menghapus trigger append-only
+            $table->unsignedBigInteger('transaction_id')->nullable()->index(); // no FK: an ALTER with an FK rebuilds the table on SQLite and drops the append-only trigger
         });
     }
 
     public function down(): void
     {
         Schema::table('pocket_logs', function (Blueprint $table) {
+            $table->dropIndex(['transaction_id']);
             $table->dropColumn('transaction_id');
         });
         Schema::dropIfExists('transactions');

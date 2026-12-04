@@ -1,21 +1,21 @@
-# Arsitektur & Desain Teknis — Kantong Ajaib
+# Architecture & Technical Design — Kantong Ajaib
 
-> Bagian dari dokumentasi proyek, lihat [docs/INDEX.md](../INDEX.md).
+> Part of the project documentation, see [docs/INDEX.md](../INDEX.md).
 
-Acuan teknis, terpisah dari kebutuhan di [docs/prd/](../prd/README.md) dan aturan di [docs/spec/](../spec/specification.md).
+Technical reference, kept separate from the requirements in [docs/prd/](../prd/README.md) and the rules in [docs/spec/](../spec/specification.md).
 
-## Dokumen
+## Documents
 
-1. [00-tech-stack-adr.md](00-tech-stack-adr.md) — catatan keputusan teknologi.
-2. [01-architecture-overview.md](01-architecture-overview.md) — komponen dan struktur.
+1. [00-tech-stack-adr.md](00-tech-stack-adr.md) — technology decision record.
+2. [01-architecture-overview.md](01-architecture-overview.md) — components, structure, i18n, API errors, and RBAC.
 
-Dokumen opsional (model data, diagram alur, design system) hanya ada bila tercantum di [INDEX.md](../INDEX.md): [02-data-model.md](02-data-model.md), [03-flow-diagrams.md](03-flow-diagrams.md), [04-design-system.md](04-design-system.md).
+Optional documents (data model, flow diagrams, design system) exist only when listed in [INDEX.md](../INDEX.md): [02-data-model.md](02-data-model.md), [03-flow-diagrams.md](03-flow-diagrams.md), [04-design-system.md](04-design-system.md).
 
 ## Status
 
-- Stack dan bentuk app dikonfirmasi pemilik pada 2026-12-01: Laravel API, MySQL, React + TypeScript SPA + PWA online-first, satu repo, satu server (ADR-001).
-- **Tertunda:** versi dan pustaka, alat uji, strategi cadangan, hosting detail, struktur kode di dalam `backend/` dan `frontend/`, nilai visual design system.
+- Stack and app shape confirmed by the owner on 2026-12-01: Laravel API, MySQL, React + TypeScript SPA + online-first PWA, one repo, one server (ADR-001).
+- **Deferred:** backup strategy and detailed hosting. Library versions and test tooling are decided in [ADR-001](00-tech-stack-adr.md); the code structure inside `backend/` and `frontend/` is documented in [codebase-map.md](../development/codebase-map.md).
 
-**Batas review:** keputusan yang berdampak biaya, vendor, atau arah produk perlu konfirmasi pemilik dan dicatat. Detail implementasi murni adalah pertimbangan pengembang dan tidak direview satu per satu.
+**Review boundary:** decisions that affect cost, vendors, or product direction need owner confirmation and must be recorded. Pure implementation details are a developer's call and are not reviewed one by one.
 
-Bila perubahan kebutuhan memengaruhi arsitektur, perbarui folder ini dalam perubahan yang sama.
+When a requirement change affects the architecture, update this folder in the same change.

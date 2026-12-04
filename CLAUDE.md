@@ -1,5 +1,5 @@
 # CLAUDE.md
 
-Instruksi lengkap proyek ini ada di [AGENTS.md](AGENTS.md). Baca berkas itu dulu sebelum melakukan apa pun di repo ini. Berkas ini sengaja tipis agar tidak ada dua sumber instruksi yang bisa berbeda; jangan menduplikasi isi AGENTS.md di sini.
+The full instructions for this project are in [AGENTS.md](AGENTS.md). Read that file first before doing anything in this repo. This file is intentionally thin so there are never two sources of instructions that can differ; do not duplicate the contents of AGENTS.md here.
 
-Tidak ada instruksi khusus Claude Code selain yang ada di AGENTS.md.
+There are no Claude Code–specific instructions beyond those in AGENTS.md.

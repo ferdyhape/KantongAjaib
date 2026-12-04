@@ -1,60 +1,60 @@
-# PRD: Data Master
+# PRD: Master Data
 
-**Status:** Draft (menunggu review pemilik) · **Sumber:** Spesifikasi bagian 4, 5 · **Rilis:** 1 · Lihat [00-overview.md](00-overview.md)
+**Status:** Draft (awaiting owner review) · **Source:** Specification sections 4, 5 · **Release:** 1 · See [00-overview.md](00-overview.md)
 
-## 1. Ringkasan
+## 1. Summary
 
-**Pernyataan Masalah:** Nilai token, kategori, dan atribut kebutuhan tidak boleh diketik ulang tiap bulan, dan harus bisa berubah tanpa merusak riwayat.
-**Solusi yang Diusulkan:** Data master kebutuhan dan kategori yang menjadi sumber jatah bulanan, dengan penonaktifan (bukan hapus) agar riwayat utuh.
-**Jejak metrik keberhasilan:** belum ada metrik yang didefinisikan.
+**Problem Statement:** Token values, categories, and need attributes must not be retyped every month, and must be changeable without corrupting history.
+**Proposed Solution:** Master data for needs and categories that is the source of the monthly allotment, with deactivation (not deletion) so history stays intact.
+**Success metrics trail:** no metrics are defined yet.
 
-## 2. Cerita Pengguna & Kriteria Penerimaan
+## 2. User Stories & Acceptance Criteria
 
-**US1 — Mengelola kebutuhan**
-Sebagai pemilik uang, saya ingin mencatat kebutuhan beserta nilai tokennya, agar jatah bulanan tinggal memilih dari daftar.
+**US1 — Managing needs**
+As the money's owner, I want to record needs together with their token values, so the monthly allotment is just a matter of picking from a list.
 
-- [ ] Satu kebutuhan memiliki **satu** nilai token; tingkat berbeda dibuat sebagai kebutuhan terpisah, mis. "Makan Hemat 15k" dan "Makan Normal 25k" (resolved 2026-12-01, #30).
-- [ ] Field kebutuhan: nama, kategori, nilai per token, tipe (tetap atau fleksibel), cara bayar (untuk tipe tetap), tanggal jatuh tempo (untuk tipe tetap), perkiraan nominal (opsional, untuk biaya tetap langsung), ambang notifikasi (satuan + nilai, opsional), penanda Kantong Tekor, dan field kenyamanan (catatan, ikon atau warna, urutan tampil) (#38, #69).
-- [ ] Field tipe tetap (cara bayar, tanggal jatuh tempo, perkiraan nominal) hanya muncul dan wajib sesuai aturan bila tipe tetap dipilih.
-- [ ] Kebutuhan bertipe Kantong Tekor diperlakukan seperti kebutuhan biasa tetapi ditandai khusus (#5).
+- [ ] A need has **one** token value; different tiers are created as separate needs, e.g. "Budget Meals 15k" and "Regular Meals 25k" (resolved 2026-12-01, #30).
+- [ ] Need fields: name, category, value per token, type (`fixed` or `flexible`), pay method (for the fixed type; `direct` or `token`), due date (for the fixed type), estimated amount (optional, for directly paid fixed bills), notification threshold (unit `token` or `amount` + value, optional), Shortfall Pocket flag, and convenience fields (note, icon or color, display order) (#38, #69).
+- [ ] The fixed-type fields (pay method, due date, estimated amount) only appear, and are required according to the rules, when the fixed type is chosen.
+- [ ] A need flagged as the Shortfall Pocket is treated like a regular need but marked specially (#5).
 
-**US2 — Mengelola kategori**
-Sebagai pemilik uang, saya ingin kategori dengan Jenis Transaksi bawaan, agar pencatatan Masuk, Keluar, dan Pindah konsisten.
+**US2 — Managing categories**
+As the money's owner, I want categories with a default Transaction Type, so recording Income, Expense, and Transfer is consistent.
 
-- [ ] Setiap kategori terikat pada satu Jenis Transaksi bawaan: Masuk, Keluar, atau Pindah (#11, #14).
-- [ ] Kategori **Other** berisi teks bebas per entri, dan tidak punya Jenis Transaksi bawaan sehingga pemilik wajib memilihnya saat memakai Other (#11).
-- [ ] Kategori **Saldo Awal** bertipe Masuk dan dikecualikan dari total pemasukan (#67).
-- [ ] Kategori awal (seed): Gaji (Masuk), Saldo Awal (Masuk, dikecualikan dari pemasukan), Nabung (Pindah), Other (tanpa bawaan), ditambah contoh umum kategori Keluar: Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan (resolved 2026-12-01, #77).
-- [ ] Contoh umum boleh diubah atau diarsipkan; keempat kategori aturan tidak boleh diarsipkan `(assumed, confirm)`.
-- [ ] Kategori baru dapat dibuat dari teks Other lewat pintasan "Jadikan kategori" di pencatatan (modul 04); berlaku untuk entri berikutnya, entri lama tidak berubah (#84).
+- [ ] Every category is tied to one default Transaction Type: Income, Expense, or Transfer (`income`, `expense`, `transfer`) (#11, #14).
+- [ ] The **Other** category holds free text per entry and has no default Transaction Type, so the owner must choose one when using Other (#11).
+- [ ] The **Opening Balance** category is of type Income and is excluded from total income (#67).
+- [ ] Initial categories (seed): Salary (Income), Opening Balance (Income, excluded from income), Savings Deposit (Transfer), Other (no default), plus common Expense category examples: Food, Transport, Rent, Bills, Shopping, Entertainment, Health (resolved 2026-12-01, #77).
+- [ ] The common examples may be changed or archived; the four rule categories may not be archived `(assumed, confirm)`. (The rule categories carry the system keys `salary`, `opening_balance`, `savings_deposit`, and `other`.)
+- [ ] A new category can be created from Other text through the "Make category" shortcut in recording (module 04); it applies to later entries, and old entries do not change (#84).
 
-**US3 — Menonaktifkan, bukan menghapus**
-Sebagai pemilik uang, saya ingin menonaktifkan kebutuhan yang tidak dipakai lagi, agar riwayat lama tidak rusak.
+**US3 — Deactivating, not deleting**
+As the money's owner, I want to deactivate needs that are no longer used, so old history is not corrupted.
 
-- [ ] Kebutuhan dan kategori tidak dapat dihapus permanen; hanya dinonaktifkan atau diarsipkan (#52).
-- [ ] Mengubah nilai token atau atribut master tidak mengubah jatah yang sudah disetujui, karena jatah menyimpan salinan (#52).
-- [ ] Kebutuhan nonaktif tidak muncul di pilihan jatah baru tetapi tetap muncul di riwayat.
+- [ ] Needs and categories cannot be deleted permanently; they can only be deactivated or archived (#52).
+- [ ] Changing a token value or master attribute does not change an already approved allotment, because the allotment stores a copy (#52).
+- [ ] An inactive need does not appear in the choices for a new allotment but still appears in history.
 
-## 3. Kebutuhan Fungsional
+## 3. Functional Requirements
 
-**Wajib (P0):** buat, ubah, dan nonaktifkan kebutuhan dan kategori; seed kategori awal dan kategori Other, Saldo Awal; penanda Kantong Tekor.
-**Sebaiknya (P1):** urutan tampil dan ikon atau warna; tanggal jatuh tempo dan perkiraan nominal (dipakai modul 07, Rilis 2); ambang notifikasi (dipakai modul 09, Rilis 4).
+**Must (P0):** create, edit, and deactivate needs and categories; seed the initial categories plus the Other and Opening Balance categories; Shortfall Pocket flag.
+**Should (P1):** display order and icon or color; due date and estimated amount (used by module 07, Release 2); notification threshold (used by module 09, Release 4).
 
-## 4. Kebutuhan Non-Fungsional
+## 4. Non-Functional Requirements
 
-- Validasi nilai token (bilangan positif dengan dua digit desimal, #91) di server.
-- Semua perubahan data master tercatat dengan waktu perubahan `(assumed, confirm: pencatatan perubahan master belum dibahas)`.
+- Validate the token value (a positive number with two decimal digits, #91) on the server.
+- All master data changes are recorded with the time of change `(assumed, confirm: recording of master data changes has not been discussed)`.
 
-## 5. Dependensi
+## 5. Dependencies
 
-- Bergantung pada: modul 10 (akun, setiap data berpemilik).
-- Dipakai oleh: modul 03 (jatah), 04 (transaksi), 07 (biaya tetap), 09 (ambang).
+- Depends on: module 10 (accounts, all data is owned).
+- Used by: modules 03 (allotment), 04 (transactions), 07 (fixed bills), 09 (threshold).
 
-## 6. Pertanyaan Terbuka
+## 6. Open Questions
 
-- Tidak ada pertanyaan terbuka tentang kategori awal (O17 terjawab, Keputusan #77).
-- Bolehkah mengarsipkan kebutuhan yang masih punya jatah di periode berjalan? Usulan: boleh, berlaku mulai jatah berikutnya `(assumed, confirm)`.
+- There are no open questions about the initial categories (O17 answered, Decision #77).
+- May a need that still has an allotment in the current period be archived? Proposal: yes, effective from the next allotment `(assumed, confirm)`.
 
-## Asumsi dan celah
+## Assumptions and gaps
 
-- Nilai token dan nominal disimpan dengan dua digit desimal (#91).
+- Token values and amounts are stored with two decimal digits (#91).

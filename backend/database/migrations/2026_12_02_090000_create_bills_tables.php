@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Tanggal jatuh tempo yang diubah untuk satu periode saja; data master tidak berubah (#79).
+        // Due date changed for a single period only; master data is unchanged (#79).
         Schema::create('bill_due_overrides', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained();
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unique(['need_id', 'period']);
         });
 
-        // Reminder dana tagihan muncul sekali per tagihan per hari (#70).
+        // The bill funding reminder appears once per bill per day (#70).
         Schema::create('bill_reminders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained();

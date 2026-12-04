@@ -29,14 +29,14 @@ class SettingsController extends Controller
 
     private function payload(UserSetting $settings): array
     {
-        return $settings->only([
+        return [...$settings->only([
             'period_start_day',
             'notification_email',
-            'kantong_sisa_threshold',
+            'leftover_threshold',
             'timezone',
             'default_send_hour',
             'salary_day',
             'salary_estimate',
-        ]);
+        ]), 'locale' => $settings->locale ?? config('locales.legacy')];
     }
 }

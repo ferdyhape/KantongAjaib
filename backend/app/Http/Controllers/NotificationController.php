@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
-use App\Services\NotificationEngine;
+use App\Services\Notifications\NotificationEngine;
+use App\Services\Notifications\NotificationText;
+use App\Support\Errors\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,12 +49,12 @@ class NotificationController extends Controller
 
         $groups = DB::table('notification_groups')->orderBy('sort_order')->get()->map(fn ($g) => [
             'key' => $g->key,
-            'label' => $g->label,
+            'label' => NotificationText::label('group', $g->key) ?? $g->key,
             'mode' => $own['group'][$g->key]->mode ?? $g->default_mode,
             'types' => collect($cfg)->filter(fn ($c) => $c['type']->group_key === $g->key)->map(fn ($c) => [
                 'key' => $c['type']->key,
-                'label' => $c['type']->label,
-                'description' => $c['type']->description,
+                'label' => NotificationText::label('type', $c['type']->key, 'label') ?? $c['type']->key,
+                'description' => NotificationText::label('type', $c['type']->key, 'description') ?? '',
                 'mode' => $c['mode'],
                 'custom_mode' => $own['type'][$c['type']->key]->mode ?? null,
                 'important' => $c['important'],
@@ -70,9 +72,9 @@ class NotificationController extends Controller
         $uid = $request->user()->id;
         $data = $request->validate([
             'groups' => ['sometimes', 'array'],
-            'groups.*.mode' => ['required', Rule::in(['mati', 'app', 'email'])],
+            'groups.*.mode' => ['required', Rule::in(['off', 'app', 'email'])],
             'types' => ['sometimes', 'array'],
-            'types.*.mode' => ['nullable', Rule::in(['mati', 'app', 'email'])],
+            'types.*.mode' => ['nullable', Rule::in(['off', 'app', 'email'])],
             'types.*.important' => ['nullable', 'boolean'],
             'types.*.send_hour' => ['nullable', 'integer', 'between:0,23'],
             'types.*.percent' => ['nullable', 'integer', 'between:1,100'],
@@ -80,11 +82,15 @@ class NotificationController extends Controller
 
         DB::transaction(function () use ($uid, $data) {
             foreach ($data['groups'] ?? [] as $key => $v) {
-                abort_unless(DB::table('notification_groups')->where('key', $key)->exists(), 422, 'Grup tidak dikenal.');
+                if (! DB::table('notification_groups')->where('key', $key)->exists()) {
+                    throw new ApiException(422, 'notification.unknown_group');
+                }
                 $this->store($uid, 'group', $key, ['mode' => $v['mode']]);
             }
             foreach ($data['types'] ?? [] as $key => $v) {
-                abort_unless(DB::table('notification_types')->where('key', $key)->exists(), 422, 'Jenis tidak dikenal.');
+                if (! DB::table('notification_types')->where('key', $key)->exists()) {
+                    throw new ApiException(422, 'notification.unknown_type');
+                }
                 $this->store($uid, 'type', $key, array_intersect_key($v, array_flip(['mode', 'important', 'send_hour', 'percent'])));
             }
         });

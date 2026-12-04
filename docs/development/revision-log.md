@@ -1,8 +1,8 @@
 # Revision Log — Kantong Ajaib
 
-**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](work-log.md)
+**Status:** Dokumen hidup · **Terkait:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](../archive/work-log.md)
 
-Log untuk **pernyataan, revisi konsep, atau keputusan baru** yang muncul SELAMA development — bukan kemajuan (itu di [work-log.md](work-log.md)). Melanjutkan pola Riwayat Keputusan di spesifikasi, yang mencatat keputusan sebelum coding.
+Log untuk **pernyataan, revisi konsep, atau keputusan baru** yang muncul SELAMA development — bukan kemajuan (itu di [work-log.md](../archive/work-log.md)). Melanjutkan pola Riwayat Keputusan di spesifikasi, yang mencatat keputusan sebelum coding.
 
 ## Kapan Entri Wajib
 
@@ -161,14 +161,9 @@ Berkas ini adalah INDEKS kronologis yang menunjuk ke perubahan itu, bukan pengga
 ## #130 · Fase 9 Notifikasi: lingkup dan nilai bawaan
 
 - **Keputusan pemilik:** sekaligus di dalam app dan email SMTP (termasuk ringkasan harian); semua jenis termasuk yang usulan, nilai bawaan dari saya.
-- Grup dan jenis (
-otification_groups, 
-otification_types) adalah data di DB (di-seed), bukan kode. Preferensi dua tingkat (grup lalu jenis) di 
-otification_prefs: mati / app / app+email, plus jam kirim dan penanda penting per jenis.
-- Daftar notifikasi (
-otifications) punya status baca, tautan, dan kunci dedup per jenis per periode (atau per aturan frekuensi sendiri). Hanya informasi, tidak mengubah data.
-- Pemicu dihitung server lewat perintah terjadwal tiap jam (
-otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikumpulkan jadi ringkasan harian. Tanpa 	imezone email tidak dikirim. Email tanpa total saldo.
+- Grup dan jenis (notification_groups, notification_types) adalah data di DB (di-seed), bukan kode. Preferensi dua tingkat (grup lalu jenis) di notification_prefs: mati / app / app+email, plus jam kirim dan penanda penting per jenis.
+- Daftar notifikasi (notifications) punya status baca, tautan, dan kunci dedup per jenis per periode (atau per aturan frekuensi sendiri). Hanya informasi, tidak mengubah data.
+- Pemicu dihitung server lewat perintah terjadwal tiap jam (notifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikumpulkan jadi ringkasan harian. Tanpa timezone email tidak dikirim. Email tanpa total saldo.
 - Nilai bawaan: tinggal sedikit 20%, Tekor menipis 30%, Dompet Utama rendah 10% dari gaji perkiraan (nonaktif jika kosong), jatuh tempo H-3 dan H-0 lalu H+1, pinjaman tiap 7 hari. Penting: pinjaman, Tekor habis, jatuh tempo, Tutup Bulan.
 
 ## #129 · Audit design token + dokumentasi keputusan desain
@@ -179,8 +174,8 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 ## #128 · Pengingat frekuensi token di butir Jatah (opsional) + perapian toggle
 
 - **Keputusan:** frekuensi ditempel pada butir jatah saat tokenisasi (bukan pada Kebutuhan), karena pembagian tiap bulan bisa berbeda. Diatur di modal "Hitung token" lewat sakelar "Jadikan pengingat frekuensi"; isian Berapa kali / Setiap / Satuan dipakai bersama.
-- Kolom opsional req_times/freq_every/freq_unit di llotment_items; ikut tersalin ke jatah salinan/templat. Murni informasi, tidak memengaruhi perhitungan.
-- GET /api/needs?today= menurunkan req_* dan req_used dari butir jatah periode berjalan; req_used = token transaksi non-batal dalam jendela bergulir (hari=1, minggu=7, bulan=30 hari).
+- Kolom opsional freq_times/freq_every/freq_unit di allotment_items; ikut tersalin ke jatah salinan/templat. Murni informasi, tidak memengaruhi perhitungan.
+- GET /api/needs?today= menurunkan freq_* dan freq_used dari butir jatah periode berjalan; freq_used = token transaksi non-batal dalam jendela bergulir (hari=1, minggu=7, bulan=30 hari).
 - Chip "Sisa n / Habis" di Kantong Token, baris Frekuensi (hanya baca) di detail Kebutuhan, dan pengingat di Catat.
 - Rincian detail: nilai berlapis (frekuensi, tagihan) ditumpuk rata kanan.
 - Toggle: knob dipusatkan vertikal dan geser penuh sampai tepi kanan.
@@ -296,7 +291,7 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 
 - **Jenis:** Revisi (permintaan pemilik)
 - **Pernyataan/revisi:** Tidak boleh pernah tampil NaN; setiap isian nominal uang harus otomatis diberi titik ribuan ala Indonesia (10.000); semua halaman wajib memakai design token secara konsisten.
-- **Keputusan (#108):** (1) Satu pemformat rupiah bersama money.ts (nilai tidak valid tampil Rp 0). (2) Semua TextField berawalan Rp menampilkan titik ribuan sambil menyimpan angka murni. (3) Palet kategori dan warna kantong dipusatkan di token --cat-1..6 dan 	heme.ts, urutan sama di semua halaman. (4) Sisa warna, bayangan, dan ukuran huruf mentah di index.css dipindah ke token. (5) Perbaikan bug: API tagihan mengirim und sebagai string sedangkan SPA membaca und.total (penyebab NaN di layar Tagihan).
+- **Keputusan (#108):** (1) Satu pemformat rupiah bersama money.ts (nilai tidak valid tampil Rp 0). (2) Semua TextField berawalan Rp menampilkan titik ribuan sambil menyimpan angka murni. (3) Palet kategori dan warna kantong dipusatkan di token --cat-1..6 dan 	heme.ts, urutan sama di semua halaman. (4) Sisa warna, bayangan, dan ukuran huruf mentah di index.css dipindah ke token. (5) Perbaikan bug: API tagihan mengirim fund sebagai string sedangkan SPA membaca fund.total (penyebab NaN di layar Tagihan).
 - **Dokumen yang diperbarui:** revision-log.
 - **Dampak kode:** money.ts, 	heme.ts, ui.tsx, 	okens.css, index.css, halaman Beranda, Jatah, Kebutuhan, Tabungan, Tagihan, Riwayat, Catat.
 
@@ -453,7 +448,7 @@ otifications:run). Email penting dikirim langsung pada jam kirim; sisanya dikump
 **Konteks:** menjawab O22, detail cadangan dari Keputusan #82.
 **Pernyataan/revisi:** pemilik memilih simpan 30 hari saja, salinan luar VPS ke Google Drive atau Dropbox, unduhan manual dua format, dan email bila cadangan otomatis gagal.
 **Keputusan:** Keputusan #90. Catatan: email gagal-cadangan butuh SMTP sebelum modul 09 (Rilis 4); mekanismenya (assumed, confirm). Pilihan Google Drive atau Dropbox diputuskan di Fase 0.
-**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md), [modul 10](../prd/10-akun-dan-pengaturan.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
+**Dokumen yang diperbarui:** [spesifikasi](../spec/specification.md), [ADR-001](../architecture/00-tech-stack-adr.md), [modul 10](../prd/10-accounts-and-settings.md), [pertanyaan terbuka](../prd/99-open-questions-and-assumptions.md).
 **Dampak kode:** tidak ada (belum ada kode).
 
 ## 2026-12-01 — Urutan rilis diubah: laporan Rilis 3, notifikasi Rilis 4
@@ -617,7 +612,7 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 
 ## #164 — Audit design token
 
-- Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati uth-card dihapus. Aturan ditambah ke  4-design-system.md.
+- Audit seluruh CSS/TSX: warna, ukuran teks, z-index, radius sudah token. Celah yang dirapikan: durasi dan easing animasi (token --dur-*, --ease*), tebal garis dan cincin fokus (--bw-*, --ring-w), ukuran kecil (--nudge, --inset-knob, --icon-flag). Kelas mati auth-card dihapus. Aturan ditambah ke 04-design-system.md.
 - Perbaikan: tombol di .row-acts (mis. Bayar di Tagihan) tertutup lapisan ketuk-seluruh-baris (#142) sehingga membuka detail kebutuhan. .row-acts kini position: relative; z-index: 1.
 - Perbaikan lanjutan: baris yang tautan judulnya adalah `.row-main` sendiri (Tagihan) kini juga menjadi acuan posisi lapisan ketuk-baris (`.row:has(> a.row-link)`); sebelumnya lapisan melebar ke seluruh kartu. Diperiksa otomatis di 14 rute: 0 elemen tertutup.
 
@@ -707,3 +702,192 @@ Jawaban pemilik (2026-12-03): S08 +1 tersimpan langsung satu ketukan dengan Bata
 - Notifikasi lama (pinjaman, jatuh tempo, gaji) diperbarui lewat migrasi ke tautan yang membuka dialog tujuan.
 - CSS .error.with-icon yang tak terpakai dihapus.
 - Belum: Catat lagi di baris Riwayat (perlu keputusan desain).
+
+## #176 - Dokumen disesuaikan: pendaftaran, OTP, tracker
+
+- Permintaan pemilik: perbarui PRD modul 10 (pendaftaran + OTP) dan checklist.md.
+- PRD modul 10: halaman pendaftaran dan verifikasi email OTP menggantikan aturan "tanpa halaman pendaftaran" (#76 diubah oleh #174).
+- checklist.md: status Fase 1-6 disesuaikan dengan kode yang sudah ada (menunggu uji manual pemilik).
+- Keputusan pemilik: kembali ke alur git-workflow.md (#62). Karena `main` sempat menerima commit langsung (113 commit di depan `develop`), `develop` dimajukan ke `main` (fast-forward lokal). Pekerjaan berikutnya lewat branch fitur dari `develop`, digabung `--no-ff`; `main` hanya untuk rilis. Perubahan dokumen ini dikerjakan di `docs/sinkron-pendaftaran-otp`. Belum di-push.
+
+## #177 - Rencana rombak ke bahasa Inggris dan multi bahasa
+
+- Permintaan pemilik: seluruh kode, nama teknis, dan dokumen menjadi bahasa Inggris (proyek akan menjadi portfolio); aplikasi mendukung bahasa Indonesia dan Inggris.
+- Baru perencanaan, belum ada kode berubah. Pemindaian, glosarium usulan, roadmap (R0-R7), checklist, rencana migrasi data, rancangan i18n, kesiapan portfolio, dan keputusan terbuka (D1-D9) ada di docs/development/rombak-inggris/.
+- Urutan: glosarium dan keputusan, nama + enum backend, teks tersimpan menjadi kunci, nama + route frontend, i18n (ID), bahasa Inggris + pemilih, dokumen, portfolio.
+- Dikerjakan di docs/rencana-inggris-i18n. Fase kode menunggu persetujuan glosarium dan D1-D9.
+- Revisi: pemindaian ulang penuh per berkas (11 audit, 250 berkas terlacak, hasil di rombak-inggris/audit/), bukan berbasis pola. Roadmap diperbarui menjadi R0-R9 dengan fase jaring pengaman uji (R1) sebelum kode berubah; strategi uji di 09-strategi-pengujian.md. Baseline: backend 65 uji, frontend 27 uji lulus. Keputusan baru D10-D15 ditambahkan.
+- Jawaban pemilik: D1 Shortfall/Leftover/Bucket; D2 A (log lama tidak diubah, dibaca lewat pemetaan); D3 ikut browser, cadangan Inggris; D4 redirect sampai R9; D5 filter-repo, arsip catatan-diskusi dan work-log; D6 tetap rupiah; D7 nama tetap + subjudul Inggris; D8 commit/branch Inggris mulai R1; D9 semua dokumen aktif; D10 format angka per bahasa; D11 EN K/M/B; D13 beri system_key; D14/D15 CI MySQL, Playwright test, react-i18next. D12 (parseNominal per bahasa) memakai rekomendasi, belum ditanyakan.
+
+## #178 - R1 jaring pengaman uji: langkah awal
+
+- Mulai fase R1 rombak (rombak-inggris/03-roadmap.md) di branch test/safety-net-baseline dari develop. Hanya uji dan helper uji yang berubah, tidak ada kode aplikasi.
+- Helper uji global dipindah dari berkas Fase*/Akun* ke backend/tests/Helpers.php (dimuat dari Pest.php), supaya uji tidak bergantung urutan muat berkas.
+- Ditambah backend/tests/Feature/Safety/LedgerInvariantTest.php: invarian ledger (total saldo = masuk luar - keluar luar, saldo API = hitungan log, tidak ada log tanpa asal/tujuan atau jumlah <= 0) dan keberadaan trigger append-only. Baseline backend: 67 lulus.
+- Sisa R1: golden snapshot API, uji migrasi, trigger MySQL, potret periode, kontrak enum, celah cakupan, tests/Unit, frontend.
+- T1 golden snapshot: backend/tests/Feature/Safety/GoldenApiTest.php membekukan waktu, menjalankan skenario kanonik, lalu membandingkan respons 17 endpoint GET dengan backend/tests/Fixtures/golden/canonical.json (perbarui sengaja dengan UPDATE_GOLDEN=1). Backend: 68 lulus.
+- T5 potret periode: GoldenApiTest menambah skenario Tutup Bulan dan fixture period-closing.json (daftar + detail penutupan, CSV, kantong, log, laporan, notifikasi). Helper assertGolden dan fetchEndpoints dipindah ke Helpers.php.
+- T3 uji migrasi: Safety/MigrationTest.php menjalankan rollback, reset, lalu migrate dan membandingkan skema (tabel + kolom) serta trigger append-only. Menemukan bug nyata: down() migrasi create_transactions_table gagal di SQLite (kolom pocket_logs.transaction_id masih berindeks); diperbaiki dengan dropIndex sebelum dropColumn. Satu-satunya perubahan di luar uji.
+- T8 kontrak enum: Safety/EnumContractTest.php menyimpan daftar enum kanonik (jenis kantong, tipe kebutuhan, metode bayar, satuan frekuensi, sumber jatah, tipe transaksi, event log, vonis, mode notifikasi) lalu mencocokkannya dengan union di frontend/src/api.ts, literal di app/, label LogList.tsx, dan data hasil skenario. Event 'saldo_awal' dicatat sebagai event warisan (tidak ditulis kode, hanya data lama dan label), relevan untuk D2.
+- tests/Unit/ServicesTest.php (Pest.php kini memuat folder Unit): PeriodService (tanggal mulai 1/15/25/28, batas 31 dan 0, lintas tahun), PocketBalance (selisih masuk-keluar, terpisah per akun), Ledger (periode dan waktu), ShortfallPlanner (urutan Tekor, Sisa, Utama, tabungan).
+- T10 celah backend: Safety/NotificationTypesTest.php (tutup_bulan, jatah_belum_dibuat, gaji, kantong_sisa_menumpuk, utama_rendah, pinjaman_belum_lunas, sisa_menalangi_tekor) dan Safety/PeriodAndCommandsTest.php (penutupan ganda, period_start_day 15, perintah account:reset-password). Belum: token_sedikit, kantong_tekor_menipis dan kantong_tekor_habis.
+
+### #179 - R1: tes frontend (auth, kontrak rute, halaman Tagihan)
+
+- Tambah AuthPages.test.tsx (7), routes.test.tsx (kontrak rute T6; query aksi ?kembalikan/?bayar dipakai lalu dibersihkan halaman), TagihanPage.test.tsx (4). Frontend: 69 lulus, tsc bersih.
+- Belum: T7 (tautan lama), CatatSheet/Jatah/Tabungan/Settings, token_sedikit+tekor backend, CI MySQL, tag baseline.
+
+## #180 · R1: tes T6/T7/T10, job CI, dan perbaikan bug CSV cadangan di MySQL
+
+- Tes baru: tipe notifikasi (token_sedikit, kantong_tekor_*), semua tautan notifikasi, URL reset sandi, `?catat`, shortcut PWA, CatatSheet, Pengaturan, Tabungan/Jatah.
+- Job CI `.github/workflows/tests.yml` (sqlite, mysql 8.0, frontend); belum terverifikasi di GitHub (belum push).
+- **Perubahan non-tes (bug nyata):** di MySQL `Schema::getTableListing()`/`getTables()` mengembalikan tabel semua database di server, sehingga `BackupController::csv` bisa 500. Kini diberi nama database sebagai skema (`BackupController` dan `MigrationTest`).
+- Hasil: backend 100 tes hijau di SQLite dan MySQL lokal; frontend 79 tes hijau, `tsc` bersih.
+- DB dev lokal dicek read-only: event semua sesuai kontrak enum; `saldo_awal` ada di 6 baris (relevan D2). DB produksi belum dicek (tanpa akses).
+## #181 · R2: pembersihan pra-rombak
+
+Keputusan dan perubahan (semua lokal, belum menyentuh produksi):
+
+- **Prioritas mode notifikasi** (`NotificationEngine::config`): pengaturan jenis pengguna > pengaturan grup pengguna > bawaan jenis > bawaan grup. Sebelumnya bawaan jenis mengalahkan pengaturan grup pengguna, sehingga mematikan satu grup tidak berefek pada jenis yang punya bawaan sendiri.
+- **Email notifikasi** menaut ke `frontend_url` (sebelumnya `app.url`, host API).
+- **Cadangan CSV**: tabel `email_verifications` (hash OTP) masuk `SKIP`. Ekspor memuat data semua pengguna; itu disengaja karena cadangan hanya untuk akun `can_backup` (pemilik), jadi tidak diubah.
+- **Detail transaksi** menampilkan label Indonesia untuk jenis (bukan nilai mentah `masuk`/`keluar`/`token`).
+- **`system_key` untuk 7 kategori bawaan**: `food, transport, rent, bills, shopping, entertainment, health` (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan). `locked` kini dihitung dari kunci yang dilindungi saja (`gaji, saldo_awal, nabung, other`), jadi ketujuh kategori itu tetap bisa diubah dan diarsipkan. Migrasi backfill `2026_12_04_090000` mencocokkan per pengguna berdasarkan nama + `kind=keluar` + `system_key` kosong, mengambil id terkecil, idempoten, dan `down()` mengosongkannya. Kategori yang sudah diganti nama pengguna tidak ikut terisi (tidak bisa dikenali dengan aman). Fixture golden diperbarui (hanya 7 nilai `system_key`).
+- **Revision-log**: teks rusak (escape backslash tertelan) dipulihkan: `notification_*`, `freq_*`, `allotment_items`, `fund`, `timezone`, `theme.ts`, `auth-card`, `04-design-system.md`. Catatan urutan: entri tidak berurutan (terbaru di bawah, bukan di atas), #122/#123 tidak pernah ada, #163 mendahului #162; dibiarkan apa adanya karena riwayat append-only.
+- Hasil: backend 105 tes hijau, frontend 79 tes hijau, `tsc` bersih.
+## #182 · R3a: nilai enum tersimpan jadi Inggris (backend + kontrak API + frontend)
+
+Dikerjakan di branch `refactor/backend-english-names`, lokal saja. Karena nilai enum ikut di kontrak API, sisi backend dan frontend diubah bersamaan dan baru di-merge bila keduanya hijau (R3 dan bagian nilai R5 digabung untuk langkah ini).
+
+Pemetaan (dulu → baru), satu migrasi data yang bisa dibalik:
+- `pockets.kind`: utama→main, tekor→shortfall, sisa→leftover, tabungan→savings (token tetap).
+- `categories.kind` dan `transactions.type`: masuk→income, keluar→expense, pindah→transfer (token tetap).
+- `needs.type`: tetap→fixed, fleksibel→flexible. `needs.pay_method`: langsung→direct. `needs.threshold_unit`: rupiah→amount.
+- `allotments.source`: nol→blank, salin→copy. `allotment_items.kind`: tabungan→savings, tekor→shortfall bila ada.
+- `categories.system_key`: gaji→salary, saldo_awal→opening_balance, nabung→savings_deposit.
+- Mode notifikasi (`notification_groups.default_mode`, `notification_types.default_mode`, `notification_prefs.mode`, `notifications.mode`): mati→off.
+
+Di luar langkah ini (langkah R3 berikutnya): `pocket_logs.event`/`flags`/`reason` (D2=A, log lama tidak diubah), kunci JSON API, nama kolom, tipe/grup notifikasi, kelas dan variabel, potret `period_closings.summary`.
+## #183 · R3a selesai (lokal)
+
+Nilai enum tersimpan kini berbahasa Inggris (migrasi `2026_12_04_100000_translate_enum_values_to_english`, idempoten dan bisa dibalik, `pocket_logs` tidak disentuh). Backend 106 tes, frontend 86 tes, `tsc` bersih; golden fixture hanya berubah di nilai. Snapshot `period_closings.summary` diterjemahkan saat dibaca. URL lama `/kantong/:kind` dinormalkan. Di MySQL 3 tes gagal (urutan key Golden, `trigger_name` di LedgerInvariant); belum diketahui apakah sudah ada sebelum R3a, perlu dicek.
+
+## #184 · R3b: event/flags pocket_logs berbahasa Inggris (D2=A)
+
+Baris `pocket_logs` baru ditulis dengan event dan kunci flags berbahasa Inggris. Baris lama tidak diubah (trigger append-only). Semua pembaca log (LogPresenter, Report, query ledger, frontend LogList) memakai satu lapisan pemetaan baca legacy->baru, sehingga log lama dan baru terbaca sama. Daftar dan pemetaan mengikuti glosarium; angka laporan tidak boleh berubah.
+
+## #185 · R3b selesai (lokal)
+
+Event dan flags `pocket_logs` baru berbahasa Inggris lewat `PocketLogVocab` (pemetaan baca legacy->baru, baris lama tidak diubah). Event/flag di luar glosarium ditambahkan ke glosarium (masuk, pakai_token, pengembalian, pembalik, tutup_bulan). Backend 108 tes, frontend 86 tes, `tsc` bersih, angka laporan tidak berubah.
+
+## #186 · R3c: key JSON, kolom, key notifikasi, freq_unit, verdict
+
+Sesuai glosarium: kolom `kantong_sisa_threshold`->`leftover_threshold` dan `is_tekor`->`is_shortfall` (migrasi, reversible, tanpa menyentuh `pocket_logs`); nilai `needs.freq_unit`, key jenis dan grup notifikasi tersimpan (type_key, group, prefs, notifications) lewat migrasi data; key JSON API (utama_balance, from_utama, jatah_tokens, kembalian, tekor, dst) dan verdict laporan. Snapshot `period_closings.summary` tidak ditulis ulang: dibaca lewat pemetaan legacy->baru, snapshot baru memakai key Inggris. Backend dan frontend berubah bersama.
+
+
+## #187 · R3c selesai (lokal)
+
+Kolom `leftover_threshold` dan `is_shortfall` (migrasi 2026_12_04_110000, reversible, `pocket_logs` dan trigger tidak tersentuh), nilai `freq_unit`, key jenis/grup notifikasi beserta prefix `dedupe_key`, verdict laporan, dan key JSON API/payload berbahasa Inggris; backend dan frontend berubah bersama. Potret `period_closings.summary` lama dibaca lewat `SnapshotVocab` (tidak ditulis ulang). Catatan: cadangan (BackupController) hanya ekspor, tidak ada importer; header CSV ekspor lama tetap memakai nama kolom lama. Backend 110 tes, frontend 86 tes, `tsc` bersih, golden hanya berubah nama key/nilai.
+
+## #188 · R3d: identifier backend berbahasa Inggris
+
+Nama kelas, method, variabel, nama berkas tes dan helper tes di backend diganti ke Inggris (contoh `VerificationCode`, `EmailVerification`, `AccountDefaults`, `RegularAccountSeeder` beserta `deploy.yml`). Nama berkas migrasi lama TIDAK diganti (tabel `migrations`). Route path dan teks UI tidak berubah (fase berikutnya). Perilaku tidak boleh berubah; tes menjadi bukti.
+
+Selesai (lokal, tanpa commit). Kelas/berkas: `KodeVerifikasi`->`VerificationCode` (properti `code`, `minutes`), `VerifikasiEmail`->`EmailVerification` (`send`, `check`, `markVerified`; konstanta `MINUTES_VALID`, `RESEND_COOLDOWN_SECONDS`, `MAX_WRONG_ATTEMPTS`), `AkunDefaults`->`AccountDefaults`, `AkunNormalSeeder`->`RegularAccountSeeder` (`deploy.yml` ikut diperbarui; properti seeder `allowInProduction`, `accountName`). Method privat `utamaId`/`assertEnoughUtama`/`utamaReduction` -> `mainId`/`assertEnoughMain`/`mainReduction`; variabel lokal (`$utama`, `$sisa`, `$tekor`, `$jatah`, dst.) diterjemahkan. Helper uji `daftar`->`registrationPayload`, `kodeTerkirim`->`sentCode`, `fundUtama`->`fundMain`, `jatahSiap`->`allotmentReady`, `tagihan`->`makeBill`; berkas uji `Fase*`/`Akun*` diganti nama Inggris (lihat glosarium). Tidak diubah: berkas/kelas migrasi, route path, teks UI/email/validasi, key terjemahan, `from_jatah` (key JSON API), deskripsi tes. Verifikasi: `php artisan test` 110 lulus (sama), `route:list`, `list`, `schedule:list` utuh, Demo/Regular/Stress seeder jalan di SQLite sementara. Saat rilis: server harus memakai `--class=RegularAccountSeeder` (workflow sudah diperbarui; perintah manual lama dengan `AkunNormalSeeder` tidak akan berjalan) dan jalankan `composer dump-autoload -o` pada deploy.
+
+## #189 · R5: rename frontend (route, komponen, query param, berkas)
+
+Sesuai glosarium: route frontend ke Inggris (/daftar->/register dst.) dengan redirect dari route lama; query param (bayar->pay, catat->record, kembalikan->repay, pindah->transfer, tarik->withdraw) dengan param lama tetap diterima; komponen/berkas (Beranda->HomePage, CatatSheet->RecordSheet, nominal.ts->amountInput.ts, dst.), variabel, dan nama berkas tes. Teks UI belum berubah (i18n fase berikutnya). Link lama (bookmark, email notifikasi, PWA) tetap hidup lewat redirect.
+
+
+**Selesai R5 (frontend, #189):** komponen/berkas/identifier/kelas CSS dan rute diganti nama Inggris (lihat tambahan di 02-glosarium); semua rute lama dialihkan lewat LegacyRedirects.tsx (param, query, hash terjaga); param pay/record/repay/transfer/withdraw baru, param lama tetap dibaca; shortcut PWA ke /?record=token dan /bills; pemancar tautan backend (NotificationEngine, AppServiceProvider) memakai rute baru, migrasi tautan lama tidak diubah. Belum: pemusatan locale/dayLabel, pencocokan kantong-kebutuhan lewat id, pemecahan App.test. Verifikasi: 	sc -b, vitest 120 lulus, build, php artisan test 110 lulus.
+
+## #190 · Rencana R10 (halaman galat), R11 (RBAC + isolasi data), R12 (struktur direktori)
+
+Atas permintaan pemilik, tiga fase ditambahkan ke roadmap dan checklist, dirinci di `docs\development\rombak-inggris\10-halaman-sistem-rbac-struktur.md`. Temuan kode: hanya ada satu middleware izin (`EnsureCanBackup`), isolasi data bergantung pada relasi milik user di tiap controller dengan tes sampel saja, `withExceptions` kosong, frontend tidak punya 404/403/500 maupun `ErrorBoundary`, `frontend/src` datar. Urutan disarankan: R12 setelah R5 dan sebelum R6; R10 dan R11 setelah R7 dan sebelum R9. Keputusan peran/izin menunggu pemilik. Tidak ada kode diubah.
+
+## #191 · R12: struktur direktori (mulai)
+
+Dijalankan setelah R5 dan sebelum R6 sesuai berkas 10. Frontend: `src` berbasis fitur, alias `@/`, tes berdampingan, `git mv` tanpa ubah isi (pemecahan berkas besar hanya bila aman). Backend: `app/Services` dikelompokkan per domain (namespace ikut), tes `Feature` dikelompokkan per domain, artefak dibersihkan. `Http/Resources`, enum PHP, `Actions` dan pemangkasan controller besar DITUNDA: berisiko mengubah perilaku tanpa manfaat bagi fase i18n; dicatat sebagai opsional di checklist. Gerbang tiap fase mulai sekarang: pint --test, pest, oxlint, tsc, vitest, build.
+
+## #192 · R12 selesai: struktur direktori
+
+Frontend src dipindah ke app/, api/, features/<fitur>/, components/, lib/, styles/, test/ dengan alias `@/` (git mv, isi tidak berubah selain import). Backend: Services dikelompokkan per domain (Ledger, Notifications, Periods, Accounts, Bills) beserta namespace; tests/Feature per domain. EnumContractTest disesuaikan ke path baru. File Vite/npm backend dan README boilerplate dibiarkan (masih dipakai welcome view). Gate: pint, 110 pest, 120 vitest, tsc, build hijau.
+
+## #193 · R4 mulai: teks tersimpan jadi kunci + kode error API
+
+Keputusan: reason/teks notifikasi/nama default disimpan sebagai kunci + params (bukan kalimat Indonesia); error API memakai kode stabil; data lama dimigrasi/dibaca lewat lapisan pemetaan (log append-only tidak diubah). Detail mengikuti 03-roadmap dan 05-migrasi-data-dan-risiko.
+
+## #194 · R4 selesai: teks tersimpan jadi kunci
+
+Backend: semua pesan galat memakai `ApiException`/`ValidationError` dengan kode stabil (`lang/en/errors.php`), respons `{message, code, params?, errors?}`. Frontend `errorMessages.ts` memetakan kode ke teks Indonesia yang sama persis (sementara sampai R6). Migrasi `2026_12_05_100000` menambah `pocket_logs.reason_key/reason_params` dan `notifications.params` (trigger append-only dijaga, idempoten; notifikasi lama diturunkan params-nya bila render ulang identik). Log baru menyimpan kunci + params; API menyertakan keduanya dan UI merender lewat `reasonMessages.ts`, baris lama tetap teks lama. Nama bawaan, teks notifikasi, label/nama berkas CSV dipindah ke `backend/lang/{id,en}`; `Money::rp` memusatkan format rupiah. Golden diregenerasi: hanya teks/kunci alasan dan params yang berubah, tidak ada angka. Tes baru `StoredTextKeysTest` (kontrak kode, kunci alasan, trigger, migrasi idempoten, notifikasi). Ditunda: teks surel, kolom label notifikasi di DB, `unpaid_token_bills[].note` di snapshot (ke R7); rehearsal salinan DB produksi belum bisa. Gate: pint, 119 pest, 125 vitest, tsc, build hijau.
+
+## #195 · R6 mulai: infrastruktur i18n frontend (ID)
+
+Keputusan: react-i18next, locales/id.json berisi seluruh string UI, kalimat rakitan jadi satu kunci dengan interpolasi/plural, format angka/tanggal terpusat per locale, kode error API dipetakan lewat katalog i18n (errorMessages.ts sementara dilebur). Tampilan harus identik dalam bahasa Indonesia.
+
+## #196 · R6 selesai: infrastruktur i18n frontend (ID)
+
+`react-i18next` + `i18next` dipasang; `src/i18n/index.ts` (init, bahasa dari satu sumber `i18n.language`), `locales/id.json` (755 kunci, per fitur), `apiText.ts` (kode galat/alasan → `errors.*`/`reasons.*`). `errorMessages.ts` dan `reasonMessages.ts` dihapus. Seluruh string UI (aria-label, placeholder, judul, toast, dokumen, keadaan kosong, dialog) kini lewat `t()`; kalimat rakitan menjadi satu kunci berinterpolasi, jamak lewat `_other`. Format angka/rupiah/singkat/tanggal/bulan/hari dipusatkan di `lib/format.ts`, `money.ts`, `amountInput.ts` per locale (id: `Rp 1.250.000`, rb/jt/M; en: `Rp 1,250,000`, K/M/B; `parseAmount` sadar locale); `'id-ID'` hardcode dan `dayLabel` ganda hilang. Tes baru: pemindaian kunci `t('…')` terhadap id.json, format/parseAmount id+en, jamak, apiText. 125 tes lama tidak diubah. `en.json` belum ada (R7). Sisa: manifest PWA di `vite.config.ts`, `index.html`, `KeyboardMock`; kunci dinamis (template literal) tidak terjangkau tes pemindaian.
+
+## #197 · R7 mulai: bahasa Inggris + pemilih bahasa
+
+Keputusan: kolom user_settings.locale (id|en), default sesuai D3 di 08-keputusan-terbuka; API settings membaca/menulis locale; frontend memakai locale pengguna (fallback bahasa browser lalu id); email, ringkasan harian, notifikasi, kategori bawaan memakai locale pengguna lewat backend lang/{id,en}; manifest PWA mengikuti bahasa.
+
+## #199 · R7 frontend selesai: en.json, pemilih bahasa, manifest per bahasa
+
+Frontend: en.json lengkap (plural _one/_other); urutan bahasa akun > localStorage > navigator (id* -> id, lainnya en); setLocale mengubah i18n, localStorage, <html lang>, meta description, manifest. Pemilih di Pengaturan (simpan via PUT /api/settings dengan locale) dan LanguageSwitch di halaman auth. api.ts mengirim Accept-Language dan locale saat daftar. Manifest runtime per bahasa (produksi saja), cadangan statis Inggris. CSS nav/.detail/chip diperkuat untuk teks Inggris. Uji: paritas katalog, resolusi bahasa, format en, pemilih di halaman daftar; test-setup memaksa id. Gate: lint, tsc, vitest 145, build hijau. Asumsi kontrak backend: locale di settings GET/PUT, payload register, dan /api/me. Belum: uji visual manual EN, email/backend.
+
+## #198 · R7 backend selesai: locale pengguna, surel 2 bahasa, kolom label dihapus
+
+Backend: migrasi `user_settings.locale` (string(5), default `id`; akun lama tetap id) dan migrasi baru yang menghapus `notification_groups.label` serta `notification_types.label/description` (hanya fallback controller yang membacanya; migrasi lama tidak diubah). `config/locales.php` (id, en; bawaan en). Middleware `SetLocale` di grup api: locale pengguna masuk > Accept-Language (id/en) > en. Field API: `locale` di GET/PUT `/api/settings`, payload `/api/me`/login/verifikasi `{id,name,email,can_backup,locale}`, dan register (`locale` opsional, divalidasi in:id,en; bila kosong memakai locale permintaan). `message` galat API diterjemahkan (`lang/id/errors.php` baru, memakai teks frontend sebagai sumber; `Money::rp` ikut locale). Surel (kode verifikasi, reset kata sandi, notifikasi, ringkasan harian) kini Mailable/Blade dengan `lang/{id,en}/mail.php`; menyimpang dari 06 yang menyebut direktori per locale (dipakai satu templat + `__()`). Kategori/kantong bawaan disemai sesuai locale pengguna saat daftar. `unpaid_token_bills[].note` diganti `note_key` (`unpaid_when_closed`); snapshot lama dimodernisasi lewat `SnapshotVocab` (`note` lama tetap). Kunci grup di `lang/{id,en}/notifications.php` disesuaikan ke kunci DB berbahasa Inggris (`loans`, `pockets`, `fixed_costs`, `schedule`). Golden `canonical.json` diperbarui sengaja: hanya penambahan `locale`. Tes T14 baru (`LocaleTest`) dan penyesuaian `StoredTextKeysTest`/`PeriodCloseTest`. Belum: teks CLI/seeder tetap Indonesia; `lang/id/validation.php` belum ada (pesan validasi Laravel locale id jatuh ke Inggris). Gate: pint lulus, `php artisan test` 129 lulus (1 skip), `migrate:fresh --seed` sqlite sementara berhasil.
+
+## #200 · R10 mulai: halaman sistem dan penanganan error
+
+Keputusan: JSON error seragam di API (404/401/403/419/422/429/500, tanpa trace), cek APP_DEBUG; frontend: halaman 404/403/500/offline, ErrorBoundary, interceptor api.ts; semua teks lewat i18n (id+en). Catatan terbuka dari R7: lang/id/validation.php belum ada (pesan validasi bawaan Laravel jatuh ke Inggris untuk id) - ikut dikerjakan di sini.
+
+## #201 · R10 selesai: halaman sistem dan penanganan galat
+
+Backend: `App\Support\Errors\ApiErrorRenderer` dipasang di `withExceptions`; semua galat `api/*` atau expectsJson menjadi JSON `{message, code}` (+`errors` untuk 422, `params`/`retry_after` untuk 429). Kode baru: `auth.unauthenticated`, `auth.forbidden`, `resource.not_found`, `route.not_found`, `route.method_not_allowed`, `csrf.token_mismatch`, `validation.failed`, `rate.too_many_requests`, `http.client_error`, `server.error`; ada di `lang/{id,en}/errors.php` dan katalog frontend (kontrak tiga tempat diperluas di `StoredTextKeysTest`; kode auth OTP yang sebelumnya hilang di frontend ikut ditambahkan). 5xx selalu memakai teks katalog tanpa trace/SQL; halaman debug Laravel hanya bila `app.debug` true. Tamu ke endpoint terlindung kini 401 JSON (sebelumnya 500 karena tak ada route `login`). `lang/{id,en}/validation.php` dibuat. `.env.example` `APP_DEBUG` diubah ke `false`. Tes: `ApiErrorsTest` (401/403/404/405/419/422/429/500/503, tanpa kebocoran dengan debug=false).
+
+Frontend: `features/system/` (NotFound, Forbidden, ServerError, Offline, ErrorBoundary, SystemListener, event bus). `*` untuk pengguna masuk kini 404 (tidak lagi ke `/`); tamu tetap ke halaman masuk. ErrorBoundary di `main.tsx` dan per rute di `Shell`. Interseptor `api.ts` menangani 401, 419 (sekali ulang), 403, 5xx, dan jaringan gagal (status 0, banner offline). Tes `system.test.tsx`; tes `routes.test.tsx` diperbarui.
+
+Belum/ditunda: 403 API hanya toast; penyeragaman "data tidak ditemukan" per halaman; halaman galat web non-API memakai bawaan Laravel. Risiko: bawaan `APP_DEBUG` di `.env.example` berubah; toast 403/5xx bisa ganda dengan pesan inline.
+## #202 · R11 mulai: isolasi data + RBAC
+
+Keputusan (otonom, sesuai persetujuan pemilik): users.role (user|admin) + permission bernama (backup.export dst); can_backup dimigrasi jadi permission; Policy per model milik user; rule exists dibatasi per user untuk ID di body; data milik user lain -> 404; tes sapu terparameter atas SEMUA route ber-ID di routes/api.php yang gagal bila ada route ber-ID baru belum terdaftar; tes 403 per role dan permission backup.
+
+## #203 · R11 selesai: RBAC + isolasi data
+
+Lubang isolasi ditemukan dan ditutup (audit semua route/controller): (1) `POST /allotments/{id}/items` dengan `need_id`/`pocket_id` asing atau tak ada kini 404 (sebelumnya 200 diabaikan diam-diam, atau 500 pada alokasi disetujui); (2) `GET /log?pocket_id=<asing>` kini 404 (sebelumnya 200 kosong); (3) `GET /transactions?need_id=<asing>` kini 404. Rute lain sudah ter-scope.
+
+Perubahan: migrasi `users.role` + tabel `user_permissions` (akun `BACKUP_EMAILS` otomatis diberi `backup.export`); `config/permissions.php`; middleware `permission:` (403 `auth.forbidden`) menggantikan `EnsureCanBackup`, Gate per izin; `/api/me` menambah `role` dan `permissions` (`can_backup` tetap, diturunkan); role/izin tidak mass-assignable dan tidak diterima request; perintah `access:grant`/`access:revoke`; kode `backup.forbidden` dihapus (tak terpakai). Tes: `IsolationSweepTest` (gagal bila ada route ber-ID baru belum terdaftar; ID asing di path/body; tamu 401), `AccessControlTest`; golden `/api/me` diperbarui sengaja. Frontend: tipe `role`/`permissions`, menu backup memakai izin.
+
+Ditunda: Policy (tak perlu, lookup relasi sudah 404); UI admin. Risiko: produksi harus menjalankan migrasi dengan `BACKUP_EMAILS` terisi; mencabut izin tidak mencabut akses dari peran admin.
+
+## #204 · R8 mulai: dokumen berbahasa Inggris
+
+Keputusan: terjemahkan PRD, spesifikasi, arsitektur, development; ganti nama berkas ke Inggris, perbaiki tautan relatif dan rujukan bagian; nomor keputusan tidak berubah; ganti aturan G27/O5; perbarui AGENTS.md, CLAUDE.md, copilot-instructions, INDEX; arsipkan catatan-diskusi.md dan work-log.md. Dokumen rombak-inggris tetap Indonesia sebagai arsip proyek.
+
+## #205 · R8 completed: English documentation
+
+PRD, spec, architecture and development docs translated to English; PRD/spec files renamed (see docs/INDEX.md); stale codebase-map, git-workflow and architecture sections updated (i18n, error codes, RBAC, directory structure); catatan-diskusi and work-log archived under docs/archive; AGENTS.md, CLAUDE.md and copilot-instructions translated, rules G27/O5 replaced by English-artifacts policy (AGENTS.md section 4, items 11-14). The revision-log and docs/development/rombak-inggris stay in Indonesian as historical record; new entries are in English.
+
+## #206 · R9 mulai (persiapan saja): kesiapan portfolio
+
+Keputusan: README akar Inggris, LICENSE MIT, bersihkan komentar/TODO Indonesia, samarkan host/path/email pribadi di HEAD, hapus gambar rujukan pihak ketiga dari HEAD, pindai rahasia di HEAD. Pembersihan RIWAYAT git (filter-repo, D5), push, deploy, dan merge ke main TIDAK dijalankan; hanya rencana tertulis (docs/development/rombak-inggris/11-history-cleanup-plan.md).
+
+## #207 · R9 selesai (persiapan): portfolio readiness in HEAD
+
+- Added a root English README, MIT LICENSE, and replaced the backend/frontend boilerplate READMEs.
+- Removed the 6 third-party reference images (`docs/frontend-reference`) and the unused template `frontend/public/icons.svg` from HEAD (still in history).
+- HEAD scan found no real secrets; production host/user/paths in `deploy/*.sh` and `deploy.yml` now come from variables (`DOMAIN`, `DEPLOY_OWNER`, `vars.DEPLOY_PATH`); docs use placeholders. Historical revision-log entries and the audit docs still mention them.
+- Translated leftover Indonesian comments (backend, database, tests, frontend, `dev.sh`) to English; comments only.
+- CI: `tests.yml` now runs pint, artisan test, npm ci, lint, `tsc -b`, vitest and build; `deploy.yml` cleaned up. Not run locally.
+- Written, NOT executed: `11-history-cleanup-plan.md` (D5). Git history cleanup, backup/restore drill, deploy and the develop to main merge remain open.
+
+## #208 · MySQL compatibility verified: the full suite (157) and `migrate:fresh --seed` pass on MySQL 8
+
+- Cause: tests assumed sqlite only (`sqlite_master` in the data snapshot and the R4 trigger count; `trigger_name` column casing), MySQL JSON columns reorder object keys, and auto-increment ids are not reset between tests.
+- Tests are now driver-aware: table and trigger listing via `information_schema` (aliased lower-case), `pocketLogTriggerCount()` helper, flags compared key-order-insensitively. Golden comparison on MySQL canonicalizes key order and renumbers ids/`reference` suffixes only; money and counts are untouched, fixtures unchanged, sqlite comparison stays byte-exact.
+- No production nondeterminism found; no production code changed. Migrations (incl. dedupe_key, R4, R7, R11) ran cleanly on a temporary MySQL DB, which was dropped afterwards.

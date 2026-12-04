@@ -1,323 +1,327 @@
-# Spesifikasi Kantong Ajaib
+# Kantong Ajaib Specification
 
-_Dasar untuk PRD; versi bersih yang disarikan dari [catatan diskusi awal](../catatan-diskusi.md) (sesi 2026-11-29 s.d. 2026-12-01) dan jawaban pemilik pada tahap kickoff._
+_The basis for the PRD; a clean version distilled from the [initial discussion notes](../archive/catatan-diskusi.md) (sessions 2026-11-29 to 2026-12-01) and the owner's answers at kickoff._
 
-> Bagian dari dokumentasi proyek, lihat [docs/INDEX.md](../INDEX.md).
-> Bagian yang tidak berlaku ditulis `Tidak berlaku — diputuskan YYYY-MM-DD oleh <siapa>` dan dicatat di revision log. Angka contoh (mis. 20k) hanya ilustrasi, bukan nilai bawaan.
+> Part of the project documentation, see [docs/INDEX.md](../INDEX.md).
+> Sections that no longer apply are written as `Not applicable — decided YYYY-MM-DD by <who>` and recorded in the revision log. Example figures (e.g. 20k) are illustrations only, not default values.
 
-## 1. Ringkasan Sistem
+## 1. System Summary
 
-Kantong Ajaib adalah app web untuk mencatat pemasukan dan pengeluaran pribadi dengan sistem token per kebutuhan, lengkap dengan riwayat untuk belajar mengelola keuangan. Gaji masuk ke satu dompet utama, lalu dibagi tiap bulan menjadi token bernilai tetap per kebutuhan (mis. 1 token Makan = 20k). Setiap pengeluaran memakai token, dan selisih antara nilai token dengan uang yang benar-benar keluar dicatat sebagai kembalian atau tekor.
+Kantong Ajaib is a web app for recording personal income and expenses using a per-need token system, complete with a history to learn from when managing money. Salary lands in one Main Wallet, then each month it is divided into fixed-value tokens per need (e.g. 1 Food token = 20k). Every expense uses a token, and the difference between the token's value and the money that actually leaves is recorded as change or shortfall.
 
-Prinsip inti:
+Core principles:
 
-- **Riwayat adalah fungsi pokok.** Kelengkapan dan keandalan riwayat lebih penting daripada kemudahan lain; bila dua desain bersaing, pilih yang menjaga riwayat tetap utuh dan bisa ditelusuri (Keputusan #52).
-- **Tidak ada perpindahan dana yang terjadi diam-diam.** Setiap perpindahan antar kantong tercatat di log dengan asal, tujuan, nominal, dan alasan (Keputusan #8).
-- **Perubahan dilakukan oleh pengguna dan terlihat.** Pengembalian pinjaman, Tutup Bulan, dan pemindahan sisa selalu hasil keputusan pengguna, bukan proses otomatis tersembunyi (Keputusan #19, #34).
-- **Uang yang berpindah tidak mengubah total uang.** Hanya Jenis Transaksi Masuk dan Keluar yang mengubah total (Keputusan #14).
+- **History is the core function.** Completeness and reliability of the history matter more than any other convenience; when two designs compete, choose the one that keeps the history intact and traceable (Decision #52).
+- **No fund movement happens silently.** Every movement between pockets is recorded in the log with source, destination, amount, and reason (Decision #8).
+- **Changes are made by the user and are visible.** Loan repayment, Period Close, and moving leftovers are always the result of a user decision, not a hidden automatic process (Decisions #19, #34).
+- **Money that moves does not change the total.** Only the Transaction Types Income and Expense change the total (Decision #14).
 
-## 2. Aktor & Akses
+## 2. Actors & Access
 
-Satu jenis pengguna: pemilik uang itu sendiri. **Tidak ada peran** (Keputusan #51).
+One type of user: the money's owner. **No roles at the start** (Decision #51).
 
-- Satu akun pada tahap awal.
-- Desain harus memungkinkan perluasan ke multiuser: setiap data punya pemilik sejak awal (Keputusan #51).
-- Tidak ada pihak luar (klien atau pereview) yang membaca atau menyetujui (Keputusan #61).
-- **Login dengan email dan kata sandi.** Akun pertama dibuat lewat perintah di server; tidak ada halaman pendaftaran di app. Lupa kata sandi dipulihkan lewat perintah di server. Pengaturan ulang lewat email dapat ditambahkan di Rilis 4 bila diinginkan (Keputusan #76).
+- One account at the initial stage.
+- The design must allow expansion to multi-user: every record has an owner from the start (Decision #51).
+- No outside party (client or reviewer) reads or approves anything (Decision #61).
+- **Login with email and password.** Registration is available in the app and requires email verification with a 6-digit OTP code; a forgotten password is recovered by email (originally Decision #76: no registration page and recovery via a server command; changed in revision log #174).
+- _Shipped since:_ accounts now carry a role, `user` or `admin` (permissions in `backend/config/permissions.php`); see [PRD 10](../prd/10-accounts-and-settings.md).
 
-## 3. Kantong dan Aliran Uang
+## 3. Pockets and the Flow of Money
 
-- Uang dipegang dalam kantong. Total uang = jumlah semua kantong.
-- Jenis kantong:
-  - **Dompet Utama**: menampung gaji lebih dulu sebelum dibagi (Keputusan #15).
-  - **Kantong Token**: satu per kebutuhan (Keputusan #17).
-  - **Kantong Tekor**: jatah yang disiapkan untuk menutup kelebihan bayar dan token yang kurang. Diperlakukan seperti kebutuhan biasa di data master dengan penanda tipe khusus (Keputusan #2, #5, #18).
-  - **Kantong Sisa**: menampung hasil hemat; terbawa dan terakumulasi antar bulan (Keputusan #1, #9).
-  - **Kantong Tabungan**: dilacak app, boleh dipecah-pecah (Keputusan #12, #13).
-- Gaji (Masuk) mendarat di Dompet Utama. Dari sana pengguna membuat jatah token dan mengisi Kantong Tekor (Keputusan #15, #16).
-- Sumber isi Kantong Sisa ada tiga: kembalian per transaksi, sisa token akhir bulan, sisa Kantong Tekor akhir bulan (Keputusan #1, #6, #7).
+- Money is held in pockets. Total money = the sum of all pockets.
+- Pocket kinds:
+  - **Main Wallet**: holds salary before it is divided (Decision #15).
+  - **Token Pocket**: one per need (Decision #17).
+  - **Shortfall Pocket**: the allotment prepared to cover overpayment and missing tokens. Treated like an ordinary need in the master data with a special type marker (Decisions #2, #5, #18).
+  - **Leftover Pocket**: holds savings from thrift; carries over and accumulates across months (Decisions #1, #9).
+  - **Savings Pocket**: tracked by the app, may be split into buckets (Decisions #12, #13).
+- Salary (Income) lands in the Main Wallet. From there the user creates the token allotment and fills the Shortfall Pocket (Decisions #15, #16).
+- There are three sources for the Leftover Pocket: change per transaction, leftover tokens at the end of the month, and the leftover Shortfall Pocket at the end of the month (Decisions #1, #6, #7).
 
-## 4. Jenis Transaksi dan Kategori
+## 4. Transaction Types and Categories
 
-Setiap pencatatan uang punya dua lapis (Keputusan #11, #14):
+Every money record has two layers (Decisions #11, #14):
 
-- **Jenis Transaksi** (lapis pertama), dilihat dari total uang:
-  - **Masuk**: uang bertambah dari luar (mis. Gaji).
-  - **Keluar**: uang benar-benar keluar dari total (mis. Beli, Sewa).
-  - **Pindah**: uang hanya berpindah antar kantong; total tidak berubah.
-- **Kategori** (lapis kedua), tiap kategori terikat pada satu Jenis Transaksi bawaan (mis. Beli = Keluar, Gaji = Masuk, Sewa = Keluar).
-- Kategori **Other** berisi teks bebas untuk kejadian tak terduga. Karena tidak punya Jenis Transaksi bawaan, pengguna wajib memilih Masuk, Keluar, atau Pindah saat memakainya.
-  - **Saran isian dan pintasan** (Keputusan #84): saat mengisi teks Other, app menyarankan teks Other yang pernah dipakai pemilik agar penulisan seragam. Ada pintasan **"Jadikan kategori"** yang membuat kategori baru dari teks itu untuk entri berikutnya. Entri lama **tidak diubah** dan tetap tercatat sebagai Other, karena log append-only (#52).
-- Menabung dari Kantong Sisa ke Kantong Tabungan adalah **Pindah**, bukan Masuk (koreksi atas Keputusan #11).
-- Pemasukan non-gaji boleh dicatat lewat Other atau kategori Masuk lainnya.
-- **Saldo awal** (uang yang sudah ada sebelum memakai app) dicatat sebagai **Masuk** dengan kategori **Saldo Awal** yang mendarat di **Dompet Utama**; kategori ini **tidak dihitung sebagai pemasukan** di ringkasan bulanan. Setelah itu pemilik membagi uangnya lewat jalur biasa: baris tabungan dan token di draf jatah, atau Pindah ke pecahan tabungan (Keputusan #67).
-  - Contoh: saldo awal 10.000.000 masuk ke Dompet Utama; lalu dibagi 5.000.000 ke pecahan tabungan, 2.000.000 ke pecahan Dana Darurat, dan 3.000.000 untuk token di draf jatah beserta kantongnya. Total pembagian pas 10.000.000 dan setiap perpindahan tercatat di log.
-- **Kategori awal (seed)** (Keputusan #77):
-  - Kategori yang dibutuhkan aturan: **Gaji** (Masuk), **Saldo Awal** (Masuk, dikecualikan dari total pemasukan), **Nabung** (Pindah), dan **Other** (tanpa Jenis Transaksi bawaan). Keempatnya tidak boleh diarsipkan `(assumed, confirm)` karena aturan bergantung padanya.
-  - Contoh umum siap pakai sebagai kategori Keluar: **Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan**. Pemilik boleh mengubah atau mengarsipkannya, dan membuat kategori sendiri.
-- **Pencatatan gaji** (Keputusan #85): gaji dicatat **manual** sebagai Masuk kategori Gaji dengan tanggal dan nominal yang sebenarnya; bonus dan pemasukan lain dicatat Masuk kategori lain atau Other. Pemilik boleh menyimpan **tanggal gajian dan perkiraan nominal gaji** di pengaturan; di tanggal itu muncul **pengingat** "Gaji sudah masuk?" dengan tombol cepat "Catat gaji" yang membuka form berisi perkiraan nominal yang bisa diubah. Pencatatan tetap manual; tidak ada pencatatan otomatis. Pengingat memakai notifikasi (Rilis 4).
+- **Transaction Type** (first layer), seen from the total money:
+  - **Income**: money increases from outside (e.g. Salary).
+  - **Expense**: money actually leaves the total (e.g. Buy, Rent).
+  - **Transfer**: money only moves between pockets; the total does not change.
+- **Category** (second layer), each category is tied to one default Transaction Type (e.g. Buy = Expense, Salary = Income, Rent = Expense).
+- The **Other** category holds free text for unexpected events. Because it has no default Transaction Type, the user must choose Income, Expense, or Transfer when using it.
+  - **Input suggestions and shortcut** (Decision #84): when filling in Other text, the app suggests Other texts the owner has used before so wording stays consistent. There is a **"Make category"** shortcut that creates a new category from that text for later entries. Old entries are **not changed** and remain recorded as Other, because the log is append-only (#52).
+- Saving from the Leftover Pocket to the Savings Pocket is a **Transfer**, not Income (a correction to Decision #11).
+- Non-salary income may be recorded through Other or another Income category.
+- **Opening balance** (money that existed before using the app) is recorded as **Income** with the **Opening Balance** category landing in the **Main Wallet**; this category is **not counted as income** in the monthly summary. The owner then divides the money through the normal paths: savings and token rows in the allotment draft, or a Transfer to a savings bucket (Decision #67).
+  - Example: an opening balance of 10,000,000 enters the Main Wallet; it is then divided into 5,000,000 to a savings bucket, 2,000,000 to the Emergency Fund bucket, and 3,000,000 for tokens in the allotment draft along with their pockets. The division totals exactly 10,000,000 and every movement is recorded in the log.
+- **Seed categories** (Decision #77):
+  - Categories required by the rules: **Salary** (Income), **Opening Balance** (Income, excluded from total income), **Savings Deposit** (Transfer), and **Other** (no default Transaction Type). These four may not be archived `(assumed, confirm)` because the rules depend on them. System keys: `salary`, `opening_balance`, `savings_deposit`, `other`.
+  - Common ready-to-use examples as Expense categories: **Food, Transport, Rent, Bills, Shopping, Entertainment, Health**. The owner may change or archive them, and create their own.
+- **Recording salary** (Decision #85): salary is recorded **manually** as Income in the Salary category with the actual date and amount; bonuses and other income are recorded as Income in another category or Other. The owner may store the **payday and expected salary amount** in settings; on that date a **reminder** "Has your salary arrived?" appears with a quick "Record salary" button that opens a form containing the expected amount, which can be changed. Recording remains manual; there is no automatic recording. The reminder uses notifications (Release 4).
 
-## 5. Kebutuhan dan Token
+## 5. Needs and Tokens
 
-- **Kebutuhan** adalah data master (Keputusan #4, #38): nama, kategori, nilai per token, tipe (tetap atau fleksibel), cara bayar (untuk tipe tetap), tanggal jatuh tempo (untuk tipe tetap), perkiraan nominal (opsional, untuk biaya tetap langsung), ambang notifikasi (satuan + nilai, opsional), penanda khusus untuk Kantong Tekor, ditambah field kenyamanan (catatan, ikon atau warna, urutan tampil).
-- **Satu kebutuhan punya satu nilai token.** Tingkat nilai berbeda dibuat sebagai kebutuhan terpisah (mis. Makan Hemat 15k dan Makan Normal 25k) (Keputusan #30).
-- Tiap kebutuhan punya kantong, jatah, dan ambang notifikasi sendiri.
-- Kebutuhan, kantong, dan pecahan tidak dihapus permanen; hanya dinonaktifkan atau diarsipkan (Keputusan #52).
+- A **need** is master data (Decisions #4, #38): name, category, value per token, type (fixed or flexible), pay method (for the fixed type), due date (for the fixed type), expected amount (optional, for direct fixed costs), notification threshold (unit + value, optional), a special marker for the Shortfall Pocket, plus convenience fields (note, icon or color, display order).
+- **One need has one token value.** Different value tiers are created as separate needs (e.g. Budget Food 15k and Normal Food 25k) (Decision #30).
+- Each need has its own pocket, allotment, and notification threshold.
+- Needs, pockets, and buckets are not permanently deleted; they are only deactivated or archived (Decision #52).
 
-## 6. Jatah Token Bulanan
+## 6. Monthly Allotment Tokens
 
-- Jatah dibuat dari **draf** yang bisa disimpan dan dilanjutkan sebelum disetujui (Keputusan #31, #40).
-- Sumber draf: **dari nol**, **salin bulan lalu**, atau **template**. Bila bulan lalu dan template sama-sama ada, salin bulan lalu menjadi pilihan utama (Keputusan #31).
-- Pengguna bisa menyimpan jatah apa pun sebagai template.
-- Draf boleh memuat **baris tabungan** (pecahan Kantong Tabungan dan nominal) selain token kebutuhan; baris ini ikut dalam pemeriksaan total jatah terhadap saldo Dompet Utama (Keputusan #66).
-- Saat draf disetujui, uang senilai jumlah token × nilai token dipindahkan dari Dompet Utama ke kantong tiap kebutuhan (Pindah). Total jatah token + Kantong Tekor tidak boleh melebihi saldo Dompet Utama saat itu (Keputusan #16, #5).
-- Jatah menyimpan **salinan** nama, kategori, dan nilai token saat disetujui; perubahan data master kemudian tidak mengubah jatah yang sudah disetujui (Keputusan #52).
-- Jatah bulan baru **tidak bisa dibuat sebelum bulan sebelumnya ditutup** (Keputusan #34).
-- Saat membuat jatah, bila ada pinjaman dari Kantong Tabungan yang belum lunas, app menampilkan dialog "dikembalikan sekarang atau nanti?"; pengguna bebas memilih "nanti" (Keputusan #20).
-- **Mengubah jatah di tengah bulan** (Keputusan #32):
-  - Boleh menambah token atau kebutuhan baru; uang dipindahkan dari Dompet Utama.
-  - Boleh mengurangi token yang belum terpakai; uang kembali ke **Dompet Utama** (bukan Kantong Sisa). Jatah tidak boleh turun di bawah jumlah token yang sudah terpakai.
-  - Contoh: 30 token, 12 terpakai, paling banyak bisa dikurangi 18.
+- The allotment is created from a **draft** that can be saved and continued before it is approved (Decisions #31, #40).
+- Draft sources: **from blank**, **copy last month**, or **template**. When both last month and a template exist, copy last month is the primary choice (Decision #31).
+- The user can save any allotment as a template.
+- A draft may contain **savings rows** (Savings Pocket bucket and amount) in addition to the need tokens; these rows take part in the check of the total allotment against the Main Wallet balance (Decision #66).
+- When the draft is approved, money equal to number of tokens × token value moves from the Main Wallet to each need's pocket (Transfer). The total of token allotment + Shortfall Pocket may not exceed the Main Wallet balance at that moment (Decisions #16, #5).
+- The allotment stores a **copy** of the name, category, and token value at approval time; later changes to master data do not change an approved allotment (Decision #52).
+- A new month's allotment **cannot be created before the previous month is closed** (Decision #34).
+- When creating the allotment, if there is an unpaid loan from the Savings Pocket, the app shows a dialog "repay now or later?"; the user is free to choose "later" (Decision #20).
+- **Changing the allotment mid-month** (Decision #32):
+  - New tokens or needs may be added; the money moves from the Main Wallet.
+  - Unused tokens may be reduced; the money returns to the **Main Wallet** (not the Leftover Pocket). The allotment may not drop below the number of tokens already used.
+  - Example: 30 tokens, 12 used, at most 18 can be reduced.
 
-## 7. Pemakaian Token, Kembalian, dan Tekor
+## 7. Token Use, Change, and Shortfall
 
-- Mencatat pengeluaran = memakai token dari kantong kebutuhan dan mengisi uang asli yang keluar.
-- **Kembalian**: uang asli < nilai token. Selisih masuk ke Kantong Sisa (Pindah). Contoh: token 20k, bayar 17k, kembalian 3k.
-- **Tekor**: uang asli > nilai token. Selisih diambil dari Kantong Tekor. Contoh: token 20k, bayar 24k, tekor 4k (Keputusan #1, #2).
-- Saldo kantong kebutuhan selalu = sisa token × nilai token; selisih bayar tidak diambil dari kantong itu (Keputusan #32).
-- Token yang tidak terpakai **menumpuk** selama bulan berjalan; boleh dipakai berapa pun di hari yang sama, tanpa batas harian (Keputusan #6, #39).
-- **Token habis** sebelum akhir bulan: pembelian dicatat sebagai **token tambahan di luar jatah** untuk kebutuhan yang sama, bernilai sama dengan token kebutuhan itu, ditandai "bukan dari jatah" di log. Uangnya diambil dengan urutan di bagian 8 (Keputusan #33).
+- Recording an expense = using a token from the need's pocket and entering the actual money that left.
+- **Change**: actual money < token value. The difference goes to the Leftover Pocket (Transfer). Example: token 20k, paid 17k, change 3k.
+- **Shortfall**: actual money > token value. The difference is taken from the Shortfall Pocket. Example: token 20k, paid 24k, shortfall 4k (Decisions #1, #2).
+- A need pocket's balance is always = remaining tokens × token value; the payment difference is not taken from that pocket (Decision #32).
+- Unused tokens **accumulate** during the running month; any number may be used on the same day, with no daily limit (Decisions #6, #39).
+- When **tokens run out** before the end of the month: the purchase is recorded as an **extra token outside the allotment** for the same need, worth the same as that need's token, marked "not from allotment" in the log. The money is taken in the order in section 8 (Decision #33).
 
-## 8. Penutup Kekurangan Uang dan Pinjaman dari Tabungan
+## 8. Covering Shortfalls and Loans from Savings
 
-Urutan tunggal untuk menutup kekurangan uang, berlaku untuk tekor per transaksi dan token tambahan (Keputusan #18, #19):
+A single order for covering a money shortfall, applying to per-transaction shortfall and extra tokens (Decisions #18, #19):
 
-1. **Kantong Tekor**
-2. **Kantong Sisa** (hanya bila Kantong Tekor sudah nol; penalangan ini ditandai di log agar terlihat bahwa tekor bulan itu melebihi rencana) (Keputusan #3)
-3. **Dompet Utama** (hanya bila Kantong Sisa juga kosong)
-4. **Kantong Tabungan** sebagai **pinjaman yang tercatat minus** (hanya bila ketiganya kosong)
+1. **Shortfall Pocket**
+2. **Leftover Pocket** (only when the Shortfall Pocket is already zero; this cover is marked in the log so it is visible that that month's shortfall exceeded the plan) (Decision #3)
+3. **Main Wallet** (only when the Leftover Pocket is also empty)
+4. **Savings Pocket** as a **loan recorded as negative** (only when all three are empty)
 
-Bila satu kantong tidak cukup untuk seluruh kekurangan, kekurangan **dipecah**: kantong itu dihabiskan dulu, lalu sisanya diambil dari kantong berikutnya dalam urutan, dan tiap bagian tercatat sebagai entri tersendiri di log (Keputusan #65). Contoh: tekor 6.000, Kantong Tekor tinggal 5.000, Kantong Sisa 3.000: 5.000 dari Kantong Tekor, 1.000 dari Kantong Sisa (penalangan).
+When one pocket is not enough for the whole shortfall, the shortfall is **split**: that pocket is used up first, then the rest is taken from the next pocket in the order, and each part is recorded as its own log entry (Decision #65). Example: shortfall 6,000, Shortfall Pocket has only 5,000 left, Leftover Pocket 3,000: 5,000 from the Shortfall Pocket, 1,000 from the Leftover Pocket (cover).
 
-**Pengeluaran langsung yang melebihi saldo Dompet Utama** (biaya tetap yang dibayar langsung, atau Other Keluar), Keputusan #68:
+**Direct expense exceeding the Main Wallet balance** (a directly paid fixed cost, or Other Expense), Decision #68:
 
-- App menampilkan **dialog** berisi kekurangan dan **saran urutan** yang sama dengan urutan di atas, tanpa Dompet Utama yang sudah terpakai habis: Kantong Tekor, Kantong Sisa, lalu Kantong Tabungan sebagai pinjaman. Saran sudah terisi di dialog dan dipecah menurut aturan di atas.
-- Pengguna boleh **menerima saran** sekali ketuk, atau **mengubah sumber dan nominal tiap sumber** (kombinasi bebas); total harus pas dengan kekurangan.
-- Pembayaran nyata selalu bisa dicatat; tidak ada penolakan.
-- Tiap bagian tercatat di log dengan alasan (biaya tetap atau Other) dan penanda **saran diterima** atau **dipilih sendiri**; sumber dari Kantong Tabungan tetap berstatus pinjaman (#19).
-- Aturan otomatis urutan penutup untuk **tekor per transaksi dan token tambahan kini selalu memakai dialog** (Keputusan #92), sama seperti langkah Kantong Tabungan (Keputusan #72).
+- The app shows a **dialog** with the shortfall and a **suggested order** matching the order above, minus the Main Wallet already used up: Shortfall Pocket, Leftover Pocket, then the Savings Pocket as a loan. The suggestion is pre-filled in the dialog and split according to the rules above.
+- The user may **accept the suggestion** with one tap, or **change the sources and the amount from each source** (any combination); the total must match the shortfall exactly.
+- A real payment can always be recorded; there is no rejection.
+- Each part is recorded in the log with its reason (fixed cost or Other) and a flag **suggestion accepted** or **self-selected**; sources from the Savings Pocket still have loan status (#19).
+- The automatic rule for the covering order for **per-transaction shortfall and extra tokens now always uses a dialog** (Decision #92), just like the Savings Pocket step (Decision #72).
 
-Aturan pinjaman dari Kantong Tabungan (Keputusan #19, #42):
+Rules for loans from the Savings Pocket (Decisions #19, #42):
 
-- Pengguna memilih pecahan tabungan yang diambil. Bila Kantong Tabungan kosong, saldo boleh minus dengan tanda jelas di layar dan di log.
-- Pengambilan adalah Pindah yang ditandai sebagai minus atau utang ke tabungan, bukan penarikan biasa.
-- **Saran pecahan** di dialog pinjaman (Keputusan #78): saran awal adalah **pecahan pinjaman bawaan** yang ditandai pemilik di pengaturan; bila belum ditandai, saran awal adalah **pecahan dengan saldo tersedia terbesar**. Ini **hanya saran**: pemilik bebas memilih pecahan lain, dan boleh membagi pinjaman ke beberapa pecahan `(assumed, confirm: pembagian ke beberapa pecahan mengikuti pola dialog #68)`.
-- **Pengembalian berbasis input pengguna, tidak otomatis**: pengguna mencatat Pindah dari Dompet Utama ke Kantong Tabungan dan menentukan waktu serta jumlahnya. Tiga pola dibolehkan: lebih dulu sebelum jatah token, sesudah jatah token, atau dicicil.
-- Tiap pengembalian mengurangi saldo minus; bisa lunas sebagian atau penuh.
-- Pinjaman yang belum lunas terbawa antar bulan sampai dikembalikan.
-- **Dialog sebelum meminjam** (Keputusan #72): setiap kali urutan penutup akan menyentuh Kantong Tabungan, termasuk untuk tekor per transaksi dan token tambahan, muncul dialog lebih dulu. Dialog menyebut jumlah pinjaman dan **menyarankan mengurangi jatah** kantong kebutuhan yang masih bersisa (mis. "Kantong Makan masih bersisa 3 token, 60.000"), dengan tombol cepat untuk mengurangi jatah (uang kembali ke Dompet Utama, #32), atau melanjutkan meminjam. Pinjaman selalu keputusan sadar.
-- Pinjaman yang dilanjutkan dicatat bersama **keterangan kantong lain yang masih bersisa saat itu**, dan keterangan itu tampil di ringkasan Tutup Bulan untuk bahan belajar.
-- Pengingat: dialog saat membuat jatah (bagian 6) dan notifikasi tiap awal bulan serta tiap 7 hari selama belum lunas, dengan pilihan tunda 7 hari (Keputusan #45).
+- The user chooses which savings bucket to take from. When the Savings Pocket is empty, the balance may go negative with a clear marker on screen and in the log.
+- The withdrawal is a Transfer flagged as negative or a debt to savings, not an ordinary withdrawal.
+- **Bucket suggestion** in the loan dialog (Decision #78): the initial suggestion is the **default loan bucket** marked by the owner in settings; if none is marked, the initial suggestion is the **bucket with the largest available balance**. This is **only a suggestion**: the owner is free to choose another bucket, and may split the loan across several buckets `(assumed, confirm: splitting across several buckets follows the pattern of dialog #68)`.
+- **Repayment is user-input based, not automatic**: the user records a Transfer from the Main Wallet to the Savings Pocket and decides the timing and amount. Three patterns are allowed: before the token allotment, after the token allotment, or in installments.
+- Each repayment reduces the negative balance; it can be partially or fully repaid.
+- An unpaid loan carries over between months until repaid.
+- **Dialog before borrowing** (Decision #72): whenever the covering order is about to touch the Savings Pocket, including for per-transaction shortfall and extra tokens, a dialog appears first. The dialog states the loan amount and **suggests reducing the allotment** of need pockets that still have leftovers (e.g. "Food pocket still has 3 tokens left, 60,000"), with a quick button to reduce the allotment (money returns to the Main Wallet, #32), or to continue borrowing. A loan is always a conscious decision.
+- A loan that is continued is recorded together with a **note on the other pockets that still had leftovers at that time**, and that note appears in the Period Close summary as learning material.
+- Reminders: a dialog when creating the allotment (section 6) and notifications at the start of each month and every 7 days while unpaid, with a 7-day snooze option (Decision #45).
 
-## 9. Kantong Sisa
+## 9. Leftover Pocket
 
-- Terbawa dan terakumulasi antar bulan (Keputusan #9).
-- Cara memakai isinya (Keputusan #10, #36):
-  - Tarik untuk membeli: **Keluar**.
-  - Tarik untuk menabung: **Pindah** ke Kantong Tabungan.
-  - Tarik untuk hal lain lewat Other.
-  - **Pindah** ke Dompet Utama.
-- Saran saat menumpuk (Keputusan #37, #50): bila saldo melewati **ambang nominal tetap yang diisi pengguna**, ada notifikasi satu kali saat melewati ambang, lalu saran muncul lagi tiap Tutup Bulan selama masih di atas ambang. Bila ambang belum diisi, saran tidak aktif.
+- Carries over and accumulates between months (Decision #9).
+- Ways to use its contents (Decisions #10, #36):
+  - Withdraw to buy something: **Expense**.
+  - Withdraw to save: **Transfer** to the Savings Pocket.
+  - Withdraw for something else through Other.
+  - **Transfer** to the Main Wallet.
+- Suggestion when it piles up (Decisions #37, #50): when the balance passes a **fixed amount threshold entered by the user**, there is a one-time notification when the threshold is crossed, then the suggestion appears again at every Period Close while it is still above the threshold. If the threshold has not been entered, the suggestion is inactive.
 
-## 10. Kantong Tabungan
+## 10. Savings Pocket
 
-- Boleh dipecah-pecah; pengguna menamai pecahan sesuai kebutuhan (per tujuan, per rekening, dll.) (Keputusan #13).
-- Pecahan boleh punya target nominal dan progres (opsional), dan boleh dipindah antar pecahan (Pindah, tercatat di log) (Keputusan #41).
-- Pecahan terbawa antar bulan.
-- **Tampilan saat ada pinjaman** (Keputusan #73): pecahan dan Kantong Tabungan menampilkan **tiga angka sejajar**: **Seharusnya** (saldo tanpa pinjaman), **Pinjaman** (dengan tanda minus yang jelas), dan **Tersedia** (uang yang benar-benar ada). Contoh: Seharusnya 500.000 · Pinjaman −53.000 · Tersedia 447.000. Di layar sempit boleh dipadatkan menjadi satu baris, tanpa menghilangkan salah satu angka.
-- **Menabung dari Dompet Utama** punya dua jalur, boleh dipakai bersamaan (Keputusan #66):
-  - **Bagian dari jatah bulanan:** draf jatah boleh memuat baris tabungan (pecahan dan nominal); saat disetujui, uangnya dipindahkan dari Dompet Utama ke pecahan itu (Pindah).
-  - **Kapan saja di tengah bulan:** Pindah dari Dompet Utama ke pecahan tabungan (kategori Nabung) selama saldo Dompet Utama cukup.
-  - Keduanya tercatat di log. Jalur lain yang sudah ada tetap berlaku: dari Kantong Sisa (#10) dan saat Tutup Bulan (#35).
+- May be split into buckets; the user names the buckets as needed (per goal, per account, etc.) (Decision #13).
+- A bucket may have an optional target amount and progress, and may be moved between buckets (Transfer, recorded in the log) (Decision #41).
+- Buckets carry over between months.
+- **Display when there is a loan** (Decision #73): buckets and the Savings Pocket show **three figures side by side**: **Expected** (balance without the loan), **Loan** (with a clear minus sign), and **Available** (money that actually exists). Example: Expected 500,000 · Loan −53,000 · Available 447,000. On a narrow screen they may be condensed into one line, without dropping any of the figures.
+- **Saving from the Main Wallet** has two paths, which may be used together (Decision #66):
+  - **Part of the monthly allotment:** the allotment draft may contain savings rows (bucket and amount); when approved, the money moves from the Main Wallet to that bucket (Transfer).
+  - **Any time mid-month:** a Transfer from the Main Wallet to a savings bucket (Savings Deposit category) as long as the Main Wallet balance is enough.
+  - Both are recorded in the log. The other existing paths still apply: from the Leftover Pocket (#10) and at Period Close (#35).
 
-## 11. Biaya Tetap
+## 11. Fixed Costs
 
-- Kebutuhan bertipe **tetap** (kos, listrik, cicilan) punya dua cara bayar, dipilih per kebutuhan (Keputusan #27):
-  - **Langsung dari Dompet Utama** sebagai Keluar, tanpa token, dibayar saat jatuh tempo.
-  - **Lewat token**: jatah 1 token per bulan senilai tagihan, dengan kantong sendiri.
-- Biaya tetap yang dibayar langsung dicatat **manual** saat jatuh tempo dengan nominal yang diisi bebas (Keputusan #28).
-- **Jatuh tempo dan periode** (Keputusan #79): jatuh tempo ditulis sebagai **tanggal kalender**. Tagihan masuk periode bila tanggal kalender itu **jatuh di dalam periode berjalan**. Contoh: periode 25 Januari sampai 24 Februari; Kos jatuh tempo tanggal 5 jatuh pada 5 Februari, Listrik tanggal 28 jatuh pada 28 Januari, dua-duanya masuk periode ini.
-  - Tanggal 29, 30, atau 31 di bulan yang lebih pendek jatuh pada hari terakhir bulan itu `(assumed, confirm)`.
-  - Pemilik boleh **mengubah tanggal jatuh tempo untuk satu periode saja** bila tagihan bergeser; perubahan itu tidak mengubah data master `(assumed, confirm: perubahan per periode tercatat di log)`.
-- **Dana tagihan dan reminder** (Keputusan #69): kebutuhan biaya tetap langsung boleh punya **perkiraan nominal** (opsional) dan tanggal jatuh tempo.
-  - **Dana tagihan** = jumlah perkiraan nominal semua biaya tetap langsung bulan berjalan yang **belum dibayar**.
-  - Uang **tidak ditahan**: seluruh saldo Dompet Utama tetap bebas dipakai.
-  - Bila sebuah tindakan akan membuat saldo Dompet Utama **di bawah dana tagihan**, app menampilkan **reminder sebelum tindakan dijalankan**: tagihan apa saja yang belum dibayar, besar dana tagihan, dan saldo Dompet Utama sesudah tindakan. Pengguna memilih melanjutkan atau mengubah tindakannya (mis. memakai sumber lain).
-  - Tindakan yang memicu reminder: Pindah dari Dompet Utama (ke kantong lain atau tabungan), penambahan jatah, pengeluaran langsung Other, serta tekor atau token tambahan yang mengambil dari Dompet Utama.
-  - Bila pengguna melanjutkan, log menandai tindakan itu **dilanjutkan setelah reminder tagihan**.
-  - **Frekuensi:** untuk tindakan beruntun, reminder muncul **sekali per hari per tagihan**. Setelah pengguna melanjutkan, reminder untuk tagihan itu baru muncul lagi keesokan harinya bila saldo Dompet Utama masih di bawah dana tagihan (Keputusan #70). Tindakan yang dilanjutkan pada hari yang sama tetap tercatat di log dengan penanda yang sama.
-- Pengingat jatuh tempo dikirim H-3 dan H-0, bisa diatur per kebutuhan; bila terlewat, diingatkan H+1 lalu berhenti. Notifikasi punya tombol cepat "Catat pembayaran" yang membuka form dengan kebutuhan terisi; nominal tetap diisi pengguna dan tidak ada pencatatan otomatis (Keputusan #29, #46).
+- Needs of the **fixed** type (rent, electricity, installments) have two pay methods, chosen per need (Decision #27):
+  - **Directly from the Main Wallet** as an Expense, without a token, paid on the due date.
+  - **Via token**: an allotment of 1 token per month worth the bill, with its own pocket.
+- Directly paid fixed costs are recorded **manually** on the due date with a freely entered amount (Decision #28).
+- **Due date and period** (Decision #79): the due date is written as a **calendar date**. A bill falls in the period if that calendar date **falls within the running period**. Example: period 25 January to 24 February; Rent due on the 5th falls on 5 February, Electricity on the 28th falls on 28 January, both within this period.
+  - The 29th, 30th, or 31st in a shorter month falls on the last day of that month `(assumed, confirm)`.
+  - The owner may **change the due date for one period only** if a bill shifts; the change does not alter the master data `(assumed, confirm: per-period changes are recorded in the log)`.
+- **Bill fund and reminder** (Decision #69): a direct fixed-cost need may have an **expected amount** (optional) and a due date.
+  - **Bill fund** = the sum of the expected amounts of all direct fixed costs of the running month that are **not yet paid**.
+  - Money is **not held back**: the whole Main Wallet balance remains free to use.
+  - If an action would bring the Main Wallet balance **below the bill fund**, the app shows a **reminder before the action runs**: which bills are unpaid, the size of the bill fund, and the Main Wallet balance after the action. The user chooses to continue or to change the action (e.g. use another source).
+  - Actions that trigger the reminder: a Transfer from the Main Wallet (to another pocket or savings), adding to the allotment, a direct Other expense, and a shortfall or extra token that takes from the Main Wallet.
+  - If the user continues, the log marks that action as **continued after bill reminder**.
+  - **Frequency:** for consecutive actions, the reminder appears **once per day per bill**. After the user continues, the reminder for that bill appears again only the next day if the Main Wallet balance is still below the bill fund (Decision #70). Actions continued on the same day are still recorded in the log with the same flag.
+- Due-date reminders are sent at D-3 and D-0, configurable per need; if missed, a reminder at D+1 and then it stops. The notification has a quick "Record payment" button that opens a form with the need filled in; the amount is still entered by the user and there is no automatic recording (Decisions #29, #46).
 
-## 12. Tutup Bulan dan Riwayat
+## 12. Period Close and History
 
-- **Definisi periode** (Keputusan #71): "bulan" adalah **periode** yang dimulai pada **tanggal mulai yang ditentukan pengguna** di pengaturan (bawaan tanggal 1) dan berakhir sehari sebelum tanggal mulai yang sama di bulan kalender berikutnya. Contoh: tanggal mulai 25, periode berjalan 25 Januari sampai 24 Februari.
-  - Tanggal mulai dibatasi 1–28 `(assumed, confirm)` agar tidak bermasalah dengan bulan yang lebih pendek.
-  - Perubahan tanggal mulai berlaku mulai periode berikutnya; periode yang sedang berjalan dan yang sudah ditutup tidak berubah `(assumed, confirm)`.
-  - Setiap catatan masuk ke periode menurut **tanggal pencatatannya**; transaksi susulan mengikuti aturan #54.
-- **Gaji yang dicatat sebelum periode lama ditutup:** gaji itu masuk periode baru menurut tanggalnya, tetapi **Tutup Bulan mengecualikan pemasukan bertanggal periode baru** saat menghitung sisa Dompet Utama yang dibagi. Jadi gaji baru tidak ikut terbagi saat menutup periode lama (Keputusan #71).
+- **Period definition** (Decision #71): a "month" is a **period** that starts on a **start date set by the user** in settings (default the 1st) and ends the day before the same start date in the next calendar month. Example: start date 25, the running period is 25 January to 24 February.
+  - The start date is limited to 1–28 `(assumed, confirm)` to avoid problems with shorter months.
+  - A change of start date takes effect from the next period; the running period and closed periods do not change `(assumed, confirm)`.
+  - Each record goes into a period according to its **recording date**; backdated transactions follow rule #54.
+- **Salary recorded before the old period is closed:** that salary goes into the new period according to its date, but **Period Close excludes income dated in the new period** when computing the Main Wallet leftover to be divided. So the new salary is not divided when closing the old period (Decision #71).
 
-- Akhir bulan dijalankan lewat proses **Tutup Bulan manual**: app menampilkan ringkasan, lalu semua perpindahan dijalankan **setelah pengguna menyetujui** (Keputusan #34). Pengingat "waktunya tutup bulan" dikirim lewat notifikasi.
-- Nasib tiap kantong saat Tutup Bulan:
-  - Kantong Token: sisa token × nilai token pindah ke Kantong Sisa; kantong menjadi nol dan diisi lagi saat jatah bulan baru disetujui (Keputusan #6, #53).
-  - Kantong Tekor: sisa saldo pindah ke Kantong Sisa (Keputusan #7).
-  - Kantong Sisa dan Kantong Tabungan: terbawa.
-  - Pinjaman dari tabungan yang belum lunas: terbawa.
-  - **Dompet Utama**: sisa terbawa sebagai pilihan utama; pengguna boleh membagi sisa ke beberapa tujuan (terbawa, Kantong Sisa, Kantong Tabungan) dengan total pas dengan sisa; bagian yang tidak diisi terbawa (Keputusan #35).
-- **Tagihan lewat token yang belum dibayar** (Keputusan #80): sebelum menyetujui, Tutup Bulan memperingatkan setiap biaya tetap yang dibayar lewat token tetapi belum dibayar. Pengguna memilih per tagihan: **bayar dulu** (mencatat pembayarannya, lalu lanjut) atau **lanjutkan konversi** (sisa token masuk Kantong Sisa seperti biasa, dan ringkasan menandai "belum dibayar saat periode ditutup"). Contoh: 1 token Listrik 250.000 belum dibayar; tanpa pilihan ini, 250.000 akan terhitung sebagai hasil hemat.
-- **Ringkasan Tutup Bulan harus lengkap** dan disimpan sebagai riwayat yang bisa dibuka lagi (Keputusan #44). Isi: sisa token per kebutuhan, total kembalian, total tekor dan pemakaian Kantong Tekor, pinjaman belum lunas, pengeluaran per kategori, perbandingan dengan bulan lalu, saldo awal dan akhir tiap kantong, total pemasukan, penalangan antar kantong, token tambahan di luar jatah, perpindahan Dompet Utama, biaya tetap yang dibayar, serta pengambilan dan pengembalian pinjaman (dengan keterangan kantong lain yang masih bersisa saat pinjaman dilanjutkan), dan tagihan lewat token yang belum dibayar saat periode ditutup.
-- Ringkasan disimpan sebagai **potret** saat bulan ditutup; angkanya tidak berubah walau ada koreksi kemudian.
-- **Laporan lintas periode, versi pertama** (Keputusan #86): (A) tren per kebutuhan (token terpakai dibanding jatah, total kembalian, total tekor); (C) pola selisih (net boros atau hemat = kembalian dikurangi tekor, per kebutuhan dan total); (D) perkembangan saldo Kantong Sisa, tiap pecahan tabungan, dan pinjaman. Laporan pengeluaran per kategori (B) dan pola kekurangan (E) ditunda; B dapat dilakukan lewat ekspor CSV. Tampilan: tabel dan grafik (Keputusan #87); dibangun di Rilis 3 (Keputusan #89).
-- Ringkasan tiap periode dapat **diekspor ke CSV** dan **ke bentuk yang mudah dibaca** (PDF `(assumed, confirm: format PDF; pilihan pemilik berbunyi "mis. PDF")`) (Keputusan #83). Isi ekspor sama dengan potret yang tersimpan.
-- **Bulan yang sudah ditutup terkunci.** Transaksi susulan dicatat di bulan berjalan sebagai koreksi dengan keterangan tanggal aslinya dan ditandai jelas sebagai "susulan" (Keputusan #54).
-- **Susulan di laporan** (Keputusan #88): angka dasar laporan memakai **periode pencatatan**, sehingga angka periode yang sudah ditutup cocok dengan potret ringkasannya. Sel yang memuat catatan susulan **ditandai**, dan ada tombol **"tampilkan menurut tanggal kejadian"** untuk melihat gambaran yang lebih akurat. Contoh: makan 30 Desember dengan tekor 5.000, dicatat 3 Januari; angka dasar menampilkannya di Januari dengan penanda "susulan", dan di Desember bila tombol tanggal kejadian dipakai.
+- The end of the month runs through a **manual Period Close** process: the app shows a summary, then all movements run **after the user approves** (Decision #34). A "time to close the period" reminder is sent through notifications.
+- The fate of each pocket at Period Close:
+  - Token Pocket: remaining tokens × token value move to the Leftover Pocket; the pocket becomes zero and is filled again when the new month's allotment is approved (Decisions #6, #53).
+  - Shortfall Pocket: the remaining balance moves to the Leftover Pocket (Decision #7).
+  - Leftover Pocket and Savings Pocket: carried over.
+  - Unpaid loan from savings: carried over.
+  - **Main Wallet**: the leftover is carried over as the primary choice; the user may divide the leftover among several destinations (carry over, Leftover Pocket, Savings Pocket) with a total exactly matching the leftover; any part not filled in is carried over (Decision #35).
+- **Unpaid token-paid bills** (Decision #80): before approving, Period Close warns about every fixed cost paid via token that has not been paid. The user chooses per bill: **pay first** (record the payment, then continue) or **continue the conversion** (leftover tokens go to the Leftover Pocket as usual, and the summary marks "unpaid when the period closed"). Example: 1 Electricity token of 250,000 is unpaid; without this choice, 250,000 would count as thrift.
+- **The Period Close summary must be complete** and stored as a history that can be reopened (Decision #44). Contents: remaining tokens per need, total change, total shortfall and Shortfall Pocket usage, unpaid loans, spending per category, comparison with last month, opening and closing balance of each pocket, total income, covers between pockets, extra tokens outside the allotment, Main Wallet movements, fixed costs paid, and loan withdrawals and repayments (with a note on the other pockets that still had leftovers when the loan was continued), and token-paid bills unpaid when the period closed.
+- The summary is stored as a **snapshot** when the month is closed; its figures do not change even if corrections are made later.
+- **Cross-period report, first version** (Decision #86): (A) trend per need (tokens used versus allotment, total change, total shortfall); (C) variance pattern (net overspend or thrift = change minus shortfall, per need and in total); (D) development of the Leftover Pocket balance, each savings bucket, and loans. The spending-per-category report (B) and the shortfall pattern (E) are deferred; B can be done through CSV export. Display: tables and charts (Decision #87); built in Release 3 (Decision #89).
+- Each period's summary can be **exported to CSV** and **to an easily readable form** (PDF `(assumed, confirm: PDF format; the owner's choice read "e.g. PDF")`) (Decision #83). The export contents match the stored snapshot.
+- **A closed month is locked.** Backdated transactions are recorded in the running month as corrections with a note of the original date and clearly marked as "backdated" (Decision #54).
+- **Backdated entries in reports** (Decision #88): the report's base figures use the **recording period**, so the figures of a closed period match its summary snapshot. Cells containing backdated entries are **marked**, and there is a **"show by event date"** button to see a more accurate picture. Example: a meal on 30 December with a shortfall of 5,000, recorded on 3 January; the base figures show it in January with the "backdated" marker, and in December if the event-date button is used.
 
-## 13. Log Perpindahan Dana
+## 13. Fund Movement Log
 
-- Log bersifat **append-only**: entri tidak diedit atau dihapus. Koreksi dilakukan dengan entri pembalik yang merujuk entri aslinya (Keputusan #52).
-- Setiap entri minimal memuat: waktu, jenis peristiwa, kantong asal, kantong tujuan, nominal, alasan, referensi pemicu, periode (bulan), dan id kebutuhan terkait (Keputusan #8, #52).
-- Peristiwa yang dicatat: kembalian, tekor, penalangan antar kantong, token tambahan di luar jatah, pembuatan dan perubahan jatah, konversi sisa token, pemindahan sisa Kantong Tekor, penarikan dari Kantong Sisa, perpindahan antar pecahan tabungan, pengambilan dan pengembalian pinjaman, pembagian sisa Dompet Utama, pencatatan susulan.
-- Saldo kantong bisa dihitung ulang dari log untuk memeriksa konsistensi.
-- Tampilan: satu daftar kronologis dengan filter minimal (kantong, jenis transaksi, bulan), ditambah tab riwayat di setiap kantong (Keputusan #43).
-- **Cadangan** (Keputusan #82): riwayat dilindungi dari kehilangan data dengan dua cara sekaligus:
-  - **Otomatis harian di server**: salinan database dibuat tiap hari dan disimpan di VPS serta **di luar VPS**.
-  - **Manual lewat app**: tombol "Unduh cadangan" yang memberi pemilik seluruh data kapan pun diminta (mis. sebelum Tutup Bulan atau sebelum memperbarui app).
-  - **Pemulihan dari cadangan harus diuji** sebelum app dipakai untuk data nyata.
-  - Detail (Keputusan #90): salinan otomatis disimpan 30 hari; salinan di luar VPS ke Google Drive atau Dropbox; unduhan manual dalam dua format (dump SQL terkompres .sql.gz dan ZIP berisi CSV per tabel); email ke pemilik bila cadangan otomatis gagal.
-- **Ekspor riwayat** (Keputusan #83): pemilik dapat mengekspor **log perpindahan** ke berkas **CSV** yang bisa dibuka di spreadsheet, dengan pilihan rentang periode. Ekspor tidak mengubah data apa pun.
+- The log is **append-only**: entries are not edited or deleted. Corrections are made with a reversal entry that references the original entry (Decision #52).
+- Each entry contains at least: time, event type, source pocket, destination pocket, amount, reason, trigger reference, period (month), and the related need id (Decisions #8, #52).
+- Events recorded: change, shortfall, cover between pockets, extra token outside the allotment, creation and changes of the allotment, conversion of leftover tokens, moving the leftover Shortfall Pocket, withdrawals from the Leftover Pocket, movements between savings buckets, loan withdrawals and repayments, division of the Main Wallet leftover, recording of backdated entries.
+- Pocket balances can be recomputed from the log to check consistency.
+- Display: one chronological list with minimal filters (pocket, transaction type, month), plus a history tab in each pocket (Decision #43).
+- **Backups** (Decision #82): the history is protected against data loss in two ways at once:
+  - **Automatic daily on the server**: a database copy is made every day and stored on the VPS and **off the VPS**.
+  - **Manual through the app**: a "Download backup" button that gives the owner all data whenever requested (e.g. before Period Close or before updating the app).
+  - **Restoring from a backup must be tested** before the app is used for real data.
+  - Details (Decision #90): automatic copies are kept for 30 days; the off-VPS copy goes to Google Drive or Dropbox; the manual download comes in two formats (a compressed SQL dump .sql.gz and a ZIP containing one CSV per table); an email goes to the owner if the automatic backup fails.
+  - _Shipped since:_ the backup download requires the `backup.export` permission (held by `admin`), and the SQL backup is MySQL-only.
+- **History export** (Decision #83): the owner can export the **movement log** to a **CSV** file that opens in a spreadsheet, with a choice of period range. Export does not change any data.
 
-## 14. Notifikasi
+## 14. Notifications
 
-- Kanal: **di dalam app** (dengan status baru/dibaca) dan **email lewat SMTP**. Tidak ada push ke perangkat (Keputusan #22, #51).
-- Notifikasi hanya memberi tahu; log perpindahan dana tetap catatan sumber kebenaran (Keputusan #21).
-- Jenis dikelompokkan: **Pinjaman, Token, Kantong, Biaya Tetap, Jadwal** (termasuk Tutup Bulan) (Keputusan #49). Daftar jenis dan kelompok disimpan sebagai data.
-- Pengaturan dua level: kelompok sebagai dasar, jenis bisa di-override. Pilihan per jenis: mati, di dalam app saja, atau di dalam app + email. Jenis yang tidak di-override mengikuti kelompoknya (Keputusan #23, #24).
-- **Ambang** (mis. token tinggal sedikit) diatur per kebutuhan, satuan dipilih pengguna (persentase dari jatah bulan itu atau jumlah token); bila tidak diisi, dipakai nilai bawaan persentase dari jenis notifikasi. Angka bawaan diisi pengguna lewat konfigurasi, bukan ditanam di kode (Keputusan #25, #26, #48).
-- **Token tinggal sedikit**: satu notifikasi per kebutuhan per bulan saat melewati ambang. **Token habis**: satu notifikasi terpisah saat token nol (Keputusan #55).
-- **Email**: jenis penting dikirim langsung satu per satu, jenis lain digabung menjadi ringkasan harian. Jenis penting dapat diatur per jenis. Isi email boleh memuat nominal terkait notifikasi, tetapi tidak total saldo keseluruhan (Keputusan #47, #56).
-- Pencegahan pengiriman berulang: satu pengingat per jenis per periode (Keputusan #22).
-- **Jam pengiriman dan zona waktu** (Keputusan #81): pemilik mengisi **satu zona waktu** dan **satu jam pengiriman bawaan** di pengaturan, dipakai untuk semua pengingat dan ringkasan harian. Pemilik boleh **mengubah jam untuk jenis tertentu** (mis. ringkasan harian malam, pengingat jatuh tempo pagi). Tidak ada nilai bawaan zona waktu; pemilik mengisinya.
-  - Zona waktu pemilik juga dipakai untuk hal yang bergantung pada hari: batas hari untuk H-3 dan H-0, "sekali per hari" pada reminder dana tagihan (#70), dan tanggal periode (#71) `(assumed, confirm)`.
+- Channels: **in-app** (with new/read status) and **email via SMTP**. No push to devices (Decisions #22, #51).
+- Notifications only inform; the fund movement log remains the source of truth (Decision #21).
+- Types are grouped: **Loans, Token, Pockets, Fixed Costs, Schedule** (including Period Close) (Decision #49). The list of types and groups is stored as data.
+- Two-level settings: the group as the base, the type can override. Choice per type: off, in-app only, or in-app + email. A type that is not overridden follows its group (Decisions #23, #24).
+- **Thresholds** (e.g. tokens running low) are set per need, with the unit chosen by the user (percentage of that month's allotment or number of tokens); if not filled in, the default percentage from the notification type is used. Default figures are filled in by the user through configuration, not hard-coded (Decisions #25, #26, #48).
+- **Tokens running low**: one notification per need per month when the threshold is crossed. **Tokens depleted**: a separate notification when tokens reach zero (Decision #55).
+- **Email**: important types are sent immediately one by one, other types are combined into a daily digest. Important types can be configured per type. Email content may include amounts related to the notification, but not the overall total balance (Decisions #47, #56).
+- Preventing repeated sending: one reminder per type per period (Decision #22).
+- **Delivery time and time zone** (Decision #81): the owner enters **one time zone** and **one default delivery hour** in settings, used for all reminders and the daily digest. The owner may **change the hour for a specific type** (e.g. the daily digest in the evening, due-date reminders in the morning). There is no default time zone; the owner fills it in.
+  - The owner's time zone is also used for anything that depends on the day: the day boundary for D-3 and D-0, the "once per day" of the bill fund reminder (#70), and period dates (#71) `(assumed, confirm)`.
 
-## Glosarium
+## Glossary
 
-- **Token**: satuan nilai tetap per kebutuhan (mis. 1 token Makan = 20k).
-- **Kebutuhan**: data master yang melekat pada nilai token, kategori, dan atribut lain.
-- **Jatah**: jumlah token per kebutuhan untuk satu bulan.
-- **Kembalian**: selisih bila uang yang keluar lebih kecil dari nilai token; masuk Kantong Sisa.
-- **Tekor**: selisih bila uang yang keluar lebih besar dari nilai token; ditutup dari Kantong Tekor.
-- **Token tambahan di luar jatah**: pemakaian token setelah jatah bulan itu habis.
-- **Pindah**: perpindahan uang antar kantong tanpa mengubah total uang.
-- **Tutup Bulan**: proses manual akhir bulan yang menampilkan ringkasan dan menjalankan perpindahan setelah disetujui.
+- **Token**: a fixed-value unit per need (e.g. 1 Food token = 20k).
+- **Need**: master data attached to a token value, category, and other attributes.
+- **Allotment**: the number of tokens per need for one month.
+- **Change**: the difference when the money that left is less than the token value; goes to the Leftover Pocket.
+- **Shortfall**: the difference when the money that left is more than the token value; covered from the Shortfall Pocket.
+- **Extra token outside the allotment**: use of a token after that month's allotment is used up.
+- **Transfer**: movement of money between pockets without changing the total money.
+- **Period Close**: the manual end-of-month process that shows a summary and runs the movements after approval.
 
-## 15. Lampiran: Riwayat Keputusan
+For the full list of app terms (English UI and code vocabulary), see the [glossary](../development/rombak-inggris/02-glosarium.md).
 
-Bernomor dan hanya bertambah. Koreksi adalah entri baru yang mengutip entri lama. Nomor #1–#56 mengikuti [catatan diskusi awal](../catatan-diskusi.md); tanggal tepat per keputusan tidak tercatat, seluruhnya diputuskan pada sesi 2026-11-29 s.d. 2026-12-01 oleh pemilik. Keputusan yang pernah berubah ditandai.
+## 15. Appendix: Decision History
 
-1. Kembalian masuk ke satu kantong bersama bernama Kantong Sisa (bukan per kategori). Saldo Kantong Sisa murni hasil hemat; tekor biasa tidak memotongnya (bagian 3, 7).
-2. Tekor diambil dari Kantong Tekor, anggaran sendiri yang disiapkan di awal bulan (bagian 3, 7).
-3. Kantong Sisa boleh menalangi Kantong Tekor hanya bila Kantong Tekor sudah nol; penalangan ditandai di log (bagian 8).
-4. Token dibuat per bulan dari kebutuhan sebagai data master (bagian 5, 6).
-5. Isi Kantong Tekor dibuat seperti kebutuhan biasa di data master, nilainya bebas diatur tiap bulan; ikut dalam total jatah dan memerlukan penanda tipe khusus (bagian 3, 6).
-6. Token tidak terpakai menumpuk selama bulan berjalan; sisa akhir bulan dikonversi ke nilai uang dan masuk Kantong Sisa. _Pelaksanaannya diubah oleh #34 (manual, bukan otomatis)._
-7. Sisa Kantong Tekor akhir bulan masuk Kantong Sisa. _Pelaksanaannya diubah oleh #34._
-8. Semua perpindahan dana antar kantong wajib tercatat di log; saldo dapat dihitung ulang dari log (bagian 13). _Pernyataan "proses otomatis akhir bulan ditulis ke log" diubah oleh #34._
-9. Saldo Kantong Sisa terbawa dan terakumulasi antar bulan; ada fitur tarik (bagian 9).
-10. Penarikan dari Kantong Sisa fleksibel menurut tujuan: membeli (Keluar), menabung (Pindah), lain-lain (bagian 9).
-11. Pencatatan uang dua lapis: lapis pertama, lapis kedua Kategori dengan Other bertulisan bebas yang wajib memilih sisi. _Lapis pertama dinamai ulang dan diperluas oleh #14; contoh "Nabung = masuk" dikoreksi oleh #14._
-12. Tabungan adalah kantong ketiga bernama Kantong Tabungan, dilacak app dan tercatat di log (bagian 10).
-13. Pecahan Kantong Tabungan bersifat bebas, dinamai pengguna (bagian 10).
-14. Lapis pertama bernama Jenis Transaksi dengan tiga nilai Masuk, Keluar, Pindah, dilihat dari total uang (bagian 4). Mengoreksi #11.
-15. Ada Dompet Utama yang menampung gaji sebelum dibagi (bagian 3).
-16. Jatah token memindahkan uang nyata dari Dompet Utama ke kantong token (bagian 6).
-17. Kantong token dibuat per kebutuhan (bagian 3, 5).
-18. Urutan tunggal penutup kekurangan: Kantong Tekor, Kantong Sisa, Dompet Utama; berlaku untuk tekor per transaksi dan token habis (bagian 8). _Sempat tercatat "Kantong Tekor lalu Dompet Utama", lalu dikoreksi pada hari yang sama agar selaras dengan #3._
-19. Bila ketiganya kosong, kekurangan diambil dari Kantong Tabungan sebagai pinjaman tercatat minus; pengembalian manual berbasis input pengguna dengan tiga pola (bagian 8).
-20. Pinjaman belum lunas diingatkan lewat dialog saat membuat jatah dan lewat notifikasi (bagian 6, 8).
-21. Sistem notifikasi umum yang dapat dipakai untuk banyak kebutuhan (bagian 14).
-22. Notifikasi lewat dua kanal: di dalam app dan email SMTP; butuh backend dan penjadwal; kredensial SMTP di konfigurasi server (bagian 14).
-23. Notifikasi diatur per jenis dengan nilai bawaan (bagian 14).
-24. Pengaturan dua level (kelompok dan jenis); konfigurasi yang bisa diubah pengguna disimpan di database, rahasia di konfigurasi server (bagian 14).
-25. Ambang notifikasi diatur per kebutuhan dengan nilai bawaan dari jenis notifikasi (bagian 14).
-26. Satuan ambang dipilih pengguna per kebutuhan: persentase atau jumlah token (bagian 14).
-27. Biaya tetap bertipe "tetap" di data master dengan dua cara bayar dipilih per kebutuhan (bagian 11).
-28. Biaya tetap yang dibayar langsung dicatat manual saat jatuh tempo dengan nominal bebas (bagian 11).
-29. Pengingat jatuh tempo biaya tetap dengan tombol cepat "Catat pembayaran"; pencatatan tetap manual (bagian 11).
-30. Satu kebutuhan satu nilai token; tingkat berbeda dibuat sebagai kebutuhan terpisah (bagian 5).
-31. Jatah bulanan dari draf dengan tiga sumber; salin bulan lalu jadi pilihan utama (bagian 6).
-32. Jatah bisa ditambah dan dikurangi di tengah bulan; pengurangan kembali ke Dompet Utama dan dibatasi pada token yang belum terpakai (bagian 6).
-33. Pembelian saat token habis dicatat sebagai token tambahan di luar jatah (bagian 7).
-34. Akhir bulan lewat Tutup Bulan manual dengan ringkasan dan pengingat; jatah baru tidak bisa dibuat sebelum bulan lalu ditutup (bagian 12). Mengubah pelaksanaan #6, #7, #8 dari otomatis menjadi manual.
-35. Sisa Dompet Utama terbawa sebagai pilihan utama, boleh dibagi ke beberapa tujuan saat Tutup Bulan (bagian 12).
-36. Isi Kantong Sisa boleh dipindah ke Dompet Utama (bagian 9).
-37. Saran saat Kantong Sisa menumpuk, lewat notifikasi dan di layar Tutup Bulan, dengan ambang nominal tetap (bagian 9).
-38. Field final data master kebutuhan, ditambah field kenyamanan (bagian 5).
-39. Memakai banyak token sekaligus dibebaskan tanpa batas harian (bagian 7).
-40. Draf jatah bulanan bisa disimpan dan dilanjutkan (bagian 6).
-41. Pecahan tabungan punya target nominal dan progres opsional, dan boleh dipindah antar pecahan (bagian 10).
-42. Pinjaman tabungan: pengguna memilih pecahan; tabungan kosong boleh minus dengan tanda jelas (bagian 8).
-43. Log: satu daftar kronologis dengan filter, ditambah tab riwayat per kantong (bagian 13).
-44. Ringkasan Tutup Bulan harus lengkap dan disimpan sebagai riwayat potret (bagian 12).
-45. Pengingat pinjaman: awal bulan dan tiap 7 hari selama belum lunas, tunda 7 hari (bagian 8).
-46. Pengingat jatuh tempo: H-3 dan H-0, bisa diatur per kebutuhan; bila terlewat H+1 lalu berhenti (bagian 11).
-47. Isi email boleh memuat nominal terkait notifikasi, tanpa total saldo (bagian 14).
-48. Angka bawaan ambang diisi pengguna lewat konfigurasi, tidak ditanam di kode (bagian 14).
-49. Kelompok notifikasi: Pinjaman, Token, Kantong, Biaya Tetap, Jadwal (bagian 14).
-50. Ambang saran Kantong Sisa yang belum diisi: saran tidak aktif (bagian 9).
-51. Satu akun dulu, desain siap multiuser; bentuk app web responsif + PWA; backend dibutuhkan; tanpa push (bagian 2, 14).
-52. Prinsip utama riwayat: log append-only, tiap entri mencatat periode dan kebutuhan, jatah menyimpan salinan nilai, tanpa hapus permanen, ringkasan potret, saldo bisa dihitung ulang dari log (bagian 1, 5, 12, 13).
-53. Kantong token yang sama dipakai terus antar bulan; riwayat dijaga oleh pengaman di #52 (bagian 12).
-54. Bulan yang sudah ditutup terkunci; transaksi susulan dicatat di bulan berjalan dengan tanggal asli dan ditandai "susulan" (bagian 12). Laporan acuan utama (tanggal kejadian atau bulan pencatatan) belum diputuskan.
-55. Pemicu token tinggal sedikit sekali per kebutuhan per bulan, dan notifikasi habis terpisah (bagian 14).
-56. Email: jenis penting langsung satu per satu, lainnya digabung ringkasan harian (bagian 14).
-57. 2026-12-01 — Nama proyek **Kantong Ajaib**; deskripsi: app web untuk mencatat pemasukan dan pengeluaran pribadi dengan sistem token per kebutuhan, lengkap dengan riwayat untuk belajar mengelola keuangan (bagian 1).
-58. 2026-12-01 — Bentuk app: SPA penuh + PWA, **online-first**: membaca bisa dari cache, mencatat butuh koneksi; kerja offline penuh di luar lingkup awal (bagian 14, ADR-001).
-59. 2026-12-01 — Backend **Laravel** sebagai API dengan **MySQL** (sudah terpasang di lokal dan VPS); front-end **React + TypeScript**; satu repo (`backend/`, `frontend/`), satu server; seluruh aturan bisnis berada di server (ADR-001).
-60. 2026-12-01 — Tujuan sekunder proyek: belajar React dan TypeScript dari kebutuhan sendiri. Pengerjaan ramah pemula: mulai dari layar baca, lalu formulir sederhana, lalu aksi yang mengubah data (AGENTS.md).
-61. 2026-12-01 — Dikerjakan sendirian oleh pemilik dibantu Claude Code dan Copilot; pemilik memutuskan dan mereview sendiri; tidak ada klien atau pihak luar; bahasa dokumen Indonesia.
-62. 2026-12-01 — Version control: repo lokal di `main`, remote GitHub (`ferdyhape/Kantong-Ajaib`), strategi `main` + `develop` + branch fitur. Alur review: digabung sendiri tanpa pull request (dikonfirmasi #93).
-63. 2026-12-01 — Paket dokumen opsional yang dipilih: data-model, flows, design-system, copilot. Paket uat, server-access, audit, review-package tidak dipilih.
-64. 2026-12-01 — Tidak ada push notifikasi; notifikasi hanya di dalam app dan email.
-65. 2026-12-01 — Penutup kekurangan **dipecah** bila satu kantong tidak cukup: kantong dihabiskan dulu sebelum lanjut ke kantong berikutnya, tiap bagian jadi entri log sendiri (bagian 8). Melengkapi #18; menjawab O7 dan mengonfirmasi asumsi simulasi.
-66. 2026-12-01 — Menabung dari Dompet Utama: dua jalur sekaligus. (a) Baris tabungan di draf jatah bulanan, dipindahkan saat jatah disetujui; (b) Pindah dari Dompet Utama ke pecahan tabungan kapan saja di tengah bulan selama saldo cukup. Menjawab O8; melengkapi #10 dan #35 (bagian 6, 10).
-67. 2026-12-01 — Saldo awal dicatat sebagai Masuk dengan kategori **Saldo Awal** ke Dompet Utama, tidak dihitung sebagai pemasukan di ringkasan bulanan, lalu dibagi lewat jalur biasa (baris tabungan dan token di draf jatah, atau Pindah ke pecahan tabungan). Contoh pemilik: 10.000.000 dibagi 5.000.000 tabungan, 2.000.000 Dana Darurat, 3.000.000 token. Menjawab O9 (bagian 4).
-68. 2026-12-01 — Pengeluaran langsung (biaya tetap atau Other Keluar) yang melebihi saldo Dompet Utama: dialog dengan **saran urutan** (Kantong Tekor, Kantong Sisa, Kantong Tabungan sebagai pinjaman); pengguna menerima sekali ketuk atau mengubah sumber dan nominal bebas; tidak ada penolakan; log menandai saran diterima atau dipilih sendiri. Tekor per transaksi dan token tambahan semula otomatis, diubah menjadi dialog di #92. Menjawab O10 (bagian 8).
-69. 2026-12-01 — Dana tagihan: biaya tetap langsung punya perkiraan nominal opsional; dana tagihan = jumlah perkiraan tagihan bulan berjalan yang belum dibayar. Uang **tidak ditahan** dan **tidak dibiarkan diam**: tindakan yang akan membuat saldo Dompet Utama di bawah dana tagihan memunculkan **reminder sebelum dijalankan**, pengguna memutuskan; log menandai "dilanjutkan setelah reminder tagihan". Jalan tengah antara opsi A (dibiarkan) dan B (ditahan). Menjawab O11 (bagian 11).
-70. 2026-12-01 — Frekuensi reminder dana tagihan: **sekali per hari per tagihan**; tindakan yang dilanjutkan di hari yang sama tetap di-log dengan penanda "dilanjutkan setelah reminder tagihan". Menjawab O15 (bagian 11).
-71. 2026-12-01 — Periode: pengguna menentukan tanggal mulai periode di pengaturan (bawaan tanggal 1; dibatasi 1–28, dikonfirmasi #93); periode berjalan dari tanggal itu sampai sehari sebelum tanggal yang sama bulan berikutnya. Gaji yang dicatat sebelum periode lama ditutup masuk periode baru menurut tanggalnya, dan Tutup Bulan mengecualikannya dari sisa Dompet Utama yang dibagi. Menjawab O12 (bagian 12).
-72. 2026-12-01 — Dialog sebelum meminjam dari Kantong Tabungan: setiap kali urutan penutup akan menyentuh tabungan (termasuk tekor otomatis dan token tambahan), muncul dialog dengan saran mengurangi jatah kantong kebutuhan yang masih bersisa; pinjaman yang dilanjutkan dicatat dengan keterangan kantong yang masih bersisa, dan keterangan itu tampil di ringkasan Tutup Bulan. Menjawab O13; menjadi pengecualian atas asumsi tekor otomatis di #68 (bagian 8, 12).
-73. 2026-12-01 — Tampilan saldo tabungan saat ada pinjaman: tiga angka sejajar **Seharusnya · Pinjaman (minus, jelas) · Tersedia**; boleh dipadatkan menjadi satu baris di layar sempit. Menjawab O14; memperjelas #19 dan #42 (bagian 10).
-74. 2026-12-01 — Daftar modul PRD dikonfirmasi: 01 Data master, 02 Kantong dan log, 03 Jatah token bulanan, 04 Pencatatan transaksi, 05 Penutup kekurangan dan pinjaman, 06 Kantong Sisa dan Tabungan, 07 Biaya tetap, 08 Tutup Bulan dan riwayat, 09 Notifikasi, 10 Akun dan pengaturan (modul baru). Modul 11 Laporan ditunda sampai O2 dijawab. Menjawab O6 (bagian daftar modul).
-75. 2026-12-01 — Lingkup rilis bertahap tiga tahap: Rilis 1 (modul 10, 01, 02, 03, 04, 05, 06), Rilis 2 (modul 07 dan 08, sebelum periode pertama berakhir), Rilis 3 (modul 09). Menjawab O6.
-76. 2026-12-01 — Login dengan email dan kata sandi; akun pertama dibuat lewat perintah di server, tanpa halaman pendaftaran; lupa kata sandi dipulihkan lewat perintah di server. Pengaturan ulang lewat email baru dipertimbangkan di Rilis 3. Menjawab O16 (bagian 2).
-77. 2026-12-01 — Kategori awal (seed): kategori yang dibutuhkan aturan (Gaji, Saldo Awal, Nabung, Other) ditambah contoh umum siap pakai kategori Keluar (Makan, Transport, Sewa, Tagihan, Beli, Hiburan, Kesehatan) yang boleh diubah atau diarsipkan. Menjawab O17 (bagian 4).
-78. 2026-12-01 — Saran pecahan di dialog pinjaman: pecahan pinjaman bawaan yang ditandai pemilik, dengan cadangan pecahan bersaldo tersedia terbesar bila belum ditandai. Hanya saran; pemilik bebas memilih pecahan lain (dan boleh membagi ke beberapa pecahan `(assumed, confirm)`). Menjawab O18 (bagian 8).
-79. 2026-12-01 — Jatuh tempo biaya tetap berupa tanggal kalender; tagihan masuk periode bila tanggal itu jatuh di dalam periode berjalan; pemilik boleh mengubah tanggal untuk satu periode saja (gabungan opsi A dan C). Tanggal 29–31 di bulan pendek jatuh di hari terakhir bulan `(assumed, confirm)`. Menjawab O19 (bagian 11).
-80. 2026-12-01 — Tagihan biaya tetap lewat token yang belum dibayar saat Tutup Bulan: peringatan sebelum menyetujui; pengguna memilih per tagihan bayar dulu atau lanjutkan konversi ke Kantong Sisa; konversi yang dilanjutkan ditandai di ringkasan "belum dibayar saat periode ditutup". Menjawab O20 (bagian 12).
-81. 2026-12-01 — Jam pengiriman: satu zona waktu dan satu jam bawaan yang diisi pemilik di pengaturan untuk semua pengingat dan ringkasan harian, dengan kemungkinan mengubah jam per jenis (gabungan opsi A dan B). Tidak ada nilai bawaan zona waktu. Zona waktu juga dipakai untuk batas hari `(assumed, confirm)`. Menjawab O21 (bagian 14).
-82. 2026-12-01 — Cadangan riwayat: otomatis harian di server (disimpan di VPS dan di luar VPS) dan manual lewat tombol "Unduh cadangan" di app (gabungan opsi A dan B); pemulihan wajib diuji sebelum data nyata. Detail: lihat #90. Menjawab bagian cadangan dari O5 (bagian 13).
-83. 2026-12-01 — Ekspor riwayat: log perpindahan ke CSV dengan pilihan rentang periode, serta ringkasan tiap periode ke CSV dan ke bentuk yang mudah dibaca (PDF `(assumed, confirm)`); gabungan opsi B dan C. Menjawab bagian ekspor dari O5 (bagian 12, 13).
-84. 2026-12-01 — Teks Other: app menyarankan teks yang pernah dipakai dan menyediakan pintasan "Jadikan kategori" untuk entri berikutnya; entri lama tidak diubah (log append-only). Tanpa pengingat otomatis. Menjawab O3 (bagian 4).
-85. 2026-12-01 — Gaji dicatat manual (Masuk kategori Gaji, tanggal dan nominal sebenarnya), dengan pengingat dan tombol cepat "Catat gaji" yang berasal dari tanggal gajian dan perkiraan nominal di pengaturan; tanpa pencatatan otomatis (gabungan opsi A dan B). Menjawab O4 (bagian 4, 14).
-86. 2026-12-01 — Isi laporan versi pertama: tren per kebutuhan lintas periode (A), pola selisih (C), dan perkembangan saldo Kantong Sisa, tabungan, serta pinjaman (D). Laporan pengeluaran per kategori (B) dan pola kekurangan (E) ditunda. Menjawab bagian isi dari O2 (bagian 12).
-87. 2026-12-01 — Bentuk tampilan laporan: tabel dan grafik (opsi B), bukan tabel saja. Pustaka grafik adalah dependensi baru yang belum dipilih dan perlu konfirmasi pemilik. Menjawab bagian bentuk dari O2 (bagian 12).
-98. 2026-12-01 — Lingkup Fase 2: data master (kategori, kebutuhan) dan kantong sekaligus; arsip kebutuhan yang masih punya jatah di periode berjalan diizinkan, berlaku mulai jatah berikutnya. Saldo awal, gaji, dan Pindah menunggu Fase 5; Kantong Sisa/Tabungan menunggu Fase 3.
-97. 2026-12-01 — Pengguna dapat mengatur tampilan di Pengaturan > Tampilan: tema, font (10 pilihan, Poppins bawaan), ukuran teks, kepadatan, kebulatan sudut, warna aksen, dan kurangi gerakan. Semua disimpan di localStorage perangkat, bukan di server (assumed, confirm: daftar pilihan dan nilai bawaan).
-96. 2026-12-01 — Gaya UI didekatkan ke referensi: gradasi halus pada aksen, kartu berwarna untuk sorotan, sudut lebih bulat (radius 20), bayangan lembut; merevisi bagian 'tanpa gradasi/bayangan' pada #95. Tanpa kaca buram.
-95. 2026-12-01 — Arah UI/UX dikonfirmasi: tema terang dan gelap sejak awal, aksen biru-indigo, mobile-first, tampilan datar tanpa gradasi/kaca/bayangan, token dari referensi di docs/frontend-reference (detail di architecture/04-design-system.md).
-94. 2026-12-01 — Stack Fase 0 dikonfirmasi: Laravel 13 (PHP 8.3), Vite + React 19 + TypeScript dengan TanStack Query, React Router, vite-plugin-pwa; autentikasi Sanctum sesi cookie; alat uji Pest dan Vitest + React Testing Library; pustaka PDF ditunda; backend dan frontend di-scaffold sekaligus. Melengkapi #57-#64.
-93. 2026-12-01 — Rumusan Pernyataan Masalah di PRD, alur review (digabung sendiri tanpa pull request), dan tanggal mulai periode 1-28 yang berlaku mulai periode berikutnya dikonfirmasi pemilik. Mengonfirmasi asumsi pada #62 dan #71.
-92. 2026-12-01 — Tekor per transaksi dan token tambahan **selalu memakai dialog** dengan saran urutan penutup yang sama seperti #68 (Kantong Tekor, Kantong Sisa, Kantong Tabungan); tidak ada lagi penutupan otomatis tanpa dialog. Mengubah asumsi di #68 dan #72.
-91. 2026-12-01 — Nominal uang disimpan dengan **dua digit desimal (sen)**, bukan bilangan bulat rupiah; nilai token tetap harus positif. Pustaka grafik laporan: **Chart.js dengan react-chartjs-2** (menjawab O2).
-90. 2026-12-01 — Detail cadangan: salinan otomatis harian disimpan 30 hari saja (tanpa salinan bulanan); salinan di luar VPS ke Google Drive atau Dropbox (pilih salah satu saat Fase 0); unduhan manual tersedia dalam dua format, dump SQL terkompres (.sql.gz) dan ZIP berisi CSV per tabel; pemilik diberi tahu lewat email bila cadangan otomatis gagal. Melengkapi #82. Menjawab O22. Catatan: pemberitahuan email gagal-cadangan memakai SMTP di luar modul 09 (Rilis 4), jadi perlu mekanisme sendiri sebelum Rilis 4 (assumed, confirm).
-89. 2026-12-01 — Urutan rilis diubah menjadi empat tahap: modul 11 (laporan) di **Rilis 3** dan modul 09 (notifikasi) bergeser ke **Rilis 4**, karena fungsi pokok app adalah belajar dari riwayat (#52). Mengubah #75. Sebelum Rilis 4, pengingat hanya berupa penanda di layar. Menjawab bagian rilis dari O2.
-88. 2026-12-01 — Laporan acuan untuk catatan susulan: angka dasar menurut periode pencatatan (cocok dengan potret ringkasan), sel yang memuat susulan ditandai, dan tombol "tampilkan menurut tanggal kejadian" (gabungan opsi A dan B). Melengkapi #54. Menjawab O1 (bagian 12).
+Numbered and only ever growing. A correction is a new entry that quotes the old one. Numbers #1–#56 follow the [initial discussion notes](../archive/catatan-diskusi.md); the exact date of each decision was not recorded, and all were decided in the sessions 2026-11-29 to 2026-12-01 by the owner. Decisions that have changed are marked.
+
+1. Change goes into one shared pocket called the Leftover Pocket (not per category). The Leftover Pocket balance is purely thrift; ordinary shortfalls do not cut into it (sections 3, 7).
+2. Shortfall is taken from the Shortfall Pocket, its own budget prepared at the start of the month (sections 3, 7).
+3. The Leftover Pocket may cover the Shortfall Pocket only when the Shortfall Pocket is already zero; the cover is marked in the log (section 8).
+4. Tokens are created per month from needs as master data (sections 5, 6).
+5. The Shortfall Pocket's contents are created like an ordinary need in the master data, its value freely set each month; it is part of the total allotment and needs a special type marker (sections 3, 6).
+6. Unused tokens accumulate during the running month; leftovers at the end of the month are converted to a money value and go to the Leftover Pocket. _Its execution was changed by #34 (manual, not automatic)._
+7. The leftover Shortfall Pocket at the end of the month goes to the Leftover Pocket. _Its execution was changed by #34._
+8. All fund movements between pockets must be recorded in the log; balances can be recomputed from the log (section 13). _The statement "the automatic end-of-month process is written to the log" was changed by #34._
+9. The Leftover Pocket balance carries over and accumulates between months; there is a withdraw feature (section 9).
+10. Withdrawals from the Leftover Pocket are flexible by purpose: buying (Expense), saving (Transfer), other (section 9).
+11. Two-layer money recording: the first layer, and the second layer Category with a free-text Other that must pick a side. _The first layer was renamed and expanded by #14; the example "Saving = income" was corrected by #14._
+12. Savings is the third pocket, called the Savings Pocket, tracked by the app and recorded in the log (section 10).
+13. Savings Pocket buckets are free-form, named by the user (section 10).
+14. The first layer is called Transaction Type with three values Income, Expense, Transfer, seen from the total money (section 4). Corrects #11.
+15. There is a Main Wallet that holds salary before it is divided (section 3).
+16. The token allotment moves real money from the Main Wallet to token pockets (section 6).
+17. Token pockets are created per need (sections 3, 5).
+18. A single order for covering shortfalls: Shortfall Pocket, Leftover Pocket, Main Wallet; applies to per-transaction shortfall and depleted tokens (section 8). _It was briefly recorded as "Shortfall Pocket then Main Wallet", then corrected the same day to align with #3._
+19. When all three are empty, the shortfall is taken from the Savings Pocket as a loan recorded as negative; repayment is manual and user-input based with three patterns (section 8).
+20. An unpaid loan is reminded through a dialog when creating the allotment and through notifications (sections 6, 8).
+21. A general notification system usable for many needs (section 14).
+22. Notifications through two channels: in-app and SMTP email; needs a backend and scheduler; SMTP credentials in server configuration (section 14).
+23. Notifications are configured per type with default values (section 14).
+24. Two-level settings (group and type); user-changeable configuration is stored in the database, secrets in server configuration (section 14).
+25. The notification threshold is set per need with a default from the notification type (section 14).
+26. The threshold unit is chosen by the user per need: percentage or number of tokens (section 14).
+27. Fixed costs are of the "fixed" type in the master data with two pay methods chosen per need (section 11).
+28. Directly paid fixed costs are recorded manually on the due date with a free amount (section 11).
+29. Fixed-cost due-date reminder with a quick "Record payment" button; recording remains manual (section 11).
+30. One need, one token value; different tiers are created as separate needs (section 5).
+31. Monthly allotment from a draft with three sources; copy last month is the primary choice (section 6).
+32. The allotment can be increased and reduced mid-month; reductions return to the Main Wallet and are limited to unused tokens (section 6).
+33. A purchase when tokens run out is recorded as an extra token outside the allotment (section 7).
+34. The end of the month goes through a manual Period Close with a summary and reminder; a new allotment cannot be created before last month is closed (section 12). Changes the execution of #6, #7, #8 from automatic to manual.
+35. The Main Wallet leftover is carried over as the primary choice, and may be divided among several destinations at Period Close (section 12).
+36. The Leftover Pocket's contents may be moved to the Main Wallet (section 9).
+37. Suggestion when the Leftover Pocket piles up, through notification and on the Period Close screen, with a fixed amount threshold (section 9).
+38. Final master data fields of a need, plus convenience fields (section 5).
+39. Using many tokens at once is allowed without a daily limit (section 7).
+40. The monthly allotment draft can be saved and continued (section 6).
+41. Savings buckets have an optional target amount and progress, and may be moved between buckets (section 10).
+42. Savings loan: the user chooses the bucket; an empty savings may go negative with a clear marker (section 8).
+43. Log: one chronological list with filters, plus a history tab per pocket (section 13).
+44. The Period Close summary must be complete and stored as a snapshot history (section 12).
+45. Loan reminder: start of the month and every 7 days while unpaid, snooze 7 days (section 8).
+46. Due-date reminder: D-3 and D-0, configurable per need; if missed D+1 and then stop (section 11).
+47. Email content may include amounts related to the notification, without the total balance (section 14).
+48. Default threshold figures are filled in by the user through configuration, not hard-coded (section 14).
+49. Notification groups: Loans, Token, Pockets, Fixed Costs, Schedule (section 14).
+50. Leftover Pocket suggestion threshold not yet filled in: the suggestion is inactive (section 9).
+51. One account first, design ready for multi-user; the app form is a responsive web app + PWA; a backend is needed; no push (sections 2, 14).
+52. The main history principle: append-only log, each entry records the period and need, the allotment stores a copy of values, no permanent deletion, snapshot summaries, balances can be recomputed from the log (sections 1, 5, 12, 13).
+53. The same token pockets are used continuously between months; the history is protected by the safeguards in #52 (section 12).
+54. A closed month is locked; backdated transactions are recorded in the running month with the original date and marked "backdated" (section 12). The main report reference (event date or recording month) was not yet decided.
+55. The tokens-running-low trigger fires once per need per month, and a separate depleted notification (section 14).
+56. Email: important types immediately one by one, the rest combined into a daily digest (section 14).
+57. 2026-12-01 — Project name **Kantong Ajaib**; description: a web app for recording personal income and expenses using a per-need token system, complete with a history to learn from when managing money (section 1).
+58. 2026-12-01 — App form: full SPA + PWA, **online-first**: reading can come from cache, recording needs a connection; fully offline work is outside the initial scope (section 14, ADR-001).
+59. 2026-12-01 — **Laravel** backend as an API with **MySQL** (already installed locally and on the VPS); **React + TypeScript** front end; one repo (`backend/`, `frontend/`), one server; all business rules live on the server (ADR-001).
+60. 2026-12-01 — Secondary project goal: learn React and TypeScript from one's own needs. Beginner-friendly implementation: start with read screens, then simple forms, then data-changing actions (AGENTS.md).
+61. 2026-12-01 — Built alone by the owner assisted by Claude Code and Copilot; the owner decides and reviews alone; no client or outside party; documents were written in Indonesian (now translated to English).
+62. 2026-12-01 — Version control: local repo on `main`, GitHub remote (`<owner>/Kantong-Ajaib`), strategy `main` + `develop` + feature branches. Review flow: merged by oneself without pull requests (confirmed by #93).
+63. 2026-12-01 — Optional documentation packages chosen: data-model, flows, design-system, copilot. The uat, server-access, audit, review-package packages were not chosen.
+64. 2026-12-01 — No push notifications; notifications only in-app and by email.
+65. 2026-12-01 — Covering shortfalls is **split** when one pocket is not enough: a pocket is used up before moving to the next pocket, each part becomes its own log entry (section 8). Completes #18; answers O7 and confirms the simulation's assumption.
+66. 2026-12-01 — Saving from the Main Wallet: two paths at once. (a) A savings row in the monthly allotment draft, transferred when the allotment is approved; (b) a Transfer from the Main Wallet to a savings bucket at any time mid-month as long as the balance is enough. Answers O8; completes #10 and #35 (sections 6, 10).
+67. 2026-12-01 — Opening balance is recorded as Income with the **Opening Balance** category into the Main Wallet, not counted as income in the monthly summary, then divided through the normal paths (savings and token rows in the allotment draft, or a Transfer to a savings bucket). Owner's example: 10,000,000 divided into 5,000,000 savings, 2,000,000 Emergency Fund, 3,000,000 tokens. Answers O9 (section 4).
+68. 2026-12-01 — Direct expense (fixed cost or Other Expense) exceeding the Main Wallet balance: a dialog with a **suggested order** (Shortfall Pocket, Leftover Pocket, Savings Pocket as a loan); the user accepts with one tap or freely changes the sources and amounts; no rejection; the log marks suggestion accepted or self-selected. Per-transaction shortfall and extra tokens were originally automatic, changed to a dialog in #92. Answers O10 (section 8).
+69. 2026-12-01 — Bill fund: direct fixed costs have an optional expected amount; bill fund = the sum of the expected amounts of the running month's unpaid bills. Money is **not held back** and **not left idle**: an action that would bring the Main Wallet balance below the bill fund raises a **reminder before it runs**, the user decides; the log marks "continued after bill reminder". A middle path between option A (left alone) and B (held back). Answers O11 (section 11).
+70. 2026-12-01 — Bill fund reminder frequency: **once per day per bill**; actions continued on the same day are still logged with the "continued after bill reminder" flag. Answers O15 (section 11).
+71. 2026-12-01 — Period: the user sets the period start date in settings (default the 1st; limited to 1–28, confirmed in #93); the period runs from that date to the day before the same date next month. Salary recorded before the old period is closed goes into the new period according to its date, and Period Close excludes it from the Main Wallet leftover that is divided. Answers O12 (section 12).
+72. 2026-12-01 — Dialog before borrowing from the Savings Pocket: whenever the covering order is about to touch savings (including automatic shortfall and extra tokens), a dialog appears with a suggestion to reduce the allotment of need pockets that still have leftovers; a loan that is continued is recorded with a note on the pockets that still had leftovers, and that note appears in the Period Close summary. Answers O13; becomes an exception to the automatic-shortfall assumption in #68 (sections 8, 12).
+73. 2026-12-01 — Display of the savings balance when there is a loan: three figures side by side **Expected · Loan (negative, clear) · Available**; may be condensed into one line on a narrow screen. Answers O14; clarifies #19 and #42 (section 10).
+74. 2026-12-01 — The PRD module list is confirmed: 01 Master data, 02 Pockets and log, 03 Monthly allotment tokens, 04 Recording transactions, 05 Shortfall cover and loans, 06 Leftover Pocket and Savings, 07 Fixed costs, 08 Period Close and history, 09 Notifications, 10 Accounts and settings (new module). Module 11 Reports is deferred until O2 is answered. Answers O6 (module list section).
+75. 2026-12-01 — Scope of staged releases in three stages: Release 1 (modules 10, 01, 02, 03, 04, 05, 06), Release 2 (modules 07 and 08, before the first period ends), Release 3 (module 09). Answers O6.
+76. 2026-12-01 — Login with email and password; the first account is created through a server command, with no registration page; a forgotten password is recovered through a server command. Password reset by email is only considered in Release 3. Answers O16 (section 2). _Superseded by registration with OTP verification and email password reset (revision log #174)._
+77. 2026-12-01 — Seed categories: categories required by the rules (Salary, Opening Balance, Savings Deposit, Other) plus common ready-to-use Expense category examples (Food, Transport, Rent, Bills, Shopping, Entertainment, Health) that may be changed or archived. Answers O17 (section 4).
+78. 2026-12-01 — Bucket suggestion in the loan dialog: the default loan bucket marked by the owner, falling back to the bucket with the largest available balance if none is marked. Only a suggestion; the owner is free to choose another bucket (and may split across several buckets `(assumed, confirm)`). Answers O18 (section 8).
+79. 2026-12-01 — A fixed cost's due date is a calendar date; a bill falls in the period if that date falls within the running period; the owner may change the date for one period only (a combination of options A and C). The 29th–31st in short months fall on the last day of the month `(assumed, confirm)`. Answers O19 (section 11).
+80. 2026-12-01 — Token-paid fixed-cost bills not yet paid at Period Close: a warning before approving; the user chooses per bill to pay first or continue the conversion to the Leftover Pocket; a continued conversion is marked in the summary "unpaid when the period closed". Answers O20 (section 12).
+81. 2026-12-01 — Delivery time: one time zone and one default hour filled in by the owner in settings for all reminders and the daily digest, with the option to change the hour per type (a combination of options A and B). No default time zone. The time zone is also used for the day boundary `(assumed, confirm)`. Answers O21 (section 14).
+82. 2026-12-01 — History backup: automatic daily on the server (stored on the VPS and off the VPS) and manual through a "Download backup" button in the app (a combination of options A and B); restoring must be tested before real data. Details: see #90. Answers the backup part of O5 (section 13).
+83. 2026-12-01 — History export: the movement log to CSV with a choice of period range, plus each period's summary to CSV and to an easily readable form (PDF `(assumed, confirm)`); a combination of options B and C. Answers the export part of O5 (sections 12, 13).
+84. 2026-12-01 — Other text: the app suggests previously used text and provides a "Make category" shortcut for later entries; old entries are not changed (append-only log). No automatic reminder. Answers O3 (section 4).
+85. 2026-12-01 — Salary is recorded manually (Income in the Salary category, actual date and amount), with a reminder and a quick "Record salary" button derived from the payday and expected amount in settings; no automatic recording (a combination of options A and B). Answers O4 (sections 4, 14).
+86. 2026-12-01 — Contents of the first version of the report: trend per need across periods (A), variance pattern (C), and development of the Leftover Pocket, savings, and loan balances (D). The spending-per-category report (B) and the shortfall pattern (E) are deferred. Answers the contents part of O2 (section 12).
+87. 2026-12-01 — Report display form: tables and charts (option B), not tables alone. The chart library is a new dependency not yet chosen and needs owner confirmation. Answers the display-form part of O2 (section 12).
+98. 2026-12-01 — Phase 2 scope: master data (categories, needs) and pockets together; archiving a need that still has an allotment in the running period is allowed, effective from the next allotment. Opening balance, salary, and Transfer wait for Phase 5; the Leftover/Savings Pockets wait for Phase 3.
+97. 2026-12-01 — The user can set the appearance in Settings > Appearance: theme, font (10 choices, Poppins default), text size, density, corner roundness, accent color, and reduce motion. All stored in the device's localStorage, not on the server (assumed, confirm: the list of choices and default values).
+96. 2026-12-01 — UI style moved closer to the reference: subtle gradients on the accent, colored cards for highlights, rounder corners (radius 20), soft shadows; revises the 'no gradients/shadows' part of #95. No frosted glass.
+95. 2026-12-01 — UI/UX direction confirmed: light and dark themes from the start, blue-indigo accent, mobile-first, flat look without gradients/glass/shadows, tokens from the owner's reference images (not redistributed in this repository) (details in architecture/04-design-system.md).
+94. 2026-12-01 — Phase 0 stack confirmed: Laravel 13 (PHP 8.3), Vite + React 19 + TypeScript with TanStack Query, React Router, vite-plugin-pwa; Sanctum cookie-session authentication; Pest and Vitest + React Testing Library for testing; PDF library deferred; backend and frontend scaffolded together. Completes #57-#64.
+93. 2026-12-01 — The wording of the Problem Statement in the PRD, the review flow (merged by oneself without pull requests), and the period start date 1-28 taking effect from the next period were confirmed by the owner. Confirms the assumptions in #62 and #71.
+92. 2026-12-01 — Per-transaction shortfall and extra tokens **always use a dialog** with the same suggested covering order as #68 (Shortfall Pocket, Leftover Pocket, Savings Pocket); there is no more automatic covering without a dialog. Changes the assumption in #68 and #72.
+91. 2026-12-01 — Money amounts are stored with **two decimal digits (cents)**, not whole rupiah integers; a fixed token value must be positive. Report chart library: **Chart.js with react-chartjs-2** (answers O2).
+90. 2026-12-01 — Backup details: the daily automatic copy is kept for 30 days only (no monthly copies); the off-VPS copy goes to Google Drive or Dropbox (choose one in Phase 0); manual download is available in two formats, a compressed SQL dump (.sql.gz) and a ZIP containing one CSV per table; the owner is notified by email if the automatic backup fails. Completes #82. Answers O22. Note: the failed-backup email notification uses SMTP outside module 09 (Release 4), so it needs its own mechanism before Release 4 (assumed, confirm).
+89. 2026-12-01 — Release order changed to four stages: module 11 (reports) in **Release 3** and module 09 (notifications) shifts to **Release 4**, because the app's core function is learning from history (#52). Changes #75. Before Release 4, reminders are only markers on screen. Answers the release part of O2.
+88. 2026-12-01 — Report reference for backdated entries: base figures by recording period (matching the summary snapshot), cells containing backdated entries are marked, and a "show by event date" button (a combination of options A and B). Completes #54. Answers O1 (section 12).

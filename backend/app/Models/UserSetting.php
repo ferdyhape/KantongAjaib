@@ -15,7 +15,7 @@ class UserSetting extends Model
             'period_start_day' => 'integer',
             'default_send_hour' => 'integer',
             'salary_day' => 'integer',
-            'kantong_sisa_threshold' => 'decimal:2',
+            'leftover_threshold' => 'decimal:2',
             'salary_estimate' => 'decimal:2',
         ];
     }

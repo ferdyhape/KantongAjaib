@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Need;
 use App\Models\AllotmentItem;
+use App\Models\Need;
 use App\Models\Pocket;
 use App\Models\Transaction;
-use App\Services\AkunDefaults;
-use App\Services\PocketBalance;
-use Illuminate\Http\JsonResponse;
+use App\Services\Accounts\AccountDefaults;
+use App\Services\Ledger\PocketBalance;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -18,7 +18,7 @@ class NeedController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        AkunDefaults::ensure($request->user());
+        AccountDefaults::ensure($request->user());
 
         $needs = $request->user()->needs()->orderBy('sort_order')->orderBy('id')->get();
 
@@ -29,15 +29,15 @@ class NeedController extends Controller
     {
         $user = $request->user();
         $data = $this->validated($request);
-        $tekor = (bool) ($data['is_tekor'] ?? false);
-        unset($data['is_tekor']);
+        $shortfall = (bool) ($data['is_shortfall'] ?? false);
+        unset($data['is_shortfall']);
 
-        $need = DB::transaction(function () use ($user, $data, $tekor) {
+        $need = DB::transaction(function () use ($user, $data, $shortfall) {
             $need = new Need($data);
-            $need->is_tekor = $tekor;
+            $need->is_shortfall = $shortfall;
             $user->needs()->save($need);
             $user->pockets()->save(new Pocket([
-                'kind' => $tekor ? 'tekor' : 'token',
+                'kind' => $shortfall ? 'shortfall' : 'token',
                 'name' => $need->name,
                 'need_id' => $need->id,
             ]));
@@ -61,7 +61,7 @@ class NeedController extends Controller
         return response()->json($need->refresh());
     }
 
-    /** Boleh walau masih punya jatah di periode berjalan; berlaku mulai jatah berikutnya (#98). */
+    /** Allowed even if it still has an allotment in the current period; takes effect from the next allotment (#98). */
     public function archive(Request $request, int $id): JsonResponse
     {
         $need = $request->user()->needs()->findOrFail($id);
@@ -79,8 +79,8 @@ class NeedController extends Controller
     }
 
     /**
-     * Pengingat frekuensi diambil dari butir jatah periode berjalan (bisa beda tiap bulan, #128).
-     * Jendela bergulir sepanjang freq_every satuan sampai hari ini; hanya informasi.
+     * The frequency reminder comes from the current period's allotment items (can differ each month, #128).
+     * A rolling window of freq_every units up to today; informational only.
      */
     private function withUsage(Request $request, Need $need): array
     {
@@ -100,7 +100,7 @@ class NeedController extends Controller
         $out['last_used_on'] = (clone $recent)->max('occurred_on');
         $pocket = $need->pocket;
         $value = (float) $need->token_value;
-        $out['tokens_left'] = $pocket && ! $need->is_tekor && $value > 0
+        $out['tokens_left'] = $pocket && ! $need->is_shortfall && $value > 0
             ? max(0, (int) floor(PocketBalance::of($need->user_id, $pocket->id) / $value))
             : null;
         $item = AllotmentItem::where('need_id', $need->id)
@@ -111,7 +111,7 @@ class NeedController extends Controller
             return $out;
         }
 
-        $span = ($item->freq_every ?: 1) * ['hari' => 1, 'minggu' => 7, 'bulan' => 30][$item->freq_unit];
+        $span = ($item->freq_every ?: 1) * ['day' => 1, 'week' => 7, 'month' => 30][$item->freq_unit];
         $out['freq_times'] = $item->freq_times;
         $out['freq_every'] = $item->freq_every ?: 1;
         $out['freq_unit'] = $item->freq_unit;
@@ -124,11 +124,12 @@ class NeedController extends Controller
 
         return $out;
     }
+
     private function validated(Request $request, ?Need $current = null): array
     {
         $user = $request->user();
-        $fixed = $request->input('type') === 'tetap';
-        $direct = $fixed && $request->input('pay_method') === 'langsung';
+        $fixed = $request->input('type') === 'fixed';
+        $direct = $fixed && $request->input('pay_method') === 'direct';
         $money = ['numeric', 'gt:0', 'max:9999999999999.99'];
 
         return $request->validate([
@@ -142,17 +143,17 @@ class NeedController extends Controller
                     ->when($current === null, fn ($rule) => $rule->whereNull('archived_at')),
             ],
             'token_value' => ['required', ...$money],
-            'type' => ['required', Rule::in(['tetap', 'fleksibel'])],
-            'pay_method' => [$fixed ? 'required' : 'prohibited', Rule::in(['langsung', 'token'])],
+            'type' => ['required', Rule::in(['fixed', 'flexible'])],
+            'pay_method' => [$fixed ? 'required' : 'prohibited', Rule::in(['direct', 'token'])],
             'due_day' => [$fixed ? 'required' : 'prohibited', 'integer', 'between:1,31'],
             'estimate' => [$direct ? 'nullable' : 'prohibited', ...$money],
-            'threshold_unit' => ['nullable', 'required_with:threshold_value', Rule::in(['token', 'rupiah'])],
+            'threshold_unit' => ['nullable', 'required_with:threshold_value', Rule::in(['token', 'amount'])],
             'threshold_value' => ['nullable', 'required_with:threshold_unit', ...$money],
             'note' => ['nullable', 'string', 'max:255'],
             'color' => ['nullable', 'string', 'max:20'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
-            // Penanda Kantong Tekor ditetapkan saat dibuat dan tidak berubah.
-            'is_tekor' => $current === null ? ['sometimes', 'boolean'] : ['prohibited'],
+            // The Shortfall Pocket marker is set on creation and never changes.
+            'is_shortfall' => $current === null ? ['sometimes', 'boolean'] : ['prohibited'],
         ]);
     }
 }

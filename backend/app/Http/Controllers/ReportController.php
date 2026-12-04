@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Report;
+use App\Services\Periods\Report;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

@@ -1,3 +1,3 @@
-# Instruksi Copilot
+# Copilot Instructions
 
-Instruksi lengkap proyek ini ada di [AGENTS.md](../AGENTS.md). Baca berkas itu dulu. Berkas ini hanya penunjuk tipis; jangan menduplikasi isi AGENTS.md di sini.
+The full instructions for this project are in [AGENTS.md](../AGENTS.md). Read that file first. This file is only a thin pointer; do not duplicate the contents of AGENTS.md here.
