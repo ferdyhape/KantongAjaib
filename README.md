@@ -111,7 +111,7 @@ Everything lives under [docs/](docs/INDEX.md): the [specification](docs/spec/spe
 
 ## Deployment
 
-Deployment is a manual GitHub Actions workflow (`.github/workflows/deploy.yml`). It needs the secrets `DEPLOY_KEY`, `DEPLOY_HOST`, `DEPLOY_USER` and the repository variable `DEPLOY_PATH`; server preparation is done once with `deploy/server-setup.sh` (`DOMAIN=your.domain bash deploy/server-setup.sh`).
+Deployment is manual and not automated from this repository. `deploy/server-setup.sh` (`DOMAIN=your.domain bash deploy/server-setup.sh`) and `deploy/release.sh` are provided as reference scripts for a self-managed server.
 
 ## License
 
