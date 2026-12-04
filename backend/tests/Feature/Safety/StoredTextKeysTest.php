@@ -113,7 +113,7 @@ it('migrasi R4 idempoten: dijalankan ulang tidak mengubah apa pun dan trigger te
     $second = DB::table('notifications')->orderBy('id')->pluck('params')->all();
 
     expect($first)->toBe($second)->and(json_decode($first[0], true))->toBe(['name' => 'Makan'])->and($first[1])->toBeNull()
-        ->and(DB::table('sqlite_master')->where('type', 'trigger')->whereIn('name', ['pocket_logs_no_update', 'pocket_logs_no_delete'])->count())->toBe(2);
+        ->and(pocketLogTriggerCount())->toBe(2);
 });
 
 it('notifikasi berparameter dirender dari lang, baris lama memakai teks tersimpan', function () {

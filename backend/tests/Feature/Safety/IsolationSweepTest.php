@@ -93,7 +93,10 @@ function dataSnapshot(): array
 {
     $skip = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'personal_access_tokens', 'password_reset_tokens'];
     $snap = [];
-    foreach (DB::select("select name from sqlite_master where type = 'table'") as $t) {
+    $tables = DB::getDriverName() === 'sqlite'
+        ? DB::select("select name from sqlite_master where type = 'table'")
+        : DB::select("select table_name as name from information_schema.tables where table_schema = ? and table_type = 'BASE TABLE'", [DB::getDatabaseName()]);
+    foreach ($tables as $t) {
         if (! in_array($t->name, $skip, true) && ! str_starts_with($t->name, 'sqlite_')) {
             $snap[$t->name] = DB::table($t->name)->get()->map(fn ($r) => (array) $r)->all();
         }

@@ -885,3 +885,9 @@ Keputusan: README akar Inggris, LICENSE MIT, bersihkan komentar/TODO Indonesia, 
 - Translated leftover Indonesian comments (backend, database, tests, frontend, `dev.sh`) to English; comments only.
 - CI: `tests.yml` now runs pint, artisan test, npm ci, lint, `tsc -b`, vitest and build; `deploy.yml` cleaned up. Not run locally.
 - Written, NOT executed: `11-history-cleanup-plan.md` (D5). Git history cleanup, backup/restore drill, deploy and the develop to main merge remain open.
+
+## #208 · MySQL compatibility verified: the full suite (157) and `migrate:fresh --seed` pass on MySQL 8
+
+- Cause: tests assumed sqlite only (`sqlite_master` in the data snapshot and the R4 trigger count; `trigger_name` column casing), MySQL JSON columns reorder object keys, and auto-increment ids are not reset between tests.
+- Tests are now driver-aware: table and trigger listing via `information_schema` (aliased lower-case), `pocketLogTriggerCount()` helper, flags compared key-order-insensitively. Golden comparison on MySQL canonicalizes key order and renumbers ids/`reference` suffixes only; money and counts are untouched, fixtures unchanged, sqlite comparison stays byte-exact.
+- No production nondeterminism found; no production code changed. Migrations (incl. dedupe_key, R4, R7, R11) ran cleanly on a temporary MySQL DB, which was dropped afterwards.

@@ -62,6 +62,6 @@ it('menolak mengubah atau menghapus log, dan trigger append-only tetap terpasang
 
     $names = DB::getDriverName() === 'sqlite'
         ? DB::table('sqlite_master')->where('type', 'trigger')->where('tbl_name', 'pocket_logs')->pluck('name')
-        : DB::table('information_schema.triggers')->where('event_object_table', 'pocket_logs')->pluck('trigger_name');
+        : collect(DB::select('select trigger_name as name from information_schema.triggers where event_object_schema = ? and event_object_table = ?', [DB::getDatabaseName(), 'pocket_logs']))->pluck('name');
     expect($names->sort()->values()->all())->toBe(['pocket_logs_no_delete', 'pocket_logs_no_update']);
 });
