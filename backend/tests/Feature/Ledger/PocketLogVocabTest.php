@@ -42,10 +42,10 @@ it('memperlakukan log berisi nilai lama dan baru secara setara di log, laporan, 
     $newPrev = $this->getJson('/api/period/close')->assertOk()->json();
     expect($oldPrev['summary'])->toBe($newPrev['summary']);
 
-    $shape = fn ($logs) => $logs->map(fn ($l) => [$l['event'], $l['flags'], $l['amount']])->all();
+    $shape = fn ($logs) => $logs->map(fn ($l) => [$l['event'], collect($l['flags'])->sortKeys()->all(), $l['amount']])->all();
     expect($shape($oldLog))->toBe($shape($newLog))
         ->and($oldLog->pluck('event')->all())->not->toContain('kembalian', 'tutup_kekurangan', 'pengembalian')
-        ->and($oldLog->firstWhere('event', 'shortfall_close')['flags'])->toBe(['suggestion' => 'accepted', 'loan' => true])
+        ->and($oldLog->firstWhere('event', 'shortfall_close')['flags'])->toEqual(['suggestion' => 'accepted', 'loan' => true])
         ->and($oldFilter)->toHaveCount(1)->and($newFilter)->toHaveCount(1);
 
     $cell = fn ($r, $need) => collect($r['needs'])->firstWhere('need_id', $need)['cells'][0];

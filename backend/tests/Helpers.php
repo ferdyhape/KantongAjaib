@@ -74,7 +74,54 @@ function assertGolden(string $name, array $actual): void
         @mkdir(dirname($file), 0777, true);
         file_put_contents($file, $json);
     }
-    expect($json)->toBe(file_get_contents($file));
+    if (DB::getDriverName() === 'sqlite') {
+        expect($json)->toBe(file_get_contents($file));
+
+        return;
+    }
+    // MySQL: JSON columns reorder keys and auto-increment ids are not reset between tests.
+    $encode = fn (array $d) => json_encode(canonicalizeGolden($d), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    expect($encode($actual))->toBe($encode(json_decode(file_get_contents($file), true)));
+}
+
+/** Sorts associative keys and renumbers *id values per field class by order of appearance (ids only; numeric values untouched). */
+function canonicalizeGolden(array $data): array
+{
+    $maps = [];
+    $walk = function ($node, string $class) use (&$walk, &$maps) {
+        if (! is_array($node)) {
+            return $node;
+        }
+        if (! array_is_list($node)) {
+            ksort($node);
+        }
+        $out = [];
+        foreach ($node as $k => $v) {
+            $key = is_string($k) ? preg_replace('/(?<=\/)\d+/', '#', $k) : $k;
+            $sub = $class.'/'.(is_int($k) ? '*' : $key);
+            if (is_int($v) && is_string($k) && preg_match('/(^|_)id$/', $k)) {
+                $maps[$sub][$v] ??= count($maps[$sub] ?? []) + 1;
+                $v = $maps[$sub][$v];
+            } elseif (is_string($v) && is_string($k) && $k === 'reference' && preg_match('/^(\w+):(\d+)$/', $v, $m)) {
+                $maps[$sub][$m[2]] ??= count($maps[$sub] ?? []) + 1;
+                $v = $m[1].':'.$maps[$sub][$m[2]];
+            } else {
+                $v = $walk($v, $sub);
+            }
+            $out[$key] = $v;
+        }
+
+        return $out;
+    };
+
+    return $walk($data, '');
+}
+
+function pocketLogTriggerCount(): int
+{
+    return DB::getDriverName() === 'sqlite'
+        ? DB::table('sqlite_master')->where('type', 'trigger')->whereIn('name', ['pocket_logs_no_update', 'pocket_logs_no_delete'])->count()
+        : (int) DB::selectOne("select count(*) as c from information_schema.triggers where event_object_schema = ? and event_object_table = 'pocket_logs' and trigger_name in ('pocket_logs_no_update', 'pocket_logs_no_delete')", [DB::getDatabaseName()])->c;
 }
 
 /** Fetches many GET endpoints into one array of status + body (CSV as text). */
